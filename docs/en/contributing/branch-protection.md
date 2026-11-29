@@ -1,12 +1,12 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-11-28
+  date: 2026-11-29
   against:
     CPSV Editor: "4ec37df"
     Linked Data Explorer: "6ce7df8"
     RONL Business API: "f267d7a"
-    CPRMV: "ebf7def"
+    CPRMV: "ad2fc91"
     Norm Editor: "fed2de3"
 ---
 
@@ -42,7 +42,7 @@ sequenceDiagram
 4. **Release.** `/bump-release` sets the version, writes the release SBOM ([Build Provenance](build-provenance.md)) and
    lands both through a pull request into `acc` like any other change.
 5. **Promotion pull request `acc` → `main`.** The `main` ruleset requires a pull request and passing `audit` and
-   `scan` (CPRMV: also `test` and `build`).
+   `scan` (CPRMV: also `requirements-review`, `test` and `build`).
 6. **PROD deploy.** Merging pushes `main`. The Linked Data Explorer and the RONL Business API run one
    `Promote to Production` workflow that deploys the backend first and the sites after it; the CPSV Editor runs its
    PROD Static Web App workflow; CPRMV's stable VM pulls the new image.
@@ -58,14 +58,14 @@ base (`strict_required_status_checks_policy: false`).
 | CPSV Editor | `audit`, `scan`, `lockfile-review`, `Build and deploy ACC` | `audit`, `scan` |
 | Linked Data Explorer | `audit`, `scan`, `lockfile-review`, `deploy`, `Build and Deploy Frontend`, `Build and Deploy ROPA Site` | `audit`, `scan` |
 | RONL Business API | `audit`, `scan`, `lockfile-review`, `build`, `Build and Deploy ACC Frontend`, `Build and Deploy ACC PA Demo`, `Build and Deploy ACC Public Site` | `audit`, `scan` |
-| CPRMV | `audit`, `scan`, `test`, `build` | `audit`, `scan`, `test`, `build` |
+| CPRMV | `audit`, `scan`, `requirements-review`, `test`, `build` | `audit`, `scan`, `requirements-review`, `test`, `build` |
 | Norm Editor | no `acc` branch | none: `main` is a protected branch on GitLab, but Maintainers may push to it directly and force-push is allowed, and a merge does not need a passing pipeline |
 
 Where the check names come from:
 
 | Check | Workflow | What it is documented on |
 |---|---|---|
-| `audit`, `lockfile-review` | `zizmor.yml` (Supply-chain audit) | [Pinning](supply-chain.md), [Dependencies](dependency-scanning.md) |
+| `audit`, `lockfile-review`, `requirements-review` (CPRMV) | `zizmor.yml` (Supply-chain audit) | [Pinning](supply-chain.md), [Dependencies](dependency-scanning.md) |
 | `scan` | `semgrep.yml` | [Dependencies](dependency-scanning.md) |
 | `Build and deploy ACC`, `deploy`, `build`, `Build and Deploy …` | the ACC deploy workflows | [Tests & Coverage Gates](coverage-floor.md) |
 | `test`, `build` (CPRMV) | `ci.yml` | [Tests & Coverage Gates](coverage-floor.md) |
@@ -113,10 +113,10 @@ environment accepts deployments from `main` only; the other repositories' enviro
 | CPSV Editor | CalVer `YYYY.MM.N` (`2026.11.3`) | `package.json`, `package-lock.json`, `src/data/changelog.json` | none |
 | Linked Data Explorer | CalVer `YYYY.MM.N`, one sequence for all packages | the in-scope `package.json` files, the lockfile, the frontend's `changelog.json` | none |
 | RONL Business API | CalVer `YYYY.MM.N` | the in-scope `package.json` files, the lockfile, `changelog-data.ts` | none |
-| CPRMV | `vYYYY.MM.N` release beside a vocabulary version (`v2026.11.1`, vocabulary `0.4.3`) | `serve_api/RELEASE` (validated by `scripts/read-release.sh`); vocabulary in `serve_api/pyproject.toml` | image tags `:vYYYY.MM.N` and `:<vocabulary>` on stable; no git tags |
+| CPRMV | `vYYYY.MM.N` release beside a vocabulary version (`v2026.11.2`, vocabulary `0.4.3`) | `serve_api/RELEASE` (validated by `scripts/read-release.sh`); vocabulary in `serve_api/pyproject.toml` | image tags `:vYYYY.MM.N` and `:<vocabulary>` on stable; no git tags |
 | Norm Editor | git tags `YYYY.MM.N` (`2026.07.0`, `2026.07.1`) plus a SemVer version per service | tags; `versions.json`, set by `scripts/bump-version.mjs` | git tags; `scripts/generate-changelog.mjs` groups commits by tag |
 
-The commit that cuts a release is `chore: bump release to v<version>`. This site prints every release with a `v`
+The commit that cuts a release is `chore: bump release to v<version>` (CPRMV: `chore: release v<version>`). This site prints every release with a `v`
 prefix.
 
 `/bump-release` in the three applications cuts the release on a working branch and opens the pull request into `acc`;

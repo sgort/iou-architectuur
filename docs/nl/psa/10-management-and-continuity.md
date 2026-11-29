@@ -2,13 +2,13 @@
 title: "10. Beheer en continuïteit"
 scope: cross-cutting
 verified:
-  date: 2026-11-22
+  date: 2026-11-29
   against:
-    CPSV Editor: "5d6345c"
-    Linked Data Explorer: "4e80c74"
-    RONL Business API: "1784a72"
-    Norm Editor: "c47096b"
-    CPRMV: "8262d3e"
+    CPSV Editor: "c3105f0"
+    Linked Data Explorer: "7925e61"
+    RONL Business API: "9e8d9ec"
+    Norm Editor: "fed2de3"
+    CPRMV: "17cfe59"
 ---
 
 # 10. Beheer en continuïteit
@@ -55,9 +55,11 @@ is er nog niet: alle onderdelen leveren via het spoor voor snelle prototypes
 | Kwetsbaarheden melden | Nog geen meldpunt | | Uw eigen meldproces; afspraken met IOU |
 
 Dit geldt volledig voor de CPSV Editor, de Linked Data Explorer en de RONL
-Business API. CPRMV en de Norm Editor worden op GitLab gebouwd, met een eigen,
-lichter regime: CPRMV test vóór elke build op zijn hoofdbranch; de Norm Editor
-heeft nog geen testdekking of controlepoorten.
+Business API. CPRMV wordt op dezelfde manier gebouwd en geleverd, op GitHub, maar
+nog zonder minimale testdekking per bestand en zonder wekelijkse meting tegen de
+ICTU-richtlijn. De Norm Editor wordt op GitLab gebouwd, met een eigen, lichter
+regime: hij test vóór elke build op zijn hoofdbranch, zonder minimale testdekking,
+en kent alleen een productiebranch.
 
 ## Fasering
 

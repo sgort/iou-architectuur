@@ -1,12 +1,12 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-11-28
+  date: 2026-11-29
   against:
     CPSV Editor: "4ec37df"
     Linked Data Explorer: "6ce7df8"
     RONL Business API: "f267d7a"
-    CPRMV: "ebf7def"
+    CPRMV: "ad2fc91"
     Norm Editor: "fed2de3"
 ---
 
@@ -16,7 +16,8 @@ This page answers two questions: where the test suites run on the way to product
 what makes a run fail. In the three applications, the unit suites run in each deploy
 workflow's build job, before the build. That job is a required check on `acc`, and the
 suites carry an 80% **branch** floor **per file**. No git hook runs a test. CPRMV runs
-its pytest and bats suites in a required `test` job. The Norm Editor runs its suites in
+its pytest and bats suites in a required `test` job, and its CI scripts' pytest suite in the required
+`requirements-review` job. The Norm Editor runs its suites in
 GitLab CI, and nothing there blocks a merge on them.
 
 ## How it works
@@ -60,14 +61,15 @@ flowchart TD
 | **CPSV Editor** | no tests | `Build and deploy ACC`: `lint`, `test:ci` | same job | the PROD workflow runs `lint` and `test:ci` for its preview; not required | PROD workflow: `lint`, `test:ci` | `e2e/`, by hand only: needs the LDE backend and Operaton |
 | **Linked Data Explorer** | no tests | `deploy` (backend): `lint`, `lint:openapi`, `typecheck`, `npm test`; `Build and Deploy Frontend`: `lint`, `typecheck`, `npm test` | same jobs | the frontend PROD workflow runs for its preview; not required | `promote-to-production.yml` calls the PROD workflows, which run the same steps | none |
 | **RONL Business API** | no tests | `build` (backend): `lint`, `lint:openapi`, `npm test`, `tsc` build; `Build and Deploy ACC Frontend`: pa-cockpit and frontend suites, `test:perf`; `… PA Demo` and `… Public Site`: `lint`, `type-check`, `npm test`; PA Demo also its Playwright suite | same jobs | none | `promote-to-production.yml` calls the PROD workflows: the same steps, without the PA Demo end-to-end run | frontend: by hand, against a running stack; public-site: by hand; pa-demo: in the ACC job |
-| **CPRMV** | no hooks | `test`: `py_compile`, import check, `pytest`, shellcheck, bats; `build`: image smoke test | `test` and `build` on the push to `acc` | `test` and `build`, required | `test` and `build` on the push to `main` | none |
+| **CPRMV** | no hooks | `test`: `py_compile`, import check, `pytest`, shellcheck, bats; `build`: image smoke test; `requirements-review`: `pytest scripts/test` | `test` and `build` on the push to `acc` | `test`, `build` and `requirements-review`, required | `test` and `build` on the push to `main` | none |
 | **Norm Editor** | no tests (hooks check commit messages) | no `acc` branch; the `test` stage runs on every pipeline | none | none required: `main` does not require a passing pipeline | `test` stage before `build` (images for `main`, `develop`, tags) | none |
 
 A few more checks run in CI as their own small tests. Each script's `*.test.mjs` file runs
 in the workflow that uses the script. Examples are `lockfile-diff` and the dependency gate
 in `lockfile-review`, `promotion-targets` in `audit` and in the promotion, and the SBOM
-generator in `sbom.yml`. CPRMV's `scripts/test/test_write_sbom.py` runs in `sbom.yml` on
-a push to `main` and on pull requests that touch the SBOM tooling.
+generator in `sbom.yml`. CPRMV's script tests (`scripts/test/test_*.py`, `test_write_sbom.py` among them) run in `requirements-review` on every
+pull request; `sbom.yml` runs `test_write_sbom.py` again on a push to `main` and on pull requests that touch the SBOM
+tooling, and `dependency-review.yml` runs `test_dependency_review.py`.
 
 ## Coverage floors
 
@@ -139,7 +141,7 @@ average.
 | CPSV Editor | `npm run test:ci` | none defined | `test:generator`, `test:roundtrip`, `test:app`, `test:p2` to `test:p6` (subsets, no coverage); `test:e2e`, `test:e2e:headed`, `test:e2e:ui` |
 | Linked Data Explorer | `npm test` (root, every workspace) | none defined | backend `test:contract`, `test:openapi-coverage`, `test:shacl-smoke`; root `test:scripts` |
 | RONL Business API | `npm test` (root, every workspace) | `npm run test:serial` (Jest `--runInBand`, Vitest `--no-file-parallelism`) | frontend `test:perf`; `test:e2e` in frontend, pa-demo, public-site; backend `test:contract`; root `test:stylelint` |
-| CPRMV | `pytest` from `serve_api/` | — | `bats scripts/test deployment/vm/reconciler/test` |
+| CPRMV | `pytest` from `serve_api/` | — | `python -m pytest scripts/test` (the CI scripts); `bats scripts/test deployment/vm/reconciler/test` |
 | Norm Editor | `npm test` in `gui/` and `backend/`; `pytest` in each Python API | — | — |
 
 The RONL Business API's `*.perf.test.ts` files check wall-clock budgets. They are excluded

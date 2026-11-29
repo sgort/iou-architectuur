@@ -1,11 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-11-28
+  date: 2026-11-29
   against:
-    CPSV Editor: "3ba847f"
-    Linked Data Explorer: "fe841f9"
-    RONL Business API: "be0a1f0"
+    CPSV Editor: "4ec37df"
+    Linked Data Explorer: "6ce7df8"
+    RONL Business API: "f267d7a"
 ---
 
 # ICTU Dependency Guideline
@@ -71,16 +71,18 @@ practice that leaves no trace (reading release notes, checking maintenance), onl
 
 ## Current scores
 
-The current scores are those of the assessment of 22 November 2026, read at `3ba847f` (CPSV Editor), `fe841f9`
-(Linked Data Explorer) and `be0a1f0` (RONL Business API). The next assessment, on Sunday 29 November, reads the `acc`
-heads of that day. The superscript in the table is the change since the previous week.
+The current scores are those of the assessment of 29 November 2026, read at `4ec37df` (CPSV Editor), `6ce7df8`
+(Linked Data Explorer) and `f267d7a` (RONL Business API). The next assessment, on Sunday 6 December, reads the `acc`
+heads of that day, and from then on CPRMV is scored as a fourth component. The superscript in the table is the change
+since the previous week.
 
 <!-- ictu:scores -->
 
 <!-- ictu:heatmap -->
 
-All three are strongest where tooling does the work (digest-pinned actions, Renovate under a 14-day cooldown, a build
-that ships what the tests ran on) and weakest where it does not reach: R5 asks for a registry that does not exist here.
+All three are strongest where tooling does the work (digest-pinned actions, a 14-day cooldown that the required
+`lockfile-review` enforces, a build that ships what the tests ran on) and weakest where it does not reach: R5 asks for
+a registry that does not exist here.
 
 ### Over time
 
@@ -93,52 +95,52 @@ that Sunday, worth about ±1 per cell.
 
 ## Why each score
 
-One line per recommendation, as the 22 November assessment reads each application.
+One line per recommendation, as the 29 November assessment reads each application.
 
-### CPSV Editor — 42 of 55
+### CPSV Editor — 44 of 55
 
 | | Score | Why |
 |---|:-:|---|
-| R1 | 3 | Criteria are written down in `dependency-criteria.md` and `lockfile-review` lists every new direct dependency with a checklist, but nothing fails on an unticked box. |
-| R2 | 4 | Every job runs on `ubuntu-24.04`, actions are pinned by digest and Node is pinned to `24.22.2`; the Static Web Apps upload container still floats, though it builds nothing. |
+| R1 | 4 | A new direct dependency fails the required `lockfile-review` until `dependency-register.json` holds an assessment that the registry and GitHub evidence do not contradict; the gate cannot judge whether a reason is true, and no ruleset requires an approval. |
+| R2 | 4 | Every job runs on `ubuntu-24.04`, actions are pinned by digest and Node is pinned to `24.22.3`; the Static Web Apps upload container still floats, though it builds nothing. |
 | R3 | 3 | No deploy path re-resolves a range, since the bundle comes from the runner's `npm ci`; the manifest still holds caret ranges. |
 | R4 | 4 | Action digests, a committed lockfile and `npm ci` for what ships; Semgrep's `pip install semgrep==1.176.1` has no `--require-hashes`. |
 | R5 | 2 | `npm audit signatures` runs in the required `audit` job and `lockfile-review` fails on a foreign origin or a missing `integrity`; there is no internal registry or proxy. |
-| R6 | 4 | Renovate's `minimumReleaseAge` is 14 days, with a security-fix exception, and `.npmrc` sets `min-release-age=14`, which npm 11.19 honours; nothing in CI checks that a lock-file refresh respects it. |
+| R6 | 5 | Renovate's `minimumReleaseAge` and `.npmrc`'s `min-release-age` are 14 days, and the required `lockfile-review` fails any lockfile version younger than that, logging only Renovate security updates and committed overrides. |
 | R7 | 5 | Renovate never proposes an npm `X.0.0`, majors wait for Dependency Dashboard approval, and deferred majors carry written reasons in `renovate.json`. |
-| R8 | 5 | Renovate updates merge in weekly batches, lock-file maintenance included. |
+| R8 | 5 | Renovate updates merge in weekly batches, lock-file maintenance included; none was open on the Sunday. |
 | R9 | 4 | Every update is a pull request with no automerge, `Build and deploy ACC` and `lockfile-review` are required on `acc`; no ruleset requires an up-to-date branch or an approving review. |
 | R10 | 4 | `dependency-audit.yml` audits `acc` and `main` daily and every release commits an SBOM; one development `minimatch` medium is neither fixed nor dismissed. |
 | R11 | 4 | `dependency-review.yml` runs quarterly and opens an issue with an outcome per flagged package; it has run once, by hand, and its first scheduled run is 2 January 2027. |
 
-### Linked Data Explorer — 40 of 55
+### Linked Data Explorer — 43 of 55
 
 | | Score | Why |
 |---|:-:|---|
-| R1 | 3 | The same criteria and checklist; new direct dependencies (`tsx` among them) pass it with no box ticked. |
-| R2 | 4 | Jobs on `ubuntu-24.04`, actions by digest, Node `24.22.2` in `.nvmrc`; the App Service runtime `NODE\|24-lts` names a major only, a recorded deviation. |
+| R1 | 4 | The same register gate, which blocked a demonstration pull request; the dependencies that once passed the checklist unticked are now assessed. No reason is verified, and no approval is required. |
+| R2 | 4 | Jobs on `ubuntu-24.04`, actions by digest, Node `24.22.3` in `.nvmrc`; the App Service runtime `NODE\|24-lts` names a major only, a recorded deviation. |
 | R3 | 3 | The backend deploys with `npm ci --omit=dev` and the frontends are built on the runner, so no install re-resolves a range; the manifests still hold caret ranges. |
 | R4 | 4 | Lockfile integrity hashes reach every deployable; Semgrep's `pip install` has no `--require-hashes`. |
 | R5 | 2 | Signature and provenance check in the required `audit` job and the `lockfile-review` origin check; the registry question is open in [linked-data-explorer#249](https://github.com/sgort/linked-data-explorer/issues/249). |
-| R6 | 4 | The same Renovate and `.npmrc` cooldowns, honoured by npm 11.19; nothing in CI checks a lock-file refresh against it. |
+| R6 | 5 | The same Renovate and `.npmrc` cooldowns, enforced at merge by the gate's 14-day check; `engines.npm` still admits an npm that ignores `.npmrc`. |
 | R7 | 5 | npm `X.0.0` excluded by `allowedVersions`, majors behind approval, deferrals with reasons. |
-| R8 | 4 | Renovate updates merge in weekly batches; the lock-file refresh merged once after a month open, and the next one is open again. |
+| R8 | 5 | Renovate updates merge in weekly batches, and the lock-file refresh merged twice in a month; none was open on the Sunday. |
 | R9 | 4 | The deploy and build checks and `lockfile-review` are required on `acc` and run on a lockfile-only change; no up-to-date or review requirement. |
-| R10 | 3 | The daily audit and release SBOMs are in place, but its three open Dependabot alerts are neither dismissed nor accepted in writing. |
+| R10 | 3 | The daily audit and release SBOMs are in place, but its two open Dependabot alerts are neither dismissed nor accepted in writing. |
 | R11 | 4 | The quarterly review ran once, by hand, with an outcome for every flagged package; the schedule has not yet fired. |
 
-### RONL Business API — 40 of 55
+### RONL Business API — 42 of 55
 
 | | Score | Why |
 |---|:-:|---|
-| R1 | 3 | The same criteria and checklist, and informal design notes; nothing fails on an unticked box. |
-| R2 | 4 | Jobs on `ubuntu-24.04`, actions by digest; Skosmos on the VM is spelled `:latest` (digest-pinned) and Keycloak `23.0` names no patch. |
-| R3 | 3 | The backend deploys from CI with `npm ci --omit=dev`; the two hand-run `deploy-backend-to-*.sh` scripts remain as a break-glass path, and the manifests hold caret ranges. |
+| R1 | 4 | The same register gate; `stylelint` and `@axe-core/playwright` are now assessed. No reason is verified, and no approval is required. |
+| R2 | 4 | Jobs on `ubuntu-24.04`, actions by digest, both App Services on `NODE\|24-lts` (major only, as Azure allows); Skosmos on the VM is spelled `:latest` (digest-pinned) and Keycloak `23.0` names no patch. |
+| R3 | 3 | The backend deploys only from CI with `npm ci --omit=dev`, so no install re-resolves a range; the manifests still hold caret ranges. |
 | R4 | 4 | Lockfile integrity hashes for every deployable and digests on the local stack's images; the VM's Keycloak images and the test harness's Operaton `1.0.0` carry no digest. |
 | R5 | 2 | The same signature, provenance and origin checks; no internal registry or proxy. |
-| R6 | 4 | The Renovate and `.npmrc` cooldowns are set, but `.nvmrc` names Node `22.23.4`, whose npm 10.9.9 ignores `min-release-age` silently (it needs 11.10). |
-| R7 | 4 | npm `X.0.0` excluded and Ubuntu and Node 24 deferred with reasons; fourteen majors wait for approval without a written assessment. |
-| R8 | 4 | Lock-file maintenance and Renovate updates merge, but irregularly: nothing from Renovate merged in the week to 22 November. |
+| R6 | 5 | Node `24.22.3`'s npm 11.19 honours the `.npmrc` cooldown, a daily proof shows it refusing a young version, and the gate fails any lockfile version younger than 14 days at merge. |
+| R7 | 4 | npm `X.0.0` excluded and Ubuntu majors deferred with a reason; fifteen majors wait for approval without a written assessment. |
+| R8 | 4 | Lock-file maintenance and ten Renovate updates merged in the week, none was open on the Sunday, but the four workspace groups wait for Dashboard approval because each holds a `0.x` member. |
 | R9 | 4 | `build`, the three ACC deploy checks and `lockfile-review` are required on `acc` and run on a lockfile-only change; no up-to-date or review requirement. |
 | R10 | 4 | Each alert is fixed, dismissed with a reason on the alert, or accepted in writing in `SECURITY-PIPELINE.md` with a revisit trigger; three stay open on purpose, and nothing checks the register against the open alerts. |
 | R11 | 4 | The quarterly review ran once, by hand, with an outcome for every flagged package; the schedule has not yet fired. |
@@ -146,16 +148,6 @@ One line per recommendation, as the 22 November assessment reads each applicatio
 <!-- Two-week window: the weekly pass adds the newest week and drops the oldest. -->
 
 ## What moved in the last two weeks
-
-### Week to 15 November: R8 up in all three
-
-Totals 42, 40 and 40, from 41, 39 and 39. Lock-file maintenance merged in all three applications on 12 November,
-after 38, 31 and 24 days open, and took the Renovate backlog with it: on the Sunday one Renovate pull request was open
-in the CPSV Editor, one in the Linked Data Explorer and none in the RONL Business API. R8 moved from 4 to 5 in the
-CPSV Editor (16 Renovate merges in 30 days, every version in the refresh at least 15 days old) and from 3 to 4 in the
-other two. The Linked Data Explorer's refresh carried the `follow-redirects` fix its daily audit had asked for since
-31 October, and the audit has passed since; its R10 stays 3. The sign-in work brought `keycloak-js` into two
-applications and `jsonwebtoken` and `jwks-rsa` into the Linked Data Explorer's backend, with no checklist box ticked.
 
 ### Week to 22 November: no cell moved
 
@@ -169,6 +161,21 @@ with a reason, and recorded a reason and a revisit trigger for each of the three
 acceptance is written, not enforced. `tsx` entered the Linked Data Explorer's backend with no checklist box ticked.
 The Linked Data Explorer's audit went red once, on 18 November, on a `picomatch` advisory GitHub withdrew that day
 ([linked-data-explorer#345](https://github.com/sgort/linked-data-explorer/issues/345), closed by the next run).
+
+### Week to 29 November: a dependency gate in all three
+
+Totals 44, 43 and 42, from 42, 40 and 40. The new-dependency checklist became a gate: the required `lockfile-review`
+now runs `scripts/dependency-gate.mjs`, which fails a pull request that adds a direct dependency without an entry in
+`dependency-register.json`, or with one the npm registry or GitHub evidence contradicts. It demonstrated this on a
+throwaway pull request ([linked-data-explorer#369](https://github.com/sgort/linked-data-explorer/pull/369)), and the
+dependencies that had arrived with no box ticked (`keycloak-js`, `tsx`, `stylelint` among them) are now assessed. R1
+moved from 3 to 4 in all three. It is not 5, because the gate cannot judge whether a reason is true and no ruleset
+requires an approval. The same check fails any lockfile version younger than 14 days. The RONL Business API moved to
+Node 24.22.3, whose npm honours the `.npmrc` cooldown, and a daily proof in its audit shows npm refusing a young
+version. R6 moved from 4 to 5 in all three. Lock-file maintenance merged in all three on 28 November, twelve days after
+it opened, together with every waiting Renovate pull request: twenty passed the new gate, and none was open on the
+Sunday. That gives the Linked Data Explorer's R8 its 5. The RONL Business API's R8 stays 4: its four workspace update
+groups wait for Dashboard approval.
 
 The reasons for every cell that moved in the last three passes:
 

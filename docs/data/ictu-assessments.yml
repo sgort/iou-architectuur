@@ -927,6 +927,107 @@ assessments:
       LDE: [3, 4, 3, 4, 2, 4, 5, 4, 4, 3, 4]
       RBA: [3, 4, 3, 4, 2, 4, 4, 4, 4, 4, 4]
 
+  - date: 2026-11-29
+    kind: measured
+    heads:
+      TTL: 4ec37df
+      LDE: 6ce7df8
+      RBA: f267d7a
+    note: >-
+      The week the checklist became a gate. A new direct dependency now needs
+      an entry in `dependency-register.json`, checked against registry and
+      GitHub evidence by the required `lockfile-review`, and the same check
+      fails any lockfile version younger than 14 days — in all three, with
+      every Renovate pull request since passing through it. The RONL Business
+      API moved to Node 24.22.3, whose npm honours the `.npmrc` cooldown, and
+      proves it daily. Lock-file maintenance merged in all three on
+      28 November, twelve days after it opened, and no Renovate pull request
+      was open on the Sunday. Rulesets still require no approval.
+    scores:
+      TTL: [4, 4, 3, 4, 2, 5, 5, 5, 4, 4, 4]
+      LDE: [4, 4, 3, 4, 2, 5, 5, 5, 4, 3, 4]
+      RBA: [4, 4, 3, 4, 2, 5, 4, 4, 4, 4, 4]
+    changes:
+      - component: TTL
+        recommendation: R1
+        from: 3
+        to: 4
+        why: >-
+          `scripts/dependency-gate.mjs` runs in the required `lockfile-review`
+          job (#276, `ffd4bce`) and fails a new direct dependency, per
+          manifest, without an entry in `dependency-register.json` or with
+          one the npm registry or GitHub evidence contradicts; judgements need
+          40 characters and overrides are logged. `keycloak-js`, added
+          unvetted on 12 November, is now assessed. Not 5: the gate cannot
+          judge whether a reason is true, the rulesets require no approval,
+          and it is required on `acc` only — a stricter reading keeps 3.
+      - component: LDE
+        recommendation: R1
+        from: 3
+        to: 4
+        why: >-
+          The same gate (#368, `67bd0ae`), which failed the throwaway #369 for
+          adding `ms` with no register entry. The five dependencies that
+          arrived with no box ticked — `keycloak-js`, `jsonwebtoken`,
+          `jwks-rsa`, `@types/jsonwebtoken`, `tsx` — are now assessed, two
+          with outcome `replace`. Not 5 for the same reasons; a stricter
+          reading keeps 3.
+      - component: RBA
+        recommendation: R1
+        from: 3
+        to: 4
+        why: >-
+          The same gate (#503, `7c75da2`); `stylelint` and both
+          `@axe-core/playwright` entries are now assessed. Not 5 for the same
+          reasons; a stricter reading keeps 3.
+      - component: TTL
+        recommendation: R6
+        from: 4
+        to: 5
+        why: >-
+          The gate also fails any package version the lockfile adds or
+          changes that is younger than `minReleaseAgeDays: 14`, on every pull
+          request into `acc`, whatever wrote the lockfile — the lock-file
+          refresh Renovate's `minimumReleaseAge` cannot hold back included.
+          Only a Renovate pull request labelled `security` or a committed
+          `cooldownOverrides` entry passes young, and both are logged. All
+          seven Renovate pull requests merged on 28 November passed it. A
+          stricter reading keeps 4: Actions and the Node runtime are cooled
+          by Renovate's configuration only, and the check is not required on
+          `main`.
+      - component: LDE
+        recommendation: R6
+        from: 4
+        to: 5
+        why: >-
+          The same cooldown check in the required `lockfile-review`; six
+          Renovate pull requests passed it, and the `fast-xml-parser` security
+          fix #364 was logged as an exception rather than blocked. A stricter
+          reading keeps 4, as for the CPSV Editor; `engines.npm` still allows
+          an npm below 11.10, which ignores the `.npmrc` cooldown.
+      - component: RBA
+        recommendation: R6
+        from: 4
+        to: 5
+        why: >-
+          Node 24.22.3 with npm 11.19.1 (#501, `3455c1f`): `engines.npm` is
+          `>=11.10.0`, `check-deps.sh` fails below 11.10, and
+          `cooldown-proof.mjs` in the daily audit shows npm refusing a version
+          inside the cooldown — first scheduled on 28 November (run
+          46153176127). The register gate (#503) blocks young lockfile
+          versions at merge. A stricter reading keeps 4: Docker images and
+          Actions are cooled by Renovate's configuration only.
+      - component: LDE
+        recommendation: R8
+        from: 4
+        to: 5
+        why: >-
+          Lock-file maintenance #343, open since 16 November, merged on
+          28 November with #359, #360, #361, #363 and the security fix #364 —
+          16 Renovate merges in the 30 days, weekly since 5 November, and
+          none open on the Sunday. A stricter reading keeps 4 until a refresh
+          merges within its week.
+
 # The test work of the same period, which the guideline above barely scores.
 # Counted from the tree at each weekly commit: files whose name ends in
 # `.test.*` or `.spec.*`, end-to-end specs under an `e2e/` directory, the
@@ -993,3 +1094,7 @@ tests:
     TTL: {files: 83, e2e: 4, ci: 5, workflows: 8, floor: true}
     LDE: {files: 176, e2e: 0, ci: 8, workflows: 12, floor: true}
     RBA: {files: 383, e2e: 20, ci: 12, workflows: 15, floor: true}
+  - date: 2026-11-29
+    TTL: {files: 84, e2e: 4, ci: 5, workflows: 8, floor: true}
+    LDE: {files: 177, e2e: 0, ci: 8, workflows: 12, floor: true}
+    RBA: {files: 392, e2e: 20, ci: 13, workflows: 15, floor: true}

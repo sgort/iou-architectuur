@@ -1,26 +1,22 @@
 {
-  "docs_built": "2026-11-28",
+  "docs_built": "2026-11-29",
   "last_patch": {
-    "date": "2026-11-28",
-    "kind": "Component sync",
-    "summary": "CPSV Editor v2026.11.3, Linked Data Explorer v2026.11.4 and RONL Business API v2026.11.7, all in production: a new direct dependency now waits for an assessment in a dependency register and no package version younger than fourteen days enters a lockfile, in all three; the RONL Business API moves to Node 24 and npm 11.19 on both tiers; the CPSV Editor scales vendor logos; the RIP R2.1–R2.4 models link their eDOCS documents; and CPRMV release v2026.11.1 (vocabulary 0.4.3): /ref no longer echoes request headers or redirects off-site, after the first Semgrep triage.",
+    "date": "2026-11-29",
+    "kind": "Weekly pass",
+    "summary": "Weekly pass of 29 November 2026: the ICTU guideline scores rise to 44, 43 and 42 (CPSV Editor, Linked Data Explorer, RONL Business API) now that the dependency register gate is required and the 14-day cooldown is enforced on every lockfile version; the contributing pages follow CPRMV's own gate for Python; the PSA is corrected on five chapters, with no status change.",
     "previous": {
-      "date": "2026-11-27",
+      "date": "2026-11-28",
       "kind": "Component sync",
-      "summary": "CPRMV v2026.11.0, the first release with a release number: production runs 502a351 and reports release v2026.11.0 beside vocabulary version 0.4.3 on /health, every release commits a CycloneDX bill of materials, and /bump-release cuts a release through acc and main. RONL Business API v2026.11.6 (7416c65): Infra-board tasks can ask for their B and B+ documents from the eDOCS projectmap and refuse completion without them, once the models that declare them are deployed; the Woo-dashboard signs in with the Flevoland account; the backend deploys only from CI."
+      "summary": "CPSV Editor v2026.11.3, Linked Data Explorer v2026.11.4 and RONL Business API v2026.11.7, all in production: a new direct dependency now waits for an assessment in a dependency register and no package version younger than fourteen days enters a lockfile, in all three; the RONL Business API moves to Node 24 and npm 11.19 on both tiers; the CPSV Editor scales vendor logos; the RIP R2.1–R2.4 models link their eDOCS documents; and CPRMV release v2026.11.1 (vocabulary 0.4.3): /ref no longer echoes request headers or redirects off-site, after the first Semgrep triage."
     },
     "open_findings": [
       {
-        "label": "ttl-editor#282",
-        "url": "https://github.com/sgort/ttl-editor/issues/282"
+        "label": "ronl-business-api#512",
+        "url": "https://github.com/sgort/ronl-business-api/issues/512"
       },
       {
-        "label": "linked-data-explorer#372",
-        "url": "https://github.com/sgort/linked-data-explorer/issues/372"
-      },
-      {
-        "label": "ronl-business-api#511",
-        "url": "https://github.com/sgort/ronl-business-api/issues/511"
+        "label": "open-regels/cprmv#54",
+        "url": "https://github.com/open-regels/cprmv/issues/54"
       }
     ]
   },

@@ -1,12 +1,12 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-11-28
+  date: 2026-11-29
   against:
     CPSV Editor: "4ec37df"
     Linked Data Explorer: "6ce7df8"
     RONL Business API: "f267d7a"
-    CPRMV: "ebf7def"
+    CPRMV: "ad2fc91"
     Norm Editor: "fed2de3"
 ---
 
@@ -56,7 +56,7 @@ flowchart TD
    the supply-chain `audit`, the Semgrep `scan`, the `lockfile-review` ([Pinning](supply-chain.md),
    [Dependencies](dependency-scanning.md)) and the deploy workflows' build jobs, which run lint, type checks and the
    unit suites under a per-file coverage floor ([Tests & Coverage Gates](coverage-floor.md),
-   [Code Standards & Hooks](code-standards.md)). CPRMV requires `audit`, `scan`, `test` and `build`. In the three
+   [Code Standards & Hooks](code-standards.md)). CPRMV requires `audit`, `scan`, `requirements-review`, `test` and `build`. In the three
    applications, git hooks run lint and format before the push.
 3. **ACC deploy.** The merge pushes `acc`, which fires the acceptance deploys. Each build stamps its commit and run
    number, and the backend deploys wait until `/health` reports that commit ([Build Provenance](build-provenance.md)).
@@ -65,7 +65,7 @@ flowchart TD
 5. **Release.** `/bump-release` sets the version, writes the release SBOM and lands both through another pull request
    into `acc` ([Branches & Promotion](branch-protection.md#releases), [Build Provenance](build-provenance.md#release-sboms)).
 6. **Promotion pull request.** A pull request from `acc` into `main`, which requires `audit` and `scan` (CPRMV: also
-   `test` and `build`) ([Branches & Promotion](branch-protection.md#what-blocks-a-merge)).
+   `requirements-review`, `test` and `build`) ([Branches & Promotion](branch-protection.md#what-blocks-a-merge)).
 7. **PROD deploy.** The merge pushes `main`, which fires the production deploy; it runs lint and the suites again
    before it builds ([Branches & Promotion](branch-protection.md#deploys-per-branch)).
 8. **GitLab mirror.** At a release, `acc` and `main` are fast-forwarded to GitLab by hand; for CPRMV the push of

@@ -1,12 +1,12 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-11-28
+  date: 2026-11-29
   against:
     CPSV Editor: "4ec37df"
     Linked Data Explorer: "6ce7df8"
     RONL Business API: "f267d7a"
-    CPRMV: "ebf7def"
+    CPRMV: "ad2fc91"
     Norm Editor: "fed2de3"
 ---
 
@@ -52,7 +52,7 @@ remote, `check-mirror` says so and exits 0.
 | CPSV Editor | `showcases/ttl-editor` | `acc`, `main` | at a release | `/bump-release` ends with `npm run check-mirror` | none (no `.gitlab-ci.yml`) |
 | Linked Data Explorer | `hosting/linked-data-explorer` | `acc`, `main` | at a release | `/bump-release` ends with `npm run check-mirror` | none |
 | RONL Business API | `hosting/ronl-business-api` | `acc`, `main` | at a release | `/bump-release` ends with `npm run check-mirror` | none |
-| CPRMV | `standards/cprmv` | `main` only; GitLab's `acc` is not kept current | every release | step 6 of `/bump-release` pushes `main` (fast-forward checked with `git merge-base --is-ancestor`) | `create-pages`: publishes the ReSpec |
+| CPRMV | `standards/cprmv` | `main` only; the GitLab project has no `acc` | every release | step 6 of `/bump-release` pushes `main` (fast-forward checked with `git merge-base --is-ancestor`) | `create-pages`: publishes the ReSpec |
 | Norm Editor | `regels/editor` | — | — | GitLab is its only remote (`origin`); there is no mirror | `.gitlab-ci.yml` (tests, image builds) |
 | This site (`iou-architectuur`) | `showcases/iou-architectuur` | `acc`, `main` | after each merged pull request | housekeeping: fast-forward push of `acc` and `main`, then `git ls-remote gitlab` | none |
 
@@ -78,7 +78,7 @@ publishes, so it is asked for first.
   mirror carries the same commits, not the same guarantees.
 - **No automatic sync.** Nothing pushes the mirror and nothing alerts when it lags; `check-mirror` runs only when a
   person runs it.
-- **The application mirrors are not current between releases**, and CPRMV's GitLab `acc` is not current at all.
+- **The application mirrors are not current between releases.** CPRMV's GitLab project has no `acc` branch.
 - **The commit links on this site point at GitHub**, where the deploy runs are, not at the mirror
   ([Build Provenance](build-provenance.md)).
 

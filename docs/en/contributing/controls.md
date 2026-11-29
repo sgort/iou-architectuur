@@ -1,12 +1,12 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-11-28
+  date: 2026-11-29
   against:
     CPSV Editor: "4ec37df"
     Linked Data Explorer: "6ce7df8"
     RONL Business API: "f267d7a"
-    CPRMV: "ebf7def"
+    CPRMV: "ad2fc91"
     Norm Editor: "fed2de3"
 ---
 
@@ -20,18 +20,18 @@ mechanism, names its files and lists its limits; a cell says only whether and wh
 | Control | CPSV Editor | Linked Data Explorer | RONL Business API | CPRMV | Norm Editor |
 |---|---|---|---|---|---|
 | [Pull request required into `acc` and `main`](branch-protection.md#what-blocks-a-merge) | required | required | required | required | not in place |
-| [Required checks on `acc`](branch-protection.md#what-blocks-a-merge) | 4, with build | 6, with builds | 7, with builds | 4, with test | no `acc` |
-| [Required checks on `main`](branch-protection.md#what-blocks-a-merge) | audit, scan | audit, scan | audit, scan | audit, scan, test, build | not in place |
+| [Required checks on `acc`](branch-protection.md#what-blocks-a-merge) | 4, with build | 6, with builds | 7, with builds | 5, with test | no `acc` |
+| [Required checks on `main`](branch-protection.md#what-blocks-a-merge) | audit, scan | audit, scan | audit, scan | audit, scan, requirements-review, test, build | not in place |
 | [Actions pinned by hash](supply-chain.md#what-is-pinned-per-repository) | all | all | all | all | no Actions |
 | [Images by digest](supply-chain.md#what-is-pinned-per-repository) | none built | none built | mostly | all | by tag |
 | [Lockfile with integrity or hashes](supply-chain.md#how-it-works) | npm integrity | npm integrity | npm integrity | pip hashes | partial |
 | [Renovate, 14-day minimum age](supply-chain.md#renovate-per-repository) | 14 days | 14 days | 14 days | 14 days | not in place |
-| [Package-manager cooldown (`.npmrc`)](supply-chain.md#the-cooldown-stops-at-the-manifest) | 14 days | 14 days | 14 days | not in place | not in place |
-| [CI cooldown on lockfile versions](dependency-scanning.md#the-cooldown-on-lockfile-versions) | required on `acc` | required on `acc` | required on `acc`, daily proof | not in place | not in place |
-| [Dependency register gate](dependency-scanning.md#a-new-direct-dependency-needs-a-register-entry) | required on `acc` | required on `acc` | required on `acc` | not in place | not in place |
+| [Package-manager cooldown (`.npmrc`, pip)](supply-chain.md#the-cooldown-stops-at-the-manifest) | 14 days | 14 days | 14 days | `make deps-linux` | not in place |
+| [CI cooldown on lockfile versions](dependency-scanning.md#the-cooldown-on-lockfile-versions) | required on `acc` | required on `acc` | required on `acc`, daily proof | required, both; Renovate logged | not in place |
+| [Dependency register gate](dependency-scanning.md#a-new-direct-dependency-needs-a-register-entry) | required on `acc` | required on `acc` | required on `acc` | required, both | not in place |
 | [Dependency audit](dependency-scanning.md#when-the-scans-run) | daily, npm | daily, npm | daily, npm | daily, pip-audit | not in place |
 | [Registry signatures](dependency-scanning.md#when-the-scans-run) | in `audit` | in `audit` | in `audit` | hashes instead | not in place |
-| [Quarterly dependency review](dependency-scanning.md#when-the-scans-run) | quarterly | quarterly | quarterly | not in place | not in place |
+| [Quarterly dependency review](dependency-scanning.md#when-the-scans-run) | quarterly | quarterly | quarterly | quarterly | not in place |
 | [Semgrep](dependency-scanning.md#when-the-scans-run) | required, both | required, both | required, both | required, both | not in place |
 | [Per-file coverage floor](coverage-floor.md#coverage-floors) | 80% branches | 80% branches | 80% branches | no coverage | no coverage |
 | [Tests before deploy](coverage-floor.md#per-repository) | ACC and PROD | ACC and PROD | ACC and PROD | ACC and stable | before image build |
@@ -51,6 +51,7 @@ mechanism, names its files and lists its limits; a cell says only whether and wh
 | required | a GitHub ruleset makes it a condition of merging (a pull request, or a named status check) |
 | required on `acc` | a required check on `acc`; `main` changes only by promotion of commits that passed it |
 | required, both | a required check on `acc` and on `main` |
+| Renovate logged | young versions in Renovate's routine pull requests are listed in the review comment, not blocked |
 | 4, with build | the number of required checks on `acc`, of which the deploy build or test jobs are part; the names are on [Branches & Promotion](branch-protection.md#what-blocks-a-merge) |
 | in `audit` | a step of the required `audit` job |
 | daily, quarterly | a scheduled workflow that opens or updates an issue; it does not block a merge |
