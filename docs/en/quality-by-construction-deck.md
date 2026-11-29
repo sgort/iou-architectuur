@@ -43,7 +43,7 @@ not yet) or **Dev** (how it is built, gated and tested), so either audience can 
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 1 of 34, cover on a blue background with a green and yellow diagonal at the right edge, no audience badge: kicker Open Regels Nederland · IOU Architecture · ICTU; title Quality by construction: building IOU with Claude, the second line in yellow; subtitle What IOU is, how AI-assisted development is held to the ICTU criteria, and the tests across the stack; a legend of the three audience badges: All (black) what IOU is, C-level (green) what is assured, Dev (white) how it is built; footer iou-architectuur.open-regels.nl · verified against the repositories, 29 November 2026.](assets/slides/quality-by-construction/slide-01-cover.png)
-  <figcaption>One deck, three audiences: what IOU is, what is assured, and how it is built.</figcaption>
+  <figcaption><strong>Slide 1</strong> · One deck, three audiences: what IOU is, what is assured, and how it is built.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -54,7 +54,7 @@ The score this deck opens on is slide 12's, explained on the
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 2 of 34, chart slide with badge C-level: kicker ICTU dependency guideline · eleven recommendations · weekly; title From 7 to 44 out of 55 in fifteen weeks. At the left three large figures: 44 CPSV Editor, 43 Linked Data Explorer, 42 RONL Business API, followed by the note Scored 0–5 per recommendation, re-assessed every Sunday since 13 September on each repository’s acc. A strict reading gives 33, 31 and 30. At the right a line chart of the weekly score out of 55 from 16 Aug to 29 Nov, with gridlines at 11, 33 and 55 and a dashed vertical line labelled first measured, 13 Sep. Three lines (CPSV Editor in blue, Linked Data Explorer in green, RONL Business API in orange) start together near 7, climb steeply in late August, rise steadily through September to about 40 by 11 Oct, dip slightly in late October, and end close together at 44, 43 and 42 on 29 Nov, with CPSV Editor on top for most of the period. Below the chart: Weeks before 13 September, and 18 October–1 November, were reconstructed from the commits on acc that day (±2 on a total). The one fall, late October: nothing from Renovate merged for a fortnight and two daily audits stayed red.](assets/slides/quality-by-construction/slide-02-ictu-score-opening.png)
-  <figcaption>All three applications now score above 40 of 55 on the ICTU dependency guideline, up from 7 in mid-August.</figcaption>
+  <figcaption><strong>Slide 2</strong> · All three applications now score above 40 of 55 on the ICTU dependency guideline, up from 7 in mid-August.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -62,7 +62,7 @@ The score this deck opens on is slide 12's, explained on the
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 3 of 34, section divider on a green background with badge All: kicker Part 1; title What is IOU?; text One open chain from the text of the law to the service a citizen or caseworker uses — and the organisations already configured on it: a province, a municipality, a national agency, three Caribbean public bodies and an insurer.](assets/slides/quality-by-construction/slide-03-sec-iou.png)
-  <figcaption>Part 1 introduces IOU and the organisations already running on it.</figcaption>
+  <figcaption><strong>Slide 3</strong> · Part 1 introduces IOU and the organisations already running on it.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -72,7 +72,7 @@ The score this deck opens on is slide 12's, explained on the
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 4 of 34, diagram with badge All: kicker IOU Architecture · the ecosystem; title One chain, from law to service. Six boxes in a U shape, top row left to right then bottom row right to left. 1 · Interpret: CPRMV API · Norm Editor, Rules from Dutch and EU law; FLINT interpretations of the text. An arrow labelled rules leads to 2 · Describe: CPSV Editor, Services, legal basis and DMN rules as CPSV-AP linked data. An arrow labelled RDF leads to 3 · Publish: TriplyDB knowledge graph, Every service, rule and model as linked open data. A downward arrow labelled SPARQL leads from Publish to 4 · Compose: Linked Data Explorer, Query with SPARQL, chain DMN decisions, model BPMN processes. A leftward arrow labelled chain leads to 5 · Execute: Operaton BPMN / DMN, Open-source engine that runs the decisions and processes, which also receives a downward arrow labelled DMN from the CPSV Editor. A leftward arrow labelled REST leads to 6 · Serve: RONL Business API and portals, Boards for staff, portals for citizens; DigiD and Keycloak sign-in. A side column, Read it as one chain: Law becomes linked data, linked data becomes executable decisions, and those decisions reach citizens and caseworkers in their portals. Open standards at every step: CPSV-AP, CPRMV, DMN, BPMN, SPARQL, OIDC. Open source under EUPL 1.2. Every component runs live under *.open-regels.nl.](assets/slides/quality-by-construction/slide-04-ecosystem.png)
-  <figcaption>Six open-source components carry the law, step by step, to the service a citizen or caseworker uses.</figcaption>
+  <figcaption><strong>Slide 4</strong> · Six open-source components carry the law, step by step, to the service a citizen or caseworker uses.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -86,7 +86,7 @@ The four boards of the province each have a user guide:
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 5 of 34, screenshot with text, badge All: kicker In use · Provincie Flevoland; title Four boards for the work of the province. At the left a screenshot of the Flevoland landing page section Beschikbare borden (4 borden · allemaal beschikbaar), showing four Dutch-language cards in a two-by-two grid, Caseworker, PA-Cockpit, Infra-board and Woo-dashboard, each with a small illustration, a short description, a green Beschikbaar status and an Openen link; three of them also carry a Flevoland-account button. At the right the four boards are described: Caseworker, Personal work queue per case, with a built-in assistant for checks. PA-Cockpit, Dossiers and issues for the board: a compass that weighs priority and momentum. Infra-board, Portfolio steering of infrastructure projects, phase by phase, with RIP management. Woo-dashboard, Open-government compliance, lead times and active disclosure. Footer note: One sign-in with the Flevoland account; which boards you see depends on your role.](assets/slides/quality-by-construction/slide-05-flevoland.png)
-  <figcaption>Provincie Flevoland runs four boards on one platform, behind a single sign-in.</figcaption>
+  <figcaption><strong>Slide 5</strong> · Provincie Flevoland runs four boards on one platform, behind a single sign-in.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -97,7 +97,7 @@ How an organisation signs in and finds its own landing page is on
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 6 of 34, four screenshots in a two-by-two grid, badge All: kicker In use · beyond Flevoland; title One platform, configured per organisation. Each screenshot shows an organisation's own Dutch-language landing page with its logo, its colours, a headline, an Inloggen als medewerker button and a preview of the Caseworker board with its Mijn werkvoorraad queue. Captions: Caribisch Nederland · three public bodies, one work queue (headline Eén werkvoorraad voor drie eilanden.); Dienst Toeslagen · national agency, statutory deadlines (dark blue theme); Univé Verzekeringen · insurer, claims on SLA (magenta theme); Gemeente Heusden · municipality, permits and reports (dark teal theme). Below: Same caseworker board and assistant; each organisation gets its own theme, landing page and rules. Government, semi-public and commercial alike.](assets/slides/quality-by-construction/slide-06-adoption.png)
-  <figcaption>The same caseworker board serves four more organisations, each with its own theme, landing page and rules.</figcaption>
+  <figcaption><strong>Slide 6</strong> · The same caseworker board serves four more organisations, each with its own theme, landing page and rules.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -105,7 +105,7 @@ How an organisation signs in and finds its own landing page is on
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 7 of 34, two screenshots with text, badge All: kicker In use · the citizen’s perspective; title IOU as the library behind a citizen’s service. Left screenshot, captioned Wonen · the owner and tenant routes in MijnOverheid: a simulated MijnOverheid page Wonen with cards Berichten over uw Buurt, Ik ben woningeigenaar and Ik ben huurder. Right screenshot, captioned Energy label · and what better roof insulation costs and saves: the MijnOverheid page Energielabel for Voorbeeldlaan 73 B, 3000 SS Rotterdam, showing energy label C on a coloured scale and the recorded assessment data. Below at the left: The citizen never sees IOU. They see a calculation they can trust, because the rules and processes behind it come from one published, tested library. A highlighted note at the right: Shown in a simulated MijnOverheid frame on lvg.open-regels.nl: the first LVG demo, a sandbox and not yet a delivery. In the long run, LVG is meant to be the final deliverable to Logius.](assets/slides/quality-by-construction/slide-07-citizen-view.png)
-  <figcaption>Citizens see a trustworthy calculation in MijnOverheid; IOU is the tested library behind it.</figcaption>
+  <figcaption><strong>Slide 7</strong> · Citizens see a trustworthy calculation in MijnOverheid; IOU is the tested library behind it.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -117,7 +117,7 @@ How an organisation signs in and finds its own landing page is on
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 8 of 34, section divider on a green background with badge C-level: kicker Part 2 — executive summary; title What is assured, and what is not yet; text Where we started, the two delivery tracks, how quality is built in before CI checks it, the weekly score against ICTU’s dependency guideline, the tests behind each component, what the Project Start Architecture commits every adopter to, LVG on its way to Logius — and three decisions.](assets/slides/quality-by-construction/slide-08-exec-series.png)
-  <figcaption>Part 2 sums up for executives what is assured today, what is still open, and the decisions that are asked for.</figcaption>
+  <figcaption><strong>Slide 8</strong> · Part 2 sums up for executives what is assured today, what is still open, and the decisions that are asked for.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -127,7 +127,7 @@ How an organisation signs in and finds its own landing page is on
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 9 of 34, three numbered cards with badge C-level: kicker Why the controls exist · August–September 2026; title The starting point. 01 What was tested was not what shipped: The first ICTU assessment, 13 September, ranked this first: tests ran on one install, and a vendor container rebuilt the production bundle on a Node version nobody chose. 02 A red test suite was advice: Until 19 September no branch rule named the tests. A security update broke a build while 1,859 tests passed — and the pull request stayed mergeable. 03 Dependencies floated: No cooldown, no daily audit, unpinned images. Mid-August the three applications scored 7, 7 and 8 out of 55 against ICTU’s eleven recommendations. A closing band below: Since 19 September 2026 every deployable in the three applications ships the exact install its tests ran on, and a red suite blocks the merge to acceptance.](assets/slides/quality-by-construction/slide-09-starting-point.png)
-  <figcaption>In August and September 2026, what was tested was not what shipped; three gaps explain why the controls exist.</figcaption>
+  <figcaption><strong>Slide 9</strong> · In August and September 2026, what was tested was not what shipped; three gaps explain why the controls exist.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -138,11 +138,11 @@ The two tracks, and what each commits an adopter to, are decisions in the PSA re
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 10 of 34, two side-by-side panels with badge C-level: kicker How IOU reaches production · PSA AB-29, AB-30; title Two delivery tracks, one of which does not exist yet. Left panel, In service — rapid prototyping (green): acc and main, gated by GitHub Actions. Every change reaches acceptance and production through a pull request. Required checks — the supply-chain audit, Semgrep, the lockfile review and the build with its tests — must pass before any merge. All components deliver through this track today. A flow strip: feature → PR → acc → PR → main; required checks · calendar releases · SBOM per release. Right panel, To be built — standard delivery pipeline (orange): Quality gate, then build, test, deploy. A release path that stops moving while a release is made: a quality gate (the “Wasstraat”) that nothing passes to users without, then a production-ready pipeline. PSA decision AB-30 — status not yet, carried as risk R-07. A flow strip: initial clean → Wasstraat → build · test · deploy; prototype work merges in every 6 months. A highlighted note: Except for LVG: there the receiving party, Logius, runs a standard delivery pipeline with its own quality gate — not necessarily the ICTU guidelines. Closing line: The prototyping track is governed. What is missing is not CI — it is a release path separate from experimentation.](assets/slides/quality-by-construction/slide-10-two-tracks.png)
-  <figcaption>The gated prototyping track is in service; a separate standard release pipeline is still to be built.</figcaption>
+  <figcaption><strong>Slide 10</strong> · The gated prototyping track is in service; a separate standard release pipeline is still to be built.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
-    This is the frame for everything else. The track we have is not ungoverned: every merge has to pass its required checks, and the contributing pages map every control across the five repositories in one matrix. But acc and main are both inside prototyping. The delivery pipeline with its quality gate is a PSA core decision that IOU itself has not yet realised, and the PSA tells every adopting organisation to run its own acceptance test until it exists. LVG is the exception: it is delivered to Logius, which already runs a standard delivery pipeline with its own quality gate for MijnOverheid. That gate is Logius's, and not necessarily the ICTU guidelines.
+    This is the frame for everything else. The track we have is not ungoverned: every merge has to pass its required checks, and the contributing pages map every control across the five repositories in one matrix. But acc and main are both inside prototyping. The delivery pipeline with its quality gate is a PSA core decision that IOU itself has not yet realised, and the PSA tells every adopting organisation to run its own acceptance test until it exists. LVG is the exception: it is to be delivered in 2027 to Logius, which already runs a standard delivery pipeline with its own quality gate for MijnOverheid. That gate is Logius's, and not necessarily the ICTU guidelines.
 
 ### What is assured
 
@@ -151,7 +151,7 @@ How the assistant is held to the working rules, the plugins and the project comm
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 11 of 34, three numbered cards and three key figures, badge C-level: kicker Building with Claude · before any pipeline runs; title Quality is built in before CI checks it. 01 Design agreed: Multi-step work starts with a written, agreed design — not with code. 02 Plan written: The design becomes small tasks, each precise enough to test on its own. 03 Built and reviewed by agents: Each task goes to a fresh Claude agent, test-first, and is read by a reviewer that did not write it; then the whole change is reviewed once more. Key figures: Test first, every task starts with a test that must be seen to fail; 2×, independent review: every task, then the whole change; Live, the product developer watches every agent and corrects in real time. Closing band: AI does the building; the product developer keeps oversight and control throughout. The CI gates later in this deck catch what slips through.](assets/slides/quality-by-construction/slide-11-built-in-quality.png)
-  <figcaption>Design, plan, test-first build and double review come before any CI gate, with the product developer watching throughout.</figcaption>
+  <figcaption><strong>Slide 11</strong> · Design, plan, test-first build and double review come before any CI gate, with the product developer watching throughout.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -162,7 +162,7 @@ The scores, what each recommendation asks and why each component scores what it 
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 12 of 34, chart slide with badge C-level, the same chart as on slide 2: kicker ICTU dependency guideline · eleven recommendations · weekly; title From 7 to 44 out of 55 in fifteen weeks. At the left three large figures: 44 CPSV Editor, 43 Linked Data Explorer, 42 RONL Business API, followed by the note Scored 0–5 per recommendation, re-assessed every Sunday since 13 September on each repository’s acc. A strict reading gives 33, 31 and 30. At the right a line chart of the weekly score out of 55 from 16 Aug to 29 Nov, with gridlines at 11, 33 and 55 and a dashed vertical line labelled first measured, 13 Sep. Three lines (CPSV Editor in blue, Linked Data Explorer in green, RONL Business API in orange) start together near 7, climb steeply in late August, rise steadily through September to about 40 by 11 Oct, dip slightly in late October, and end close together at 44, 43 and 42 on 29 Nov, with CPSV Editor on top for most of the period. Below the chart: Weeks before 13 September, and 18 October–1 November, were reconstructed from the commits on acc that day (±2 on a total). The one fall, late October: nothing from Renovate merged for a fortnight and two daily audits stayed red.](assets/slides/quality-by-construction/slide-12-ictu-score.png)
-  <figcaption>The weekly ICTU score in the executive summary: the scores fall when the cadence slips, so they are not ratcheted.</figcaption>
+  <figcaption><strong>Slide 12</strong> · The weekly ICTU score in the executive summary: the scores fall when the cadence slips, so they are not ratcheted.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -176,7 +176,7 @@ component on the testing pages of the [CPSV Editor](cpsv-editor/developer/testin
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 13 of 34, five figure cards with badge C-level: kicker What the ICTU guideline does not measure: whether the code works; title 10,449 unit tests, unevenly spread. Three cards with figures in blue: RONL Business API 5,695, 359 files in five packages, plus 20 end-to-end specs. Every file ≥ 80% branch coverage. Linked Data Explorer 3,698, 171 files; backend 98.4%, frontend 95.7% statements. No end-to-end specs yet. CPSV Editor 903, 76 files, up from 15 in August; four end-to-end journeys against a live stack. Two shaded cards with figures in orange: Norm Editor 127, 16 files on GitLab CI; two tests fail, cause not established. No coverage floor. CPRMV API 26, Plus 69 bats tests for pipeline and VM scripts. Gated since 27 Nov; ten unit tests still commented out, no coverage measured. Below at the left: Four components merge only on green tests; the three applications also hold a per-file coverage floor. A highlighted note at the right: The Norm Editor still runs on GitLab CI outside these controls. CPRMV has the gates but thin unit tests; a test foundation — unit tests, an 80% branch floor, E2E — is in review as draft design open-regels/cprmv#29.](assets/slides/quality-by-construction/slide-13-tests-stack.png)
-  <figcaption>The three applications carry most of the tests and a coverage floor; the Norm Editor and CPRMV lag behind.</figcaption>
+  <figcaption><strong>Slide 13</strong> · The three applications carry most of the tests and a coverage floor; the Norm Editor and CPRMV lag behind.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -188,7 +188,7 @@ component on the testing pages of the [CPSV Editor](cpsv-editor/developer/testin
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 14 of 34, table and risk cards with badge C-level: kicker Project Start Architecture · chapters 10 and 11; title What the PSA commits every adopter to. At the left a table, Quality decisions · all Core tier, with columns ID, Decision and Status: AB-28, Reproducible builds: pinned, SBOM per release, cooldown, weekly ICTU measurement, partly; AB-29, Independent calendar releases; changes only through a pull request, partly; AB-30, Production through a standard delivery pipeline with a quality gate, not yet (in orange); AB-05, API Design Rules, with an OpenAPI 3.1 description checked automatically, partly; AB-11, SHACL validation blocks publication of shared artefacts, not yet (in orange). Below the table: “Partly”: AB-28 and AB-29 are met by the three applications and CPRMV, though CPRMV is not yet scored weekly; AB-05 by the RONL Business API and the Linked Data Explorer only. The Norm Editor meets none of them yet. At the right, Risks an adopter takes over, three cards. R-07 No standard delivery pipeline, and not every component meets the build agreements. Test CPRMV and the Norm Editor yourself. R-14 On test and acceptance the chain breaks: connected systems often have only production. Test against stubs until they don’t. A small grid of environments O, T, A, P: IOU has local, local, ACC, PROD; connected systems have stub, none, none, PROD. R-15 A decision model can pass every check and still give a wrong outcome. Mitigation taken: 286 test cases over 34 decisions, live; and DMN-AP NL, proposed to Forum Standaardisatie, makes every outcome reachable and every condition proven a conformance requirement.](assets/slides/quality-by-construction/slide-14-psa-quality.png)
-  <figcaption>Two of the five quality decisions are not yet met, and adopters inherit three named risks.</figcaption>
+  <figcaption><strong>Slide 14</strong> · Two of the five quality decisions are not yet met, and adopters inherit three named risks.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -196,7 +196,7 @@ component on the testing pages of the [CPSV Editor](cpsv-editor/developer/testin
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 15 of 34, three cards with badge C-level: kicker LVG · Wonen in MijnOverheid · status of 20 November 2026; title LVG: from first demo to a deliverable for Logius. The first demo (green): Wonen pages for MijnOverheid. A homeowner sees their homes with Kadaster data, WOZ value and energy label — built to Logius’s connection requirements of 11 November. The pages only show what the LVG API decides; the roof-insulation advice is a DMN decision in Operaton. Built under the same regime (blue): Five parts in three days. Small pull requests, each reviewed on a preview; acc and main only through a pull request with required checks. WCAG 2.2 AA checked with axe; 169 front-end, 257 API and 28 end-to-end tests, on desktop and mobile. Open for the handover (orange, shaded): Logius decides how it lands. Logius receives LVG into its own delivery pipeline and quality gate, on the MijnOverheid codebase it is prepared for. Logius does not yet allow AI use for its code (in bold); that decides how the port is done. Footer: Status report: LVG – Wonen in MijnOverheid: stand van zaken (20 November). Next: roof-insulation advice and consent to share data with a contractor.](assets/slides/quality-by-construction/slide-15-lvg.png)
-  <figcaption>LVG was built under the same regime in three days; how it lands at Logius is Logius’s decision.</figcaption>
+  <figcaption><strong>Slide 15</strong> · LVG was built under the same regime in three days; how it lands at Logius is Logius’s decision.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -208,11 +208,11 @@ The decisions asked for here sit next to the PSA's own: [Decisions and risks](ps
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 16 of 34, three numbered decisions on a blue background, badge C-level: kicker Where we ask for your decision; title Three decisions. 01 Build the delivery pipeline: Approve the initial clean and a standard pipeline with a quality gate (AB-30), so tests and controls gate a deployment, not only a merge to acc. Prototyping keeps its speed on acc and main. 02 Settle the registry with ICTU: R5 asks for an internal registry or proxy. CPRMV now implements one option: each image built once, attested, published to the project’s own registry and pulled by digest by its VM. It will be ported to the other components; ICTU decides whether it meets R5. 03 Finish one regime for all five: CPRMV joined on 27 November: gates, a dependency register, a VM per tier, an SBOM per release. Its test foundation — unit tests, an 80% branch floor, E2E — is in review as design cprmv#29. Bring the Norm Editor in too (AB-28, AB-29). Footer: iou-architectuur.open-regels.nl · contributing/controls · psa/11-decisions-and-risks.](assets/slides/quality-by-construction/slide-16-decisions.png)
-  <figcaption>Leadership is asked to approve the delivery pipeline, settle the registry question with ICTU, and bring all five components under one regime.</figcaption>
+  <figcaption><strong>Slide 16</strong> · Leadership is asked to approve the delivery pipeline, settle the registry question with ICTU, and bring all five components under one regime.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
-    Three decisions, in order of weight. One: the delivery pipeline is the only core decision on quality that IOU has not started; it is what turns the required checks from merge gates into release gates. Two: the one ICTU recommendation that stays at 2 everywhere. CPRMV implements an option, in its design of 24 November (docs/superpowers/specs/2026-11-24-acc-vm-deployment-design.md): CI builds the image once, attests its build provenance and publishes it to ghcr.io/open-regels; each tier's VM reconciles itself from the branch and runs the image pinned by digest. It is the first implementation of ronl-business-api#196 and the template for the other IOU VM deployments, so it will be ported. Still open: verifying the attestation on the VM before a deploy is the first follow-up, and whether a project registry satisfies R5 is ICTU's call, so it needs putting to ICTU formally. Three: CPRMV moved under the gates with v2026.11.0 on 27 November; the Norm Editor remains outside, and CPRMV's unit tests are still thin, but its test foundation, with unit tests, a per-file 80% branch floor and end-to-end tests, is in review as draft design pull request open-regels/cprmv#29. The PSA passes that cost on to every organisation that adopts IOU. Ask for direction, not applause.
+    Three decisions, in order of weight. One: the delivery pipeline is the only core decision on quality that IOU has not started; it is what turns the required checks from merge gates into release gates. Two: the one ICTU recommendation that stays at 2 everywhere. CPRMV implements an option, in its design of 24 November (docs/superpowers/specs/2026-11-24-acc-vm-deployment-design.md): CI builds the image once, attests its build provenance and publishes it to ghcr.io/open-regels; each tier's VM reconciles itself from the branch and runs the image pinned by digest. It is the first implementation of ronl-business-api#196 and the template for the other IOU VM deployments, so it will be ported. Still open: verifying the attestation on the VM before a deploy is the first follow-up, and whether a project registry satisfies R5 is ICTU's call, so it needs putting to ICTU formally. Three: CPRMV moved under the gates with v2026.11.0 on 27 November; the Norm Editor remains outside, and CPRMV's unit tests are still thin, but its test foundation, with unit tests, a per-file 80% branch floor and end-to-end tests, is in review as draft design pull request open-regels/cprmv#29. The PSA passes that cost on to every organisation that adopts IOU.
 
 ---
 
@@ -220,7 +220,7 @@ The decisions asked for here sit next to the PSA's own: [Decisions and risks](ps
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 17 of 34, section divider on a green background with badge Dev: kicker Part 3 — for developers; title How it is built, gated and tested; text The workflow and its core — design, plan, subagent-driven execution under live oversight — the two release and documentation skills, the path from commit to production, every control in one matrix, the test suites, and what they leave open.](assets/slides/quality-by-construction/slide-17-dev-series.png)
-  <figcaption>Part 3 takes developers through the workflow, the controls and the test suites, including what they leave open.</figcaption>
+  <figcaption><strong>Slide 17</strong> · Part 3 takes developers through the workflow, the controls and the test suites, including what they leave open.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -232,7 +232,7 @@ The eight steps, and who decides what: [Development Workflow](contributing/devel
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 18 of 34, table slide with badge Dev: kicker Contributing · development workflow · who decides what; title From idea to production — eight steps, two roles. A table with columns #, Step, The assistant, The product developer. 1 Design and plan: drafts the spec, then the plan; approves the design before planning. 2 Branch and implement, test first: creates the branch, writes code and tests; reviews. 3 Commit: stages the work and reports what is staged; approves every commit. 4 Pull request into acc: pushes the branch, opens the pull request, required checks run; approves pushes that deploy a shared branch. 5 Merge, ACC deploys: waits for the checks; merges. 6 ACC check: asks; looks at the change on acceptance. 7 Release and promotion: runs /bump-release, opens both pull requests; merges both. 8 Housekeeping: runs it when asked, reports a stale install; runs npm ci, restarts dev servers. Below the table, left: Steps 1 and 2 are the core — design, plan, subagent-driven execution: next slide →. Right: Approval is per step and never carries over. An earlier “commit this” does not cover the next commit.](assets/slides/quality-by-construction/slide-18-workflow.png)
-  <figcaption>The assistant prepares each of the eight steps; the product developer approves, merges and runs the installs, one step at a time.</figcaption>
+  <figcaption><strong>Slide 18</strong> · The assistant prepares each of the eight steps; the product developer approves, merges and runs the installs, one step at a time.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -243,7 +243,7 @@ The skills behind design, plan and subagent-driven execution:
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 19 of 34, process slide with badge Dev: kicker Working with Claude Code · stage 3; title Design → plan → subagent-driven execution. Three stages joined by arrows. 1 · superpowers, Design: Brainstorm intent and alternatives; the agreed design is written down before any code. 2 · superpowers, Plan: Small tasks, each with its files, exact values and constraints. Execution follows the plan, not the chat. 3 · Execute, split in two cards: The default, Subagent-driven: Fresh subagent per task, given only its brief. Separate reviewer per diff, a fix round, then a whole-branch review. A ledger records commits and decisions. The exception, Native: Only for a specific, small task where subagents are overkill — decided by the product developer during the work. A dark band across the slide: Every task: red: failing test → watch it fail, for the expected reason → green: minimum code → refactor. Two cards below. claude-mem · live oversight: Facts, session summaries, agent messages and prompts rendered live at localhost:37780. The product developer sees what every agent is doing and corrects it in real time — and it is all searchable in later sessions. semgrep · always on: Scans what is being written — SAST, secrets, supply chain — before CI gates what runs. Footer line: Inline — small, well-understood changes skip design and plan. Size and uncertainty decide; red/green still applies.](assets/slides/quality-by-construction/slide-19-implement-core.png)
-  <figcaption>Every change is designed and planned before a fresh subagent builds each task test-first, under live oversight and a constant Semgrep scan.</figcaption>
+  <figcaption><strong>Slide 19</strong> · Every change is designed and planned before a fresh subagent builds each task test-first, under live oversight and a constant Semgrep scan.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -251,7 +251,7 @@ The skills behind design, plan and subagent-driven execution:
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 20 of 34, two screenshots with four numbered callouts, badge Dev: kicker Subagent-driven execution, live · CPRMV dependency gate · 28 November 2026; title What the product developer sees while subagents build. Left, labelled claude-mem · the timeline in the browser: two observation cards from the claude-mem timeline, tagged bugfix and claude, for the project ronl-business-api. The upper card, 28-11-2026 17:18:28, reads Task 2 ledgered complete; Task 3 brief extracted (13 lines); npm label/events endpoints confirmed as list-returning, with a note that progress.md was updated and task-3-brief.md written. The lower card, marked with callout 1, 28-11-2026 17:18:10, reads Task 2 Second Review: APPROVED — all 5 fix items verified, no regressions, 2 minor notes. Right, labelled Terminal · the controlling session: a dark terminal showing Agent Review CPRMV Task 2 finished in 36s and a backgrounded agent CPRMV Task 3: gate and review CLI started; then, at callout 2, CPRMV Task 2 passed re-review: all five fixes are in, each with a test, and nothing else broke; at callout 3, Task 3 has started, its brief carrying the earlier rulings (block on requirements files that use an index other than PyPI, always block when a required register field is missing, exit with 2 on any error, log young pins in Renovate’s routine pull requests instead of blocking them); at callout 4, a stop message from Semgrep Guardian: 5 scans this session across 6 files, 0 findings. Below the terminal, four numbered explanations. 1 · Every step on the record: claude-mem files each step as it happens: a task ledgered, a review verdict, the prompt a subagent got. 2 · Build, then a fresh review: Task 2 came back with five fixes; a second reviewer approved them, each with a test. 3 · Decisions travel in the brief: The product developer’s rulings go into the next brief, so a subagent cannot decide them differently. 4 · A scan at every stop: A Semgrep hook scans each time the session stops: five scans, no findings.](assets/slides/quality-by-construction/slide-20-sdd-live.png)
-  <figcaption>A real run on the CPRMV dependency gate: every step is recorded, reviewed afresh, carried in the next brief and scanned.</figcaption>
+  <figcaption><strong>Slide 20</strong> · A real run on the CPRMV dependency gate: every step is recorded, reviewed afresh, carried in the next brief and scanned.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -263,7 +263,7 @@ How a release is numbered, cut and promoted: [Branches & Promotion](contributing
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 21 of 34, step cards and a table, badge Dev: kicker Skills · /bump-release — one per repository, one pattern; title Cutting a release, the same way everywhere. A row of seven step cards. 0 Reconcile: Open PRs listed; in-scope ones merged into acc first. 1 Entry: Next CalVer; entry drafted from real commit SHAs, confirmed by the product developer. 2 Version: Flip to Released; bump only what the release touched. 3 SBOM: Release SBOM regenerated and checked. A highlighted stop card marked with an orange square, Ask: Report, then ask the product developer before committing. 4 Land: PR into acc, then acc → main; the product developer merges each. 5 After: Mirror checked, never pushed; branch cleaned up. Below: Every release takes two pull requests — into acc, then acc → main — each merged by the product developer. The command never merges one and never pushes to acc or main on GitHub. A table with columns Repository, Release record, What is specific to it. RONL Business API: changelog-data.ts, scope per deployable; scope cross-checked against changed paths, lint and full test suite before the commit. Linked Data Explorer: changelog.json, frontend / backend; scope cross-checked, stops for the product developer’s acceptance before any commit. CPSV Editor: changelog.json, one package; checks for orphaned preview environments after the merge. CPRMV API: serve_api/RELEASE; confirms stable runs the release, pushes main to GitLab to publish the spec.](assets/slides/quality-by-construction/slide-21-bump-release.png)
-  <figcaption>One release skill per repository follows the same steps, stops before the commit, and leaves both merges to the product developer.</figcaption>
+  <figcaption><strong>Slide 21</strong> · One release skill per repository follows the same steps, stops before the commit, and leaves both merges to the product developer.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -271,7 +271,7 @@ How a release is numbered, cut and promoted: [Branches & Promotion](contributing
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 22 of 34, two rows of step cards, badge Dev: kicker Skills · /iou-document-patch — defined once, two modes; title Keeping the documentation true. First row, Component sync — whenever a component ships · edits that component’s pages only: 0 Locate: Changelog at the branch of record. 1 Version gap: version-gap.py. 2 Plan: Pages, screenshots, test figures. A highlighted stop card marked with an orange square, Sign-off: Nothing edited before the product developer approves. 3 Apply: The component’s pages. 4 Verify: Check and report. An arrow card, Findings: An issue in the component repo, on the product developer’s say-so. Second row, Weekly pass — every Sunday · edits contributing pages, PSA and the ICTU series: 6a Inputs: acc and main heads, the queue. 6b Contributing: stamp-staleness.py. 6b PSA: psa-check.py, all five components. 6c ICTU score: Eleven recommendations. A highlighted stop card, Sign-off: Present, then stop. 6e Apply: Edit and verify. 6f Report: What moved and why. Footer: A component sync never edits the contributing or PSA pages: it queues the cross-cutting half for Sunday. The skill’s own scripts have tests.](assets/slides/quality-by-construction/slide-22-document-patch.png)
-  <figcaption>One documentation skill runs in two modes, a sync per component release and a weekly pass, and each stops for sign-off before it edits anything.</figcaption>
+  <figcaption><strong>Slide 22</strong> · One documentation skill runs in two modes, a sync per component release and a weekly pass, and each stops for sign-off before it edits anything.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -279,7 +279,7 @@ How a release is numbered, cut and promoted: [Branches & Promotion](contributing
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 23 of 34, timeline chart with badge Dev: kicker The rapid prototyping track · acc, since each first commit; title Every release, since the first commit. Legend: commits per week (grey bars), merged pull request (blue ticks), release (orange diamonds). Four lanes on a shared time axis from Oct ’25 to late Nov ’26, labelled Oct ’25, Jan ’26, Apr ’26, Jul ’26 and Oct ’26, each lane with a row of release diamonds, weekly commit bars and pull-request ticks. CPSV Editor, 51 releases · 212 PRs, 608 commits: releases from October 2025 onward with a gap in spring, pull requests sparse until September 2026 and dense from then on. Linked Data Explorer, 89 releases · 271 PRs, 802 commits: activity from January 2026, releases throughout, pull requests dense from September. RONL Business API, 133 releases · 338 PRs, 1,354 commits: activity from February 2026, the tallest commit bars in July to September 2026, closely packed releases and dense pull requests from September. CPRMV API, 1 release · 17 PRs, 172 commits: low commit bars across the year, a spike and its single release at the very end of November 2026. Two dashed vertical markers: 1 in late July and 2 in mid-September. Footer: 1 calendar release numbers from 22 July · 2 a red test suite blocks the merge to acc from 19 September. From each repository’s acc history and changelog, read 27 November 2026. The Norm Editor is on GitLab and not shown. CPRMV numbers its releases only since 27 November; its first commits, from June 2025, fall before this axis.](assets/slides/quality-by-construction/slide-23-release-timeline.png)
-  <figcaption>The prototyping track has released steadily since each first commit, with merges through pull requests and test-gated from September.</figcaption>
+  <figcaption><strong>Slide 23</strong> · The prototyping track has released steadily since each first commit, with merges through pull requests and test-gated from September.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -291,7 +291,7 @@ What runs from commit to production, and what blocks a merge: [Branches & Promot
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 24 of 34, pipeline slide with badge Dev: kicker Code standards · branch protection · promotion; title From commit to production — what runs where. Left, a dark code-style panel listing each stage and what runs there: pre-commit: lint and format staged files; pre-push: deps:check · lint · format check; PR → acc: audit · scan · build+tests · lockfile; merge acc: ACC deploy of the tested install; PR → main: audit · scan; push main: Promote to Production, backend first; release: SBOM · check-mirror, never pushes. Below it, a warning box: No hook runs a test suite in any of the three repositories. A green hook is not evidence that nothing broke — only CI or a run by the product developer says that. Right: Tests gate acc, not main. Each build-and-deploy check runs npm ci, lint, type check and the unit suites before it builds, so requiring the check requires the tests. Production is one ordered workflow in the Linked Data Explorer and the RONL Business API: a changes job picks the targets, the backend deploys first, each site only if it succeeded. A small flow diagram: changes (picks targets, ticked) → backend (deploys first, ticked) → three sites, two ticked and one marked site · skipped. Caption: promote-to-production.yml · RBA: backend, then three sites · LDE: backend, then frontend and ROPA site. Then: A broken promotion deploys nothing, silently. It is not a required check; the escape hatch is workflow_dispatch on each deploy workflow.](assets/slides/quality-by-construction/slide-24-push-to-prod.png)
-  <figcaption>Hooks lint and format, CI runs the tests before acc, and production is one ordered workflow that deploys the backend first.</figcaption>
+  <figcaption><strong>Slide 24</strong> · Hooks lint and format, CI runs the tests before acc, and production is one ordered workflow that deploys the backend first.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -301,7 +301,7 @@ The same matrix, kept current: [Controls at a Glance](contributing/controls.md).
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 25 of 34, matrix table with badge Dev: kicker Contributing · controls at a glance · verified 29 November 2026; title Every control, five repositories, one matrix. Columns: Control, CPSV Editor, Linked Data Explorer, RONL Business API, CPRMV, Norm Editor; gaps shown in orange. Merge. Pull request into acc and main: required, required, required, required, not in place. Required checks on acc: 4, with build; 6, with builds; 7, with builds; 5, with test; no acc. Required checks on main: audit, scan; audit, scan; audit, scan; all five; none. Supply chain. Actions by hash · images by digest: all · none built; all · none built; all · mostly; all · all; no Actions · tag. 14-day cooldown, checked at merge: required on acc; required on acc; acc, daily proof; both, Renovate logged; not in place. Dependency register gate: required on acc; required on acc; required on acc; required, both; not in place. Daily audit · Semgrep · quarterly review: all three in the first four, not in place in the Norm Editor. Tests. 80% branches per file: yes, yes, yes, no coverage, no coverage. End-to-end in CI: by hand, none, PA demo only, none, none. Provenance. Build stamp · deploy waits for it: changelog · no backend; yes · yes; yes · yes; yes · yes, attested; not in place. Release SBOM · GitLab mirror: each release · at release in the first three; each release · main for CPRMV; not in place · GitLab home for the Norm Editor. Below: Gates and clocks. A required check blocks the merge. The daily audit and the quarterly dependency review only open an issue for the product developer. Four repositories under one regime. CPRMV joined on 27 November; the Norm Editor, on GitLab, has none of the GitHub controls.](assets/slides/quality-by-construction/slide-25-controls-at-a-glance.png)
-  <figcaption>Four of the five repositories now share one set of controls; the gaps are CPRMV’s test coverage, end-to-end tests and the Norm Editor.</figcaption>
+  <figcaption><strong>Slide 25</strong> · Four of the five repositories now share one set of controls; the gaps are CPRMV’s test coverage, end-to-end tests and the Norm Editor.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -312,7 +312,7 @@ linked under slide 13.
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 26 of 34, table slide with badge Dev: kicker Testing pages · measured per release, not estimated; title The test suites across the stack. Columns: Component · package, Runner, Files, Tests, Branches, Measured. RBA · backend: Jest + ts-jest, 115 files, 2,932 tests, 94.86%, 28 Nov. RBA · frontend: Vitest + RTL, 147, 1,862, 93.39%, 27 Nov. RBA · pa-cockpit: Vitest + RTL, 43, 516, 93.89%, 27 Nov. RBA · pa-demo: Vitest + jsdom, 19, 109, 96.15%, 27 Nov. RBA · public-site: Vitest + jsdom, 35, 276, 97.41%, 27 Nov. LDE · backend: Jest + ts-jest, 79, 2,130, 91.99%, 28 Nov. LDE · frontend: Vitest + RTL, 92, 1,568, 92.94%, 22 Nov. CPSV Editor: Vitest 5.1, 76, 903, 89.53%, 28 Nov. Norm Editor · 5 services: Vitest + pytest, 16, 127, no branch figure, 9 Oct. CPRMV API · + 69 bats: pytest + bats, 2, 26, no branch figure, 28 Nov. Footer: Branches = package-level branch coverage. Measure after npm ci, never npm install: npm has reported “up to date” over a stale tree.](assets/slides/quality-by-construction/slide-26-test-runners.png)
-  <figcaption>Each suite is counted and its branch coverage measured at release; the Norm Editor and CPRMV have no coverage figure yet.</figcaption>
+  <figcaption><strong>Slide 26</strong> · Each suite is counted and its branch coverage measured at release; the Norm Editor and CPRMV have no coverage figure yet.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -320,7 +320,7 @@ linked under slide 13.
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 27 of 34, four quadrants of gaps with badge Dev: kicker Written down, not polished away; title What the gates do not cover. Gates and branches (blue heading): main requires audit and scan only: no build, no test gate. No ruleset requires an up-to-date branch or an approving review. Git hooks never run the test suites. E2E mostly by hand on a local stack; only RBA’s PA demo runs in CI. A broken promotion workflow deploys nothing, silently. Supply chain (blue heading): The Static Web Apps container cannot be pinned; it only uploads. zizmor checks a pin’s form; check-supply-chain its truth. Hosted Renovate installs its own npm outside the cooldown; VM images go by hand. Docs site: minimum versions, no lockfile, newest each build. Deferred. Components outside the regime (orange heading): Norm Editor: GitLab CI, none of the GitHub controls, two unexplained test failures. CPRMV: gated since 27 Nov, but 26 unit tests, ten commented out, no coverage measured. Checks by the product developer (orange heading): The dependency register gate cannot tell an honest-sounding reason from a true one; rulesets require no approving review. Majors approved by a tick, with no written assessment (R7). Open alerts neither fixed nor dismissed with a reason (R10).](assets/slides/quality-by-construction/slide-27-not-covered.png)
-  <figcaption>The known gaps, in the gates, the supply chain, the components outside the regime and the human checks, are recorded rather than hidden.</figcaption>
+  <figcaption><strong>Slide 27</strong> · The known gaps, in the gates, the supply chain, the components outside the regime and the human checks, are recorded rather than hidden.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -332,7 +332,7 @@ linked under slide 13.
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 28 of 34, section divider on a green background with badge All: kicker Part 4 — appendix; title The detail behind the summary; text Why the workflow produces quality, the ICTU scores per recommendation and how each is met, the branch rules, the per-file coverage floor, and the tests beyond the unit suites.](assets/slides/quality-by-construction/slide-28-appendix.png)
-  <figcaption>The appendix holds the supporting detail: the workflow’s rationale, the ICTU scores and mechanisms, the branch rules, the coverage floor and the wider tests.</figcaption>
+  <figcaption><strong>Slide 28</strong> · The appendix holds the supporting detail: the workflow’s rationale, the ICTU scores and mechanisms, the branch rules, the coverage floor and the wider tests.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -343,7 +343,7 @@ The working rules, skills and gates this slide draws together:
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 29 of 34, six cards in a grid, badge Dev: kicker Appendix · Working with Claude Code · skills and boundaries; title Why the structure produces quality. A test seen to fail: Step 2 of red/green is the only one that proves anything. A test that passes before the code exists is testing something else — fix the test. Context isolation: An implementer that never saw the previous twenty tasks cannot be misled by them; the reviewer has no stake in the code it judges. The brief is not the authority: Where a brief and the source disagree, the source wins and the implementer says so. Five briefs were overridden from disk while the workflow pages were written. Reviewed twice: Per diff: did it do what the plan said, and is it good work? Then the whole branch, which alone catches what no single task could see. Oversight in real time: claude-mem renders facts, summaries, agent messages and prompts live; the ledger names every commit and decision. The product developer corrects as it happens. Boundaries, not trust: Sixteen rules in ~/.claude/CLAUDE.md: ask before every commit, acc and main only via pull request, never bypass a gate, no worktrees unless asked. Footer: How the work is done lives at user level, so it is the same in every repository. CI then re-checks the result: the gates follow.](assets/slides/quality-by-construction/slide-29-why-it-holds.png)
-  <figcaption>Six properties of the workflow, from failing tests to fixed boundaries, produce the quality that CI then re-checks.</figcaption>
+  <figcaption><strong>Slide 29</strong> · Six properties of the workflow, from failing tests to fixed boundaries, produce the quality that CI then re-checks.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -356,7 +356,7 @@ The heatmap and the per-recommendation reading are generated weekly on the
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 30 of 34, heat-map table with badge C-level: kicker Appendix · ICTU dependency guideline · scores of 29 November 2026; title Strongest where tooling does the work. A table of the eleven recommendations with scores for CPSV, LDE and RBA, each cell shaded by score (dark blue for 5, light blue for 4, yellow for 3, orange for 2). R1 Vet maintenance before adding: 4, 4, 4. R2 No unpinned tags: 4, 4, 4. R3 Highest precision, no ranges: 3, 3, 3. R4 Hash pins, lockfile, npm ci: 4, 4, 4. R5 Internal registry; verified origin: 2, 2, 2. R6 Cooldown of at least 7 days: 5, 5, 5. R7 Assess majors; wait for a patch: 5, 5, 4. R8 Periodic, tool-driven updates: 5, 5, 4. R9 Reviewed MR, whole pipeline green: 4, 4, 4. R10 Daily audit, including releases: 4, 3, 4. R11 Quarterly maintenance check: 4, 4, 4. Σ Total of 55: 44, 43, 42. At the right: Pinning, cooldowns and reviewed updates score 4–5: digest-pinned actions, a 14-day cooldown that the required lockfile-review enforces, a build that ships what the tests ran on. R5 stays at 2 everywhere. It asks for an internal registry or proxy. CPRMV now implements one option, to be ported to the other components; ICTU decides whether it meets R5. What moved this week: the dependency checklist became a gate (R1 3 → 4) and the cooldown is checked at merge (R6 4 → 5), in all three; LDE’s updates now merge weekly (R8 4 → 5). A boxed note: Scale. 2 partly met · 3 mostly met, a clear gap · 4 met, a small gap · 5 fully met and enforced rather than intended.](assets/slides/quality-by-construction/slide-30-ictu-heatmap.png)
-  <figcaption>The scores are highest where tooling enforces the rule; the internal registry (R5) is the one recommendation still at 2.</figcaption>
+  <figcaption><strong>Slide 30</strong> · The scores are highest where tooling enforces the rule; the internal registry (R5) is the one recommendation still at 2.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -364,7 +364,7 @@ The heatmap and the per-recommendation reading are generated weekly on the
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 31 of 34, table slide with badge Dev: kicker Appendix · ICTU dependency guideline · recommendation → mechanism; title How each ICTU recommendation is met. Columns: R, Mechanism in the repositories, Not yet reached. R1 · R11: Dependency register gate in lockfile-review; quarterly review. Not yet: reasons not verifiable; first review Jan 2027. R2: runs-on ubuntu-24.04; exact Node in .nvmrc. Not yet: App Service Node names a major; RBA VM Keycloak 23.0. R3 · R4: Digest-pinned actions; lockfile; npm ci ships. Not yet: caret ranges in manifests; Semgrep pip unhashed. R5: Registry signatures and provenance in audit. Not yet: CPRMV option, to be ported; ICTU decides. R6: 14-day Renovate cooldown; npm min-release-age; lockfile age check. Not yet: Hosted Renovate’s own npm is exempt. R7 · R8: Skip X.0.0; weekly batches; dashboard approval. Not yet: RBA: 15 majors unassessed; groups await approval. R9: Whole pipeline green on acc; lockfile-review. Not yet: no approving review; main has no build gate. R10: Daily audit of acc and main; SBOM per release. Not yet: LDE: two alerts neither dismissed nor accepted. Footer: Every exception the guideline allows is written down with its reason in each repository’s SECURITY-PIPELINE.md: a register that claims full coverage would only push the gate to be weakened.](assets/slides/quality-by-construction/slide-31-ictu-mapping.png)
-  <figcaption>Each recommendation maps to a concrete mechanism in the repositories, with what it does not yet reach written down beside it.</figcaption>
+  <figcaption><strong>Slide 31</strong> · Each recommendation maps to a concrete mechanism in the repositories, with what it does not yet reach written down beside it.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -376,7 +376,7 @@ The rulesets and their required checks: [Branches & Promotion](contributing/bran
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 32 of 34, table and three cards, badge Dev: kicker Appendix · Branch protection · rulesets as verified, 29 November 2026; title What a merge must pass. A table with columns Repository, acc — required, main — required. CPSV Editor: acc requires pull request · audit · scan · Build and deploy ACC · lockfile-review; main requires pull request · audit · scan. Linked Data Explorer: acc requires pull request · audit · scan · deploy · Build and Deploy Frontend · Build and Deploy ROPA Site · lockfile-review; main requires pull request · audit · scan. RONL Business API: acc requires pull request · audit · scan · build · three ACC deploy checks · lockfile-review; main requires pull request · audit · scan. CPRMV API: both acc and main require pull request · audit · scan · requirements-review · test · build. Three cards below. audit is many checks: zizmor, renovate.json validation, lockfile vs package.json, formatting, registry signatures, pin truth and the exceptions register. One red cross can mean any of them. lockfile-review: Fails on a package from outside the registry or without an integrity hash, a new direct dependency without a register entry, or a version younger than 14 days; posts new packages, licence changes, install scripts and downgrades for the reviewer. Not required anywhere (orange heading): An up-to-date branch before merge, an approving review; a build or test on main, except in CPRMV. Three green dependency PRs once merged into a lockfile matching no package.json.](assets/slides/quality-by-construction/slide-32-rulesets.png)
-  <figcaption>The rulesets require builds and tests on acc but only audit and scan on main, except in CPRMV, and nowhere an up-to-date branch or approving review.</figcaption>
+  <figcaption><strong>Slide 32</strong> · The rulesets require builds and tests on acc but only audit and scan on main, except in CPRMV, and nowhere an up-to-date branch or approving review.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -387,7 +387,7 @@ pages linked under slide 13.
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 33 of 34, three cards and two notes, badge Dev: kicker Appendix · Contributing · coverage floor; title 80% of branches, in every file. Per file: A package average lets a well-tested utility pay for an untested screen. The branches that matter are the ones nobody exercised — an average is designed to hide them. Branches: Line coverage mostly restates “was this file imported”. A branch is a decision the code makes; an uncovered branch is a decision no test ever checked. Not functions: Measured, not assumed: on 27 November an 80% functions floor would fail 23 RBA files, across its four Vitest packages. Below, Raising coverage without hollow tests: Break the branch first: disable it, watch the new test fail, then restore it. Leave unreachable branches uncovered and say why in a comment. Test the new branch; never lower the floor. The margin is thin (orange heading): The nearest file, BesluitOverzichtSection.tsx, reads 80.43% — 37 of 46 branches, one from failing. A floor only gates where the tests run before the merge: on acc, not on main.](assets/slides/quality-by-construction/slide-33-coverage-floor.png)
-  <figcaption>Branch coverage is enforced per file, not per package, so no untested decision can hide behind a well-tested average.</figcaption>
+  <figcaption><strong>Slide 33</strong> · Branch coverage is enforced per file, not per package, so no untested decision can hide behind a well-tested average.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
@@ -395,7 +395,7 @@ pages linked under slide 13.
 
 <figure markdown style="width:100%; margin:0;">
   ![Slide 34 of 34, four cards with badge Dev: kicker Appendix · Testing pages · E2E, contract and tooling tests; title Beyond the unit suites. End-to-end, Playwright: RBA 20 specs: 77 passed, 7 skipped on 14 Nov, against a full local stack. CPSV 4 journeys, last run 10 Oct. LDE no E2E specs. Only pa-demo’s suite runs in CI. Contract, OpenAPI gates: RBA’s test:contract runs the OpenAPI gates and every route suite: 25 files, 827 tests, plus a conformance-coverage check after the backend run. Promotion, Targets harness: LDE’s promotion to main runs a 24-check promotion-targets harness before it deploys; RBA tests its promotion targets inside audit. Tooling, Scripts test themselves: Before a supply-chain job uses its script, the script’s own tests run. RBA: dependency-gate 130, lockfile-diff 84, dependency-review 49, cooldown-proof 25. CPRMV: 69 bats tests, 75 for its SBOM script. Footer box: E2E needs a live stack — Keycloak, Operaton, the LDE backend — so it runs on the product developer’s machine, not in CI. Figures carry the date of their last run.](assets/slides/quality-by-construction/slide-34-beyond-unit.png)
-  <figcaption>End-to-end, contract, promotion and tooling tests sit beside the unit suites; end-to-end still runs mostly on a local stack, not in CI.</figcaption>
+  <figcaption><strong>Slide 34</strong> · End-to-end, contract, promotion and tooling tests sit beside the unit suites; end-to-end still runs mostly on a local stack, not in CI.</figcaption>
 </figure>
 
 !!! note "Speaker notes"
