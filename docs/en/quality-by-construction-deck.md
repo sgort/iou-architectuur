@@ -46,7 +46,7 @@ not yet) or **Dev** (how it is built, gated and tested), so either audience can 
   <figcaption>One deck, three audiences: what IOU is, what is assured, and how it is built.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     One question runs through this deck: can we show that what reaches production is what was tested, and that everything it depends on is accounted for? The deck has four parts: what IOU is, an executive summary, how it is built, gated and tested, and an appendix. Every slide carries a badge: All, C-level or Dev. All figures come from the contributing pages, the PSA and the testing pages of the documentation site, re-verified against the repositories in the weekly pass of 29 November 2026.
 
 The score this deck opens on is slide 12's, explained on the
@@ -57,7 +57,7 @@ The score this deck opens on is slide 12's, explained on the
   <figcaption>All three applications now score above 40 of 55 on the ICTU dependency guideline, up from 7 in mid-August.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     ICTU publishes eleven recommendations for managing dependencies: vetting, pinning, cooldowns, reviewed updates, daily audits. We score each of the three applications every Sunday on a 0 to 5 scale, where 5 means enforced, not intended; from 6 December CPRMV is scored as a fourth component. Four weeks carry most of the rise: late August when pinning and Renovate arrived, mid-September when we fixed the assessment's findings, late September with monitoring, early October when the checks by the product developer got a written trace, and late November when the new-dependency checklist became a gate that blocks the merge and the RONL Business API moved to Node 24: R1 and R6 rose in all three. The strict reading is unchanged at 33, 31 and 30, because a stricter reader would not yet credit those moves. The one dip shows the scores are not ratcheted: they fall when the cadence slips.
 
 <figure markdown style="width:100%; margin:0;">
@@ -65,7 +65,7 @@ The score this deck opens on is slide 12's, explained on the
   <figcaption>Part 1 introduces IOU and the organisations already running on it.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     Part 1 is for everyone in the room: what IOU is, and who it is for. Four slides: the ecosystem, Flevoland's four boards, the other organisations, and the citizen's view.
 
 ### The chain, and who uses it
@@ -75,7 +75,7 @@ The score this deck opens on is slide 12's, explained on the
   <figcaption>Six open-source components carry the law, step by step, to the service a citizen or caseworker uses.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     A simplified version of the interactive overview on the documentation site's home page. Read it as a U. Top row: the law is interpreted (CPRMV fetches rules from BWB, CVDR and EU CELLAR; the Norm Editor records FLINT interpretations), the CPSV Editor describes the public service with its legal basis and DMN rules, and TriplyDB publishes all of it as linked open data. Bottom row: the Linked Data Explorer composes chains of decisions from that graph, Operaton executes the BPMN processes and DMN decisions, and the RONL Business API serves them to staff boards and citizen portals. Documents go to eDOCS; it is left out here for simplicity.
 
 The four boards of the province each have a user guide:
@@ -89,7 +89,7 @@ The four boards of the province each have a user guide:
   <figcaption>Provincie Flevoland runs four boards on one platform, behind a single sign-in.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     Provincie Flevoland is the first and broadest implementation: one working environment, ronl., with four boards on the same Business API, Operaton engine and knowledge graph. The landing page is themed in Flevoland's own palette. All four boards are marked available.
 
 How an organisation signs in and finds its own landing page is on
@@ -100,7 +100,7 @@ How an organisation signs in and finds its own landing page is on
   <figcaption>The same caseworker board serves four more organisations, each with its own theme, landing page and rules.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     Each of these is a tenant on the same RONL platform, with its own entry in the tenant configuration and its own landing page: Caribisch Nederland at /bes, Dienst Toeslagen, Univé and Heusden. The organisation types in the configuration are municipality, national and commercial. What differs per tenant is the theme, the copy and the rules and processes behind the board; the code is the same. Present this as reach and reuse; say which of these are pilots or demonstrators if asked.
 
 <figure markdown style="width:100%; margin:0;">
@@ -108,7 +108,7 @@ How an organisation signs in and finds its own landing page is on
   <figcaption>Citizens see a trustworthy calculation in MijnOverheid; IOU is the tested library behind it.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     The citizen's side of the service. Here IOU is the library of rules and processes for products and services around making a home more sustainable: the home's energy label, and a calculation of what better roof insulation would cost and save. The frame imitates MijnOverheid so the citizen's experience can be shown; the banner on the page itself says it is a simulation and not part of a delivery. This is the first LVG demo (status of 20 November, built to Logius's connection requirements of 11 November). In the long run LVG is meant to be the final deliverable to Logius, which runs MijnOverheid; the next part of the deck comes back to that.
 
 ---
@@ -120,7 +120,7 @@ How an organisation signs in and finds its own landing page is on
   <figcaption>Part 2 sums up for executives what is assured today, what is still open, and the decisions that are asked for.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     Transition to the C-level series. Eight slides: starting point, two tracks, how quality is built in, the ICTU score, the tests, the PSA position, LVG on its way to Logius, and the decisions requested. The detail behind each is in part 4.
 
 ### Where it starts
@@ -130,7 +130,7 @@ How an organisation signs in and finds its own landing page is on
   <figcaption>In August and September 2026, what was tested was not what shipped; three gaps explain why the controls exist.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     Three problems that were not visible from the outside. The first is the one ICTU's guideline exposed: the code that passed the tests and the code that shipped were produced by different installs. The second: tests ran, but nothing required them to be green. The third: almost nothing a build pulled in was pinned or watched. All three are closed for the CPSV Editor, the Linked Data Explorer and the RONL Business API.
 
 The two tracks, and what each commits an adopter to, are decisions in the PSA register:
@@ -141,7 +141,7 @@ The two tracks, and what each commits an adopter to, are decisions in the PSA re
   <figcaption>The gated prototyping track is in service; a separate standard release pipeline is still to be built.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     This is the frame for everything else. The track we have is not ungoverned: every merge has to pass its required checks, and the contributing pages map every control across the five repositories in one matrix. But acc and main are both inside prototyping. The delivery pipeline with its quality gate is a PSA core decision that IOU itself has not yet realised, and the PSA tells every adopting organisation to run its own acceptance test until it exists. LVG is the exception: it is delivered to Logius, which already runs a standard delivery pipeline with its own quality gate for MijnOverheid. That gate is Logius's, and not necessarily the ICTU guidelines.
 
 ### What is assured
@@ -154,7 +154,7 @@ How the assistant is held to the working rules, the plugins and the project comm
   <figcaption>Design, plan, test-first build and double review come before any CI gate, with the product developer watching throughout.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     For executives, the one idea from the development workflow. The product developer builds with Claude, an AI coding assistant, under a fixed structure: design, then plan, then execution by a fresh agent per task, an independent reviewer per task, and a final review of the whole change. Tests are written first and must be seen to fail. The product developer has a live view of what every agent is doing — the facts it records, its messages, its prompts — and steps in when needed. Test-first is a working practice, not a gate: CI checks that the tests pass and meet the coverage floor, not the order in which they were written. Every commit, merge and promotion still waits for the product developer.
 
 The scores, what each recommendation asks and why each component scores what it does:
@@ -165,7 +165,7 @@ The scores, what each recommendation asks and why each component scores what it 
   <figcaption>The weekly ICTU score in the executive summary: the scores fall when the cadence slips, so they are not ratcheted.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     ICTU publishes eleven recommendations for managing dependencies: vetting, pinning, cooldowns, reviewed updates, daily audits. We score each of the three applications every Sunday on a 0 to 5 scale, where 5 means enforced, not intended; from 6 December CPRMV is scored as a fourth component. Four weeks carry most of the rise: late August when pinning and Renovate arrived, mid-September when we fixed the assessment's findings, late September with monitoring, early October when the checks by the product developer got a written trace, and late November when the new-dependency checklist became a gate that blocks the merge and the RONL Business API moved to Node 24: R1 and R6 rose in all three. The strict reading is unchanged at 33, 31 and 30, because a stricter reader would not yet credit those moves. The one dip shows the scores are not ratcheted: they fall when the cadence slips.
 
 Where the suites run and the coverage floor: [Tests & Coverage Gates](contributing/coverage-floor.md); the counts per
@@ -179,7 +179,7 @@ component on the testing pages of the [CPSV Editor](cpsv-editor/developer/testin
   <figcaption>The three applications carry most of the tests and a coverage floor; the Norm Editor and CPRMV lag behind.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     Unit test counts as measured on each component's testing page: the RONL Business API on 27 and 28 November for v2026.11.7, the Linked Data Explorer on 28 November for v2026.11.4 (its frontend coverage is from 22 November), the CPSV Editor on 28 November for v2026.11.3, CPRMV on 28 November for v2026.11.1, and the Norm Editor on 9 October. CPRMV's 26 are seven tests of the service and nineteen of its reference redirect; ten older tests stay commented out. CPRMV moved to GitHub on 26 November: its rulesets require audit, scan, requirements-review, test and build on acc and main, each tier deploys to its own VM, and every release carries an SBOM and is cut with /bump-release. The ICTU scores barely move with test work: the test gates added on 20 August moved one cell in one application. For CPRMV, the draft design in pull request 29, "Design: test foundation (unit tests, 80% branch floor, e2e)" by sgort, is in review: it would bring CPRMV up to the same per-file 80% branch floor as the three applications, and add end-to-end tests. That is why this slide sits beside the scorecard, not inside it. The honest headline is the right half.
 
 ### The PSA and LVG
@@ -191,7 +191,7 @@ component on the testing pages of the [CPSV Editor](cpsv-editor/developer/testin
   <figcaption>Two of the five quality decisions are not yet met, and adopters inherit three named risks.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     R-15 has a mitigation in place: the DMN-AP NL proposal (ttl-editor docs/dmn-ap-nl-proposal.md), addressed to Forum Standaardisatie as owner of CPRMV, proposes a Dutch application profile for DMN in which unreachable outcomes are conformance failures and every condition must be shown to change an outcome on its own, with MC/DC as the candidate method. Its evidence base: three passes, Amsterdam, SZW and Den Haag, 34 decisions, 179 rules and 286 test cases, all passing against the live engine; that means the cases pass, not that the models are legally correct. The PSA is the guide an organisation uses to write its own Project Start Architecture for IOU. Chapter 10 splits quality into what comes with the software, what the IOU team does, and what you arrange yourself. Chapter 11 holds the decisions: every one that is partly or not yet realised is also listed as a risk, with what you do meanwhile. The small grid under R-14 is the OTAP picture from the architecture deck: IOU’s own components run local, local, ACC, PROD; the systems they connect to (eDOCS, ValidSign, Entra ID, SAP) have only production, so development uses stubs and test and acceptance have nothing real to test against. The PSA was re-checked on 29 November against all five components’ main branches; no status changed. R-07 now names what an adopter does: include CPRMV and the Norm Editor in its own acceptance test and take no release into production without it. These five are the quality-related ones; all are Core tier, so an adopter does not deviate from them.
 
 <figure markdown style="width:100%; margin:0;">
@@ -199,7 +199,7 @@ component on the testing pages of the [CPSV Editor](cpsv-editor/developer/testin
   <figcaption>LVG was built under the same regime in three days; how it lands at Logius is Logius’s decision.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     LVG is where the rapid prototyping track meets a real receiving party. The first demo, written up on 20 November, is a working, accessible prototype of the Wonen pages for MijnOverheid, on lvg.open-regels.nl (stable) and acc.lvg.open-regels.nl, with simulated sources, login and consent. It follows Logius's connection requirements: no business logic in the front end, contract first, a strict content security policy, and no personal data in URLs, logs or browser storage. The LVG API (1.4.0) has an OpenAPI contract tested against the API Design Rules. It was built with the same workflow as the rest of IOU: five parts between 18 and 20 November, each in small pull requests reviewed on a preview, with Semgrep, a supply-chain audit, pinned actions and a 14-day wait for new dependencies. In the long run LVG is meant to be the final deliverable to Logius, which runs its own standard delivery pipeline and quality gate, not necessarily the ICTU guidelines. The biggest open point is the port to the MijnOverheid codebase (Next.js, Nx, @mijnoverheid/ui): Logius does not yet allow AI use for its code, and that determines how the port is carried out.
 
 ### Decisions
@@ -211,7 +211,7 @@ The decisions asked for here sit next to the PSA's own: [Decisions and risks](ps
   <figcaption>Leadership is asked to approve the delivery pipeline, settle the registry question with ICTU, and bring all five components under one regime.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     Three decisions, in order of weight. One: the delivery pipeline is the only core decision on quality that IOU has not started; it is what turns the required checks from merge gates into release gates. Two: the one ICTU recommendation that stays at 2 everywhere. CPRMV implements an option, in its design of 24 November (docs/superpowers/specs/2026-11-24-acc-vm-deployment-design.md): CI builds the image once, attests its build provenance and publishes it to ghcr.io/open-regels; each tier's VM reconciles itself from the branch and runs the image pinned by digest. It is the first implementation of ronl-business-api#196 and the template for the other IOU VM deployments, so it will be ported. Still open: verifying the attestation on the VM before a deploy is the first follow-up, and whether a project registry satisfies R5 is ICTU's call, so it needs putting to ICTU formally. Three: CPRMV moved under the gates with v2026.11.0 on 27 November; the Norm Editor remains outside, and CPRMV's unit tests are still thin, but its test foundation, with unit tests, a per-file 80% branch floor and end-to-end tests, is in review as draft design pull request open-regels/cprmv#29. The PSA passes that cost on to every organisation that adopts IOU. Ask for direction, not applause.
 
 ---
@@ -223,7 +223,7 @@ The decisions asked for here sit next to the PSA's own: [Decisions and risks](ps
   <figcaption>Part 3 takes developers through the workflow, the controls and the test suites, including what they leave open.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     Part 3, for developers: ten slides. Every count here lives on one page of the contributing section or a component testing page; these slides cite, they do not own the numbers. Supporting detail is in the appendix.
 
 ### The workflow
@@ -235,7 +235,7 @@ The eight steps, and who decides what: [Development Workflow](contributing/devel
   <figcaption>The assistant prepares each of the eight steps; the product developer approves, merges and runs the installs, one step at a time.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     This is the development workflow as the rewritten contributing pages describe it, one table that shows the whole path and who acts at each step. Work with an open design question starts as a written spec, then a plan; a small, well-understood change goes straight to a feature branch. A design made outside the repository, for example in Claude Design, arrives as a handoff package: the source of truth for that work, never committed. Implementation is test-first on a feature branch, never on acc or main. The assistant prepares every step; the product developer approves every commit, merges every pull request and checks the change on acceptance. A release is its own pull request into acc, cut with /bump-release, and a second pull request promotes acc to main; the product developer merges both. Housekeeping follows the merges. Keeping the documentation site in step is the job of /iou-document-patch, two slides on. The boundaries behind the right-hand column are instructions in ~/.claude/CLAUDE.md, sixteen rules; the ones that are enforced are enforced by the rulesets and the git hooks.
 
 The skills behind design, plan and subagent-driven execution:
@@ -246,7 +246,7 @@ The skills behind design, plan and subagent-driven execution:
   <figcaption>Every change is designed and planned before a fresh subagent builds each task test-first, under live oversight and a constant Semgrep scan.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     This is the heart of quality by construction. Multi-step work goes through the superpowers plugin: a design is brainstormed and agreed, a plan is written as small self-contained tasks, and the plan is executed subagent-driven: each task to a fresh subagent with only its brief, each diff read by a separate reviewer, then a whole-branch review, with progress in a ledger under .superpowers/sdd because conversation memory does not survive compaction. Native execution in the planning session is rare: only for a specific small task where subagents are overkill, and the product developer decides that during the work. claude-mem's main value is oversight, not memory: its viewer at localhost:37780 renders facts, session summaries, agent messages and prompts live, so the product developer can step in and correct in real time. semgrep scans generated code, the assistant-side counterpart to the CI supply-chain gate.
 
 <figure markdown style="width:100%; margin:0;">
@@ -254,7 +254,7 @@ The skills behind design, plan and subagent-driven execution:
   <figcaption>A real run on the CPRMV dependency gate: every step is recorded, reviewed afresh, carried in the next brief and scanned.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     A real moment from 28 November: porting the dependency register gate to CPRMV, which is Python, so it needed its own design. The slide shows two parts of one screen, at full size. On the right is the controlling session in the terminal. It does not write the code itself: it hands each task in the plan to a fresh subagent with a short brief, then sends a separate reviewer over the result. Task 2, the evidence gathering, came back from review with five fixes; the second review approved all five, each with a test, and only then was task 3, the gate and its command-line tools, dispatched in the background. The brief for task 3 carries the decisions the product developer made earlier in the session, such as blocking requirements files that point at an index other than PyPI and exiting with code 2 on any error, so a subagent cannot quietly decide them differently. On the left are two cards from claude-mem in the browser. It records every step as it happens, the task status, each review verdict and the very prompt each subagent was given, so the product developer can follow the work, or check it afterwards, without reading the terminal scrollback. The stop hook at the bottom of each turn is Semgrep: every time the session stops, the files it touched are scanned.
 
 ### Releases and the documentation
@@ -266,7 +266,7 @@ How a release is numbered, cut and promoted: [Branches & Promotion](contributing
   <figcaption>One release skill per repository follows the same steps, stops before the commit, and leaves both merges to the product developer.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     Read from the four command files, .claude/commands/bump-release.md in each repository. The shared pattern: reconcile open pull requests first, because a pull request merged outside a release entry ships silently; draft the changelog entry from the real commit SHAs and have the product developer confirm it; flip it to Released and version only the packages the release changed, since the acceptance builds are path-filtered; regenerate the release SBOM; report and ask the product developer before committing; land through a pull request into acc, merged by the product developer with a merge commit so the cited SHAs survive; then check the GitLab mirror, which prints the command but never pushes, and clean up the branch. The RONL Business API also reconciles its root endpoint map and checks for orphaned previews, as the CPSV Editor does. In every repository a release takes two pull requests, one into acc and one from acc into main, each merged by the product developer; merging the first deploys acceptance, the second production. CPRMV's command additionally watches CI and the stable VM until /health reports the release, and pushes main to GitLab fast-forward only, which publishes the specification. The Norm Editor has no /bump-release.
 
 <figure markdown style="width:100%; margin:0;">
@@ -274,7 +274,7 @@ How a release is numbered, cut and promoted: [Branches & Promotion](contributing
   <figcaption>One documentation skill runs in two modes, a sync per component release and a weekly pass, and each stops for sign-off before it edits anything.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     One skill, defined once in the documentation repository. A component sync is staged: locate the component's changelog, compute the version gap, analyse and plan, including the screenshot manifest and the testing figures, then stop for sign-off, apply, verify, and file what the run found in the component's own source as an issue in that component's repository, after asking; the issue is linked from the home page's Last documentation patch box as an open finding (for example linked-data-explorer#300). It also checks the other components for drift: the home page's version grid and What's New cards show every component at once, so a sibling that shipped since its own last sync would sit there with a stale version that a single-component run never touches. That check reports and does not act. The weekly pass reads no changelog: it re-checks the contributing pages against all five repositories, re-checks the PSA against all five components' main heads, scores the week's ICTU assessment on the three applications' acc heads (CPRMV joins from 6 December), drains the cross-cutting queue that component syncs leave behind, and stops for sign-off before it edits. The two modes touch different files on purpose, so a release never rewrites a cross-cutting claim in passing.
 
 <figure markdown style="width:100%; margin:0;">
@@ -282,7 +282,7 @@ How a release is numbered, cut and promoted: [Branches & Promotion](contributing
   <figcaption>The prototyping track has released steadily since each first commit, with merges through pull requests and test-gated from September.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     Each lane is one component on the rapid prototyping track; the axis starts in October 2025, when the CPSV Editor began. CPRMV's history goes back to June 2025, and its commits before October 2025 are left off the axis; the lane totals count everything. Grey bars are non-merge commits on acc per week, on one shared scale; the RONL Business API's peak is 175 commits in the week of 24 August. Blue ticks are merged pull requests, counted from merge commits and from (#N) in squash-merged subjects. Orange diamonds are releases as each changelog records them: 51 for the CPSV Editor, 89 for the Linked Data Explorer, 133 for the RONL Business API, and CPRMV's first numbered release, v2026.11.0. Six early CPSV Editor and five early Linked Data Explorer releases carry only a month in their changelog and are placed mid-month. The RONL Business API's 3.0.1 is dated April 2025 in its changelog, before the repository existed; it is shown at 9 April 2026, and 1.0.0 predates the repository's first commit. The two dashed lines are the switch to calendar release numbers on 22 July 2026 and the day a red test suite started blocking the merge to acc, 19 September 2026. The Norm Editor lives on GitLab and is not in this view.
 
 ### Gates
@@ -294,7 +294,7 @@ What runs from commit to production, and what blocks a merge: [Branches & Promot
   <figcaption>Hooks lint and format, CI runs the tests before acc, and production is one ordered workflow that deploys the backend first.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     Read the left block top to bottom as the life of a change. Hooks only lint and format, on purpose. The first real gate is the pull request to acc, where every required check must be green: four in the CPSV Editor, six in the Linked Data Explorer and seven in the RONL Business API, including the build checks that run the tests. On main only audit and scan are required, by decision: production deploys run from the push, not the pull request, so there is no build check to require. That is the gap the delivery pipeline is meant to close. The small diagram follows the Promote to Production run in GitHub Actions: a changes job, the backend build and deploy, then the sites in parallel; a site whose files did not change is skipped. The same shape holds in the Linked Data Explorer and the RONL Business API.
 
 The same matrix, kept current: [Controls at a Glance](contributing/controls.md).
@@ -304,7 +304,7 @@ The same matrix, kept current: [Controls at a Glance](contributing/controls.md).
   <figcaption>Four of the five repositories now share one set of controls; the gaps are CPRMV’s test coverage, end-to-end tests and the Norm Editor.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     This replaces the earlier five controls. The contributing section was rewritten on 28 November and verified on 29 November against all five repositories. It now keeps every control in one matrix, Controls at a Glance, with 23 rows; this slide condenses it to eleven and pairs a few rows. Each row on the site links to the page that explains the mechanism and its limits. Read it by column: the three applications are alike, CPRMV holds the same gates in its Python form, with requirements-review as its lockfile-review, but measures no coverage, and the Norm Editor has none of them. Read it by row for the gaps: end-to-end tests run in CI only for the RONL Business API's PA demo, and on main the three applications require the scanners only. A required check means a GitHub ruleset makes it a condition of merging. The daily audit and the quarterly dependency review are clocks, not gates: an abandoned package raises no advisory and gets no Renovate pull request, so the quarterly review reads every direct dependency and records an outcome per flagged package; its first scheduled run is 2 January 2027. The mirror check is not a CI gate either: the GitLab remote exists only on the workstation that pushes, so /bump-release runs it at each release.
 
 The suites and where they run: [Tests & Coverage Gates](contributing/coverage-floor.md) and the component testing pages
@@ -315,7 +315,7 @@ linked under slide 13.
   <figcaption>Each suite is counted and its branch coverage measured at release; the Norm Editor and CPRMV have no coverage figure yet.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     Every figure here comes from the component's own testing page, which states the commit it was measured at and the exact command. Package averages are well above 80 percent, but the floor applies per file, which is the harder promise: the nearest file in the RONL Business API sits at 80.43 percent, one uncovered branch from failing. The Norm Editor and CPRMV have no coverage figure because they have no floor. CPRMV also runs 69 bats tests over its pipeline and VM scripts, and 75 tests of its SBOM script in the Release SBOM workflow. The Linked Data Explorer's frontend row carries 22 November: its tests were re-run on 28 November with the same count, but one test timed out under parallel load there, and Vitest writes no coverage report for a run with a failure; the file passed on its own. The RONL Business API's v2026.11.7 changed no test, so four of its rows are the 27 November measurement.
 
 <figure markdown style="width:100%; margin:0;">
@@ -323,7 +323,7 @@ linked under slide 13.
   <figcaption>The known gaps, in the gates, the supply chain, the components outside the regime and the human checks, are recorded rather than hidden.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     This list exists on purpose. Each repository keeps an exceptions register, because a register that claims total coverage produces an unfixable finding at the first audit, and the predictable response is to weaken the gate. Two items left this list on 27 and 28 November. RBA moved to Node 24 (npm 11.19), its workstations now refuse a version younger than 14 days, and a daily proof shows it (RBA #501). The new-dependency checklist that was never followed became a gate: lockfile-review blocks a new direct dependency until dependency-register.json holds an evidence-checked assessment, and every version a lockfile adds must be 14 days old (LDE #368, ported in ttl-editor #276 and RBA #503, and to LVG). The seven that had slipped through are assessed; jsonwebtoken and jwks-rsa are to be replaced with jose (LDE #365). Everything on this slide is tracked on the contributing pages and, where it touches an architectural decision, as a risk in chapter 11 of the PSA.
 
 ---
@@ -335,7 +335,7 @@ linked under slide 13.
   <figcaption>The appendix holds the supporting detail: the workflow’s rationale, the ICTU scores and mechanisms, the branch rules, the coverage floor and the wider tests.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     Not needed for the narrative of parts 1 to 3; here for questions and for readers who want the evidence.
 
 The working rules, skills and gates this slide draws together:
@@ -346,7 +346,7 @@ The working rules, skills and gates this slide draws together:
   <figcaption>Six properties of the workflow, from failing tests to fixed boundaries, produce the quality that CI then re-checks.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     Six properties, from the Working with Claude Code and Development Workflow pages of the contributing section. superpowers and the working rules were both promoted from one repository to user level in August 2026, because they describe how the work is done, not what the repository is. The boundary to stress: never bypass a verification gate — no --no-verify, no disabling a hook; a failing gate is the message.
 
 ### The ICTU guideline in detail
@@ -359,7 +359,7 @@ The heatmap and the per-recommendation reading are generated weekly on the
   <figcaption>The scores are highest where tooling enforces the rule; the internal registry (R5) is the one recommendation still at 2.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     The pattern matters more than the ranking. Every cell moved as soon as tooling reached it: a script that gathers the evidence, then an issue that asks the product developer for the judgement. In the week to 29 November, R1 moved from 3 to 4 in all three: a new direct dependency now fails the required lockfile-review until dependency-register.json holds an assessment that the registry and GitHub evidence do not contradict. It is not 5, because the gate cannot judge whether a reason is true and no ruleset requires an approval. R6 moved from 4 to 5 in all three: the same check fails any lockfile version younger than 14 days, and the RONL Business API's Node 24 npm honours the cooldown, proven daily. The Linked Data Explorer's R8 reached 5: lock-file maintenance and every waiting Renovate pull request merged on 28 November. The RONL Business API's R8 stays 4, because its four workspace update groups wait for Dashboard approval; its R7 stays 4, with fifteen majors waiting without a written assessment. The Linked Data Explorer's R10 stays 3: two Dependabot alerts are neither dismissed nor accepted in writing. From 6 December CPRMV is scored as a fourth component. R5 asks for an internal registry or proxy. CPRMV now implements one option: each image built once, attested, published to the project's own registry and pulled by digest by its VM. It will be ported to the other components; ICTU decides whether it meets R5.
 
 <figure markdown style="width:100%; margin:0;">
@@ -367,7 +367,7 @@ The heatmap and the per-recommendation reading are generated weekly on the
   <figcaption>Each recommendation maps to a concrete mechanism in the repositories, with what it does not yet reach written down beside it.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     This is the controls matrix condensed, per recommendation, as the assessment of 29 November reads it. Read the right-hand column as the honest list. R1 and R11: the register gate cannot judge whether a written reason is true, and the quarterly review has run once by hand; its first scheduled run is 2 January 2027. R2: every job runs on ubuntu-24.04 and actions are pinned by digest, but an App Service runtime such as NODE|24-lts names a major only, which Azure allows and is recorded as a deviation; on the RONL Business API's VM, Keycloak 23.0 names no patch. R3 and R4: no deploy path re-resolves a range any more, since the RONL Business API's backend deploys only from CI and its hand-run scripts were deleted; the manifests still hold caret ranges, and Semgrep's pip install is not hash-checked. R5: an internal registry or proxy; CPRMV implements one option, each image built once, attested, published to the project's own registry and pulled by digest by its VM. It will be ported to the other components; ICTU decides whether it meets R5. R6: the only gap left is the npm that hosted Renovate installs for itself; what it resolves with that npm respects the cooldown. R7 and R8: in the RONL Business API fifteen majors wait for approval without a written assessment, and its four workspace update groups wait for Dashboard approval. R10: the Linked Data Explorer's two open Dependabot alerts are neither dismissed nor accepted in writing; the CPSV Editor has one development medium open. The guideline permits deviations only for written reasons, so every exception lives in SECURITY-PIPELINE.md in each repository.
 
 ### Merges and coverage
@@ -379,7 +379,7 @@ The rulesets and their required checks: [Branches & Promotion](contributing/bran
   <figcaption>The rulesets require builds and tests on acc but only audit and scan on main, except in CPRMV, and nowhere an up-to-date branch or approving review.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     All eight rulesets, two in each GitHub repository, have no bypass actors, require zero approvals, allow merge commits only, and block deletion and force-push. CPRMV’s requirements-review is its Python counterpart of lockfile-review: the register gate and the 14-day cooldown on its requirements files. Required is meant strictly: the check is named in a branch ruleset, so the merge button stays disabled until it reports green. A control that merely runs does useful work and blocks nothing. Note the asymmetry: every repository requires strictly more on acc than on main, so a promotion pull request is held to less than the pull requests it carries. The missing up-to-date rule is not hypothetical: on 25 September three green pull requests merged back to back into a broken lockfile.
 
 The floor and the suites beyond it: [Tests & Coverage Gates](contributing/coverage-floor.md) and the component testing
@@ -390,7 +390,7 @@ pages linked under slide 13.
   <figcaption>Branch coverage is enforced per file, not per package, so no untested decision can hide behind a well-tested average.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     All three application repositories enforce the floor natively in their test runners' configuration since September 2026, with no exemptions and no custom script. Getting there took one repository a bespoke script first, and lifting the CPSV Editor's largest file from 45.7 to 98 percent branch coverage. The point for reviewers: the floor is per file, so a new file under 80 percent fails the build on its own.
 
 <figure markdown style="width:100%; margin:0;">
@@ -398,5 +398,5 @@ pages linked under slide 13.
   <figcaption>End-to-end, contract, promotion and tooling tests sit beside the unit suites; end-to-end still runs mostly on a local stack, not in CI.</figcaption>
 </figure>
 
-??? quote "Speaker notes"
+!!! note "Speaker notes"
     Unit suites are where the gates are. Around them sit four kinds of test that each catch something units cannot. The end-to-end suites are the weakest link: they need the whole local stack running, they are run by the product developer per release, and their figures are carried forward when no spec changed. The RONL Business API's testing page is explicit that the 14 November E2E run says nothing about v2026.11.5. The tooling figures are the RONL Business API's, run on 28 November; dependency-gate.test.mjs and cooldown-proof.test.mjs arrived with v2026.11.7, and the CPSV Editor runs the same gate's 130 checks. The contract figure is from the RONL Business API's testing page.
