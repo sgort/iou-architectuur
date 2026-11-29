@@ -2,13 +2,13 @@
 title: "9. Technische infrastructuur"
 scope: cross-cutting
 verified:
-  date: 2026-11-22
+  date: 2026-11-29
   against:
-    CPSV Editor: "5d6345c"
-    Linked Data Explorer: "4e80c74"
-    RONL Business API: "1784a72"
-    Norm Editor: "c47096b"
-    CPRMV: "8262d3e"
+    CPSV Editor: "c3105f0"
+    Linked Data Explorer: "7925e61"
+    RONL Business API: "9e8d9ec"
+    Norm Editor: "fed2de3"
+    CPRMV: "17cfe59"
 ---
 
 # 9. Technische infrastructuur
@@ -39,7 +39,7 @@ de infrastructuur wel:
 | Databases van de Linked Data Explorer en de RONL Business API | Azure Database for PostgreSQL, één server per onderdeel | Nee |
 | Procesengine (Operaton) en OIDC-uitgever (Keycloak) | Virtuele machine met Docker, achter een reverse proxy | Ja |
 | Norm Editor | Azure Container Apps, ingericht met Bicep | Ja |
-| CPRMV API | Container, op eigen servers | Ja |
+| CPRMV API | Virtuele machine in Azure met Docker, één per omgeving, die zelf elke nieuwe versie ophaalt | Ja |
 | Kennisgraaf (TriplyDB) | Dienst van de leverancier | Niet van toepassing |
 
 Gevolg voor u: CPRMV, de Norm Editor, de engine en Keycloak kunt u als container
@@ -57,6 +57,7 @@ ontwikkelaar; acceptatie en productie zijn gedeelde omgevingen.
 | CPSV Editor | lokaal | lokaal | ACC | PROD |
 | Linked Data Explorer | lokaal | lokaal | ACC | PROD |
 | RONL Business API | lokaal | lokaal | ACC | PROD |
+| CPRMV API | lokaal | lokaal | ACC | PROD |
 | Operaton (platform) | lokaal | lokaal | ACC | nog niet: deelt de engine van ACC (R-12) |
 | Keycloak (platform) | lokaal | lokaal | ACC | PROD |
 | PostgreSQL (platform) | lokaal | lokaal | ACC | PROD |

@@ -2,13 +2,13 @@
 title: "8. Beveiliging en privacy"
 scope: cross-cutting
 verified:
-  date: 2026-11-22
+  date: 2026-11-29
   against:
-    CPSV Editor: "5d6345c"
-    Linked Data Explorer: "4e80c74"
-    RONL Business API: "1784a72"
-    Norm Editor: "c47096b"
-    CPRMV: "8262d3e"
+    CPSV Editor: "c3105f0"
+    Linked Data Explorer: "7925e61"
+    RONL Business API: "9e8d9ec"
+    Norm Editor: "fed2de3"
+    CPRMV: "17cfe59"
 ---
 
 # 8. Beveiliging en privacy
@@ -74,14 +74,16 @@ vervanging van.
 
 - **Reproduceerbaar bouwen** (AB-28): alles wat een build ophaalt is vastgepind,
   elke release heeft een SBOM, en updates wachten een vaste periode af. Dat geldt
-  voor de CPSV Editor, de Linked Data Explorer en de RONL Business API; nog niet
-  voor CPRMV en de Norm Editor (risico R-07). IOU ondertekent zijn eigen releases
-  niet; wel controleert het de handtekeningen van wat het binnenhaalt.
+  voor de CPSV Editor, de Linked Data Explorer, de RONL Business API en CPRMV, al
+  wordt CPRMV nog niet wekelijks gemeten tegen de ICTU-richtlijn; de Norm Editor
+  voldoet er nog niet aan (risico R-07). IOU ondertekent zijn eigen releases niet.
+  Wel controleert IOU wat het binnenhaalt: aan de handtekening of aan een
+  vastgelegde hash.
 
 ### Wat IOU niet regelt
 
 - Geen meldpunt voor kwetsbaarheden: geen van de onderdelen heeft een
-  `SECURITY.md` of `security.txt`.
+  `SECURITY.md` of een geldige `security.txt`.
 - Geen penetratietest en geen dreigingsanalyse.
 - Geen afbeelding op de BIO2 en geen DPIA.
 - Geen sleutel- en geheimbeheer voor uw omgeving; dat hoort bij uw inrichting.

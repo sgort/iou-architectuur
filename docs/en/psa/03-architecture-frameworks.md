@@ -2,13 +2,13 @@
 title: "3. Architecture frameworks"
 scope: cross-cutting
 verified:
-  date: 2026-11-22
+  date: 2026-11-29
   against:
-    CPSV Editor: "5d6345c"
-    Linked Data Explorer: "4e80c74"
-    RONL Business API: "1784a72"
-    Norm Editor: "c47096b"
-    CPRMV: "8262d3e"
+    CPSV Editor: "c3105f0"
+    Linked Data Explorer: "7925e61"
+    RONL Business API: "9e8d9ec"
+    Norm Editor: "fed2de3"
+    CPRMV: "17cfe59"
 ---
 
 # 3. Architecture frameworks
@@ -64,7 +64,7 @@ development unless you explain why not.
 | NEN-ISO/IEC 27001 and 27002 | Basis of the BIO2 | Comply or explain |
 | RDF, RDFS, OWL, SHACL | Knowledge graph and validation (AB-11) | Recommended |
 | CPSV-AP 3.2.0 | Service descriptions (AB-06) | Not on the list; European standard |
-| CPRMV 0.4.2 | Rules and their methods (AB-07) | Not on the list; first public working draft |
+| CPRMV 0.4.3 | Rules and their methods (AB-07) | Not on the list; first public working draft |
 | ELI | References to legislation | Not on the list; European standard |
 | BPMN 2.0, DMN 1.3 | Process and decision models | Not on the list; international standards. For DMN, IOU proposes a Dutch application profile: [DMN-AP NL](https://github.com/sgort/ttl-editor/blob/main/docs/dmn-ap-nl-proposal.md) |
 | SPARQL | Querying the knowledge graph | Not on the list |

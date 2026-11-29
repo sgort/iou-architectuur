@@ -9,7 +9,7 @@
 | Author | […] |
 | Approved by | […] |
 
-Based on the IOU PSA guide, verified on 2026-11-22 against CPSV Editor 5d6345c, Linked Data Explorer 4e80c74, RONL Business API 1784a72, Norm Editor c47096b, CPRMV 8262d3e.
+Based on the IOU PSA guide, verified on 2026-11-29 against CPSV Editor c3105f0, Linked Data Explorer 7925e61, RONL Business API 9e8d9ec, Norm Editor fed2de3, CPRMV 17cfe59.
 
 ## About this template
 
@@ -121,7 +121,7 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/03-architec
 
 | ID | Decision | Tier | Status at IOU | Deviation |
 |---|---|---|---|---|
-| AB-03 | Shared artefacts use CPSV-AP 3.2.0, CPRMV 0.4.2, BPMN 2.0, DMN 1.3, RDF/Turtle, SKOS/NL-SBB, and ELI, BWB, CVDR and JuriConnect for references to legislation. | Core | partly | not open to deviation |
+| AB-03 | Shared artefacts use CPSV-AP 3.2.0, CPRMV 0.4.3, BPMN 2.0, DMN 1.3, RDF/Turtle, SKOS/NL-SBB, and ELI, BWB, CVDR and JuriConnect for references to legislation. | Core | partly | not open to deviation |
 | AB-04 | Open source is the default (EUPL-1.2). A closed product is allowed only behind a replaceable interface. | Core | partly | not open to deviation |
 | AB-05 | APIs follow the API Design Rules and have an OpenAPI 3.1 description that is checked automatically. | Core | partly | not open to deviation |
 | AB-06 | Public services are described and published with the CPSV Editor. | Core | realised | not open to deviation |
@@ -176,7 +176,7 @@ development unless you explain why not.
 | NEN-ISO/IEC 27001 and 27002 | Basis of the BIO2 | Comply or explain |
 | RDF, RDFS, OWL, SHACL | Knowledge graph and validation (AB-11) | Recommended |
 | CPSV-AP 3.2.0 | Service descriptions (AB-06) | Not on the list; European standard |
-| CPRMV 0.4.2 | Rules and their methods (AB-07) | Not on the list; first public working draft |
+| CPRMV 0.4.3 | Rules and their methods (AB-07) | Not on the list; first public working draft |
 | ELI | References to legislation | Not on the list; European standard |
 | BPMN 2.0, DMN 1.3 | Process and decision models | Not on the list; international standards. For DMN, IOU proposes a Dutch application profile: [DMN-AP NL](https://github.com/sgort/ttl-editor/blob/main/docs/dmn-ap-nl-proposal.md) |
 | SPARQL | Querying the knowledge graph | Not on the list |
@@ -679,14 +679,15 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/08-security
 
 - **Reproducible builds** (AB-28): everything a build fetches is pinned, every
   release has an SBOM, and updates wait a fixed period. This applies to the CPSV
-  Editor, the Linked Data Explorer and the RONL Business API; not yet to CPRMV and
-  the Norm Editor (risk R-07). IOU does not sign its own releases; it does verify
-  the signatures of what it pulls in.
+  Editor, the Linked Data Explorer, the RONL Business API and CPRMV, though CPRMV
+  is not yet measured weekly against the ICTU guideline; the Norm Editor does not
+  meet it yet (risk R-07). IOU does not sign its own releases. It does verify what
+  it pulls in: by signature or by a recorded hash.
 
 #### What IOU does not arrange
 
 - No vulnerability reporting point: none of the components has a `SECURITY.md` or
-  `security.txt`.
+  a valid `security.txt`.
 - No penetration test and no threat analysis.
 - No mapping onto the BIO2 and no DPIA.
 - No key and secret management for your environment; that belongs to your
@@ -775,7 +776,7 @@ touch the infrastructure:
 | Databases of the Linked Data Explorer and the RONL Business API | Azure Database for PostgreSQL, one server per component | No |
 | Process engine (Operaton) and OIDC issuer (Keycloak) | Virtual machine with Docker, behind a reverse proxy | Yes |
 | Norm Editor | Azure Container Apps, provisioned with Bicep | Yes |
-| CPRMV API | Container, on its own servers | Yes |
+| CPRMV API | Virtual machine in Azure with Docker, one per environment, which fetches each new version itself | Yes |
 | Knowledge graph (TriplyDB) | Supplier's service | Not applicable |
 
 What this means for you: CPRMV, the Norm Editor, the engine and Keycloak can run
@@ -794,6 +795,7 @@ acceptance and production are shared environments.
 | CPSV Editor | local | local | ACC | PROD |
 | Linked Data Explorer | local | local | ACC | PROD |
 | RONL Business API | local | local | ACC | PROD |
+| CPRMV API | local | local | ACC | PROD |
 | Operaton (platform) | local | local | ACC | not yet: shares the ACC engine (R-12) |
 | Keycloak (platform) | local | local | ACC | PROD |
 | PostgreSQL (platform) | local | local | ACC | PROD |
@@ -894,9 +896,11 @@ It does not exist yet: all components deliver through the rapid-prototyping trac
 | Reporting vulnerabilities | No reporting point yet | | Your own reporting process; agreements with IOU |
 
 This applies in full to the CPSV Editor, the Linked Data Explorer and the RONL
-Business API. CPRMV and the Norm Editor are built on GitLab under a lighter regime
-of their own: CPRMV tests before every build on its main branch; the Norm Editor
-has no test coverage or check gates yet.
+Business API. CPRMV is built and delivered the same way, on GitHub, but without a
+minimum test coverage per file and without the weekly measurement against the ICTU
+guideline. The Norm Editor is built on GitLab under a lighter regime of their own:
+it tests before every build on its main branch, without a minimum test coverage,
+and has only a production branch.
 
 ### Phasing
 
@@ -942,7 +946,7 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/11-decision
 |---|---|---|---|---|
 | AB-01 | IOU adopts standards that are still evolving step by step, and feeds back what it learns. A function that needs a newer version stays deliberately off until that version is deployed; the rest keeps working. | Core | realised | This is how IOU and CPRMV grow together; for DMN, IOU proposes a Dutch application profile, [DMN-AP NL](https://github.com/sgort/ttl-editor/blob/main/docs/dmn-ap-nl-proposal.md). See [How IOU develops](https://iou-architectuur.open-regels.nl/psa/#how-iou-develops). |
 | AB-02 | Every step delivers its artefact in an open format; nothing is re-typed. | Core | partly | True from service description to execution. The step from legal interpretation (Norm Editor) to service description (CPSV Editor) is still manual. |
-| AB-03 | Shared artefacts use CPSV-AP 3.2.0, CPRMV 0.4.2, BPMN 2.0, DMN 1.3, RDF/Turtle, SKOS/NL-SBB, and ELI, BWB, CVDR and JuriConnect for references to legislation. | Core | partly | The CPSV Editor still writes CPRMV 0.4.1. |
+| AB-03 | Shared artefacts use CPSV-AP 3.2.0, CPRMV 0.4.3, BPMN 2.0, DMN 1.3, RDF/Turtle, SKOS/NL-SBB, and ELI, BWB, CVDR and JuriConnect for references to legislation. | Core | partly | The CPSV Editor still writes CPRMV 0.4.1. |
 | AB-04 | Open source is the default (EUPL-1.2). A closed product is allowed only behind a replaceable interface. | Core | partly | CPSV Editor, Linked Data Explorer, RONL Business API and CPRMV are EUPL-1.2; the Norm Editor is Apache-2.0. The RONL Business API requires a closed language-model service (see AB-31). |
 | AB-05 | APIs follow the API Design Rules and have an OpenAPI 3.1 description that is checked automatically. | Core | partly | RONL Business API and Linked Data Explorer yes; CPRMV and the Norm Editor not yet. |
 | AB-06 | Public services are described and published with the CPSV Editor. | Core | realised | |
@@ -967,8 +971,8 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/11-decision
 | AB-25 | Every component manages its own data; no component reads another's database. | Core | partly | The RONL Business API still reads directly from the Linked Data Explorer's database. |
 | AB-26 | Data stays at the source: base registers are queried, not copied. | Core | partly | The BRP is queried through the Haal Centraal API, but in every environment, production included, still against a test service. Other registers are not connected yet. |
 | AB-27 | The record of processing activities (GDPR article 30) is kept per process in the Linked Data Explorer and published. | Replaceable | realised | You may keep your register elsewhere. |
-| AB-28 | Every IOU component builds reproducibly: nothing a build fetches is unpinned, every release has a CycloneDX SBOM, updates wait a fixed period, and the ICTU dependency guideline is measured weekly. | Core | partly | CPSV Editor, Linked Data Explorer and RONL Business API yes; CPRMV and the Norm Editor not yet. |
-| AB-29 | Every component has independent releases with calendar versions; changes reach acceptance and production only through a pull request. | Core | partly | CPSV Editor, Linked Data Explorer and RONL Business API yes. CPRMV follows the version of its specification; the Norm Editor has only a production branch. |
+| AB-28 | Every IOU component builds reproducibly: nothing a build fetches is unpinned, every release has a CycloneDX SBOM, updates wait a fixed period, and the ICTU dependency guideline is measured weekly. | Core | partly | CPSV Editor, Linked Data Explorer and RONL Business API yes. CPRMV pins everything, has an SBOM with every release and makes updates wait, but is not yet measured weekly against the ICTU guideline. The Norm Editor not yet. |
+| AB-29 | Every component has independent releases with calendar versions; changes reach acceptance and production only through a pull request. | Core | partly | CPSV Editor, Linked Data Explorer, RONL Business API and CPRMV yes; the Norm Editor has only a production branch. |
 | AB-30 | Production is delivered through a standard delivery pipeline with a quality gate. | Core | not yet | All components currently deliver through the rapid-prototyping track. |
 | AB-31 | A language-model assistant is optional and the organisation's choice. | Organisation's own | not yet | The RONL Business API does not start in any environment without a key for a closed language-model service. |
 | AB-32 | IOU chooses Keycloak as the OIDC issuer. | Replaceable | realised | The RONL Business API, the Linked Data Explorer and the CPSV Editor use Keycloak. Another issuer that issues OIDC tokens and brokers the login services will do; for example Entra ID. |
@@ -986,7 +990,7 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/11-decision
 | R-01 | The process engine is still reachable from outside. Changes require a login, but anyone holding the credentials reaches the engine around the Business API's checks, and the backends use accounts with full rights. Failed logins from outside can temporarily cut the backends off from the engine. | AB-08, AB-13 | Place the engine in your own network so that only the backends can reach it. Give each backend its own account with only the rights it needs. | [ronl-business-api#415](https://github.com/sgort/ronl-business-api/issues/415) closed only the part that needed no login; the risk stays open | […] | […] |
 | R-02 | The Norm Editor accepts writes without establishing who makes them. The Linked Data Explorer and the CPSV Editor require a login with the author role, but that role is not per organisation, and what an author does is not recorded in an audit store. Outside production anyone may test-deploy a decision model into a separate test environment. | AB-17, AB-20, AB-21, AB-23 | Make the Norm Editor reachable only inside your network, behind your organisation's login service. Give the author role only to those who may deploy and publish on behalf of your organisation. | [linked-data-explorer#163](https://github.com/sgort/linked-data-explorer/issues/163) and [ttl-editor#234](https://github.com/sgort/ttl-editor/issues/234) closed the part for the Linked Data Explorer and the CPSV Editor; the risk stays open | […] | […] |
 | R-03 | Access for residents and businesses does not really work yet: DigiD and eIDAS are switched off, eHerkenning is missing, the BRP is a test service. Until DigiD is active, the citizen service number in the token is a test value set on test accounts. | AB-19, AB-26 | Limit adoption to phase 1. Plan the connection to DigiD, eHerkenning and the BRP as a project of its own before phase 2. | — | […] | […] |
-| R-04 | What the CPSV Editor writes differs from CPRMV 0.4.2, and CPRMV itself is still a working draft. That is part of how IOU and CPRMV grow together, but it means shared rules can differ between versions. | AB-03, AB-07 | Validate published rules against the CPRMV shapes, follow CPRMV's development, and feed what you find back to IOU. | — | […] | […] |
+| R-04 | What the CPSV Editor writes differs from CPRMV 0.4.3, and CPRMV itself is still a working draft. That is part of how IOU and CPRMV grow together, but it means shared rules can differ between versions. | AB-03, AB-07 | Validate published rules against the CPRMV shapes, follow CPRMV's development, and feed what you find back to IOU. | — | […] | […] |
 | R-05 | SHACL validation is advisory only; an artefact with errors can be published. | AB-11 | Agree that nobody publishes while validation reports errors. | — | […] | […] |
 | R-06 | A published service description keeps no history: republishing overwrites the previous version. This affects the Archiefwet (Public Records Act). | AB-10 | Archive every published version yourself, with its date, in your archive system. | — | […] | […] |
 | R-07 | Not every component meets the build and API agreements, and there is no standard delivery pipeline yet. | AB-05, AB-28, AB-29, AB-30 | Include CPRMV and the Norm Editor in your own acceptance test; take no release into production without that test. | — | […] | […] |

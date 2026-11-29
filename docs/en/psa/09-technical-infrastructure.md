@@ -2,13 +2,13 @@
 title: "9. Technical infrastructure"
 scope: cross-cutting
 verified:
-  date: 2026-11-22
+  date: 2026-11-29
   against:
-    CPSV Editor: "5d6345c"
-    Linked Data Explorer: "4e80c74"
-    RONL Business API: "1784a72"
-    Norm Editor: "c47096b"
-    CPRMV: "8262d3e"
+    CPSV Editor: "c3105f0"
+    Linked Data Explorer: "7925e61"
+    RONL Business API: "9e8d9ec"
+    Norm Editor: "fed2de3"
+    CPRMV: "17cfe59"
 ---
 
 # 9. Technical infrastructure
@@ -39,7 +39,7 @@ touch the infrastructure:
 | Databases of the Linked Data Explorer and the RONL Business API | Azure Database for PostgreSQL, one server per component | No |
 | Process engine (Operaton) and OIDC issuer (Keycloak) | Virtual machine with Docker, behind a reverse proxy | Yes |
 | Norm Editor | Azure Container Apps, provisioned with Bicep | Yes |
-| CPRMV API | Container, on its own servers | Yes |
+| CPRMV API | Virtual machine in Azure with Docker, one per environment, which fetches each new version itself | Yes |
 | Knowledge graph (TriplyDB) | Supplier's service | Not applicable |
 
 What this means for you: CPRMV, the Norm Editor, the engine and Keycloak can run
@@ -58,6 +58,7 @@ acceptance and production are shared environments.
 | CPSV Editor | local | local | ACC | PROD |
 | Linked Data Explorer | local | local | ACC | PROD |
 | RONL Business API | local | local | ACC | PROD |
+| CPRMV API | local | local | ACC | PROD |
 | Operaton (platform) | local | local | ACC | not yet: shares the ACC engine (R-12) |
 | Keycloak (platform) | local | local | ACC | PROD |
 | PostgreSQL (platform) | local | local | ACC | PROD |

@@ -1,12 +1,12 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-11-28
+  date: 2026-11-29
   against:
     CPSV Editor: "4ec37df"
     Linked Data Explorer: "6ce7df8"
     RONL Business API: "f267d7a"
-    CPRMV: "ebf7def"
+    CPRMV: "ad2fc91"
     Norm Editor: "fed2de3"
 ---
 
@@ -53,6 +53,8 @@ flowchart LR
 5. **Python (CPRMV).** `serve_api/requirements.txt` and `requirements-dev.txt` are compiled by `pip-compile
    --generate-hashes` on Linux, Python 3.14, `pip-tools==7.6.2`. The image installs with `--require-hashes
    --no-deps`; the `audit` job recompiles and fails on drift, and dry-runs both files with `--require-hashes`.
+   A person's recompile (`make deps-linux`) runs pip 26.3 with `PIP_UPLOADED_PRIOR_TO=P14D`, so pip resolves only
+   files at least 14 days old; the variable is applied, not written into the files that `audit` compares byte for byte.
 6. **Renovate** proposes updates to all of the above, waits 14 days after a release, and opens its pull requests
    against `acc`.
 
@@ -63,7 +65,7 @@ flowchart LR
 | CPSV Editor | 21 `uses:` in 8 workflows, all SHA | `ubuntu-24.04` | `.nvmrc` 24.22.3 | — | `package-lock.json`, integrity | none built |
 | Linked Data Explorer | 35 in 12 workflows, all SHA | `ubuntu-24.04` | `.nvmrc` 24.22.3; `engines.node` `>=24.22.1` | — | root `package-lock.json` (workspaces) | none built |
 | RONL Business API | 45 in 15 workflows, all SHA | `ubuntu-24.04` | `.nvmrc` 24.22.3; `engines` node `>=24.22.1`, npm `>=11.10.0` | — | root `package-lock.json` (workspaces) | `docker-compose.yml`: six images, tag and digest; `deployment/vm/`: see below |
-| CPRMV | 22 in 5 workflows, all SHA; `bats-core` checked out at a SHA | `ubuntu-24.04` | `24.22.2` literal, for the Renovate validator only | CI `python-version: '3.14'`; image `python:3.14-bookworm@sha256:…` | `requirements*.txt` with hashes | API image, Caddy and the GitLab Pages `node:26-alpine`, all by digest |
+| CPRMV | 26 in 6 workflows, all SHA; `bats-core` checked out at a SHA | `ubuntu-24.04` | `24.22.2` literal, for the Renovate validator only | CI `python-version: '3.14'`; image `python:3.14-bookworm@sha256:…` | `requirements*.txt` with hashes | API image, Caddy and the GitLab Pages `node:26-alpine`, all by digest |
 | Norm Editor | no GitHub Actions; GitLab CI jobs | GitLab CI images by tag (`docker:latest`, `node:24`, `python:3.14.6`) | Dockerfiles `node:24.13.0`, by tag | Dockerfiles `python:3.11-alpine`, `python:3.14`, by tag | `backend` `npm ci`; `gui` has `package-lock.json` and `yarn.lock` and installs with `npm install`; Python `requirements.txt` exact versions, no hashes | by tag, several `:latest`; no digests |
 
 Workflows set Node either from `.nvmrc` (`node-version-file`) or as the literal `'24.22.3'`; the literal is used by
@@ -90,6 +92,8 @@ Renovate does not parse a version inside a `run:` block or an `npx` argument, so
 | pip-tools | `pip-tools==7.6.2` (also `constraints.pipTools` in `renovate.json`) | CPRMV `zizmor.yml`, `serve_api/Makefile` |
 | pip-audit | `pip-audit==2.10.1` | CPRMV `dependency-audit.yml`, `ci.yml` |
 | cyclonedx-bom | `cyclonedx-bom==8.0.1` | CPRMV `sbom.yml` |
+| pip (compile container) | `pip==26.3`; 26.1 is the first pip that reads `PIP_UPLOADED_PRIOR_TO=P14D` | CPRMV `serve_api/Makefile` (`deps-linux`) |
+| pytest (script workflows) | `pytest==9.1.1`, equal to the pin in `serve_api/requirements-dev.txt` | CPRMV `sbom.yml`, `zizmor.yml` (`requirements-review`), `dependency-review.yml` |
 
 zizmor itself is the `version: '1.29.0'` input of `zizmor-action`. Renovate tracks it as the image
 `ghcr.io/zizmorcore/zizmor` in the `github actions` group, and the action installs it from a hash-locked
@@ -136,7 +140,7 @@ carries the cooldown too.
 | CPSV Editor | 14 days | `.npmrc` `min-release-age=14` | installs the lockfile as it is | `deps:check` warns below npm 11.10 |
 | Linked Data Explorer | 14 days | `.npmrc` `min-release-age=14` | installs the lockfile as it is | `deps:check` warns below npm 11.10 |
 | RONL Business API | 14 days | `.npmrc` `min-release-age=14` | installs the lockfile as it is | `deps:check` fails below npm 11.10 |
-| CPRMV | 14 days | not in place: pip has no cooldown, so the weekly `pip-compile` refresh resolves current releases | — | — |
+| CPRMV | 14 days | a person's `make deps-linux`: `PIP_UPLOADED_PRIOR_TO=P14D`; Renovate's lock-file maintenance: none, its pip-compile manager passes no cutoff | the image installs the hashed requirements as they are | — |
 | Norm Editor | not in place | not in place | — | — |
 
 npm enforces `min-release-age` from 11.10; older npm ignores it without a warning. The pinned Node 24.22.3 bundles
@@ -147,7 +151,9 @@ never in `.npmrc`, with the reason in the pull request.
 `npm ci` ignores the setting on purpose, so the lockfile itself is checked when it changes: the `lockfile-review`
 job fails a pull request that adds or changes any package version younger than 14 days. That check, its
 exceptions, and RONL Business API's daily proof that npm really refuses a young version are on
-[Dependencies](dependency-scanning.md#the-cooldown-on-lockfile-versions).
+[Dependencies](dependency-scanning.md#the-cooldown-on-lockfile-versions). In CPRMV, `requirements-review` checks both
+requirements files the same way, and logs instead of blocking the young pins in Renovate's own pull requests
+([Dependencies](dependency-scanning.md#cprmv-the-same-gate-for-pypi)).
 
 ## What this does not protect
 
@@ -165,11 +171,17 @@ exceptions, and RONL Business API's daily proof that npm really refuses a young 
   whose Node runtime is set as `NODE|<major>-lts`: a major, nothing finer.
 - **Tools and what they install.** The hand-pinned tools above fix their own version, not their transitive
   dependencies.
+- **The npm Renovate runs.** Hosted Renovate installs npm for each job, the newest release matching the
+  repository's constraints (in the RONL Business API, `engines.npm`). That install is not held to the cooldown; the
+  resolution it then performs is. The RONL Business API's `SECURITY-PIPELINE.md` derives this from Renovate's source,
+  not from a job log.
 - **Pin truth in CPRMV.** CPRMV has no `check-supply-chain`; the register in its `SECURITY-PIPELINE.md` is kept by
   hand, and `shellcheck` is the runner's, unpinned.
 - **CPRMV's Python minor.** CI names `python-version: '3.14'`, a minor; the image pins a digest.
+- **Renovate's pip-compile in CPRMV.** Lock-file maintenance re-resolves CPRMV's transitive pins with no upload
+  cutoff; `requirements-review` lists those young pins but does not block them.
 - **Hand-applied VM files.** RONL Business API's `deployment/vm/` compose files are pulled by hand, and the Keycloak
-  images and the Operaton test image pin by tag only.
+  images and the Operaton test image pin by tag only. Tracked in ronl-business-api#196.
 - **The Norm Editor.** None of the controls on this page is in place: no Renovate, no digests, `:latest` tags, a
   GUI image built with `npm install`, Python requirements without hashes.
 
@@ -182,7 +194,7 @@ exceptions, and RONL Business API's daily proof that npm really refuses a young 
 | Pin register and exceptions | `SECURITY-PIPELINE.md` in each repository |
 | Renovate policy | `renovate.json` |
 | Node version | `.nvmrc`; `engines` in `package.json` |
-| npm cooldown | `.npmrc` (`min-release-age=14`) |
+| Package-manager cooldown | `.npmrc` (`min-release-age=14`); CPRMV `serve_api/Makefile` (`deps-linux`) |
 | Workstation toolchain check | `scripts/check-deps.sh` (`npm run deps:check`) |
 | Lockfiles | `package-lock.json`; CPRMV `serve_api/requirements.txt`, `serve_api/requirements-dev.txt` |
 | CPRMV base image | `serve_api/Dockerfile` line 1 and `PY_IMAGE` in `serve_api/Makefile` |
