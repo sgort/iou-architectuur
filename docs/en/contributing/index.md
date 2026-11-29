@@ -76,7 +76,8 @@ has no `acc` branch: its pipeline runs tests and builds images on `main`, Mainta
 no pipeline result blocks a merge ([Code Standards & Hooks](code-standards.md#the-norm-editor-is-shaped-differently)).
 
 How a piece of work is designed, planned and handed over before step 1 is on
-[Development Workflow](development-workflow/overview.md).
+[Development Workflow](development-workflow/overview.md); the [Quality by Construction deck](../quality-by-construction-deck.md)
+shows the whole path, its controls and its tests in slides.
 
 ## Where to read next
 
