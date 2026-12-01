@@ -20,6 +20,11 @@ and tested**, and an **Appendix** with the detail behind the summary.
 Every slide carries a badge in its top-right corner: **All** (what IOU is), **C-level** (what is assured and what is
 not yet) or **Dev** (how it is built, gated and tested), so either audience can be presented on its own.
 
+!!! info "Questions after the presentation"
+    How much of this process is enforced, whether it scales beyond one developer, and how the process is kept
+    apart from the product are answered on [Process Control](contributing/process-control.md): an assessment of
+    the guardrails behind these slides, with the measures that would strengthen them.
+
 !!! abstract "Download"
     [Quality by Construction — deck (PDF, 11.1 MB)](assets/downloads/quality-by-construction-deck.pdf)
 
