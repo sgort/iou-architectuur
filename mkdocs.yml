@@ -400,6 +400,7 @@ nav:
   - 🤝 Contributing:
     - Overview: contributing/index.md
     - Controls at a Glance: contributing/controls.md
+    - Process Control: contributing/process-control.md
     - Branches & Promotion: contributing/branch-protection.md
     - Pinning: contributing/supply-chain.md
     - Dependencies: contributing/dependency-scanning.md
