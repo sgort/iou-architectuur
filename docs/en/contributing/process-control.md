@@ -16,8 +16,10 @@ verified:
 how much of the **process** that produces IOU those controls actually hold, as distinct from the code they check. It
 answers five questions developers ask about AI-assisted development here: what the method is based on, which
 guardrails keep it in line and how many of them are enforced, whether it scales, how much control there is, and how
-the process is kept apart from the product. Each answer ends with what would improve it; the measures are collected
-at the end.
+the process is kept apart from the product. Each answer ends with what would improve it; the measures and their progress
+are at the end.
+
+The measures are tracked in [iou-architectuur#147](https://github.com/sgort/iou-architectuur/issues/147); the [progress](#progress-on-the-measures) section below shows where each stands, and this page is updated as each one lands.
 
 It is an assessment, not a measurement. The counts below follow from the guardrail table on this page; the overall
 rating is a judgement.
@@ -134,7 +136,7 @@ It works for **one product developer with an assistant**, and has not been teste
 - **What does scale** is everything inside the repositories: rulesets, workflows, the gate scripts, `/bump-release`
   and the documentation skill.
 
-**Would improve it:** move the process into one shared, versioned place (measure 3 below), require a review, and
+**Would improve it:** move the process into one shared, versioned place (the delivery kit, phase 2 under [progress](#progress-on-the-measures)), require a review, and
 onboard a second developer as the test — whatever they cannot reproduce from the repositories alone is still
 personal configuration.
 
@@ -187,16 +189,34 @@ gate scripts as one versioned package, a shared Renovate preset, organisation-le
 and skills as a versioned Claude Code plugin or managed settings. Process changes then get their own pull request,
 version and changelog, and reach each product as a pinned update, not a copy.
 
-## Measures, in order of value against effort
+## Progress on the measures
 
-| # | Measure | Answers | Effort |
-|--:|---|---|---|
-| 1 | Require one approving review on `acc` and `main`; while there is one developer, a recorded self-review as a required check | 2, 3 | Small |
-| 2 | Turn instruction-level rules into enforcement: rulesets and a build check on this site; deny rules for force-push, `--no-verify` and pushes to `main` in project or managed settings; a CI check against AI-attribution trailers; protect the Norm Editor's `main` | 2, 4 | Small to medium |
-| 3 | A delivery kit in the `open-regels` organisation: shared workflows, the gate as one package, a Renovate preset, organisation rulesets, the working rules as a versioned plugin | 3, 5 | Medium |
-| 4 | Write the method down as a method, mapped to quality characteristics, with requirement-to-test traceability for the boards | 1 | Small |
-| 5 | Measure process control weekly, beside the ICTU series | 4 | Small, after 4 |
-| 6 | Onboard a second developer as the scalability test | 3 | Medium |
+The measures are carried out in four phases, tracked in [iou-architectuur#147](https://github.com/sgort/iou-architectuur/issues/147). Each phase builds on the one
+before it: first the yardstick, then the cheapest rules turned into gates, then the process separated from the
+product, and last the test that it scales. They serve five objectives: **independence** (no change reaches `main` on
+one person's judgement alone), **determinism** (a rule that matters is enforced by a machine), **scalability** (a
+second developer works to the process from the repositories alone), **separation** (the process changes through its
+own versioned path) and **measurability** (control is a number with a trend).
+
+When a measure lands, its row below changes to *Done*, the guardrail rows it names change kind in the
+[guardrail table](#2-the-guardrails-and-how-many-are-enforced), and the counts there are recomputed.
+
+```mermaid
+flowchart LR
+  P0["Phase 0: the yardstick"] --> P1["Phase 1: rules become gates"]
+  P1 --> P2["Phase 2: process apart from product"]
+  P2 --> P3["Phase 3: a second developer"]
+```
+
+| Phase | Measure | Objective | Changes in the guardrail table | Effort | Status |
+|---|---|---|---|---|---|
+| 0 | The method written down, mapped to ISO 25010 quality characteristics, with requirement-to-test traceability for the RONL Business API boards | all | Adds a step-by-step basis for every row | Small | Open |
+| 0 | A weekly process-control measure beside the ICTU series, from the baseline of 7 of 18 | measurability | Turns the counts on this page into a series | Small | Open |
+| 1 | One required approving review on `acc` and `main`, or a recorded self-review as a required check while there is one developer | independence | *A second person reviews before merge*: Not in place → CI gate | Small | Open |
+| 1 | Rulesets and a build check on this documentation site; `mkdocs build --strict`; the Norm Editor's `main` protected | independence, determinism | *Branch protection on this site and the Norm Editor*: Not in place → CI gate | Small to medium | Open |
+| 1 | Deny rules for force-push, `--no-verify` and pushes to `main` in project or managed settings; a CI check against AI-attribution trailers | determinism | Part of *Instruction* (the git rules) → Local, deterministic and CI gate | Small | Open |
+| 2 | A delivery kit in the `open-regels` organisation: shared workflows, the gate as one package, a Renovate preset, organisation rulesets, the working rules as a versioned plugin | scalability, separation | The rows kept per repository move to one versioned source | Medium | Open |
+| 3 | A second developer onboarded from the repositories and the kit alone | scalability | Confirms what is still personal configuration | Medium | Open |
 
 ## Where it lives
 

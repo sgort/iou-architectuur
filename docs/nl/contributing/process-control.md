@@ -27,6 +27,6 @@ scope: cross-cutting
 
 ## 5. Keeping the process apart from the product
 
-## Measures, in order of value against effort
+## Progress on the measures
 
 ## Where it lives
