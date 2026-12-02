@@ -4,13 +4,16 @@ component: RONL Business API
 
 # Backend suite
 
-`packages/backend`, Jest with the `ts-jest` preset. **115 files · 2932 tests ·
-all passing · nothing skipped · `Time: 306.3 s`** under `--runInBand`,
+`packages/backend`, Jest with the `ts-jest` preset. **116 files · 2954 tests ·
+all passing · nothing skipped · `Time: 32.062 s`** under `--runInBand`,
 followed by *"✓ all 141 documented operations were checked against a real
 response"*. Coverage is on by default; see
 [Coverage](coverage.md#backend-by-area) for the per-area figures.
 
-Measured on **27 November 2026** for v2026.11.6 — `main` at `7416c65` — with
+Measured on **2 December 2026** for v2026.12.0 (`main` at `a84e936`), the way
+`npm run test:serial` runs it, on Node 24.22.3. v2026.12.0 added one file and
+22 tests to the 2932 of 27 November, all for the check on who may claim,
+complete or sign a task. The earlier measurements: on **27 November 2026** for v2026.11.6 — `main` at `7416c65` — with
 `npx jest --coverage --runInBand` followed by
 `node scripts/check-conformance-coverage.cjs`, which is what
 `npm run test:serial --workspace=packages/backend` runs, at `aa68931` (a tree
@@ -31,7 +34,7 @@ earlier that day (102.285 s), which had added two files and 56 tests to the
 runner's own. The
 per-file and per-area counts are not printed by Jest's default reporter, so
 they were read from Jest's JSON report of the same run (`--json`), which
-lists every test of every file; the 115 files sum to the runner's 2932, as
+lists every test of every file; on 27 November the 115 files summed to the runner's 2932, as
 the 111 did to 2754 for v2026.11.5 and to 2753 for v2026.11.4, 2737 for v2026.11.3 and the 109 to 2681 on 7 and 12 November. Through 9 October every file's count was parsed from its
 source with the TypeScript compiler, `.each` tables and literal `for … of`
 loops expanded — never a grep for `it(`, which miscounts parameterised and
@@ -68,21 +71,30 @@ runner's 2633 exactly at `ebec288`, and 2457 and every per-area figure the
     404. On 3 October it was 133 from 30 September plus the two Besluitvorming
     lists and `POST /v1/m2m/process/history`.
 
-    **That figure, and 2932 / 115, are this package's alone.** The repository
-    runs **359 test files and 5695 tests** across five workspaces — see
+    **That figure, and 2954 / 116, are this package's alone.** The repository
+    runs **360 test files and 5720 tests** across five workspaces — see
     [Overview](overview.md). Quoting the backend's count as a repository total
     understates the suite by over two thousand tests.
 
-!!! note "2011 → 2008 → 2028 → 2072 → 2198 → 2202 → 2370 → 2457 → 2633 → 2638 → 2681 → 2737 → 2753 → 2754 → 2932, and nothing was lost on the way"
+!!! note "2011 → 2008 → 2028 → 2072 → 2198 → 2202 → 2370 → 2457 → 2633 → 2638 → 2681 → 2737 → 2753 → 2754 → 2932 → 2954, and nothing was lost on the way"
     The suite reported **2011** for several releases, of which 2008 ran and
     **three were permanently skipped**. Those three guarded the
     `PHASE_NOT_MODELLED` branch of the RIP phase model. v2026.09.7 made an
     unmodelled phase unrepresentable (issue #85), the branch went, and the
     three skipped cases went with it — a deletion of dead tests rather than a
-    regression. The **2932** measured here is growth on that 2008 base. No
+    regression. The **2954** measured here is growth on that 2008 base. No
     workspace in this repository skips anything.
 
-    **v2026.11.6 added +178 tests and four files**, against the measurement
+    **v2026.12.0 added +22 tests and one file**, against 27 November:
+
+    | File | Tests | What changed |
+    |---|---:|---|
+    | `auth/task-access.test.ts` | **8** (new) | `mayWorkTask`: who may work a task, and that a task naming nobody is refused to everyone |
+    | `routes/task.routes.test.ts` | 63 → **73** | `403 NOT_CANDIDATE` on a claim and a completion, a colleague completing a claimed task, and an error when the candidates cannot be read |
+    | `services/operaton.service.test.ts` | 227 → **230** | `getTaskCandidates` |
+    | `routes/validsign.routes.test.ts` | 125 → **126** | `403 NOT_CANDIDATE` on a signature request |
+
+    **History: v2026.11.6 added +178 tests and four files**, against the measurement
     of v2026.11.5 plus hot fix #473 on 18 November (111 files, 2754) — 103 in
     the new files and 75 in existing ones, nearly all of it the Infra-board's
     linked eDOCS documents. The earlier count of each file is the 18 November
@@ -277,34 +289,39 @@ per-file 80% branch floor in `jest.config.js` rides along with it rather than
 needing a coverage job of its own — and so do the OpenAPI coverage gate, an
 ordinary test file, and the conformance-coverage check that `npm test` runs
 after Jest. Since v2026.09.7 `azure-backend-acc.yml` also
-triggers on `pull_request`, so these 2932 tests run *before* a merge rather than
+triggers on `pull_request`, so these 2954 tests run *before* a merge rather than
 only after one — and since **19 September 2026 that run is a required check**,
 so a red backend suite now blocks the merge to `acc` outright. See
 [Overview → What actually gates a merge](overview.md#what-actually-gates-a-merge).
 
 | Area | Files | Tests |
 |---|---:|---:|
-| `src/services` (with `rip-documents/`) | 32 | 803 |
-| `src/routes` | 21 | 784 |
+| `src/services` (with `rip-documents/`) | 32 | 806 |
+| `src/routes` | 21 | 795 |
 | `src/pa-monitoring` | 15 | 551 |
 | `src/rip-swimlane` | 4 | 233 |
 | `src/utils` | 19 | 194 |
 | `src/media-aggregator` | 8 | 112 |
-| `src/auth` | 5 | 110 |
+| `src/auth` | 6 | 118 |
 | `src/mcp-servers` | 3 | 63 |
 | `src/openapi` | 4 | 43 |
 | `src/middleware` | 4 | 39 |
 
 !!! success "Both columns are current, and they sum"
-    Re-derived on 27 November 2026: the Files column accounts for all **115**
-    files and the Tests column sums to **2932**, the measured total, every
-    file's count read from Jest's JSON report of the measured run (see the
-    note at the top of this page). Earlier versions of this page carried a
+    Derived on 27 November 2026 from Jest's JSON report and raised on
+    2 December by the four test files v2026.12.0 changed, counted the same
+    way: the Files column accounts for all **116** files and the Tests column
+    sums to **2954**, the measured total. Earlier versions of this page carried a
     Files column from one date and a Tests column from another that fell
     274 short, with a warning attached; that gap is closed and has stayed
     closed in every re-derivation since.
 
-    **Three areas moved in v2026.11.6, and four files were added**:
+    **Three areas moved in v2026.12.0, and one file was added**: `src/auth`
+    5 → **6** files and 110 → **118** (`task-access` new), `src/routes`
+    784 → **795** (`task.routes` +10, `validsign.routes` +1) and `src/services`
+    803 → **806** (`operaton.service` +3).
+
+    **History: three areas moved in v2026.11.6, and four files were added**:
     `src/services` 30 → **32** files and 693 → **803**
     (`rip-documents.service` and `logic` new in `services/rip-documents/`,
     which this table counts with `src/services`; `edocs.service` +15,
@@ -487,7 +504,7 @@ directory.
 | `src/utils` | `config` and its ValidSign and — new in v2026.10.1 — eDOCS counterparts, `env`, `logger`, `operaton-variables`, `slug`, `tls-bootstrap`, `altcha`, `errors`, `client-ip`, `dutch-datetime`, — new in v2026.09.11 — `build-info` and `cors-origin`, and — new in v2026.10.0 — **`problem`**: `sendProblem` writes `application/problem+json` with `type`, `status`, `title`, `detail` and `instance` (the request path, query string stripped) plus the `code` extension, never lets an extension replace an RFC member, and derives the title from the code |
 | `src/mcp-servers` | The standalone stdio MCP servers (`lde`, `triplydb`, `edocs`) — each mocks the MCP SDK to capture and drive its `ListTools`/`CallTool` handlers directly. Since v2026.10.1 the `edocs` server acts as the person whose token arrives in the call's `_meta`, and never retries that person's refusal with its own token |
 | `src/middleware` | `tenant.middleware` and `audit.middleware`; — new in v2026.09.12 — `version.middleware`: every response carries an `API-Version` header with the CalVer release string, error responses and unrouted 404s included; and — new in v2026.10.0 — **`error.middleware`**, the 404, catch-all and rate-limit handlers that used to live untested in `index.ts`: `404 NOT_FOUND`, a malformed JSON body answering `400 MALFORMED_BODY` instead of 500, an oversized one `413 PAYLOAD_TOO_LARGE`, an arbitrary error unable to choose its own status, the message hidden in production, and `429 RATE_LIMIT_EXCEEDED` |
-| `src/auth` | `jwt.middleware` — token validation, role and assurance gates, since v2026.10.1 a bearer token kept out of anything that serialises or copies `req.auth`, and since v2026.11.5 the `bsn` claim carried onto the user — new in v2026.11.5, **`brp-access`**, who may look up whom in the BRP: a `brp-raadpleger` from `substantieel`, anyone else only their own BSN at `hoog`; new in v2026.10.1, **`entra-token.service`**, which reads a person's stored Entra ID token from Keycloak so eDOCS can be reached as that person, refusing with `EDOCS_USER_TOKEN_UNAVAILABLE` or `EDOCS_REAUTH_REQUIRED`, and **`citizen-services`**, the services a citizen may start; and, new in v2026.09.12, **`tenant-access`**, the one module that decides tenant questions for process and task access (#218, #219, #229): an exact, case-sensitive tenant match with no match for a missing label; a staff start across tenants refused while a citizen's case is stamped with the deployed tenant and its origin recorded — since v2026.10.1 only for a cross-tenant service such as Zorgtoeslag, and never from an untenanted deployment; a token without a roles claim treated as staff; case reads admitted to the owning tenant or the applicant only; and the single `403 TENANT_MISMATCH` answer |
+| `src/auth` | `jwt.middleware` — token validation, role and assurance gates, since v2026.10.1 a bearer token kept out of anything that serialises or copies `req.auth`, and since v2026.11.5 the `bsn` claim carried onto the user — new in v2026.12.0, **`task-access`**, who may claim, complete or sign a task — new in v2026.11.5, **`brp-access`**, who may look up whom in the BRP: a `brp-raadpleger` from `substantieel`, anyone else only their own BSN at `hoog`; new in v2026.10.1, **`entra-token.service`**, which reads a person's stored Entra ID token from Keycloak so eDOCS can be reached as that person, refusing with `EDOCS_USER_TOKEN_UNAVAILABLE` or `EDOCS_REAUTH_REQUIRED`, and **`citizen-services`**, the services a citizen may start; and, new in v2026.09.12, **`tenant-access`**, the one module that decides tenant questions for process and task access (#218, #219, #229): an exact, case-sensitive tenant match with no match for a missing label; a staff start across tenants refused while a citizen's case is stamped with the deployed tenant and its origin recorded — since v2026.10.1 only for a cross-tenant service such as Zorgtoeslag, and never from an untenanted deployment; a token without a roles claim treated as staff; case reads admitted to the owning tenant or the applicant only; and the single `403 TENANT_MISMATCH` answer |
 | `src/rip-swimlane` | `bpmn-swimlane` and `doc-label`, and — new in v2026.11.6 — **`linked-docs`**, which reads a task's `ronl:linkedDocumentRef` with the figures, checklist and kredietcheck its document declares, and **`document-spec`**, which collects those specs from the R2.x models — parsing lanes, nodes and rework loops out of deployed BPMN into a swimlane model, against twelve real RIP phase fixtures, since v2026.09.14 seven Awb process fixtures under `__fixtures__/awb/`, and since v2026.10.0 two under `__fixtures__/declared/` — `GedelegeerdBesluitProcess` (six lanes, six phases) and the HR capacity claim (eight phases). The parser serves any laned process, not only RIP: script, business-rule and call-activity nodes as their own kinds, lane groups, and the phase markers the caseworker's phase stepper reads — the built-in Awb set through `ronl:awbPhase`, or, since v2026.10.0, a process's own set declared with `ronl:phases`, `ronl:phaseLabel` and `ronl:phase`. The tests pin that the two schemes never mix, that malformed, duplicate and undeclared entries are ignored, and that none of the twelve RIP fixtures carries a phase set |
 
 `src/utils` was rebuilt over the v2026.08.21 window, going from 5 files and 21

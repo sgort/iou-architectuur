@@ -144,8 +144,12 @@ The stepper shows one of two phase schemes, and a process uses exactly one: the 
 
 - **Without a `laneSet`, there is no process view.** The task keeps the flat list of steps it had before.
 - **Put the user tasks in the lanes.** A lane's roles are derived from the `candidateGroups` of the user tasks drawn in it (its `flowNodeRef`s), never configured. A lane with no user task has no roles, so it cannot be recognised as the caseworker's.
-- **`candidateGroups` must be literals.** Comma-separated group names are read; an expression (`${…}` or `#{…}`) names no group until runtime and is dropped.
+- **`candidateGroups` must be literals.** Comma-separated group names are read; an expression (`${…}` or `#{…}`) names no group until runtime and is dropped. This is about drawing the lane; for access the engine's resolved candidates count, see below.
 - Lanes are ordered by the `y` of their shape in the diagram; node positions are recomputed, not read from the diagram.
+
+### Candidate groups decide who may work a task
+
+Give every user task `camunda:candidateGroups` or `camunda:candidateUsers`. The backend lets only the people a task names claim it, complete it or request a signature on it, and reads them from the engine for the running task, so an expression counts by what it resolved to. **A task that names nobody cannot be claimed or completed by anyone in the application**, and no list shows it. The group names are Keycloak realm roles. See [Tasks — Claiming](../features/tasks.md#claiming).
 
 ### `ronl:awbPhase`
 

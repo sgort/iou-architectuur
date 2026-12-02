@@ -22,6 +22,10 @@ Measured on **27 November 2026** at `aa68931`, a tree identical to `main` at
 passing, and the counts below are read from Vitest's JSON report of that run
 — see [Overview](../overview.md) for how the frontend was measured.
 
+**v2026.12.0 added three tests to this board and no file** (measured
+2 December): `rip-documents/TaskCompletion.test.tsx` went 23 → **26**, for the
+form that waits for its documents and the upload without a projectmap.
+
 **v2026.11.6 added 62 tests to this board and three files**, for the linked
 eDOCS documents a RIP task needs before it may close. The three files are
 new in the shared `components/rip-documents/` (see the note below):
@@ -55,7 +59,7 @@ instances of every phase (`infra-board.data.test.ts` 34 → **45**,
 | `components/InfraBoardDashboard` | 9 | 122 |
 | `pages/InfraBoardDashboard.test.tsx` | 1 | 19 |
 | **`components/signing`** (the signing panel, shared with the caseworker inbox) | 3 | 26 |
-| **`components/rip-documents`** (the linked documents, shared with the caseworker inbox) | 3 | 56 |
+| **`components/rip-documents`** (the linked documents, shared with the caseworker inbox) | 3 | 59 |
 
 !!! note "The linked documents live in `components/rip-documents/`, and are counted here once"
     v2026.11.6 put the linked-documents components in a shared
@@ -67,7 +71,7 @@ instances of every phase (`infra-board.data.test.ts` 34 → **45**,
 
     | File | Tests | Covers |
     |---|---:|---|
-    | `rip-documents/TaskCompletion.test.tsx` | 23 | **New.** Completing a task with a B document, with B+ figures and the kredietcheck, with optional and map documents, and a task without linked documents |
+    | `rip-documents/TaskCompletion.test.tsx` | 26 (23 until v2026.12.0) | No form until the documents are read, and an upload for a project without a projectmap (v2026.12.0). Completing a task with a B document, with B+ figures and the kredietcheck, with optional and map documents, and a task without linked documents |
     | `rip-documents/model.test.ts` | 23 | **New.** Amounts and figures, a task's linked documents and its completion state, the kredietcheck, the work-in-progress summary, dates, and the error texts |
     | `rip-documents/DocumentsPanel.test.tsx` | 10 | **New.** The project's *Documenten* panel and the *Beslispunt* |
 
@@ -148,7 +152,7 @@ modules are exhaustively covered, while the components carry the
 
 ## E2E
 
-**Two specs, eight tests.** Last measured **14 November 2026**, and not re-run on 18 November or on 27 November, when no spec had changed, as part of the full
+**Two specs, eight tests.** Last measured **14 November 2026**, and not re-run for these pages since, as part of the full
 frontend run against the developer's already-running local stack: 60 passed,
 7 skipped, 3.9m. Before that, 7 November 2026: 56 passed, 5 skipped, 6.4m;
 9 October 2026: 42 passed, 5 skipped, 2.6m;
@@ -207,27 +211,30 @@ signature, and the spec refuses before it sends a package. So the R2.1 work
 has not been driven end to end by these pages since 30 August; that needs a
 run against a target in stub mode.
 
-!!! warning "Observed (#508): R2.1 now needs a document, and the journey stalls there"
-    Since v2026.11.6, R2.1's *Uitvoeren PSU en aanvullen Projectplan* task
-    declares a linked document (`ronl:linkedDocumentRef="rip-psu-presentatie:…"`),
-    and the backend refuses to complete a task whose linked document is
-    missing with `422 LINKED_DOCUMENT_MISSING`. `rip-r21-journey.spec.ts`
-    drives R2.1 to completion and links no document. What v2026.11.6 named as
-    a risk is now observed, in the developer's run for v2026.11.7 against
-    localhost with the new RIP models (linked-data-explorer `c318d27` and
-    `4f04bc5`): the spec clicks submit and waits 30 s for a
-    `POST …/task/{id}/complete` that never comes
-    (`rip-r21-journey.spec.ts:720`), recorded as
-    [#508](https://github.com/sgort/ronl-business-api/issues/508). Promotion
-    [#510](https://github.com/sgort/ronl-business-api/pull/510) attributes it to
-    the completion gate keeping submit disabled until the PSU-presentatie is
-    linked, a spec gap rather than a regression; #508 itself does not yet name
-    the task, and also lists as leads a recipe that no longer matches the new
-    form and the task's new candidate group, `rip-projectleider`. The models
-    that declare linked documents are not yet deployed on ACC or production;
-    the developer's ACC run for v2026.11.7 passed apart from the known
-    Keycloak accessibility failures (#497). The spec was not run for these
-    pages.
+!!! success "Resolved in v2026.12.0 (#508): the journey stalled on a task's documents"
+    Against localhost with the RIP models that declare linked documents,
+    `rip-r21-journey.spec.ts` clicked submit and waited 30 s for a
+    `POST …/task/{id}/complete` that never came
+    ([#508](https://github.com/sgort/ronl-business-api/issues/508)).
+    This page first gave *Uitvoeren PSU* as the place, because that task waits
+    for a PSU-presentatie the spec did not link. The backend log showed
+    otherwise: the run stopped at the fifth task, *Accorderen Projectplan 2*,
+    which asks for no document.
+
+    **The cause was the form.** It was shown while the task's documents were
+    still loading, a submit in that moment was refused, and the notice was gone
+    as soon as the documents arrived. A component test reproduces this; that it
+    is what stopped the earlier runs is inferred from the backend log and the
+    timing. Since [#518](https://github.com/sgort/ronl-business-api/pull/518)
+    the form appears only after the documents are read.
+
+    **The missing document would have stopped the run next.** The spec now
+    links the PSU-presentatie: it picks one from the projectmap when that lists
+    any, and otherwise uploads a small text file. #518 also lets a project
+    without a projectmap upload at all. After it, the owner's run of the
+    journey against localhost passed. It was not run for these pages, and the
+    models that declare linked documents are not yet deployed on ACC or
+    production.
 
 !!! warning "This page said *none* for six days"
     Both specs landed on **24 August 2026**. This page, its at-a-glance line and

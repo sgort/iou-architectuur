@@ -1,15 +1,19 @@
 {
-  "docs_built": "2026-11-29",
+  "docs_built": "2026-12-02",
   "last_patch": {
-    "date": "2026-11-29",
-    "kind": "Weekly pass",
-    "summary": "Weekly pass of 29 November 2026: the ICTU guideline scores rise to 44, 43 and 42 (CPSV Editor, Linked Data Explorer, RONL Business API) now that the dependency register gate is required and the 14-day cooldown is enforced on every lockfile version; the contributing pages follow CPRMV's own gate for Python; the PSA is corrected on five chapters, with no status change.",
+    "date": "2026-12-02",
+    "kind": "Component sync",
+    "summary": "RONL Business API v2026.12.0 and CPRMV v2026.11.2 (vocabulary 0.4.3), both in production: in the RONL Business API only the people a task names may claim it, complete it or request a signature on it, and a task's form appears once its documents are read; in CPRMV a new Python dependency waits for an assessment in a register, and versions younger than fourteen days are blocked on a person's change.",
     "previous": {
-      "date": "2026-11-28",
-      "kind": "Component sync",
-      "summary": "CPSV Editor v2026.11.3, Linked Data Explorer v2026.11.4 and RONL Business API v2026.11.7, all in production: a new direct dependency now waits for an assessment in a dependency register and no package version younger than fourteen days enters a lockfile, in all three; the RONL Business API moves to Node 24 and npm 11.19 on both tiers; the CPSV Editor scales vendor logos; the RIP R2.1–R2.4 models link their eDOCS documents; and CPRMV release v2026.11.1 (vocabulary 0.4.3): /ref no longer echoes request headers or redirects off-site, after the first Semgrep triage."
+      "date": "2026-11-29",
+      "kind": "Weekly pass",
+      "summary": "Weekly pass of 29 November 2026: the ICTU guideline scores rise to 44, 43 and 42 (CPSV Editor, Linked Data Explorer, RONL Business API) now that the dependency register gate is required and the 14-day cooldown is enforced on every lockfile version; the contributing pages follow CPRMV's own gate for Python; the PSA is corrected on five chapters, with no status change."
     },
     "open_findings": [
+      {
+        "label": "ronl-business-api#498",
+        "url": "https://github.com/sgort/ronl-business-api/issues/498"
+      },
       {
         "label": "ronl-business-api#512",
         "url": "https://github.com/sgort/ronl-business-api/issues/512"
@@ -24,16 +28,16 @@
     {
       "name": "RONL Business API",
       "icon": "⚙️",
-      "version": "v2026.11.7",
+      "version": "v2026.12.0",
       "environment": "prod",
-      "commit": "9e8d9ec...",
-      "commit_date": "2026-11-28",
+      "commit": "a84e936...",
+      "commit_date": "2026-12-02",
       "build": {
-        "sha": "9e8d9ec",
-        "run": 20,
-        "run_url": "https://github.com/sgort/ronl-business-api/actions/runs/46140679285"
+        "sha": "a84e936",
+        "run": 21,
+        "run_url": "https://github.com/sgort/ronl-business-api/actions/runs/46883064772"
       },
-      "repo_url": "https://git.open-regels.nl/hosting/ronl-business-api/-/commit/9e8d9ecabc6ca7ba36d25b08f5180c0496cb3527",
+      "repo_url": "https://git.open-regels.nl/hosting/ronl-business-api/-/commit/a84e93666e3b713e1fa21f65a1e15eaf6f71c7af",
       "ci_repo": "https://github.com/sgort/ronl-business-api"
     },
     {
@@ -79,17 +83,17 @@
     {
       "name": "CPRMV",
       "icon": "📜",
-      "version": "v2026.11.1",
+      "version": "v2026.11.2",
       "vocabulary": "0.4.3",
       "environment": "prod",
-      "commit": "0c4d236...",
-      "commit_date": "2026-11-27",
+      "commit": "17cfe59...",
+      "commit_date": "2026-11-28",
       "build": {
-        "sha": "0c4d236",
-        "run": 50,
-        "run_url": "https://github.com/open-regels/cprmv/actions/runs/46040683051"
+        "sha": "17cfe59",
+        "run": 66,
+        "run_url": "https://github.com/open-regels/cprmv/actions/runs/46175844677"
       },
-      "repo_url": "https://github.com/open-regels/cprmv/commit/0c4d236b4f9a02eaf189610789a6b9e83d2c5c39",
+      "repo_url": "https://github.com/open-regels/cprmv/commit/17cfe5960e2329620471a9d69773ec8e837b8bf1",
       "ci_repo": "https://github.com/open-regels/cprmv"
     }
   ]

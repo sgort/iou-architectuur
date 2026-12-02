@@ -619,6 +619,8 @@ On mount: calls `businessApi.task.formSchema(taskId)` to fetch the task's form a
 
 The Taken inbox and the Infra-board's `ProjectDetail` no longer render it directly: they render `TaskCompletion` (`components/rip-documents/`), which puts *Documenten bij deze taak* above the form, passes what is still missing as `blockedText` and the figures and kredietcheck as `extraVariables`, and shows the server's `422 LINKED_DOCUMENT_MISSING` list through `onMissing`. It does so for every task: the inbox asks `GET /v1/rip/instances/{id}/documents` for any claimed task, and the block stays empty for a task whose model declares no linked documents.
 
+`TaskCompletion` renders the form only after the first read of the documents. A form-js form has its own submit button, so a form shown earlier could be submitted before it is known what the task asks for, and the refusal was lost when the documents arrived ([#508](https://github.com/sgort/ronl-business-api/issues/508)). Until then it shows *Documenten laden…*. The form stays in place while the documents are read again, and appears as well when they cannot be read; the server checks the completion in every case.
+
 A task view asks `useTaskSignature(taskId)` (`components/signing/`) first, and renders `TaskCompletion` only when the task needs no signature. While the answer is out it shows *Ondertekening controleren…* rather than either, because the form would let a signature task be approved without signing; a task whose BPMN carries `ronl:signatureRef` gets `SigningPanel` instead, and a failed lookup falls back to the form. The Taken inbox and the Infra-board's `ProjectDetail` both work this way — see [ValidSign signing](validsign-signing.md).
 
 ### `DecisionViewer`

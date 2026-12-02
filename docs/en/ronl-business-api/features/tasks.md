@@ -12,7 +12,7 @@ A **task** is a unit of human work produced by a running process. Where a proces
 
 A task becomes visible to the people entitled to see it, not to everyone. Operaton scopes a task to one or more **candidate groups**, defined in the BPMN model, which the platform maps onto a signed-in user's roles: a user only sees a task in their list if at least one of their roles matches one of the task's candidate groups.
 
-A task belongs to the organisation that owns its process instance: the instance's `municipality` process variable, not Operaton's `task.tenantId` (which names the deployment's tenant). The task list filters on that variable, and opening a task — its detail, its variables, its form schema — as well as claiming and completing it all check the same variable. A task the list offers is therefore one the detail endpoints accept. For a task in a called subprocess, the label is the child instance's copy, inherited from the parent. A task whose instance carries no label, or another organisation's, is refused with `403 TENANT_MISMATCH`; every task operation is open to the owning organisation only. This scoping is covered by an automated end-to-end test — see [Testing](../developer/testing/dashboards/caseworker.md#e2e).
+A task belongs to the organisation that owns its process instance: the instance's `municipality` process variable, not Operaton's `task.tenantId` (which names the deployment's tenant). The task list filters on that variable, and opening a task — its detail, its variables, its form schema — as well as claiming and completing it all check the same variable. A task the list offers is therefore one the detail endpoints accept. For a task in a called subprocess, the label is the child instance's copy, inherited from the parent. A task whose instance carries no label, or another organisation's, is refused with `403 TENANT_MISMATCH`; every task operation is open to the owning organisation only. Within that organisation, claiming, completing and signing are limited further, to [the people the task names](#claiming). This scoping is covered by an automated end-to-end test — see [Testing](../developer/testing/dashboards/caseworker.md#e2e).
 
 Once a task has been claimed, it does not disappear from view — it stays visible, so the person who claimed it (and anyone else entitled to see it) can find it again, including through a filtered view of "my claimed work".
 
@@ -20,7 +20,17 @@ Once a task has been claimed, it does not disappear from view — it stays visib
 
 ## Claiming
 
-**Claiming** a task assigns it to the person who claims it, taking ownership of it. Before it is claimed, a task is open to anyone in its candidate groups; once claimed, it is that person's to handle. A claim is subject to the same tenant check as opening the task, made before anything is sent to the engine.
+**Claiming** a task assigns it to the person who claims it, taking ownership of it. Before it is claimed, a task is open to anyone in its candidate groups; once claimed, it carries that person's name, but a colleague in the same candidate groups can still complete it. A claim cannot be released, so binding the task to one person would strand the case when they are away.
+
+Only the people a task names may work it. Claiming it, completing it and requesting a signature on it are refused with `403 NOT_CANDIDATE` unless the caller:
+
+- holds one of the task's candidate groups as a role,
+- is named as a candidate user, or
+- is the task's assignee.
+
+The tenant check comes first, and both are made before the task changes. The candidates are read from the engine for the running task. A task that names no group and no person is refused to everyone, and when the candidates cannot be read the request fails and nothing is done. A refusal is written to the audit log. The backend makes this check itself because it calls the engine as one service user, so the engine would accept a claim from anyone the backend lets through.
+
+The machine-to-machine routes do not make this check: they admit approved machine clients, not people with roles.
 
 ---
 
@@ -44,7 +54,7 @@ Only the task's own lineage and history are required; a calling process the user
 
 ## Completing
 
-**Completing** a task submits the outcome — whatever variables the task form collected — back to the process instance and returns control to the engine. Completion is what allows the process to continue past the point the task represented; the engine resumes execution from there, which may produce further automated steps, another task for someone else, or the end of the process.
+The caller must be [one of the people the task names](#claiming). **Completing** a task submits the outcome — whatever variables the task form collected — back to the process instance and returns control to the engine. Completion is what allows the process to continue past the point the task represented; the engine resumes execution from there, which may produce further automated steps, another task for someone else, or the end of the process.
 
 A completion cannot set the variables that decide access, nor the ones that decide whose name eDOCS archiving records. `municipality`, `originTenantId` and `applicantId` are written once, when the process starts; Operaton stores completion variables on the process instance, so a completion carrying `municipality` would hand the case to another organisation. `edocsAuthor` and `edocsAuthorName` are set by the backend alone, from the token of the member of staff who acts — a completion stamps the one who completed it — so that background archiving records the document "namens" the right employee; a completion carrying them would archive in someone else's name. A completion that includes any of the five is refused with `400 RESERVED_VARIABLE`, after the tenant check and before anything reaches the engine; the problem's `reserved` member names the variables refused. A completion through the machine-to-machine route, `POST /v1/m2m/task/{id}/complete`, is refused the same way.
 

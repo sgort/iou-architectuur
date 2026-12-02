@@ -4,11 +4,13 @@ component: CPRMV
 
 # Testing
 
-The CPRMV API has two test files in `serve_api/test/`, run with pytest: `test_serve.py` has seven active tests, four of them on `/health`, and ten more commented out since the method modules were introduced in 0.4.2; `test_ref.py` has 19 tests of `/ref`. The shell scripts of the pipeline and the VMs have 69 bats tests. The release SBOM script has its own pytest suite, `scripts/test/test_write_sbom.py`, which the Release SBOM workflow runs. The SHACL shapes are validated separately with a shell script that is not part of CI.
+The CPRMV API has two test files in `serve_api/test/`, run with pytest: `test_serve.py` has seven active tests, four of them on `/health`, and ten more commented out since the method modules were introduced in 0.4.2; `test_ref.py` has 19 tests of `/ref`. The shell scripts of the pipeline and the VMs have 69 bats tests. The pipeline's Python scripts have their own pytest suites in `scripts/test/`, which the required check `requirements-review` runs; the release SBOM script's, `test_write_sbom.py`, also runs in the Release SBOM workflow. The SHACL shapes are validated separately with a shell script that is not part of CI.
 
 ---
 
 ## At a glance
+
+For release **v2026.11.2** (`17cfe59`) the figures are those of CI [run 66](https://github.com/open-regels/cprmv/actions/runs/46175844677): 26 pytest tests passed in 1.15 s and 69 bats tests passed. The [Supply-chain audit run](https://github.com/open-regels/cprmv/actions/runs/46175844652) of the same commit passed 315 script tests and skipped 1, and the [Release SBOM run](https://github.com/open-regels/cprmv/actions/runs/46175844639) passed its 75. No API code and no API test changed since v2026.11.1, so the local run below was not repeated; what did change is `fastapi-cli` in the image and four development packages.
 
 Measured on 28 November 2026 at `0c4d236`, the commit on `main` (release v2026.11.1), from a scratch export, on Windows with Python 3.14. The hash-locked `requirements-dev.txt` was installed with `--require-hashes` without `uvloop`, which does not build on Windows, and `pywin32`, `pywin32-ctypes` and `colorama` were added, which the Linux-compiled files omit. CI on Linux ran the same suite and the shell tests in the `test` job of [run 50](https://github.com/open-regels/cprmv/actions/runs/46040683051) at `0c4d236`, and passed; the Release SBOM workflow's [run 13](https://github.com/open-regels/cprmv/actions/runs/46040682565) on the same commit passed the SBOM script's tests.
 
@@ -53,9 +55,9 @@ The `test` job of the CI workflow runs on every pull request into `acc` or `main
 4. shellcheck over every tracked `*.sh` outside `rdf/` and over the reconciler's test stubs
 5. the bats suites in `scripts/test` and `deployment/vm/reconciler/test`
 
-`scripts/test/test_write_sbom.py` is not in this job: the Release SBOM workflow runs it, on pushes to `main`, by hand, and on pull requests that change the SBOM script or its inputs, so it does not run on a push to `acc` ([CI/CD](ci-cd.md#release-sbom-sbomyml)).
+The Python suites in `scripts/test/` are not in this job. `requirements-review` runs all of them on every pull request and on every push to `acc` and `main` ([CI/CD](ci-cd.md#dependency-register-gate-requirements-review)). The Release SBOM workflow also runs `test_write_sbom.py`, with the real CycloneDX tool installed, on pushes to `main`, by hand, and on pull requests that change the SBOM script or its inputs ([CI/CD](ci-cd.md#release-sbom-sbomyml)).
 
-The rulesets require `test` on `acc` and `main`. The `build` job then starts the built image and requires its `/health` to report the commit; `publish` repeats that on the pushed image. See [CI/CD](ci-cd.md).
+The rulesets require `test` and `requirements-review` on `acc` and `main`. The `build` job then starts the built image and requires its `/health` to report the commit; `publish` repeats that on the pushed image. See [CI/CD](ci-cd.md).
 
 ---
 
@@ -114,6 +116,16 @@ They call functions that 0.4.2 removed or moved into method modules (`detect_cpr
 ## Shell tests
 
 The pipeline's and the VMs' shell scripts have 69 bats tests in six files, run by CI's `test` job on a runner with git, jq, curl, `flock` and pip-audit; the reconciler's tests run against stubbed `docker` and `curl`. On Linux or WSL with those tools, run `bats scripts/test deployment/vm/reconciler/test` from the repository root. The `bats/bats:1.14.0` image lacks git, jq and curl, so in Docker only the tests that need none of them run, such as `scripts/test/ci-tier.bats`. What each file covers is on [VM Deployment](vm-deployment.md#what-the-tests-verify).
+
+---
+
+## Dependency gate tests
+
+The scripts behind [`requirements-review`](ci-cd.md#dependency-register-gate-requirements-review) and the [quarterly review](ci-cd.md#dependency-review-dependency-reviewyml) are tested with pytest in `scripts/test/`, without network: PyPI and GitHub are replaced by fixtures. With the SBOM script's suite they make 316 tests, 315 passed and 1 skipped in CI. From the repository root, with the development requirements installed:
+
+```bash
+python -m pytest scripts/test
+```
 
 ---
 

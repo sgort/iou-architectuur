@@ -4,7 +4,7 @@ component: CPRMV
 
 # CI/CD
 
-CPRMV is developed on GitHub, in [open-regels/cprmv](https://github.com/open-regels/cprmv), and its pipeline runs on GitHub Actions. Four workflows check every pull request and every push to `acc` and `main`, and a fifth keeps a bill of materials per release; a push to either branch also publishes the API image and waits until the tier's VM runs it. GitLab keeps one job: it publishes the ReSpec specification.
+CPRMV is developed on GitHub, in [open-regels/cprmv](https://github.com/open-regels/cprmv), and its pipeline runs on GitHub Actions. Three workflows check every pull request and every push to `acc` and `main`, a fourth audits the dependencies daily, a fifth keeps a bill of materials per release, and a sixth reviews every direct dependency each quarter; a push to either branch also publishes the API image and waits until the tier's VM runs it. GitLab keeps one job: it publishes the ReSpec specification.
 
 ---
 
@@ -26,12 +26,13 @@ Two long-lived branches each drive a tier. `acc` is the default and integration 
 | Workflow | File | Runs on | Jobs |
 |---|---|---|---|
 | CI | `ci.yml` | pull requests into `acc` or `main`; pushes to `acc` and `main`; by hand | `test`, `build`, `publish`, `deploy` |
-| Supply-chain audit | `zizmor.yml` | every pull request; pushes to `acc` and `main` | `audit` |
+| Supply-chain audit | `zizmor.yml` | every pull request; pushes to `acc` and `main` | `audit`, `requirements-review`, `requirements-review-comment` |
 | Semgrep | `semgrep.yml` | every pull request; pushes to `acc` and `main` | `scan` |
 | Dependency audit | `dependency-audit.yml` | daily at 05:17 UTC; by hand; pull requests that change the audit itself | `dependency-audit` |
+| Dependency review | `dependency-review.yml` | 2 January, April, July and October; by hand; pull requests that change the review, the gate scripts, their tests, the register or the requirements | `dependency-review` |
 | Release SBOM | `sbom.yml` | pushes to `main`; by hand; pull requests that change the workflow, the SBOM script or its tests, `docs/sbom/`, `serve_api/requirements.txt`, `serve_api/pyproject.toml` or `serve_api/RELEASE` | `release-sbom` |
 
-`audit` and `scan` have no branch or path filter on pull requests, so a pull request cannot avoid a required check by its base branch or the files it touches. CI has no path filter on pushes either: the VM maps every commit of its branch to one image, and a commit without an image would stall it. The Actions layer cache keeps a documentation-only rebuild cheap.
+`audit`, `requirements-review` and `scan` have no branch or path filter on pull requests, so a pull request cannot avoid a required check by its base branch or the files it touches. CI has no path filter on pushes either: the VM maps every commit of its branch to one image, and a commit without an image would stall it. The Actions layer cache keeps a documentation-only rebuild cheap.
 
 Every job runs on `ubuntu-24.04` with a read-only token, except `publish` (packages, attestations and the OIDC token for signing) and the dependency audit (issues). Pull-request runs of CI and Semgrep are cancelled when a newer commit arrives; pushes queue, so a commit being published is never cancelled half way.
 
@@ -47,7 +48,28 @@ Every job runs on `ubuntu-24.04` with a read-only token, except `publish` (packa
 
 ### Supply-chain audit (`zizmor.yml`)
 
-One job, **`audit`**, checks the supply-chain policy and reports on every part even when one fails: zizmor 1.29.0 over the workflows (every action reference must be a commit hash, first-party actions included, as `.github/zizmor.yml` records); the Renovate configuration, with `renovate-config-validator --strict`; that `requirements.txt` and `requirements-dev.txt` are exactly what `pip-compile.sh` produces from `pyproject.toml` on the runner; and that every requirement carries a hash.
+The job **`audit`** checks the supply-chain policy and reports on every part even when one fails: zizmor 1.29.0 over the workflows (every action reference must be a commit hash, first-party actions included, as `.github/zizmor.yml` records); the Renovate configuration, with `renovate-config-validator --strict`; that `requirements.txt` and `requirements-dev.txt` are exactly what `pip-compile.sh` produces from `pyproject.toml` on the runner; and that every requirement carries a hash.
+
+### Dependency register gate (`requirements-review`)
+
+The job **`requirements-review`**, in the same workflow, decides whether a change to the Python dependencies may merge (ICTU recommendations 1 and 6). It is the Python version of the gate in the [RONL Business API](../../ronl-business-api/developer/cicd.md#lockfile-review-what-a-lockfile-change-contains), the Linked Data Explorer and the CPSV Editor. On every run it runs the scripts' tests and checks that the register is well formed. On a pull request that changes `requirements.txt`, `requirements-dev.txt`, `pyproject.toml` or the register in `serve_api/`, it also checks:
+
+| Check | Blocks on | Listed only |
+|---|---|---|
+| The pins (`requirements_review.py`) | a pin without hashes, or from anywhere but PyPI | a licence off the allow-list, or no wheel for the image, on an added pin |
+| New direct dependencies (`dependency_gate.py`) | no entry in `serve_api/dependency-register.json`; an entry that says a criterion holds while PyPI or GitHub says it does not; a missing or short reason; an assessed major other than the locked one; a cited issue that is not open | |
+| The cooldown (`dependency_gate.py`) | a pin added or changed that has been on PyPI for less than 14 days, on a person's pull request | the same on a pull request Renovate opened |
+
+The register holds the 15 direct dependencies of release v2026.11.2, each with a verdict and a reason per criterion, the version assessed and an outcome. The allow-list and the 14 days are in `serve_api/lockfile-review.json`. The result is posted as one comment on the pull request, by a separate job that holds the only write token and runs no repository code; a pull request from a fork gets the job summary only. The check fails when PyPI or GitHub cannot be reached: a check that could not run never counts as clean.
+
+There are three ways through, each written in the comment: an override in the register that cites an open issue, a `cooldownOverrides` entry that does, or a security pull request from Renovate.
+
+!!! warning "The cooldown is enforced on people, and logged on Renovate"
+    Renovate cannot give `pip-compile` a cutoff date, so its weekly maintenance nearly always brings a transitive pin younger than 14 days. Blocking those would stop the maintenance. The exception follows the pull request's author: commits a person pushes to a `renovate/*` branch fall under it too, so review such a pull request as a person's change.
+
+### Dependency review (`dependency-review.yml`)
+
+On the second day of every quarter **`dependency-review`** gathers the evidence for every direct dependency again and opens one issue, labelled `dependencies` (ICTU recommendation 11). It lists entries whose locked major has moved past the assessed one, dependencies to replace and overrides with the state of their issue, and the previous quarter's security updates and young pins from Renovate. A person records keep, replace or accept for each finding in the issue. It is not a merge check.
 
 ### Semgrep (`semgrep.yml`)
 
@@ -69,7 +91,7 @@ The job first runs the script's own tests. On a push to `main` the release must 
 
 ## Required checks
 
-Two branch rulesets gate the branches: **acc supply-chain gate** on `acc` and **main promotion gate** on `main`. Both require `audit`, `scan`, `test` and `build`, require a pull request (with no approvals), allow merge commits only, block force pushes and deletion, and have no bypass actors. `publish` and `deploy` are not required: `deploy` fails while a VM is down, and that must not block a merge. Required checks match by job name, so renaming a job means updating the rulesets. `.github/rulesets/acc.json` and `main.json` record what the live rulesets hold; CI does not apply them.
+Two branch rulesets gate the branches: **acc supply-chain gate** on `acc` and **main promotion gate** on `main`. Both require `audit`, `scan`, `requirements-review`, `test` and `build`, require a pull request (with no approvals), allow merge commits only, block force pushes and deletion, and have no bypass actors. `publish` and `deploy` are not required: `deploy` fails while a VM is down, and that must not block a merge. Required checks match by job name, so renaming a job means updating the rulesets. `.github/rulesets/acc.json` and `main.json` record what the live rulesets hold; CI does not apply them. `SECURITY-PIPELINE.md` still says `requirements-review` is to be added; the live rulesets require it, as read on 2 December 2026 ([open-regels/cprmv#54](https://github.com/open-regels/cprmv/issues/54)).
 
 ---
 
@@ -77,7 +99,7 @@ Two branch rulesets gate the branches: **acc supply-chain gate** on `acc` and **
 
 Nothing the pipeline fetches floats where a pin exists. Actions are pinned to commit hashes; the Python base image (`python:3.14-bookworm`), the Caddy image and the GitLab Pages image are pinned by digest; both requirements files are compiled with `--generate-hashes` on Linux and installed with `--require-hashes`. `SECURITY-PIPELINE.md` in the repository is the register of every pin and who moves it.
 
-Renovate moves actions, images and Python packages after a 14-day minimum release age, without that wait for security fixes. Majors wait for approval in the Dependency Dashboard, and a PyPI `X.0.0` is never offered (ICTU recommendation 7). A Python minor moves the image, the `Makefile` copy of it and the workflows' `python-version` in one pull request, on approval. Lock-file maintenance runs on Monday mornings. A few tools are pinned by hand because Renovate cannot read them (Semgrep, pip-audit, pip-tools, the Renovate validator, `cyclonedx-bom`, and the SBOM workflow's `pytest`, which must equal the pin in `requirements-dev.txt`); shellcheck is whatever the runner ships.
+Renovate moves actions, images and Python packages after a 14-day minimum release age, without that wait for security fixes. `requirements-review` checks the same 14 days on every pin, transitive ones included ([above](#dependency-register-gate-requirements-review)). Majors wait for approval in the Dependency Dashboard, and a PyPI `X.0.0` is never offered (ICTU recommendation 7). A Python minor moves the image, the `Makefile` copy of it and the workflows' `python-version` in one pull request, on approval. Lock-file maintenance runs on Monday mornings. A few tools are pinned by hand because Renovate cannot read them (Semgrep, pip-audit, pip-tools, the Renovate validator, `cyclonedx-bom`, the `pip` in the compile container, and the `pytest` of the three workflows that test scripts, which must equal the pin in `requirements-dev.txt`); shellcheck is whatever the runner ships.
 
 ---
 
