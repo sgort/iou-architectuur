@@ -41,6 +41,16 @@ drained by the pass of 27 September, everything queued from 27 September to 3 Oc
    has the register gate, the cooldown check on its requirements and the quarterly review (`46a0eaa`, release
    v2026.11.2), besides the SBOM per release, hashes, digests, the daily pip-audit and Semgrep.
 
+### 2 December 2026 — process control, phase 0 of iou-architectuur#147
+
+1. **PSA, a new risk for the missing independent review** (for the pass of 6 December; the user approves it). Every
+   ruleset requires zero approvals, so the same person writes, approves, accepts and promotes a change; the Norm Editor
+   and this site have no rulesets at all. Evidence: `docs/data/process-control.yml` (measured 1 December, approvals
+   re-read 2 December), `contributing/process-control.md`. Next free R-ID, Dutch first, generic wording, naming the
+   decision it bears on (AB-29 is the closest: changes only through a pull request). The measure is phase 1 of #147.
+2. **The first weekly process-control measurement** (skill, Stage 6c-pc): compare with the 1 December baseline, 7 of 18
+   guardrails and 27 of 46 per repository.
+
 ## Drained
 
 | Pass | Entries drained | Where they landed |

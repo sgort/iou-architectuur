@@ -17,7 +17,8 @@ flowchart LR
     MD["Markdown: docs/en, docs/nl"] --> HK
     RV["docs/repo-versions.json"] --> HK
     IA["docs/data/ictu-assessments.yml"] --> HK
-    HK["Hooks: repo_versions, kpi_charts, code_glyphs"] --> MAT["Material theme + overrides/"]
+    PC["docs/data/process-control.yml"] --> HK
+    HK["Hooks: repo_versions, kpi_charts, process_control, code_glyphs"] --> MAT["Material theme + overrides/"]
     MAT --> SITE["site/"]
     SITE --> ACC["ACC: Azure DevOps pipeline, branch acc"]
     SITE --> PROD["PROD: GitHub Actions, branch main"]
@@ -26,8 +27,9 @@ flowchart LR
 
 1. `mkdocs build` reads `mkdocs.yml`. The i18n plugin builds the site twice, once per language folder.
 2. On `on_config`, `hooks/repo_versions.py` loads `docs/repo-versions.json` into `config.extra.repo_versions`, and
-   `hooks/kpi_charts.py` loads `docs/data/ictu-assessments.yml`.
-3. On `on_page_markdown`, `kpi_charts.py` replaces placeholders with generated tables and SVG charts, and
+   `hooks/kpi_charts.py` loads `docs/data/ictu-assessments.yml`, and `hooks/process_control.py` loads
+   `docs/data/process-control.yml`.
+3. On `on_page_markdown`, `kpi_charts.py` and `process_control.py` replace placeholders with generated tables and SVG charts, and
    `code_glyphs.py` checks box-drawing diagrams against the code font.
 4. Material renders each page through `overrides/main.html`, which puts the metadata header at the top.
 5. The output in `site/` is uploaded to Azure Static Web Apps; `repo-versions.json` is copied along and read again
@@ -70,6 +72,7 @@ Only `click` is pinned; every other package is a lower bound, so each CI run ins
 |---|---|---|
 | `repo_versions.py` | Loads `docs/repo-versions.json` into `config.extra` for the metadata header; derives `commit_base` per component from `ci_repo` (GitHub `/commit/`, GitLab `/-/commit/`) | Header falls back to git dates only |
 | `kpi_charts.py` | Replaces `<!-- ictu:scores -->`, `totals`, `heatmap`, `movement`, `changes`, `tests`, `testgates` with tables and inline SVG from `docs/data/ictu-assessments.yml`, coloured by `--ictu-*` variables in `extra.css` | Placeholder becomes a "could not be read" admonition |
+| `process_control.py` | Replaces `<!-- pc:guardrails -->`, `counts`, `summary`, `repositories`, `series` with tables from `docs/data/process-control.yml`, after checking that every measurement covers every guardrail and repository | Placeholder becomes a "could not be read" admonition |
 | `code_glyphs.py` | Warns when a fenced block with box-drawing characters uses a glyph outside `docs/assets/fonts/JetBrainsMono-coverage.txt` | Warning only |
 
 **Theme overrides** (`overrides/`):
@@ -235,7 +238,7 @@ flowchart TD
     CS --> Q["cross-cutting-queue.md"]
     SUN["Every Sunday"] --> WP["Weekly pass"]
     Q --> WP
-    WP --> CT["contributing pages, PSA pages, ictu-assessments.yml, verified stamps"]
+    WP --> CT["contributing pages, PSA pages, ictu-assessments.yml, process-control.yml, verified stamps"]
     CP --> PR["PR into acc, then promotion to main"]
     CT --> PR
 ```
@@ -252,10 +255,11 @@ flowchart TD
 |---|---|
 | Site configuration, nav, `not_in_nav` | `mkdocs.yml` |
 | Python dependencies | `requirements.txt`, `requirements-dev.txt` |
-| Build hooks | `hooks/repo_versions.py`, `hooks/kpi_charts.py`, `hooks/code_glyphs.py` |
+| Build hooks | `hooks/repo_versions.py`, `hooks/kpi_charts.py`, `hooks/process_control.py`, `hooks/code_glyphs.py` |
 | Template overrides | `overrides/main.html`, `overrides/partials/doc-meta.html` |
 | Component versions, last patch | `docs/repo-versions.json` |
 | ICTU scores | `docs/data/ictu-assessments.yml` |
+| Process-control measure | `docs/data/process-control.yml` |
 | Home page scripts | `docs/javascripts/doc-status.js`, `docs/javascripts/language-switch.js` |
 | Styles | `docs/stylesheets/extra.css`, `spec-provenance.css`, `code-font.css` |
 | Abbreviations | `docs/includes/abbreviations.md` |

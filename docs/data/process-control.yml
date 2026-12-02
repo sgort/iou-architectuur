@@ -1,0 +1,132 @@
+# Weekly measure of how much of the development process is enforced. One record,
+# several renderings: the guardrail table, the counts and the series on
+# contributing/process-control.md are generated from this file by
+# hooks/process_control.py. Change a guardrail here, never on the page.
+#
+# Two counts, both kept:
+#   headline        each guardrail counts once, for all repositories together;
+#                   "enforced" is the kind `gate`.
+#   per repository  the guardrails with `per_repo: true`, repository by repository,
+#                   so a gate added in one repository shows in the series.
+#
+# kind: gate         a machine blocks the merge
+#       monitoring   a machine or a scheduled pass detects and reports, blocks nothing
+#       local        runs every time on the developer's machine
+#       skippable    runs on the developer's machine, and can be passed over
+#       instruction  holds as long as the assistant follows it
+#       human        holds as long as the person does
+#       absent       not in place
+#
+# In `repositories`, each string has one character per guardrail in `per_repo`
+# order:  Y enforced   N not in place   - nothing to apply it to
+
+guardrails:
+  - id: pr-only
+    per_repo: Pull request only
+    name: Changes reach `acc` and `main` only by pull request (the four GitHub repositories)
+    where: GitHub rulesets
+  - id: checks-acc
+    per_repo: Checks on `acc`
+    name: "Required checks on `acc`: audit, scan, lockfile or requirements review, build and tests"
+    where: GitHub rulesets, CI
+  - id: checks-main
+    per_repo: Checks on `main`
+    name: "Required checks on `main`: audit and scan (CPRMV also test, build and requirements review)"
+    where: GitHub rulesets, CI
+  - id: coverage
+    per_repo: Coverage floor
+    name: Per-file 80% branch-coverage floor (the three applications)
+    where: Test-runner configuration, in the build job
+  - id: register
+    per_repo: Dependency register
+    name: "Dependency register: a new direct dependency needs an assessed entry"
+    where: "`lockfile-review`, `requirements-review`"
+  - id: cooldown
+    per_repo: Cooldown
+    name: Fourteen-day cooldown on every changed lockfile version
+    where: "`lockfile-review`, `requirements-review`"
+  - id: pinning
+    per_repo: Pinning
+    name: Actions pinned by commit hash, images by digest, lockfiles with integrity hashes
+    where: zizmor and the audit job
+  - id: daily-audit
+    name: Daily dependency audit, with a tracking issue
+    where: Scheduled workflow
+  - id: weekly-pass
+    name: Weekly ICTU, PSA and process-control assessment
+    where: The weekly pass, approved by a person
+  - id: docs-recheck
+    name: Documentation re-checked against source
+    where: "`/iou-document-patch`, stamp report"
+  - id: guardian
+    name: Semgrep Guardian scan of code the assistant writes
+    where: Claude Code plugin hook
+  - id: permission-prompt
+    name: A command not on an allow-list asks a person first; no deny rules are configured
+    where: Claude Code permissions
+  - id: git-hooks
+    name: Lint, format, type check and install check before commit or push
+    where: Git hooks
+  - id: working-rules
+    name: Ask before every commit; never merge, force-push or bypass a hook; no AI attribution; branch first
+    where: "`~/.claude/CLAUDE.md`"
+  - id: working-method
+    name: Brainstorm → spec → plan → subagents → tests first
+    where: Superpowers skills
+  - id: human-approval
+    name: One person approves every commit, merge and promotion, and checks ACC
+    where: Working practice
+  - id: review
+    per_repo: Second reviewer
+    name: A second person reviews before merge
+    where: Every ruleset requires 0 approvals
+  - id: protection-gap
+    name: Branch protection on this documentation site and on the Norm Editor
+    where: No rulesets on `iou-architectuur`; the Norm Editor's `main` takes direct pushes and force-pushes from Maintainers
+
+repositories:
+  - key: TTL
+    name: CPSV Editor
+  - key: LDE
+    name: Linked Data Explorer
+  - key: RBA
+    name: RONL Business API
+  - key: CPRMV
+    name: CPRMV
+  - key: NE
+    name: Norm Editor
+  - key: DOCS
+    name: This documentation site
+
+measurements:
+  - date: 2026-12-01
+    # acc for the three applications and CPRMV, main for the Norm Editor
+    heads: {TTL: "4ec37df", LDE: "6ce7df8", RBA: "f267d7a", CPRMV: "ad2fc91", NE: "fed2de3", DOCS: "5c58d77"}
+    note: The baseline.
+    kinds:
+      pr-only: gate
+      checks-acc: gate
+      checks-main: gate
+      coverage: gate
+      register: gate
+      cooldown: gate
+      pinning: gate
+      daily-audit: monitoring
+      weekly-pass: monitoring
+      docs-recheck: monitoring
+      guardian: local
+      permission-prompt: local
+      git-hooks: skippable
+      working-rules: instruction
+      working-method: instruction
+      human-approval: human
+      review: absent
+      protection-gap: absent
+    repositories:
+      #      PR, acc, main, coverage, register, cooldown, pinning, reviewer
+      TTL:   YYYYYYYN
+      LDE:   YYYYYYYN
+      RBA:   YYYYYYYN
+      CPRMV: YYYNYYYN
+      NE:    N-NNNNNN
+      DOCS:  NNN-NNNN

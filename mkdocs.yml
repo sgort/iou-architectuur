@@ -105,6 +105,7 @@ plugins:
 hooks:
   - hooks/repo_versions.py
   - hooks/kpi_charts.py
+  - hooks/process_control.py
   - hooks/code_glyphs.py
 
 # Navigation structure
@@ -401,6 +402,7 @@ nav:
     - Overview: contributing/index.md
     - Controls at a Glance: contributing/controls.md
     - Process Control: contributing/process-control.md
+    - The Method: contributing/method.md
     - Branches & Promotion: contributing/branch-protection.md
     - Pinning: contributing/supply-chain.md
     - Dependencies: contributing/dependency-scanning.md
