@@ -30,6 +30,7 @@ replaced with an admonition saying so, and the rest of the page still builds.
 """
 
 import os
+import re
 from datetime import date
 
 import yaml
@@ -450,5 +451,9 @@ def on_page_markdown(markdown, page, config, **kwargs):
             )
         else:
             body = render(data)
-        markdown = markdown.replace(token, body)
+        # Only a placeholder on a line of its own: a page that mentions one in its
+        # text, as doc-architecture/overview.md does, keeps the mention.
+        markdown = re.sub(
+            rf"^{re.escape(token)}[ \t]*$", lambda _: body, markdown, flags=re.MULTILINE
+        )
     return markdown

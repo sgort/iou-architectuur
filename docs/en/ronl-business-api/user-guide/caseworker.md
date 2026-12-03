@@ -144,8 +144,10 @@ The overview can also be opened with the command palette: with a task selected, 
 
 Under **Acties**, an open task offers **Taak claimen**. Once claimed, the confirmation **Taak geclaimd.** appears and the task's form opens in its place. Fill it in and choose **Taak voltooien**; **Taak voltooid.** confirms it and the task leaves your list. If saving fails, **Opslaan mislukt.** says so and the form stays open.
 
+You can claim and complete only tasks meant for one of your roles, which are the tasks in your list. A colleague with the same role can finish a task you have claimed, for example when you are away.
+
 A task of an Infra-board process whose model declares a document kept in eDOCS shows **Documenten bij deze
-taak** above its form, as on the Infra-board, and **Taak voltooien** waits until it is complete — see
+taak** above its form, as on the Infra-board. The form appears once the documents are read, and **Taak voltooien** waits until the block is complete — see
 [Infra-board — Documents at a task](infra-board.md#documents-at-a-task). The models that declare such
 documents are not yet deployed on the ACC or the production process engines, so no task shows the block yet.
 

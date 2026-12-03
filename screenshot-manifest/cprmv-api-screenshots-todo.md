@@ -1,11 +1,17 @@
 # CPRMV API — screenshots to capture
 
-*A running record across syncs, newest first. Last reviewed for release v2026.11.1 (vocabulary 0.4.3) at
-`0c4d236` on 28 November 2026 — **nothing outstanding, and nothing requested**.*
+*A running record across syncs, newest first. Last reviewed for release v2026.11.2 (vocabulary 0.4.3) at
+`17cfe59` on 2 December 2026 — **nothing outstanding, and nothing requested**.*
 
 Real screenshot files live in **`docs/assets/screenshots/`** (language-neutral,
 served at the site root). Docs reference them as
 `../../assets/screenshots/<file>` inside a `<figure markdown>` block.
+
+---
+
+## Sync `0c4d236` → release v2026.11.2 (`17cfe59`) — no screenshots requested
+
+Reviewed on 2 December 2026. The release adds a check on dependency changes in CI and a quarterly review; no API code changed and nothing has a screen.
 
 ---
 

@@ -8,7 +8,12 @@
     rows 27–34 are optional. Rows 11–20 still hold, apart from the colours rows 27–34 name. The sync
     to v2026.11.2 (12 November 2026) added none. The sync to v2026.11.5 and #473 (18 November 2026) requests none.
     The sync to v2026.11.6 (27 November 2026) requests three, rows 38–40, for the following week; rows 39 and 40
-    wait until the RIP models that declare linked documents are deployed.
+    wait until the RIP models that declare linked documents are deployed. The sync to v2026.12.0
+    (2 December 2026) requests none.
+
+## Sync v2026.11.7 → v2026.12.0 — nothing to capture
+
+Reviewed on 2 December 2026 for **v2026.12.0**, in production (`origin/main` `a84e936`). The check on who may work a task has no screen of its own: someone working their own list sees no difference. *Documenten laden…* shows for a moment before a form, and the upload button of a project without a projectmap is quoted on the page. Rows 38–40 and the older rows stay as they are; rows 39 and 40 still wait for the RIP models on ACC or production.
 
 ## Sync v2026.11.6 → v2026.11.7 — nothing to capture
 

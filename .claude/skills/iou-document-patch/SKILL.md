@@ -26,7 +26,7 @@ before Stage 0, and say so in your first message.
 | Triggered by | a component and/or a version — "sync RBA", "patch the docs to v2026.09.9", `/iou-document-patch <component>` | "the Sunday pass", "the weekly pass", "a new assessment", "score the guideline", "the cross-cutting pages", `/iou-document-patch weekly` |
 | Cadence | whenever a component ships | every Sunday, over all components at once |
 | Reads | that component's changelog at its branch of record | the three repositories' `acc` heads, and the queue (below); for the PSA pages, all five components' `main` heads |
-| Edits | `docs/{en,nl}/<component>/**`, the What's New card, `repo-versions.json`, the screenshot manifest | `docs/{en,nl}/contributing/**`, `docs/{nl,en}/psa/**`, `docs/data/ictu-assessments.yml` |
+| Edits | `docs/{en,nl}/<component>/**`, the What's New card, `repo-versions.json`, the screenshot manifest | `docs/{en,nl}/contributing/**`, `docs/{nl,en}/psa/**`, `docs/data/ictu-assessments.yml`, `docs/data/process-control.yml` |
 | Must not edit | **anything under `docs/{en,nl}/contributing/` or `docs/{nl,en}/psa/`**, and no `verified:` stamp | any component page, `repo-versions.json`, the What's New card |
 | Stages | 0, 1, 2, 2b, 2c, 2d, 3, 4, 5 — **2e is deferred, not skipped** | 6 (which has its own staging) |
 
@@ -285,6 +285,7 @@ Supporting infrastructure (already in place — do not rebuild it):
 |---|---|
 | `hooks/repo_versions.py` | `on_config` hook loading `repo-versions.json` into `config.extra.repo_versions`, deriving each component's `commit_base` from its `repo_url` so stamps can link any commit |
 | `hooks/kpi_charts.py` | Renders `docs/data/ictu-assessments.yml` wherever a page leaves a `<!-- ictu:scores\|totals\|movement\|heatmap\|changes\|tests\|testgates -->` placeholder — tables and inline SVG, styled by the `.ictu-*` rules in `docs/stylesheets/extra.css`. Inline SVG rather than a chart library: no third-party script origin to add to the CSP work, and Material's palette carries into dark mode |
+| `hooks/process_control.py` | Renders `docs/data/process-control.yml` wherever a page leaves a `<!-- pc:guardrails\|counts\|summary\|repositories\|series -->` placeholder, and refuses a measurement that does not cover every guardrail and repository |
 | `scripts/stamp-staleness.py` (in this skill) | Reports, per stamped page and component, the CI-relevant commits on the branch of record since the stamp; exits 1 on a malformed stamp |
 | `overrides/partials/doc-meta.html` | Renders the header |
 | `overrides/main.html` | `content` block override — renders the header first, suppresses the bottom `source-file.html` for opted-in pages |
@@ -1138,8 +1139,8 @@ changelog. It has two deliverables that belong together: the contributing pages
 re-checked against source, and one new point in the assessment series that the
 same re-check produced.
 
-**It edits `docs/{en,nl}/contributing/**`, `docs/{nl,en}/psa/**` and
-`docs/data/ictu-assessments.yml`, and nothing else** — with two exceptions in `repo-versions.json`, `docs_built` and
+**It edits `docs/{en,nl}/contributing/**`, `docs/{nl,en}/psa/**`,
+`docs/data/ictu-assessments.yml` and `docs/data/process-control.yml`, and nothing else** — with two exceptions in `repo-versions.json`, `docs_built` and
 `last_patch` (Stage 3 step 11), which date the documentation rather than any
 component. A component's `version`,
 `commit` or `build` never moves in this pass; that is a component sync's job.
@@ -1258,6 +1259,28 @@ almost nothing about whether the code works.
 that has not yet had its first scheduled run is configured, not enforced. A count
 that grew is evidence for a cell, not a cell.
 
+### 6c-pc — Measure process control
+
+`docs/data/process-control.yml` records how many of the process's guardrails a
+machine enforces (iou-architectuur#147). Add one measurement per pass, read on the
+same day and at the same heads as the scores; never edit a published one.
+
+1. Copy the last measurement, set `date`, `heads` and a one-line `note`.
+2. Re-check every `kind` and every repository cell against source, not against last
+   week's value: the rulesets and their `required_approving_review_count` with
+   `gh api repos/<owner>/<repo>/rulesets/<id>` for all six repositories (this one
+   included), the Norm Editor's protected branch with read-only `glab api`, the
+   coverage thresholds, the dependency gate, zizmor, and the Claude Code settings
+   for deny rules.
+3. `gate` means a machine blocks the merge **today**. Configured but not required is
+   not a gate.
+4. A new guardrail is added to `guardrails` and, so that the validator accepts the
+   file, to every earlier measurement as it stood then. It also needs a row in both
+   tables of `contributing/method.md`. Say in the report that the denominator moved.
+5. A measure of #147 that landed: set its row on `process-control.md` to *Done*.
+
+Present the moved cells with the ICTU scores in 6d; the user approves both.
+
 ### 6d — Present, and stop
 
 **The scores are judgement, and the user owns them.** Present, before editing the
@@ -1327,6 +1350,7 @@ the placeholders:
 ```bash
 grep -c 'class="ictu-chart"' site/contributing/ictu-dependency-guideline/index.html   # 4
 grep -c 'ictu:'              site/contributing/ictu-dependency-guideline/index.html   # 0
+grep -c '<!-- pc:\|could not be read' site/contributing/process-control/index.html    # 0
 ```
 
 A surviving `<!-- ictu:… -->` means the hook did not run — check `mkdocs.yml`'s

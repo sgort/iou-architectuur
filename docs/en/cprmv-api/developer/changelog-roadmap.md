@@ -14,6 +14,20 @@ CPRMV has two version numbers ([why](ci-cd.md#two-version-numbers)). A **release
 
 Releases are numbered since 27 November 2026 and have no changelog of their own in the repository; each entry below is written from the release's pull requests.
 
+### v2026.11.2 — A New Python Dependency Waits for an Assessment (November 2026)
+
+> The gate and the cooldown: [CI/CD](ci-cd.md#dependency-register-gate-requirements-review). The quarterly review: [CI/CD](ci-cd.md#dependency-review-dependency-reviewyml). Compiling the requirements: [Local Development](local-development.md#project-dependencies). The tests: [Testing](testing.md).
+
+Vocabulary and API version **0.4.3**, unchanged, and no API code changed. Production runs `17cfe59` since 28 November 2026, promoted by [#53](https://github.com/open-regels/cprmv/pull/53) after the release pull request [#52](https://github.com/open-regels/cprmv/pull/52) into `acc`.
+
+- **A dependency register and a gate** ([#49](https://github.com/open-regels/cprmv/pull/49)). `serve_api/dependency-register.json` holds an assessment of each of the 15 direct dependencies, and a new direct dependency cannot merge without one. The new check `requirements-review` compares each assessment with what PyPI and GitHub say, and is required on `acc` and `main`. It is the gate the CPSV Editor, the Linked Data Explorer and the RONL Business API have for npm, rewritten in Python. Seven dependencies are kept; eight are marked to be replaced: `ciso8601`, `pre-commit`, `pytest-cov`, `bandit`, `black`, `mypy`, `ruff` and `vulture` ([#48](https://github.com/open-regels/cprmv/issues/48), open).
+- **The fourteen-day wait is checked on every pin.** A version added or changed in either requirements file must have been on PyPI for at least 14 days. A younger one blocks a person's pull request. On Renovate's it is listed but does not block, because Renovate cannot pass the cutoff to `pip-compile`. `make deps-linux` now applies the same cutoff, so a recompile meets the check before it is pushed.
+- **A quarterly review of every direct dependency.** The new workflow *Dependency review* gathers the evidence again on the second day of each quarter and opens one issue.
+- **Tests run against the shipped versions** ([#46](https://github.com/open-regels/cprmv/pull/46)). `requirements-dev.txt` is compiled with `requirements.txt` as a constraint, so a shipped package has the same version in both files. That moved `typer` to 0.27.2 and `fastapi-cloud-cli` to 0.26.0 for development.
+- **Dependencies.** In the image: `fastapi-cli` 0.0.34, the only change ([#43](https://github.com/open-regels/cprmv/pull/43)). For development only: `filelock` 4.2.10 ([#47](https://github.com/open-regels/cprmv/pull/47)). The release's bill of materials is `docs/sbom/cprmv-api-v2026.11.2.cdx.json` (98 components), and the [Release SBOM run](https://github.com/open-regels/cprmv/actions/runs/46175844639) passed.
+- **Deployed.** CI [run 66](https://github.com/open-regels/cprmv/actions/runs/46175844677) published `17cfe59`, the stable VM reported it running at 18:31:38 UTC, and `deploy` passed.
+- **Tests.** CI run 66 passed the same 26 pytest tests and 69 bats tests. The scripts' own tests now run together in `requirements-review`: 315 passed and 1 skipped on this release, the SBOM script's 75 among them.
+
 ### v2026.11.1 — A Safe Reference Redirect and the First Semgrep Triage (November 2026)
 
 > What `/ref` answers: [GET /ref](../reference/api-endpoints.md#get-ref). How it resolves a reference: [Reference Resolution](../features/reference-resolution.md). Where scan decisions are recorded: [CI/CD](ci-cd.md#semgrep-semgrepyml). The tests: [Testing](testing.md).

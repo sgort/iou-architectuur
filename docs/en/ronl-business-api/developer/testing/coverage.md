@@ -4,7 +4,13 @@ component: RONL Business API
 
 # Coverage
 
-Measured on **27 November 2026** against **v2026.11.6** (`main` at
+The package totals of the backend and the frontend were measured again on
+**2 December 2026** for **v2026.12.0** (`main` at `a84e936`), on Node 24.22.3,
+each serially on its own; see *What moved in v2026.12.0* below. The other
+three packages did not change and were not re-run, and **the per-area tables
+are those of 27 November**.
+
+Those were measured on **27 November 2026** against **v2026.11.6** (`main` at
 `7416c65`), at `aa68931` — a tree identical to `7416c65` — on **Node
 24.22.2**; `.nvmrc` then named Node 22.23.4, and names 24.22.3 since
 v2026.11.7. The backend was re-run on 28 November for v2026.11.7 (`main` at
@@ -86,12 +92,13 @@ their run's console table.
 
 | Package | Statements | Branches | Functions | Lines | Δ branches since v2026.08.36 |
 |---|---:|---:|---:|---:|---|
-| Backend | 98.81% | 94.86% | 97.80% | 99.22% | **+4.85** |
-| Frontend | 95.69% | 93.39% | 92.24% | 96.14% | **+13.06** |
+| Backend | 98.81% | 94.85% | 97.81% | 99.22% | **+4.84** |
+| Frontend | 95.63% | 93.37% | 92.18% | 96.07% | **+13.04** |
 | pa-cockpit | 92.61% | 93.89% | 89.57% | 93.13% | **+18.34** |
 | pa-demo | 93.75% | 96.15% | 85.00% | 93.10% | **+9.20** |
 | Public site | 96.68% | 97.41% | 95.09% | 97.23% | **+27.02** |
 
+The comparison below is the one made on 27 November, for v2026.11.6.
 Against the reading of v2026.11.5 plus hot fix #473 on 18 November,
 **pa-cockpit, pa-demo and the public site reproduced all four figures to the
 decimal**. The **backend** rose 98.78 → **98.81**, 97.64 → **97.80** and
@@ -481,6 +488,19 @@ figures previously spanned a byte-identical copy of the cockpit with
 `src/vendor/**` excluded by hand; the fork was deleted in v2026.08.28 and the
 package is now a thin host adapter over `@ronl/pa-cockpit`. There is nothing
 left to exclude — see [pa-demo by area](#pa-demo-by-area) below.
+
+**What moved in v2026.12.0** — measured 2 December, against 27 November.
+
+- **Backend: +1 test file, +22 tests, 2932 → 2954**, and one new source file,
+  `auth/task-access.ts`, at 100 on all four. Package figures: statements and
+  lines unchanged at **98.81** and **99.22**, branches 94.86 → **94.85**,
+  functions 97.80 → **97.81**.
+- **Frontend: +3 tests, 1862 → 1865**, and no new source file. Package figures
+  95.69 → **95.63**, 93.39 → **93.37**, 92.24 → **92.18**, 96.14 → **96.07**.
+  This run was serial and the one on 27 November parallel, and differences of
+  this size are within the noise the *last two decimals* warning describes.
+  `components/rip-documents`, the area whose code changed, reads
+  **97.41 / 93.42 / 98.75 / 98.68**, from 97.37 / 93.44 / 98.75 / 98.66.
 
 **What moved in v2026.11.6** — measured 27 November, against the reading of
 v2026.11.5 plus hot fix #473 on 18 November. `git diff 1784a72 7416c65 --

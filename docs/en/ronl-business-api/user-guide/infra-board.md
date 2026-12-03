@@ -64,6 +64,8 @@ on the Faseladder refresh with them.
 
 In a task's panel the process variables, **Procesgegevens**, start folded: **Gegevens tonen** opens them. Claiming a task refreshes the project's open tasks at once, so the diagram's marks follow straight away.
 
+You can claim and complete only tasks meant for one of your roles. A colleague with the same role can finish a task you have claimed.
+
 ---
 
 ## Documents at a task
@@ -72,7 +74,8 @@ Some documents of R2.1 to R2.4 are not made by the board but kept in eDOCS: a PS
 Ontwerptoelichting, a Projectraming. The board calls them **B** documents, and **B+** when they also
 carry key figures; a document the board makes itself is an **A** document. When a phase's model
 declares that a task links such a document, the task shows **Documenten bij deze taak** above its
-form, and you cannot complete the task until the block is complete.
+form, and you cannot complete the task until the block is complete. While the documents are read, the task
+shows *Documenten laden…*; the form appears after that.
 
 !!! note "Not on the process engines yet"
     The R2.1–R2.4 models that declare these linked documents
@@ -110,7 +113,8 @@ A linked document shows its eDOCS name.
 
 **Or upload it.** **Bestand uploaden naar projectmap…** sends a file of at most 20 MB to eDOCS, files it
 into the projectmap under the project number and links it. When the project has no projectmap yet, the
-button reads **Bestand uploaden naar eDOCS…** and the file lands in eDOCS outside the projectmap.
+button reads **Bestand uploaden naar eDOCS…** and the file lands in eDOCS outside the projectmap. The block
+then also says that the project has no projectmap; you can still complete the task with the upload.
 A folder cannot be uploaded: make it in eDOCS and link it.
 
 **When the projectmap is empty** the block says so and what to do — upload a file, or put it in the

@@ -139,13 +139,13 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 
 <div class="grid cards whats-new-cards" markdown>
 
--   **⚙️ RONL Business API — v2026.11.7** · *November 2026*
+-   **⚙️ RONL Business API — v2026.12.0** · *December 2026*
 
     ---
 
-    **Node 24, so npm keeps the fourteen-day cooldown, and no new dependency merges unassessed**
+    **Only the people a task names may work it, and a task's form waits for its documents**
 
-    The repository moves to Node 24 and npm 11.19, and both App Services to `NODE|24-lts`. Until now, an `npm install` on a workstation ignored the fourteen-day wait on new package versions without a word. Now npm enforces it, the dev-server start and push checks refuse an older npm, and a daily check proves that npm still refuses a version that is too young ([CI/CD](ronl-business-api/developer/cicd.md#the-package-manager-cooldown)). A new direct dependency cannot merge without an assessment in the new dependency register, checked against what the npm registry and GitHub say, and no package version younger than fourteen days enters the lockfile ([CI/CD](ronl-business-api/developer/cicd.md#lockfile-review-what-a-lockfile-change-contains)). Nothing changes on screen.
+    A process names the roles for each task. The backend now lets only those people claim the task, complete it or request a signature on it, and refuses anyone else in the same organisation; a colleague with the same role can still finish a claimed task ([Tasks](ronl-business-api/features/tasks.md#claiming)). On the Infra-board and in the caseworker inbox, a task's form appears once its documents are read, so a submit can no longer get lost while they load, and a project without an eDOCS projectmap can upload the document a task asks for ([Infra-board](ronl-business-api/user-guide/infra-board.md#documents-at-a-task)). For someone working their own list, little changes on screen.
 
     [:octicons-arrow-right-24: Full changelog](ronl-business-api/developer/changelog-roadmap.md)
 
@@ -179,13 +179,13 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 
     [:octicons-arrow-right-24: Full changelog](linked-data-explorer/developer/changelog-roadmap.md)
 
--   **📜 CPRMV API — v2026.11.1** · *vocabulary 0.4.3* · *November 2026*
+-   **📜 CPRMV API — v2026.11.2** · *vocabulary 0.4.3* · *November 2026*
 
     ---
 
     **Organisations, norms and the DSO as sources, and the original publication on request**
 
-    A RuleSet is now an FRBR Endeavor, so it can be a Work, an Expression, a Manifestation or an Item, and methods come in modules ([vocabulary](cprmv-api/reference/cprmv-vocabulary.md)). The API reads organisations from the Register van Overheidsorganisaties, norms from the IOU Norms API and STTR decision models from the DSO, which takes your own key ([sources](cprmv-api/features/publication-repositories.md)). `/raw` returns the original publication, `/methods` narrows to one method, and the EU CELLAR helpers are gone ([endpoints](cprmv-api/reference/api-endpoints.md)). The MCP server now answers at `/mcp/`, and the specification has new introductory chapters, a diagram per class and a PDF that builds again. Since 27 November production runs release v2026.11.1: `/ref` no longer sends your request headers back or redirects anywhere but this API and EU CELLAR, and its 26 [tests](cprmv-api/developer/testing.md) pass. Release v2026.11.0 was the first with a release number beside vocabulary version 0.4.3: CPRMV is developed on GitHub, each tier runs on its own VM that deploys the head of its branch, rolls back when a deploy fails its check and reports the release it runs, and every release keeps a bill of materials ([releases](cprmv-api/developer/changelog-roadmap.md#releases), [VM deployment](cprmv-api/developer/vm-deployment.md)).
+    A RuleSet is now an FRBR Endeavor, so it can be a Work, an Expression, a Manifestation or an Item, and methods come in modules ([vocabulary](cprmv-api/reference/cprmv-vocabulary.md)). The API reads organisations from the Register van Overheidsorganisaties, norms from the IOU Norms API and STTR decision models from the DSO, which takes your own key ([sources](cprmv-api/features/publication-repositories.md)). `/raw` returns the original publication, `/methods` narrows to one method, and the EU CELLAR helpers are gone ([endpoints](cprmv-api/reference/api-endpoints.md)). The MCP server now answers at `/mcp/`, and the specification has new introductory chapters, a diagram per class and a PDF that builds again. Since 28 November production runs release v2026.11.2: a new Python dependency cannot merge without an assessment in a register, and no version younger than fourteen days enters through a person's change ([CI/CD](cprmv-api/developer/ci-cd.md#dependency-register-gate-requirements-review)). Release v2026.11.1 made `/ref` safe: it no longer sends your request headers back or redirects anywhere but this API and EU CELLAR. Release v2026.11.0 was the first with a release number beside vocabulary version 0.4.3: CPRMV is developed on GitHub, each tier runs on its own VM that deploys the head of its branch, rolls back when a deploy fails its check and reports the release it runs, and every release keeps a bill of materials ([releases](cprmv-api/developer/changelog-roadmap.md#releases), [VM deployment](cprmv-api/developer/vm-deployment.md)).
 
     [:octicons-arrow-right-24: Full changelog](cprmv-api/developer/changelog-roadmap.md)
 

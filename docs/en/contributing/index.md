@@ -82,7 +82,8 @@ shows the whole path, its controls and its tests in slides.
 ## Where to read next
 
 1. [Controls at a Glance](controls.md): every control, per repository, in one matrix.
-   [Process Control](process-control.md) assesses how much of the process those controls hold.
+   [Process Control](process-control.md) measures how much of the process those controls hold, and
+   [The Method](method.md) describes that process step by step.
 2. [Branches & Promotion](branch-protection.md): rulesets, required checks, deploys and releases.
 3. [Pinning](supply-chain.md): actions, images, lockfiles and toolchains, and Renovate.
 4. [Dependencies](dependency-scanning.md): the lockfile review, the dependency register, audits, Semgrep.

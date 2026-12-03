@@ -50,6 +50,7 @@ packages/backend/
     │   └── tenant.middleware.ts  # Municipality claim extraction and validation
     ├── auth/
     │   ├── jwt.middleware.ts     # JWT validation, role and assurance-level guards
+    │   ├── task-access.ts        # Who may claim, complete or sign a task
     │   └── tenant-access.ts      # Every tenant decision for process and task access
     ├── pa-monitoring/            # Policy analysis: /v1/pa routers, sources, curation
     ├── media-aggregator/         # /v1/media-aggregator
@@ -238,7 +239,7 @@ router.post('/sensitive', jwtMiddleware, async (req, res) => {
 });
 ```
 
-After `jwtMiddleware`, `req.user` is populated from the validated token. `jwt.middleware.ts` also exports `optionalJwtMiddleware`, `requireRoles(...)` and `requireAssuranceLevel(...)`. Tenant decisions for process and task access — `tenantAllows`, `caseReadAllowed`, `denyTenant`, `resolveStartTenant` — live in `auth/tenant-access.ts`; every tenant refusal answers `403 TENANT_MISMATCH`, and a citizen's start of a process outside the citizen services registry answers `403 PROCESS_NOT_OFFERED`. `auth/brp-access.ts` decides who may look up whom in the BRP.
+After `jwtMiddleware`, `req.user` is populated from the validated token. `jwt.middleware.ts` also exports `optionalJwtMiddleware`, `requireRoles(...)` and `requireAssuranceLevel(...)`. Tenant decisions for process and task access — `tenantAllows`, `caseReadAllowed`, `denyTenant`, `resolveStartTenant` — live in `auth/tenant-access.ts`; every tenant refusal answers `403 TENANT_MISMATCH`, and a citizen's start of a process outside the citizen services registry answers `403 PROCESS_NOT_OFFERED`. `auth/task-access.ts` decides who within the organisation may work a task: `refuseNonCandidate` answers `403 NOT_CANDIDATE` on a claim, a completion or a signature request by anyone the task does not name, and is called after the tenant check. `auth/brp-access.ts` decides who may look up whom in the BRP.
 
 ---
 

@@ -55,7 +55,7 @@ The `Makefile` in `serve_api/` offers the same steps as targets:
 | Target | Runs |
 |---|---|
 | `make install` | `pip install pip-tools==7.6.2`, then `pip install -r requirements-dev.txt` |
-| `make deps` / `make deps-linux` | Recompile both requirements files, with hashes, in a `python:3.14-bookworm` container pinned by digest, as CI checks them; `ARGS=--upgrade` upgrades every pin |
+| `make deps` / `make deps-linux` | Recompile both requirements files, with hashes, in a `python:3.14-bookworm` container pinned by digest, as CI checks them, with no version younger than 14 days; `ARGS=--upgrade` upgrades every pin |
 | `make deps-upgrade` | `make deps-linux ARGS=--upgrade` |
 | `make methods` | Regenerate `data/` from `rdf/0.4.3/` (see [Data files](#data-files)) |
 | `make tests` | `pytest test` |
@@ -87,7 +87,11 @@ See [Testing](testing.md) for the commands, what they cover and what CI runs.
 
 ## Project dependencies
 
-`pyproject.toml` declares the dependencies without versions; `pip-compile.sh` locks them, with hashes, into `requirements.txt` and `requirements-dev.txt` (`--generate-hashes --allow-unsafe --strip-extras`).
+`pyproject.toml` declares the dependencies without versions; `pip-compile.sh` locks them, with hashes, into `requirements.txt` and `requirements-dev.txt` (`--generate-hashes --allow-unsafe --strip-extras`). `requirements-dev.txt` is compiled with `--constraint requirements.txt`, so a package the image ships has the same version in both files and the tests run against it.
+
+`make deps-linux` installs pip 26.3 beside pip-tools and sets `PIP_UPLOADED_PRIOR_TO=P14D` for the compile, so pip picks only files that have been on PyPI for 14 days, as CI requires. Keep it the environment variable: `pip-compile` writes the equivalent flag into the header of the file, where it makes CI's comparison fail and Renovate stop maintaining it.
+
+A **new direct dependency** also needs an entry in `serve_api/dependency-register.json` before it can merge; see [CI/CD](ci-cd.md#dependency-register-gate-requirements-review).
 
 | Package | Locked version | Purpose |
 |---|---|---|
@@ -98,7 +102,7 @@ See [Testing](testing.md) for the commands, what they cover and what CI runs.
 | `ciso8601` | 2.3.3 | ISO 8601 date parsing |
 | `fastmcp` | 4.1.8 | MCP server wiring (see [Architecture](architecture.md#mcp)) |
 
-Dev extras: `pytest`, `pytest-cov`, `httpx`, `pre-commit`. Tool extras: `bandit`, `black`, `mypy`, `ruff`, `vulture`.
+Dev extras: `pytest`, `pytest-cov`, `httpx`, `pre-commit`. Tool extras: `bandit`, `black`, `mypy`, `ruff`, `vulture`. The register marks `ciso8601`, `pre-commit`, `pytest-cov` and all five tools to be replaced ([open-regels/cprmv#48](https://github.com/open-regels/cprmv/issues/48)).
 
 ---
 

@@ -90,14 +90,14 @@ The ValidSign licence is **production-only — there is no sandbox tenant, and t
 | Route | Router | Auth |
 |---|---|---|
 | `GET /v1/validsign/task/:taskId/spec` | main | JWT + tenant |
-| `POST /v1/validsign/task/:taskId/package` | main | JWT + tenant |
+| `POST /v1/validsign/task/:taskId/package` | main | JWT + tenant + one of the task's candidates |
 | `GET /v1/validsign/task/:taskId/status` | main | JWT + tenant |
 | `POST /v1/validsign/callback` | **pre-auth** | shared key, as `Authorization: Basic <key>` |
 | `GET /v1/validsign/stub/ceremony/:packageId` | **pre-auth** | capability URL (stub only; `404` in live mode) |
 | `POST /v1/validsign/stub/ceremony/:packageId/sign` | **pre-auth** | capability URL (stub only; `404` in live mode) |
 | `GET /v1/validsign/ceremony/complete` | **pre-auth** | none |
 
-The three task routes check the tenant before anything is looked up, sent or written: a task belongs to the organisation named by its process instance's `municipality` variable. The other four sit **outside** JWT middleware, and none is an oversight:
+The three task routes check the tenant before anything is looked up, sent or written: a task belongs to the organisation named by its process instance's `municipality` variable. Requesting a signature also asks what completing the task asks, because signing completes it: a caller the task does not name gets `403 NOT_CANDIDATE` and no package is created ([Tasks — Claiming](../features/tasks.md#claiming)). The other four sit **outside** JWT middleware, and none is an oversight:
 
 - **The callback** is posted by ValidSign's cloud, which holds no Keycloak token. It is verified against a shared key instead — see [What the callback accepts](#what-the-callback-accepts).
 - **The stub ceremony** loads in an iframe, and an iframe cannot carry a bearer token.

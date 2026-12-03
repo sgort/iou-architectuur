@@ -1,7 +1,7 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-01
+  date: 2026-12-02
   against:
     CPSV Editor: "4ec37df"
     Linked Data Explorer: "6ce7df8"
@@ -21,8 +21,8 @@ are at the end.
 
 The measures are tracked in [iou-architectuur#147](https://github.com/sgort/iou-architectuur/issues/147); the [progress](#progress-on-the-measures) section below shows where each stands, and this page is updated as each one lands.
 
-It is an assessment, not a measurement. The counts below follow from the guardrail table on this page; the overall
-rating is a judgement.
+The counts are a measurement: they are generated from one record that the weekly pass updates. What to make of them
+is a judgement.
 
 ## The short answer
 
@@ -68,56 +68,40 @@ The method is **assembled, not derived from a single quality approach or from cl
 The house rules grew from incidents: each closes a gap that had already caused a problem. That makes the method
 **reactive by construction**. What it does not have:
 
-- an explicit quality model, such as the ISO 25010 quality characteristics, against which a change is judged;
-- traceability from a requirement or user story to the tests that cover it;
+- requirements from a client to start from: none are recorded in the repositories;
 - a Definition of Done agreed with a client;
 - an independent review step.
 
 The ICTU guideline and the PSA anchor two areas externally, dependency management and architecture; they do not cover
-the realisation process as a whole.
+the realisation process as a whole. [The Method](method.md) does: it describes each step, what it guards against, which
+ISO/IEC 25010 quality characteristic it serves and what holds it. In the absence of client requirements it traces one
+phase of the Infra-board from the process model to the tests.
 
-**Would improve it:** describe the method as a method — each step, what it guards against, which quality
-characteristic it serves, and whether it is enforced — and add requirement-to-test traceability where client
-requirements exist (the RONL Business API's boards).
+**Would improve it:** requirements agreed with a client, starting with the province accepting the process models the
+Infra-board is built on.
 
 ## 2. The guardrails, and how many are enforced
 
-| Guardrail | Where | Kind |
-|---|---|---|
-| Changes reach `acc` and `main` only by pull request (the four GitHub repositories) | GitHub rulesets | CI gate |
-| Required checks on `acc`: audit, scan, lockfile or requirements review, build and tests | GitHub rulesets, CI | CI gate |
-| Required checks on `main`: audit and scan (CPRMV also test, build and requirements review) | GitHub rulesets, CI | CI gate |
-| Per-file 80% branch-coverage floor | Test-runner configuration, in the build job | CI gate |
-| Dependency register: a new direct dependency needs an assessed entry | `lockfile-review`, `requirements-review` | CI gate |
-| Fourteen-day cooldown on every changed lockfile version | `lockfile-review`, `requirements-review` | CI gate |
-| Actions pinned by commit hash, images by digest, lockfiles with integrity hashes | zizmor and the audit job | CI gate |
-| Daily dependency audit, with a tracking issue | Scheduled workflow | Monitoring |
-| Weekly ICTU and PSA assessment | The weekly pass, approved by a person | Monitoring |
-| Documentation re-checked against source | `/iou-document-patch`, stamp report | Monitoring |
-| Semgrep Guardian scan of code the assistant writes | Claude Code plugin hook | Local, deterministic |
-| A command not on an allow-list asks a person first; no deny rules are configured | Claude Code permissions | Local, deterministic |
-| Lint, format, type check and install check before commit or push | Git hooks | Local, skippable |
-| Ask before every commit; never merge, force-push or bypass a hook; no AI attribution; branch first | `~/.claude/CLAUDE.md` | Instruction |
-| Brainstorm → spec → plan → subagents → tests first | Superpowers skills | Instruction |
-| One person approves every commit, merge and promotion, and checks ACC | Working practice | Human judgement |
-| A second person reviews before merge | Every ruleset requires 0 approvals | **Not in place** |
-| Branch protection on this documentation site and on the Norm Editor | No rulesets on `iou-architectuur`; the Norm Editor's `main` takes direct pushes and force-pushes from Maintainers | **Not in place** |
+<!-- pc:guardrails -->
 
-Of these eighteen guardrails:
+Counted by kind:
 
-| Kind | Count | What it means |
-|---|--:|---|
-| CI gate | 7 | Blocks a merge; no bypass |
-| Monitoring | 3 | Detects and reports; does not block |
-| Local, deterministic | 2 | Runs every time, but neither encodes the working rules |
-| Local, skippable | 1 | `--no-verify` passes it |
-| Instruction | 2 | Holds as long as the assistant follows it |
-| Human judgement | 1 | Holds as long as the person does |
-| Not in place | 2 | — |
+<!-- pc:counts -->
 
-**Seven of eighteen (about 40%) are enforced deterministically, and all seven are in CI.** Counting monitoring, ten
-of eighteen (about 55%) are either blocked or reported by a machine. Locally, nothing deterministic encodes the
+<!-- pc:summary -->
+
+All enforced guardrails are on the server side, in GitHub's rulesets and CI. Locally, nothing deterministic encodes the
 working rules: they are instructions, and the permission prompt only hands the decision to a person.
+
+The table above counts a guardrail once, also where one repository lacks it. Repository by repository, for the
+guardrails that apply to a repository:
+
+<!-- pc:repositories -->
+
+A cell says whether the gate is there, not that it has no gaps. Pinning counts as enforced for the RONL Business API,
+while some images in its server files are pinned by tag only
+([Pinning](supply-chain.md#what-is-pinned-per-repository)). CPRMV's cooldown lists young versions in Renovate's own pull
+requests and does not block them.
 
 **Would improve it:** encode the git rules as deny rules in a project or managed Claude Code settings file
 (force-push, `--no-verify`, pushes to `main`), add a CI check that rejects AI-attribution trailers, and give this site
@@ -142,24 +126,29 @@ personal configuration.
 
 ## 4. How much control there is
 
-There is no measured number for process control. Two proxies:
+Two things are measured, both in the weekly pass:
 
-- **Dependency management is measured** weekly against the ICTU guideline, out of 55 per application. The series
+- **Dependency management,** weekly against the ICTU guideline, out of 55 per application. The series
   below shows how far deterministic measures moved it: CI test gates, rulesets with required checks, digest pinning
   and release SBOMs, and the dependency register and cooldown in CI.
 
 <!-- ictu:totals -->
 
-- **Process control is estimated** at about **five out of ten**: strong at the merge gate, weak in review, in
-  independence, and in everything that happens before a change reaches a pull request. The guardrail count above
-  gives the same picture: about 40% enforced, all of it in CI.
+- **Process control,** by the share of guardrails that a machine enforces, counted once for all repositories and again
+  per repository:
+
+<!-- pc:series -->
+
+A count says how many guardrails hold by themselves, not how good the process is. As a judgement, process control is
+about **five out of ten**: strong at the merge gate, weak in review, in independence, and in everything that happens
+before a change reaches a pull request.
 
 What moves it is the same each time: a rule that fails as an instruction becomes a gate. The fourteen-day cooldown is
 the clearest case — a guideline, then a package-manager setting, then a CI check on every lockfile version, then a
 daily proof that the package manager still refuses a version that is too young.
 
-**Would improve it:** measure process control the way dependency management is measured — the share of guardrails
-enforced deterministically, local against CI — as a column beside the ICTU series in the weekly pass.
+**Would improve it:** the measures of phase 1, which turn instructions into gates
+([progress](#progress-on-the-measures)).
 
 ## 5. Keeping the process apart from the product
 
@@ -198,8 +187,8 @@ one person's judgement alone), **determinism** (a rule that matters is enforced 
 second developer works to the process from the repositories alone), **separation** (the process changes through its
 own versioned path) and **measurability** (control is a number with a trend).
 
-When a measure lands, its row below changes to *Done*, the guardrail rows it names change kind in the
-[guardrail table](#2-the-guardrails-and-how-many-are-enforced), and the counts there are recomputed.
+When a measure lands, its row below changes to *Done* and the guardrails it names change kind in the record behind
+the [guardrail table](#2-the-guardrails-and-how-many-are-enforced). The table, the counts and the series follow.
 
 ```mermaid
 flowchart LR
@@ -210,8 +199,9 @@ flowchart LR
 
 | Phase | Measure | Objective | Changes in the guardrail table | Effort | Status |
 |---|---|---|---|---|---|
-| 0 | The method written down, mapped to ISO 25010 quality characteristics, with requirement-to-test traceability for the RONL Business API boards | all | Adds a step-by-step basis for every row | Small | Open |
-| 0 | A weekly process-control measure beside the ICTU series, from the baseline of 7 of 18 | measurability | Turns the counts on this page into a series | Small | Open |
+| 0 | [The method](method.md) written down, mapped to ISO/IEC 25010 quality characteristics, with one phase of the Infra-board traced from its process model to its tests | all | Gives every row a step | Small | Done |
+| 0 | A weekly process-control measure beside the ICTU series, from the baseline of 7 of 18 | measurability | Generates the table, the counts and the series | Small | Done |
+| 0 | A risk in the PSA for the missing independent review | independence | None | Small | Open |
 | 1 | One required approving review on `acc` and `main`, or a recorded self-review as a required check while there is one developer | independence | *A second person reviews before merge*: Not in place → CI gate | Small | Open |
 | 1 | Rulesets and a build check on this documentation site; `mkdocs build --strict`; the Norm Editor's `main` protected | independence, determinism | *Branch protection on this site and the Norm Editor*: Not in place → CI gate | Small to medium | Open |
 | 1 | Deny rules for force-push, `--no-verify` and pushes to `main` in project or managed settings; a CI check against AI-attribution trailers | determinism | Part of *Instruction* (the git rules) → Local, deterministic and CI gate | Small | Open |
@@ -222,6 +212,8 @@ flowchart LR
 
 | What | Where |
 |---|---|
+| The record behind the counts | `docs/data/process-control.yml`, rendered by `hooks/process_control.py` |
+| The steps of the process | [The Method](method.md) |
 | The controls per repository | [Controls at a Glance](controls.md) |
 | Rulesets and required checks | [Branches & Promotion](branch-protection.md) |
 | The working rules, plugins and skills | [Working with Claude Code](development-workflow/working-with-claude-code.md) |

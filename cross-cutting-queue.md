@@ -41,6 +41,44 @@ drained by the pass of 27 September, everything queued from 27 September to 3 Oc
    has the register gate, the cooldown check on its requirements and the quarterly review (`46a0eaa`, release
    v2026.11.2), besides the SBOM per release, hashes, digests, the daily pip-audit and Semgrep.
 
+### 2 December 2026 — process control, phase 0 of iou-architectuur#147
+
+1. **PSA, a new risk for the missing independent review** (for the pass of 6 December; the user approves it). Every
+   ruleset requires zero approvals, so the same person writes, approves, accepts and promotes a change; the Norm Editor
+   and this site have no rulesets at all. Evidence: `docs/data/process-control.yml` (measured 1 December, approvals
+   re-read 2 December), `contributing/process-control.md`. Next free R-ID, Dutch first, generic wording, naming the
+   decision it bears on (AB-29 is the closest: changes only through a pull request). The measure is phase 1 of #147.
+2. **The first weekly process-control measurement** (skill, Stage 6c-pc): compare with the 1 December baseline, 7 of 18
+   guardrails and 27 of 46 per repository.
+
+### 2 December 2026 — RONL Business API v2026.11.7 → v2026.12.0 (`9e8d9ec` → `a84e936`)
+
+1. **PSA AB-18 (authorisation per case, in the backend): re-read the wording.** Within the owning organisation, only a
+   task's candidates or its assignee may now claim it, complete it or request a signature on it. Evidence:
+   `packages/backend/src/auth/task-access.ts`, #517, changelog v2026.12.0. Until this release the routes checked the
+   organisation only. The machine-to-machine routes make no such check. Bears on
+   `psa/08-security-and-privacy.md` and `psa/11-decisions-and-risks.md`; re-pin the RONL Business API to `a84e936`.
+2. **`contributing/method.md`, demand 5 of the R2.1 trace** (*each task belongs to the role named for it*, now **Partly**):
+   `task-access.test.ts` (8) and `task.routes.test.ts` (claim and complete refused with `403 NOT_CANDIDATE`) now cover
+   it. Re-judge the verdict, and the totals that count it.
+3. **`contributing/method.md`, the R2.1 journey:** `rip-r21-journey.spec.ts` now links the PSU-presentatie and passed in the
+   owner's run against localhost (#518). Re-judge the rows that rest on it. It still has not run on ACC with the new
+   models, which are not deployed there.
+4. **Test counts:** 360 files and 5,720 tests (backend 116 and 2,954, frontend 147 and 1,865), coverage in
+   `ronl-business-api/developer/testing/coverage.md`. Bears on every contributing page and data file that states the
+   RONL Business API's figures.
+5. **ICTU and the daily audit:** #516 reports `cross-spawn` (critical, Windows only) and `react-router` 6 (high). Check its state
+   at the pass; it bears on the recommendation on known vulnerabilities.
+
+### 2 December 2026 — CPRMV v2026.11.1 → v2026.11.2 (`0c4d236` → `17cfe59`)
+
+1. **Nothing new for the contributing pages:** the pass of 29 November already described `requirements-review`, the
+   cooldown and the quarterly review at `ad2fc91`, the same code. Re-read the live rulesets and whether
+   open-regels/cprmv#54 (`SECURITY-PIPELINE.md` still calls the check not required) is closed.
+2. **For the first CPRMV score on 6 December:** the cooldown blocks on a person's pull request and is only logged on
+   Renovate's, keyed on the pull request's author (`SECURITY-PIPELINE.md`, *Cooldown*); eight of 15 direct dependencies
+   are marked to be replaced (open-regels/cprmv#48).
+
 ## Drained
 
 | Pass | Entries drained | Where they landed |
