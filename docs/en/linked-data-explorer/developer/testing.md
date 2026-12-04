@@ -4,63 +4,69 @@ component: Linked Data Explorer
 
 # Testing
 
-The Linked Data Explorer is an npm-workspaces monorepo, and its two packages are
-tested with different runners: the Express/TypeScript backend on **Jest**, the
-Vite/React frontend on **Vitest**. Both were built from zero in v2026.07.0 —
-before that the repository had no test files at all and `npm test` exited 1 with
+The Linked Data Explorer is an npm-workspaces monorepo, and its three tested
+packages use two runners: the Express/TypeScript backend runs on **Jest**, the
+Vite/React frontend and the [DSO map site](dso-quality-map.md) on **Vitest**. The
+first two suites were built from zero in v2026.07.0, the map site's came with the
+site in v2026.12.0. Before v2026.07.0 the repository had no test files at all and `npm test` exited 1 with
 *"No tests found"*.
 
 !!! info "Figures on this page are measured, not estimated"
-    The headline counts, the backend's coverage, the runner times and the script
-    harness counts below were produced by running the suites against
-    **v2026.11.4** on **28 November 2026**: `7925e61` on `main`, run at the
-    checkout `6ce7df8` on `acc`, whose tree is identical, so ACC and production
-    both run what was measured. The run used **Node v24.22.2**, while `.nvmrc`
-    names 24.22.3 since this release; CI builds and tests on 24.22.3.
+    The headline counts, the coverage totals, the per-area tables, the runner
+    times and the script harness counts below were produced by running the suites
+    against **v2026.12.1** on **4 December 2026**: `4f89f40` on `main`, run at the
+    checkout `365cd01` on `acc`, whose tree is identical, so ACC and production
+    both run what was measured. The run used **Node v24.22.3**, the version
+    `.nvmrc` names.
 
-    Both packages ran as `npm test` runs them, with coverage and the runners'
-    **default parallelism**. A first attempt, made while other work was loading
-    the machine, ran short of memory and was discarded. In the run that counts,
-    one frontend test timed out under parallel load, and its file then passed 88
-    of 88 on its own: see
-    [When the frontend suite fails only in parallel](#when-the-frontend-suite-fails-only-in-parallel).
-    Rerun the commands in [Running the tests](#running-the-tests) to reproduce them.
+    The three packages ran **one after the other, each one file at a time**, with
+    coverage: `npx jest --coverage --runInBand` in the backend and
+    `npx vitest run --coverage --no-file-parallelism` in the other two. `npm test`
+    uses the runners' default parallelism instead, as CI does.
 
-    No test file in either package changed in v2026.11.4. The frontend's coverage,
-    the per-area tables and the per-file coverage are still those of the
-    **v2026.11.3** measurement on 22 November 2026, at `4e80c74`, when both
-    packages ran serially. The frontend's coverage was not measured again: Vitest
-    writes no coverage report for a run in which a test failed.
+    The per-file coverage figures further down, where they name a date, are of that
+    date and were not read again.
 
-**At a glance:** 171 test files · **3698 tests**, all passing · backend 98.38%
-statements, frontend 95.72% (22 November).
+**At a glance:** 188 test files · **3992 tests**, all passing · backend 98.53%
+statements, frontend 95.75%, DSO map site 97.92%.
 
 | Package | Runner | Files | Tests | Runner time | Statements | Branches | Functions | Lines |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `packages/backend` | Jest + ts-jest | 79 | 2130 | 98.6 s (parallel) | 98.38% | 91.99% | 97.67% | 99.07% |
-| `packages/frontend` | Vitest + RTL | 92 | 1568 | 149.7 s (parallel) | 95.72% | 92.94% | 94.18% | 96.76% |
-
-The backend's 2130 tests all passed. Of the frontend's 1568, 1567 passed in the
-parallel run and one timed out at 5000 ms under load: *Authority option labels
-carry no level prefix…* in `DsoExplorer.test.tsx`, the test that timed out at
-v2026.09.6 and v2026.11.2 too. Run on its own, that file passed 88 of 88, so all
-1568 pass and the timeout is not a defect — see
-[When the frontend suite fails only in parallel](#when-the-frontend-suite-fails-only-in-parallel).
-The frontend's coverage columns are the 22 November figures.
+| `packages/backend` | Jest + ts-jest | 87 | 2345 | 52.4 s (serial) | 98.53% | 92.55% | 98.11% | 99.17% |
+| `packages/frontend` | Vitest + RTL | 93 | 1586 | 217.0 s (serial) | 95.75% | 93.00% | 94.21% | 96.78% |
+| `packages/dso-map-site` | Vitest | 8 | 61 | 44.2 s (serial) | 97.92% | 93.43% | 98.24% | 98.15% |
 
 `packages/ropa-site` has no `package.json` and is not an npm workspace member, so
-`npm test` never reaches it. Six further test files live outside both packages
+`npm test` never reaches it. Eight further test files live outside the packages
 and outside the total above — see
 [Script harnesses outside `npm test`](#script-harnesses-outside-npm-test).
 
-**Against v2026.11.3 that is no change: the same 171 files and 3698 tests.**
-v2026.11.4 changed no test file in either package. It adds the dependency
-register gate, whose harness lives in `scripts/` and is not counted here
-([Script harnesses outside `npm test`](#script-harnesses-outside-npm-test)), and
-it changes the RIP R2.1 to R2.4 models and their `e2e-fixtures/` copies, which
-the fixture and parity tests read; the totals did not move. The backend's
-coverage held at **98.38%** statements, **91.99%** branches, **97.67%**
-functions and **99.07%** lines. The frontend's was not measured again.
+**Against v2026.11.4 that is 17 files and 294 tests more**, for v2026.12.0 and
+v2026.12.1 together. Nearly all of it is the DSO quality map.
+
+- **Backend, +8 files and +215 tests.** New: `services/mapCell.service.test.ts`
+  (48), the state of every map cell; `services/dsoMap.service.test.ts` (28), the
+  batch: matching, resuming and failing; `routes/dsoMap.public.routes.test.ts` (26)
+  and `routes/dsoMap.routes.test.ts` (17); `utils/dsoMapConfig.test.ts` (22);
+  `services/dsoMap.store.test.ts` (19); `utils/dsoPace.test.ts` (17), the pace and
+  the pause on a `429`; and `services/dsoMap.timer.test.ts` (11), when the nightly
+  run starts. Grown: `utils/config.test.ts` +7 (now 51),
+  `services/dso.service.test.ts` +6 (now 98) with the DMN prefixes,
+  `routes/registry.test.ts` +4 (now 52), `middleware/auth.middleware.test.ts` +3
+  (now 18), `utils/publicPaths.test.ts` +3 (now 18), `routes/write-auth.test.ts` +2
+  (now 32), `db/migrate.test.ts` +1 (now 13) and `utils/etag.test.ts` +1 (now 15).
+  Statements moved 98.38% → **98.53%**, branches 91.99% → **92.55%**, functions
+  97.67% → **98.11%**, lines 99.07% → **99.17%**.
+- **Frontend, +1 file and +18 tests.** `utils/dsoDeepLink.test.ts` (12) is new;
+  `App.test.tsx` +4 (now 40) and `DsoExplorer.test.tsx` +2 (now 90) cover opening
+  the Explorer from a link. Against the 22 November figures, statements moved
+  95.72% → **95.75%**, branches 92.94% → **93.00%**, functions 94.18% → **94.21%**
+  and lines 96.76% → **96.78%**.
+- **DSO map site, 8 files and 61 tests**, all new: see
+  [DSO map site suite](#dso-map-site-suite-vitest).
+
+**v2026.11.4 changed no test file in either package**: the same 171 files and 3698
+tests as v2026.11.3.
 
 **v2026.11.3 added 1 file and 35 tests**: sign-in
 and publishing hardened ([#332](https://github.com/sgort/linked-data-explorer/issues/332),
@@ -347,37 +353,36 @@ computes.
 ## Running the tests
 
 Run from the repository root after `npm ci`. The root scripts fan out over
-both workspaces with `--workspaces --if-present`.
+the three workspaces with `--workspaces --if-present`.
 
 | Command | Scope | Files | Tests | Time |
 |---|---|---:|---:|---:|
-| `npm test` | Both packages | 171 | 3698 | 320 s for the whole command, both runners in parallel |
-| `npm test -w packages/backend` | Backend only (Jest, with coverage) | 79 | 2130 | 98.6 s, in the parallel `npm test` run |
-| `npm test -w packages/frontend` | Frontend only (Vitest, with coverage) | 92 | 1568 | 149.7 s, in the same run |
-| `npm run test:contract -w packages/backend` | `src/openapi` and `src/routes`, without coverage | 31 | 865 | 19.4 s |
+| `npm test` | All three packages | 188 | 3992 | not timed as one command |
+| `npm test -w packages/backend` | Backend only (Jest, with coverage) | 87 | 2345 | 52.4 s, one file at a time |
+| `npm test -w packages/frontend` | Frontend only (Vitest, with coverage) | 93 | 1586 | 217.0 s, one file at a time |
+| `npm test -w packages/dso-map-site` | DSO map site only (Vitest, with coverage) | 8 | 61 | 44.2 s, one file at a time |
+| `npm run test:contract -w packages/backend` | `src/openapi` and `src/routes`, without coverage | 33 | 914 | 21.3 s |
+| `npm run test:dso-map-smoke -w packages/backend` | The DSO map's SQL against a real scratch database — **not** part of `npm test`, and not run for this page | 1 | — | — |
 | `npm run test:shacl-smoke -w packages/backend` | The four SHACL smoke scripts against the real shapes — **not** part of `npm test` | 4 | 4 checks | — |
-| `npm run test:scripts` | Two of the six script harnesses in `scripts/` — **not** part of `npm test` | 2 | 24 + 24 checks | — |
-| `node scripts/promotion-targets.test.mjs` | The promotion decision script alone | 1 | 24 checks | — |
+| `npm run test:scripts` | Four of the eight script harnesses in `scripts/` — **not** part of `npm test` | 4 | 26 + 24 + 5 checks, and one that prints `ok` | — |
+| `node scripts/promotion-targets.test.mjs` | The promotion decision script alone | 1 | 26 checks | — |
 | `node scripts/dso-dossier.test.mjs` | The dossier renderer alone | 1 | 24 checks | — |
 | `node scripts/lockfile-diff.test.mjs` | The lockfile review script — in no npm script; CI runs it | 1 | 84 checks | — |
 | `node scripts/dependency-gate.test.mjs` | The dependency register gate — in no npm script; CI runs it | 1 | 130 checks | — |
 | `node scripts/write-sbom.test.mjs` | The SBOM generator's production filter and `--check` comparison — in no npm script; CI runs it | 1 | 12 checks | — |
 | `node scripts/dependency-review.test.mjs` | The quarterly dependency review script — in no npm script; CI runs it | 1 | 49 checks | — |
 
-Times are the runners' own figures from the 28 November 2026 `npm test` run:
-Jest reported 98.6 s and Vitest 149.66 s, and the whole command took 320 s. They
-depend on the machine's load and are not comparable across measurements: the
-22 November runs, one file at a time (`npx jest --coverage --runInBand` and
-`npx vitest run --coverage --no-file-parallelism`), took 101.0 s and 282.2 s.
-The contract subset and `npm run test:shacl-smoke` were not run again on
-28 November, since no file they run changed. Their figures are from 22 November,
-when the subset ran on its own, with `npm run test:contract`, and its count
-matched the full backend run's report, and `test:shacl-smoke` printed a `PASS`
-line for each of its four scripts.
+Times are the runners' own figures from the 4 December 2026 runs, one package at
+a time and one file at a time. They depend on the machine's load and are not
+comparable across measurements: the 28 November `npm test` run, with both runners
+in parallel, took 98.6 s in Jest, 149.66 s in Vitest and 320 s as a whole.
+The contract subset ran on its own the same day, and its count matched the full
+backend run's report. `test:shacl-smoke`, run against `rdf-validate-shacl` 0.7.0,
+printed a `PASS` line for each of its four scripts.
 
-All six script harnesses were run on Windows on 28 November, and each figure is
-the `PASS: <n> checks` line it printed; both `test:scripts` harnesses printed
-`PASS: 24 checks`. Until v2026.11.3 the three CI-only harnesses were not run
+All eight script harnesses were run on Windows on 4 December, and each figure is
+the `PASS: <n> checks` line it printed; `wake-deploy-service.test.mjs` prints `ok`
+without a count. Until v2026.11.3 the three CI-only harnesses were not run
 locally, and their figures — 77, 12 and 24 — were counts of the `check` and
 `throws` calls in their source. `write-sbom.test.mjs` printed the 12 it was
 counted at. For `lockfile-diff.test.mjs` (84) and `dependency-review.test.mjs`
@@ -406,6 +411,7 @@ npm test
 # One package
 npm test -w packages/backend
 npm test -w packages/frontend
+npm test -w packages/dso-map-site
 
 # The contract subset — the fast loop while editing openapi.yaml or a route
 npm run test:contract -w packages/backend
@@ -413,7 +419,7 @@ npm run test:contract -w packages/backend
 # Watch mode while working on the backend
 npm run test:watch -w packages/backend
 
-# Two of the six script harnesses, which npm test does not run
+# Four of the eight script harnesses, which npm test does not run
 npm run test:scripts
 
 # The four harnesses CI runs, which no npm script runs
@@ -445,13 +451,11 @@ need to know to add a test to it — put the file under one of those two
 directories and it is included; put a contract assertion anywhere else and it
 will never run in the fast loop.
 
-At v2026.11.4 that is still **31 files and 865 tests**: **818 tests from
-`src/routes`** and **47 from `src/openapi`**, as at v2026.11.3, since no file
-under either directory changed. v2026.11.3 had added one file and 7 tests to
-v2026.11.2's: `triplydb.publish.transport.test.ts` (2) is new, and
-`triplydb.routes.test.ts` and `write-auth.test.ts` grew by 2 each and
-`dmn.testdeploy.routes.test.ts` by 1. The subset last ran on its own on
-22 November 2026, all passing, and Jest reported 19.4 seconds. It is the
+At v2026.12.1 that is **33 files and 914 tests**: **867 tests from `src/routes`**
+and **47 from `src/openapi`**. Against v2026.11.4 that is two files and 49 tests
+more: `dsoMap.public.routes.test.ts` (26) and `dsoMap.routes.test.ts` (17) are new,
+and `registry.test.ts` grew by 4 and `write-auth.test.ts` by 2. The subset last ran
+on its own on 4 December 2026, all passing, and Jest reported 21.3 seconds. It is the
 loop to use while editing `openapi.yaml`, `openapi.v2.yaml` or a route.
 
 **There is no frontend contract subset.** `packages/frontend` defines no
@@ -462,9 +466,11 @@ number belongs to the backend row.
 
 ### Script harnesses outside `npm test`
 
-Six test files live in `scripts/`, outside both workspaces, and `npm test` runs
-none of them. The root script `npm run test:scripts` runs two, in order:
-`node scripts/promotion-targets.test.mjs && node scripts/dso-dossier.test.mjs`.
+Eight test files live in `scripts/`, outside the workspaces, and `npm test` runs
+none of them. The root script `npm run test:scripts` runs four, in order:
+`promotion-targets.test.mjs`, `dso-dossier.test.mjs` and, new in v2026.12.0 and
+v2026.12.1, `generate-gemeente-boundaries.test.mjs` and
+`wake-deploy-service.test.mjs`.
 The other four have no npm script; each runs in CI, in the workflow that uses
 the script it tests: `lockfile-diff.test.mjs`, new in v2026.10.1,
 `write-sbom.test.mjs` and `dependency-review.test.mjs`, new in v2026.10.2, and
@@ -472,8 +478,10 @@ the script it tests: `lockfile-diff.test.mjs`, new in v2026.10.1,
 
 | Harness | Covers | Runs in CI | Checks |
 |---|---|---|---:|
-| `promotion-targets.test.mjs` | `scripts/promotion-targets.mjs`, which decides which production deploys a promotion needs — including a drift guard that the two production site workflows' `pull_request` paths agree with its patterns | **Yes** — `promote-to-production.yml` runs it in its `changes` job, before the script it tests makes the decision | 24 |
+| `promotion-targets.test.mjs` | `scripts/promotion-targets.mjs`, which decides which production deploys a promotion needs — including a drift guard that the production site workflows' `pull_request` paths agree with its patterns | **Yes** — `promote-to-production.yml` runs it in its `changes` job, before the script it tests makes the decision | 26 |
 | `dso-dossier.test.mjs` | The DSO activity dossier renderer | **No** — no workflow and neither git hook invokes it | 24 |
+| `generate-gemeente-boundaries.test.mjs` | `scripts/generate-gemeente-boundaries.mjs`, which writes the DSO map's gemeente boundaries: what it keeps, rounding and closed rings, and failing when the gemeenten and the boundaries do not match | **No** | 5 |
+| `wake-deploy-service.test.mjs` | `scripts/wake-deploy-service.mjs`, which wakes Azure's deployment service before a backend deploy | **No** — the deploy workflows run the script, not its test | prints `ok`, no count |
 | `lockfile-diff.test.mjs` | `scripts/lockfile-diff.mjs`, the lockfile review of a pull request: parsing, the diff by package name, downgrades, the blocking rules (a non-npmjs origin, a missing integrity hash), licence changes against the allow-list in `lockfile-review.json`, install scripts, new direct dependencies, read from every manifest and since v2026.11.4 including `peerDependencies` (the report now points each to the register instead of giving it a checklist), the `minReleaseAgeDays` setting in `lockfile-review.json`, the report and its truncation, and the command line's exit codes | **Yes** — `zizmor.yml` runs it in its `lockfile-review` job, before the script it tests compares the lockfile | 84 |
 | `dependency-gate.test.mjs` | `scripts/dependency-gate.mjs`, the dependency register gate: parsing the register, the signals the registry and GitHub evidence give, an entry that claims a criterion the evidence contradicts, reasons under 40 characters or repeated, the deprecated and archived signals against a replace outcome, the 14-day cooldown and its exceptions, recognising a Renovate security pull request from the API, gathering the evidence with a fake registry and GitHub, the combined report, and the command line | **Yes** — `zizmor.yml` runs it in its `lockfile-review` job, then `--check-register`, before the comparison, on every pull request | 130 |
 | `write-sbom.test.mjs` | `scripts/write-sbom.mjs`'s production filter: the production set read from the lockfile — every package it does not mark `dev`, `devOptional` included, plus the workspace packages — the dependency graph pruned to match, a production package npm did not list reported rather than left out, and the version in the output path; and, since v2026.11.3, that `--check` compares content: another npm, serial number or timestamp compares equal, and a different component list or dependency graph does not | **Yes** — `sbom.yml` runs it in its `release-sbom` job, before the SBOM checks and the generation | 12 |
@@ -486,15 +494,15 @@ parse, fails `lockfile-review`, a required check on `acc`.
 The SBOM and dependency-review harnesses stop their own run — a failing SBOM
 test means no SBOM is checked, generated or uploaded, and a failing review test
 means no evidence is gathered and no issue opened — but neither workflow is a
-required check. The dossier harness still protects its renderer only when
-someone runs it — by hand, or through `test:scripts`.
+required check. The dossier, boundaries and wake harnesses protect their
+scripts only when someone runs them — by hand, or through `test:scripts`.
 
-None is a runner. All six are hand-rolled ESM harnesses — not `node:test` —
-that count passing checks, print `PASS: <n> checks`, and call
-`process.exit(1)` naming any check that failed. All six were run for the
-28 November measurement, the four CI-only ones included.
+All eight were run for the 4 December measurement, the four CI-only ones
+included, and all passed. The six from before December are hand-rolled ESM
+harnesses, not `node:test`, that count passing checks, print `PASS: <n> checks`, and call
+`process.exit(1)` naming any check that failed.
 
-The two in `test:scripts` both run on Windows since v2026.10.0. Until then the
+`test:scripts` runs on Windows since v2026.10.0. Until then the
 promotion harness located its script with `new URL(...).pathname`, which on Windows yields `/C:/…`, a
 path Node cannot run, so its command-line checks failed there — and because
 `test:scripts` joins the two with `&&`, the dossier harness never ran. It now
@@ -502,21 +510,22 @@ uses `fileURLToPath`, and stops with a named failure if the resolved path does
 not exist, so a regression reports its cause instead of four unexplained
 command-line failures.
 
-**Their checks are deliberately excluded from the 3698.** They are not
+**Their checks are deliberately excluded from the 3992.** They are not
 comparable to a Jest or Vitest test: they have no per-case isolation, no setup or
 teardown, no reporter and no coverage instrumentation. Folding them into the
 headline would inflate it with a different unit of measurement. Counted as files
-rather than tests, the repository has **177** executable test files — 79 in the
-backend, 92 in the frontend and 6 in `scripts/` — of which `npm test` runs 171.
+rather than tests, the repository has **196** executable test files — 87 in the
+backend, 93 in the frontend, 8 in the DSO map site and 8 in `scripts/` — of which
+`npm test` runs 188.
 
 ### Linting and formatting
 
-| Command | Backend | Frontend |
-|---|---|---|
-| `npm run lint` | ✅ runs | ✅ runs |
-| `npm run typecheck` | ✅ runs | ✅ runs |
-| `npm run check-format` | ✅ runs | ✅ runs |
-| `npm run lint:openapi` | ✅ runs | – |
+| Command | Backend | Frontend | DSO map site |
+|---|---|---|---|
+| `npm run lint` | ✅ runs | ✅ runs | ✅ runs |
+| `npm run typecheck` | ✅ runs | ✅ runs | ✅ runs |
+| `npm run check-format` | ✅ runs | ✅ runs | ✅ runs |
+| `npm run lint:openapi` | ✅ runs | – | – |
 
 `lint:openapi` builds both OpenAPI documents — `openapi/openapi.json` from
 `openapi/openapi.yaml` and `openapi/openapi.v2.json` from
@@ -529,11 +538,14 @@ exited 0 in the same pass — the first reporting 35 pinned references across 6
 actions in agreement, the second *12 RIP phase models and 2
 declared-phase models fingerprinted, 2 e2e-fixtures copies identical to
 source* — and `sbom:check` found the committed SBOM in step with the lockfile.
-`audit:signatures` and `deps:check` were not part of this pass. None of these
-was run again for v2026.11.4.
+`audit:signatures` and `deps:check` were not part of this pass.
 
-Both root commands fan out over both packages. The backend checks
-`src/**/*.ts`; the frontend checks the whole package.
+On 4 December 2026, against v2026.12.1, `lint`, `typecheck`, `check-format`,
+`lint:openapi`, `check-supply-chain`, `check-rip-bpmn`, `sbom:check` and
+`deps:check` all exited 0.
+
+The root commands fan out over the three packages. The backend checks
+`src/**/*.ts`; the other two check the whole package.
 
 !!! note "`check-format` skipped the backend until 19 August 2026"
     The two packages used to name their Prettier check differently — the backend
@@ -601,12 +613,13 @@ rewriting files the other never checks.
 
 ## CI — the test gate
 
-Four of the six Azure workflows run the suites, and a failure blocks the deploy:
+Six of the eight Azure workflows run the suites, and a failure blocks the deploy:
 
 | Workflow | Lint | Typecheck | OpenAPI lint | **Tests** | Build | Deploy |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
 | `azure-backend-acc` / `-production` | ✅ | ✅ | ✅ | **✅** | ✅ | ✅ |
 | `azure-frontend-acc` / `-production` | ✅ | ✅ | – | **✅** | ✅ | ✅ |
+| `azure-dso-map-site-acc` / `-prod` | ✅ | ✅ | – | **✅** | ✅ | ✅ |
 | `azure-ropa-site-acc` / `-prod` | – | – | – | – | – | ✅ |
 
 The production workflows in the table are no longer started by a push to `main`:
@@ -629,7 +642,8 @@ their own triggers:
 
 The `acc supply-chain gate` ruleset requires `audit`, `scan`, `deploy`,
 `Build and Deploy Frontend`, `Build and Deploy ROPA Site` and `lockfile-review`;
-`main` requires `audit` and `scan`.
+`main` requires `audit` and `scan`. `Build and Deploy DSO Map Site` is not
+required, so the map site's suite blocks its deploy but not a merge.
 
 !!! note "Fixture-only and example-only pull requests run the backend suite"
     `azure-backend-acc.yml` triggers on every pull request into `acc`, and its
@@ -689,20 +703,21 @@ stated reason: `*.test.ts`, `src/types/**` (declarations, no runtime), `index.ts
 (the boot script) and `db/seed-ropa.ts` (a self-executing CLI, not an importable
 module). `db/migrate.ts` is pointedly **not** excluded — it exports a plain
 `migrate()` that a mocked pool can drive, so it stays visible rather than being
-written off. The table instruments **65 backend files**: the 58 of v2026.09.6
+written off. The table instruments **74 backend files**: the 58 of v2026.09.6
 to v2026.10.0, the three v2026.10.1 added — `routes/norms.v2.routes.ts`,
 `routes/norms.shared.ts` and `utils/amsterdamDate.ts` — and the two v2026.11.1
 added, `utils/engine-segment.ts` and `utils/operaton-auth.ts`, and the two v2026.11.2
-added, `middleware/auth.middleware.ts` and `services/testDeploy.service.ts`.
+added, `middleware/auth.middleware.ts` and `services/testDeploy.service.ts`, and the nine of
+the DSO map in v2026.12.0 and v2026.12.1: two route files, five services and two utilities.
 
 | Area | Files | Tests | Covers |
 |---|---:|---:|---|
-| `src/services` | 22 | 866 | Every service: operaton, sparql, dso, dossier, quality, ozon, norms, edocs, ropa, vendor, assets, template, triplydb, orchestration, shacl-validation, dmn-validation, externalTaskWorker, testDeploy. `operaton.service` is 82, `sparql.service` 75, `norms.service` 62, `triplydb.service` 58, `assets.service` 31, `testDeploy.service` 23 |
-| `src/routes` | 27 | 818 | Every route module plus `routes/index` and `routes/registry`, each mounted in isolation (a fresh `express()` app per file, not the full `index.ts`) with the service layer mocked and supertest driving requests — and each response validated against the OpenAPI document of its major version. `dmn.routes` 115, `triplydb.routes` 87, `assets.routes` 85, `norms.routes` 37, `norms.v2.routes` 35. `write-auth` (30) checks every state-changing route on every mount for its sign-in, `dmn.testdeploy.routes` (17) the anonymous test deploy, and `triplydb.publish.transport` (2) that a real error keeps the TriplyDB token out of every answer and log line |
-| `src/utils` | 14 | 277 | `outboundUrl` 62, `config` 44, `amsterdamDate` 23, `outboundHttp` 23, `errors` 23, `publicPaths` 15, `etag` 14, `ttl-cache` 13, `rootViews` 13, `buildInfo` 13, `logger` 11, `problem` 10, `engine-segment` 8, `operaton-auth` 5 |
+| `src/services` | 26 | 978 | Every service: operaton, sparql, dso (98), the DSO map — mapCell 48, dsoMap 28, its store 19 and its timer 11 — dossier, quality, ozon, norms, edocs, ropa, vendor, assets, template, triplydb, orchestration, shacl-validation, dmn-validation, externalTaskWorker, testDeploy. `operaton.service` is 82, `sparql.service` 75, `norms.service` 62, `triplydb.service` 58, `assets.service` 31, `testDeploy.service` 23 |
+| `src/routes` | 29 | 867 | Every route module plus `routes/index` and `routes/registry`, each mounted in isolation (a fresh `express()` app per file, not the full `index.ts`) with the service layer mocked and supertest driving requests — and each response validated against the OpenAPI document of its major version. `dmn.routes` 115, `triplydb.routes` 87, `assets.routes` 85, `norms.routes` 37, `norms.v2.routes` 35, `dsoMap.public.routes` 26, `dsoMap.routes` 17. `write-auth` (32) checks every state-changing route on every mount for its sign-in, `dmn.testdeploy.routes` (17) the anonymous test deploy, and `triplydb.publish.transport` (2) that a real error keeps the TriplyDB token out of every answer and log line |
+| `src/utils` | 16 | 327 | `outboundUrl` 62, `config` 51, `amsterdamDate` 23, `outboundHttp` 23, `errors` 23, `dsoMapConfig` 22, `publicPaths` 18, `dsoPace` 17, `etag` 15, `ttl-cache` 13, `rootViews` 13, `buildInfo` 13, `logger` 11, `problem` 10, `engine-segment` 8, `operaton-auth` 5 |
 | `src/openapi` | 4 | 47 | The conformance helpers routes are checked with (16), route-to-operation matching per major version (13), the two served documents (12), and the coverage rule that fails when a `/v1` or `/v2` route is undocumented, or a documented operation is not served (6) |
-| `src/middleware` | 4 | 49 | `error.middleware` 22, `auth.middleware` 15, `cors.middleware` 8, `version.middleware` 4 |
-| `src/db` | 3 | 30 | `mappers` 15, `migrate` 12, `pool` 3 |
+| `src/middleware` | 4 | 52 | `error.middleware` 22, `auth.middleware` 18, `cors.middleware` 8, `version.middleware` 4 |
+| `src/db` | 3 | 31 | `mappers` 15, `migrate` 13, `pool` 3 |
 | `src/e2e-fixtures.test.ts` | 1 | 5 | The `e2e-fixtures/` bundle consumed by the RONL Business API's E2E suite — manifest parses, every declared file exists, each BPMN's process id matches its `processDefinitionKey`, each shell's `calledElement` references resolve, and every process keeps its artifacts after its flow elements |
 | `src/e2e-fixture-decisions.test.ts` | 1 | 5 | The bundle's **DMN dependencies**, which the manifest used to omit entirely: every declared decision file ships, each provides exactly the decisions it claims, those match the `decisionRef`s in its BPMN, every decision any fixture calls is shipped or declared external, and every `businessRuleTask` resolves the untenanted decision |
 | `src/example-fixture-parity.test.ts` | 1 | 9 | Every file in a mirrored bundle is byte-identical to its twin in `e2e-fixtures/` — the two RIP bundles `examples/organizations/flevoland/rip-phase-21/` and `rip-phase-22/` against `e2e-fixtures/flevoland/`, and since v2026.10.2 the Heusden swimlane bundle and three Heusden DMNs against `e2e-fixtures/heusden/`. Bundles opt in through `src/__fixtures__/mirrored-bundles.json`, which the looser parity test reads too; an entry with `files` mirrors only those files. A second `describe`, new in v2026.10.2, requires every file under `packages/frontend/public/examples/flevoland/` to have exactly one authored copy under `examples/organizations/flevoland/`, byte-identical — matched by file name, since the authored tree groups bundles in folders the public tree keeps flat |
@@ -748,15 +763,15 @@ a DOM. Uses `@testing-library/react`, `jest-dom`, `user-event`, `jsdom` and
 | Area | Files | Tests | Notes |
 |---|---:|---:|---|
 | `components/BpmnModeler` | 12 | 236 | `bpmn-js` and the properties panel mocked outright via a small fake modeler class built in a `vi.hoisted` block. `BpmnCanvas` 76, `BpmnModeler` 55, `ProcessPhasesEditor` 24, `PhaseMarkerSelector` 12; `ronlModdleDescriptor` 11 pins `documentRef` and `signatureRef` on a user task, registers the four phase attributes, and round-trips them through three examples |
-| `src/utils` | 18 | 207 | Pure logic: `exportService` 38, the phase engine under `utils/phases/` — `assignPhases` 20, `phaseCommands` 16, `phaseSet` 12, `phaseChecks` 11 — `ronlAttributes` 17, `logoResolver` 14, `processIdentity` 13, `testData` 11, `exampleVersions` 10, `ropaGrouping` 9, `buildInfo` 8, `documentRefs` 7, `exportFormats` 6, `deployBundle` 5, `problem` 5, `authProblem` 3, `constants` 2 |
+| `src/utils` | 19 | 219 | Pure logic: `exportService` 38, the phase engine under `utils/phases/` — `assignPhases` 20, `phaseCommands` 16, `phaseSet` 12, `phaseChecks` 11 — `ronlAttributes` 17, `logoResolver` 14, `processIdentity` 13, `testData` 11, `dsoDeepLink` 12, `exampleVersions` 10, `ropaGrouping` 9, `buildInfo` 8, `documentRefs` 7, `exportFormats` 6, `deployBundle` 5, `problem` 5, `authProblem` 3, `constants` 2 |
 | `components/DocumentComposer` | 10 | 194 | The heaviest area, coupling `@tiptap/react` and `@dnd-kit`. Real ProseMirror runs under jsdom once `Range.getClientRects`/`getBoundingClientRect` and `document.elementFromPoint` are polyfilled |
 | `components/ChainBuilder` | 13 | 190 | First `@dnd-kit`-coupled area. The hooks render fine with no `DndContext` wrapper — dnd-kit's context hooks fall back to sane defaults |
 | `src/services` | 13 | 225 | All 13 service modules — `msw` for the network-calling ones, jsdom `localStorage` for the two storage modules. `dsoService` is the largest at 53. `sparqlService` is tested against the backend route only; its browser-direct path and CORS-proxy fallback were removed in v2026.09.5 |
 | `src/components` (top level) | 7 | 153 | `ShaclValidator` 40, `DmnValidator` 30, `ResultsTable` 26, `GraphView` 23, `OrganizationCard` 12, `Changelog` 11, `OrganizationsView` 11 |
-| `components/DsoExplorer` | 2 | 131 | `DsoExplorer` 88 and `QualityProfileTab` 43. `dsoService` is mocked via `vi.mock` + `vi.importActual` so the pure URL/URN helpers stay real |
+| `components/DsoExplorer` | 2 | 133 | `DsoExplorer` 90 and `QualityProfileTab` 43. `dsoService` is mocked via `vi.mock` + `vi.importActual` so the pure URL/URN helpers stay real |
 | `components/FormEditor` | 3 | 62 | `@bpmn-io/form-js` mocked — exercising the real library would mean mounting a full canvas editor |
 | `components/RopaEditor` | 3 | 50 | Record fields, legal-basis SPARQL lookup, hydrate-from-linked-forms, the BPMN `ronl:ropaRef` tab, confirm-gated status transitions, and the list nesting each subprocess record under the shell that calls it |
-| `src/App.test.tsx` | 1 | 36 | `App.tsx` renders 11 feature components as inspectable stubs, isolating the orchestrator's own state machine. Includes the regression test for the error overlay, which is asserted on the view that raises it |
+| `src/App.test.tsx` | 1 | 40 | `App.tsx` renders 11 feature components as inspectable stubs, isolating the orchestrator's own state machine. Includes the regression test for the error overlay, which is asserted on the view that raises it |
 | `components/common` | 7 | 40 | Toolbar, language and organisation selectors, and since v2026.11.2 the sign-in menu (6), the locked action button (4) and the local-only badge and notice (4) |
 | `src/data` | 1 | 21 | `dsoAuthorities` — the authority list generated from the government organisations register: levels, OINs, and type-ahead-friendly names |
 | `vite/cspPlugin.test.ts` | 1 | 12 | The build-time Content-Security-Policy generator, including the build failing on a missing or invalid API or Keycloak URL, and the Keycloak origin in `connect-src` and `frame-src` |
@@ -766,14 +781,14 @@ a DOM. Uses `@testing-library/react`, `jest-dom`, `user-event`, `jsdom` and
     Every row above was derived from **Vitest's own JSON reporter**, grouped by
     directory — never from counting `it(` with grep, which miscounts every
     `test.each`, every commented-out case and every string containing the word.
-    The rows therefore sum to exactly 1568, and their file column to 92. The
-    backend table is the same, from Jest's `--json` report, and sums to 2130
-    across 79 files — 2087 in the six directory areas, plus five files at the
+    The rows therefore sum to exactly 1586, and their file column to 93. The
+    backend table is the same, from Jest's `--json` report, and sums to 2345
+    across 87 files — 2302 in the six directory areas, plus five files at the
     root of `src/`: the four fixture-integrity files (23) and the Besluitvorming
     bundle test (20).
 
-    Both tables were regenerated at v2026.11.3, from the JSON reports of the
-    22 November 2026 runs.
+    The rows that moved in v2026.12.0 and v2026.12.1 were updated from the JSON
+    reports of the 4 December 2026 runs; the rest are unchanged since v2026.11.3.
 
     **The previous revision of this table did not.** Its rows summed to 573
     against a stated total of 1020, because they had been gathered per area at
@@ -807,6 +822,24 @@ JSZip archive building — and now reads 100% statements, 94.80% branches.
 **`DsoExplorer.tsx` was the largest genuine gap at 72% statements** and now sits
 at 94.40%, over 358 branches — the most branching file in the frontend, and
 still 89.38% of them covered after v2026.09.6 grew it again.
+
+---
+
+## DSO map site suite (Vitest)
+
+`packages/dso-map-site`, new in v2026.12.0. Vitest with `jsdom`, without a component
+library, since the site has none.
+
+| File | Tests | Covers |
+|---|---:|---|
+| `app.test.ts` | 20 | The page: loading, choosing, redrawing, the search field |
+| `model.test.ts` | 14 | States, percentages, the colour scale, sorting and searching |
+| `api.test.ts` | 7 | Reading the backend's answers |
+| `buildInfo.test.ts` | 6 | The build line, *local build* included |
+| `mapStyle.test.ts` | 5 | A solid or pattern of its own for every state |
+| `socialCard.test.ts` | 4 | The card per environment |
+| `urlState.test.ts` | 3 | The pickers in the query string |
+| `dom.test.ts` | 2 | The helpers that build the page |
 
 ---
 
@@ -998,7 +1031,7 @@ The failure was the first of the two tests named above, *Authority option labels
 carry no level prefix…*, timed out at 5000 ms in the same file, and the run's
 `environment` figure was **1009 s**. Run alone,
 `npx vitest run src/components/DsoExplorer/DsoExplorer.test.tsx` passed 88 of 88.
-So the v2026.11.2 figures at the top of this page are 1565 tests; one failed in
+So the v2026.11.2 figures were 1565 tests; one failed in
 the parallel run under load and passed in isolation (88/88 for that file). The
 coverage figures come from that same parallel run. The per-file `testTimeout`
 proposed above has not been added.
@@ -1011,10 +1044,12 @@ rules out a recurrence under parallel load.
 `Test Files 1 failed | 91 passed (92)` and `Tests 1 failed | 1567 passed (1568)`.
 The failure was again *Authority option labels carry no level prefix…*, timed
 out at 5000 ms in `DsoExplorer.test.tsx`, and the run's `environment` figure was
-**920.94 s**. Run alone, the file passed 88 of 88, so the v2026.11.4 figures at
-the top of this page are 1568 tests, all passing, and the timeout is not a defect.
-No test file changed in this release. The per-file `testTimeout` proposed above
-has still not been added.
+**920.94 s**. Run alone, the file passed 88 of 88, so the v2026.11.4 figures
+were 1568 tests, all passing, and the timeout is not a defect.
+No test file changed in that release.
+
+**v2026.12.1 was measured serially.** All 1586 tests passed on 4 December with
+`--no-file-parallelism`, which says nothing about a recurrence under parallel load.
 
 ---
 
@@ -1176,12 +1211,9 @@ labour cost once.
 
 Three gaps, named so that nobody reads a figure here as covering them:
 
-**Runner times that carry across.** The 28 November run used the runners'
-default parallelism on a workstation, so its 98.6 s and 149.7 s say nothing
-about how long the CI step takes, and cannot be set against the serial 101.0 s
-and 282.2 s of 22 November. The counts and coverage are unaffected.
-The measurement ran on Node v24.22.2, while `.nvmrc` names 24.22.3 since
-v2026.11.4.
+**Runner times that carry across.** The 4 December run took one file at a time on a
+workstation, so its 52.4 s, 217.0 s and 44.2 s say nothing about how long the CI
+step takes. The counts and coverage are unaffected.
 
 **Per-test-file coverage attribution on the frontend.** Vitest's v8 coverage is
 whole-run: it reports what the suite as a whole covered, not what each test file
@@ -1190,9 +1222,10 @@ test file with a coverage figure, it is pairing a file with *its obvious
 subject*, which is an editorial judgement, not a measurement. Two test files
 touching the same module cannot be told apart by these numbers.
 
-**Deltas before v2026.10.1.** The v2026.11.4 delta at the top compares the
-28 November totals with the 22 November ones; no test file changed in between,
-so there is nothing to compare file by file. The v2026.11.3 delta compares the
+**Deltas before v2026.10.1.** The v2026.12 delta at the top compares the 4 December
+runner reports with the per-file and per-area counts this page gave at v2026.11.4.
+The v2026.11.4 delta compared the 28 November totals with the 22 November ones; no
+test file changed in between. The v2026.11.3 delta compares the
 22 November runner reports with the per-file counts this page gave at
 v2026.11.2, completing them from the diff where the page gave none. The
 v2026.11.2 delta compared two runner reports test file by test file, the
@@ -1207,7 +1240,7 @@ wrong, the deltas inherit the error.
 Until v2026.11.3, the three CI-only harnesses' checks — 77, 12 and 24 — were
 the figures on this page that no run produced: they were counted from their
 source. Since the 28 November measurement every harness figure here is a `PASS`
-count a run printed.
+count a run printed, except the one harness that prints no count.
 
 ---
 
@@ -1239,13 +1272,13 @@ branches, which is a deliberate hold rather than a gap, and `BpmnCanvas.tsx`,
 which v2026.10.2 took to 84.03% of a larger branch count and which reads 84.27% at v2026.11.3: see
 [The per-file branch floor](#the-per-file-branch-floor).
 
-**Put the dossier harness in CI.** The root has a script for two of the six
+**Put the dossier harness in CI.** The root has a script for four of the eight
 harnesses, `npm run test:scripts`; the promotion, lockfile, dependency-gate, SBOM
 and dependency-review harnesses run in CI, and since v2026.10.0 `test:scripts` runs
 on Windows too. One thing remains: `scripts/dso-dossier.test.mjs` still runs in
 no workflow and no hook, so its 24 checks protect the dossier renderer only as
-long as someone remembers. None of the six harnesses has been ported to
-`node:test`. See
+long as someone remembers. The same holds for the boundaries and wake harnesses of
+v2026.12. See
 [Script harnesses outside `npm test`](#script-harnesses-outside-npm-test).
 
 **Deliberately out of scope for now:** visual regression, a cross-browser matrix,

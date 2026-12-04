@@ -4,7 +4,7 @@ component: Linked Data Explorer
 
 # Deployment
 
-The Linked Data Explorer has twelve GitHub Actions workflows. Six deploy — one per deployable package per environment. The three ACC deploys start when a pull request is merged into `acc`; the three production deploys are called, in order, by a seventh, `promote-to-production.yml`, when a promotion is merged into `main`. No deploy waits for a human approval: the gates are the pull request rulesets and the checks each workflow runs. The remaining five deploy nothing — Semgrep and zizmor scan the code and the workflows themselves, `sbom.yml` records the SBOM of each release, `dependency-audit.yml` audits both branches daily, and `dependency-review.yml` gathers the evidence for the quarterly review of every direct dependency.
+The Linked Data Explorer has fifteen GitHub Actions workflows. Eight deploy — one per deployable package per environment. The four ACC deploys start when a pull request is merged into `acc`; the four production deploys are called, in order, by a ninth, `promote-to-production.yml`, when a promotion is merged into `main`. No deploy waits for a human approval: the gates are the pull request rulesets and the checks each workflow runs. The remaining six deploy nothing — Semgrep and zizmor scan the code and the workflows themselves, `sbom.yml` records the SBOM of each release, `dependency-audit.yml` audits both branches daily, `dependency-review.yml` gathers the evidence for the quarterly review of every direct dependency, and `dso-map-nightly.yml` checks the DSO map's nightly run.
 
 ---
 
@@ -15,15 +15,18 @@ The Linked Data Explorer has twelve GitHub Actions workflows. Six deploy — one
 | `azure-frontend-acc.yml` | push to `acc`, path-filtered; pull requests into `acc` | Azure Static Web Apps (ACC) |
 | `azure-backend-acc.yml` | push to `acc`, path-filtered; pull requests into `acc` (build and test, no deploy); manual | Azure App Service (ACC) |
 | `azure-ropa-site-acc.yml` | push to `acc`, path-filtered; pull requests into `acc` | Azure Static Web Apps — public ROPA site (ACC) |
-| `promote-to-production.yml` | push to `main`, no path filter; manual (`dry_run`) | Calls the three production workflows below, in order |
+| `azure-dso-map-site-acc.yml` | push to `acc`, path-filtered; pull requests into `acc` | Azure Static Web Apps — public [DSO quality map](dso-quality-map.md) (ACC) |
+| `promote-to-production.yml` | push to `main`, no path filter; manual (`dry_run`) | Calls the four production workflows below, in order |
 | `azure-backend-production.yml` | called by the promotion; manual | Azure App Service (production) |
 | `azure-frontend-production.yml` | called by the promotion; pull requests into `main` (production preview) | Azure Static Web Apps (production) |
 | `azure-ropa-site-prod.yml` | called by the promotion; pull requests into `main` (production preview) | Azure Static Web Apps — public ROPA site (production) |
+| `azure-dso-map-site-prod.yml` | called by the promotion; pull requests into `main` (production preview) | Azure Static Web Apps — public DSO quality map (production) |
 | `semgrep.yml` | every pull request; push to `acc` and `main` | — (Semgrep Code and Supply Chain, job `scan`) |
 | `zizmor.yml` | every pull request; push to `acc` and `main` | — (supply-chain audit: jobs `audit`, and on pull requests `lockfile-review` and `lockfile-review-comment`) |
 | `sbom.yml` | push to `main`; manual; pull requests touching the SBOM tooling or `docs/sbom/**` (the release pull request) | — (release SBOM) |
 | `dependency-audit.yml` | daily at 05:17 UTC; manual; pull requests touching the audit | — (audits `acc` and `main`) |
 | `dependency-review.yml` | quarterly, at 06:23 UTC on 2 January, April, July and October; manual; pull requests touching the review | — (opens the quarter's dependency review issue) |
+| `dso-map-nightly.yml` | daily at 04:47 UTC, only when the variable `DSO_MAP_NIGHTLY_ENABLED` is `true`; manual | — (checks that the [nightly run](dso-quality-map.md#the-daily-check) stored new data; by hand, starts a run) |
 
 The production backend job declares `environment: production`. Its only protection rule is a branch policy; it has **no required reviewer**. The reviewer was removed on 24 September 2026 ([#210](https://github.com/sgort/linked-data-explorer/issues/210)): it gated the one production deploy that already carried the most automated checks, while both production site workflows deployed with no approval at all. What orders the production deploys now is the promotion itself — see [How a promotion reaches production](#how-a-promotion-reaches-production).
 
@@ -52,7 +55,7 @@ The frontend's Static Web Apps configuration is written **at build time** by a V
 
 Violations are reported to `POST /v1/csp-reports` on the same backend, which logs one line per violation — look for `[CSP] violation` in `az webapp log tail` — and stores nothing. The policy is report-only until those reports justify switching it to enforcing.
 
-The only committed `staticwebapp.config.json` is the public ROPA site's, in `packages/ropa-site/`.
+The two public sites do commit theirs: `packages/ropa-site/staticwebapp.config.json` and `packages/dso-map-site/public/staticwebapp.config.json`.
 
 ---
 
@@ -65,7 +68,8 @@ merge into acc (ACC)   /   called by the promotion (production)
   npm ci (backend package only)
   lint · lint the OpenAPI descriptions · typecheck · unit tests
   npm run build                        (tsc → dist/)
-  prepare the deployment package       (dist/, the SHACL shapes, both OpenAPI documents, deploy/build-info.json)
+  prepare the deployment package       (dist/, the SHACL shapes, both OpenAPI documents, config/, deploy/build-info.json)
+  wake the deployment service          (scripts/wake-deploy-service.mjs, at most five minutes)
   Azure Web Apps deploy
   health check
   verify v1 endpoints                  (build, shape layers, OpenAPI versions, native binding — see below)
@@ -79,6 +83,10 @@ merge into acc (ACC)   /   called by the promotion (production)
 **The deployment package carries its own provenance.** The workflow writes `deploy/build-info.json` — the commit SHA, the run number and the run id — into the artifact, and `/v1/health` reports it as a `build` block. `version` and the `API-Version` header still name the release.
 
 **The SHACL shapes ship with the code.** `packages/backend/shapes` is copied into the deployment package; `tsc` emits only `dist/`, so without that copy the validator runs with no shape layers loaded. Until v2026.09.5 only the ACC workflow copied them.
+
+**The DSO map's lists ship with it too** (v2026.12.0). `config/dso-map-activities.json` and `config/dso-authorities.json` are read at start-up, and the backend does not start without them. The packaging step fails when either is missing or empty.
+
+**The deployment service is woken first** (v2026.12.1, [#395](https://github.com/sgort/linked-data-explorer/pull/395)). App Service puts its deployment service to sleep when it is not used. Starting it can take about 50 seconds, and the upload is cut off after a minute: on 4 December 2026 two deploys to acceptance in a row failed with a `503` that way. `scripts/wake-deploy-service.mjs` asks it something harmless, with the deploy's own publish profile, until it answers quickly, for at most five minutes. It never fails the run: when the service does not wake up, the deploy step is the one to fail.
 
 ---
 
@@ -145,6 +153,7 @@ Production leaves `TEST_DEPLOY_ENABLED` unset, so it has no anonymous test deplo
 | `TRIPLYDB_BASE_URL` | `https://api.open-regels.triply.cc` | Where the editors publish (since v2026.11.2). Must be `https:` on a host in `TRIPLYDB_ALLOWED_HOSTS`; a trailing slash is dropped. With account and token set, a refused value is named at startup in the warning *Publishing is off: TRIPLYDB_BASE_URL is refused*, and publishing answers `503`. |
 | `TRIPLYDB_ACCOUNT` / `TRIPLYDB_API_TOKEN` | unset | The publishing account and its token, held only by the backend. Without both, the backend still starts and the publishing routes answer `503`. |
 | `TRIPLYDB_ALLOWED_HOSTS` | `api.open-regels.triply.cc` | Hosts `TRIPLYDB_BASE_URL` may name; the URL must also be `https:`. |
+| `DSO_MAP_NIGHTLY_UTC` | empty, which is off | When the backend starts the DSO map's nightly run, `HH:MM` in UTC (since v2026.12.1). `01:17` on production; **leave it empty on ACC**. Needs *Always On*. The other `DSO_MAP_*` settings are on [DSO Quality Map](dso-quality-map.md#settings). |
 | `ALLOW_LOCAL_ENDPOINTS` | off | Admits `http:` and local addresses as caller-supplied endpoints. **For local development only**; enabled only by the exact value `true`, and never set on ACC or production. |
 
 !!! danger "`CORS_ORIGIN` replaces, it does not append"
@@ -168,7 +177,7 @@ feature/xyz  →  acc  →  main
                  ↓         ↓
                ACC       production
              (each deploy  (one promotion: backend first,
-              on its own)   then frontend and ROPA site)
+              on its own)   then the three sites)
 ```
 
 All changes go to `acc` first, through a pull request. After acceptance testing, `acc` is promoted to `main` through a pull request, and merging it starts the promotion described below. Both branches change only through a pull request; the rulesets that enforce it are listed under [The rulesets](#the-rulesets).
@@ -177,26 +186,27 @@ All changes go to `acc` first, through a pull request. After acceptance testing,
 
 ## How a promotion reaches production
 
-`promote-to-production.yml` is the only workflow a push to `main` starts that deploys anything. (Semgrep, zizmor and `sbom.yml` run on the same push; none of them deploys.) It calls the three production deploys as reusable workflows, in this order:
+`promote-to-production.yml` is the only workflow a push to `main` starts that deploys anything. (Semgrep, zizmor and `sbom.yml` run on the same push; none of them deploys.) It calls the four production deploys as reusable workflows, in this order:
 
 ```
 changes ──▶ backend ──┬──▶ frontend
-                      └──▶ ropa-site
+                      ├──▶ ropa-site
+                      └──▶ dso-map-site
 ```
 
 Until [#210](https://github.com/sgort/linked-data-explorer/issues/210) each production workflow started itself on a push to `main`, with its own path filter, and the three raced: on the v2026.09.6 promotion the ROPA site finished deploying before the backend had started building.
 
 **Its trigger has no path filter, on purpose.** The workflow is what decides which deploys a promotion needs, so it has to start on every push to `main` — a filter would mean the decision never ran. It can also be dispatched by hand, with a `dry_run` input that **defaults to true**: a dry run reports which deploys would be needed and stops before deploying anything.
 
-**The `changes` job decides.** It first runs `scripts/promotion-targets.test.mjs`, then feeds `git diff --name-only --no-renames` over the pushed commit range to `scripts/promotion-targets.mjs`, which answers `backend`, `frontend` and `ropa_site` with `true` or `false`. `--no-renames` makes a moved file count under both its old and its new name, as GitHub's own path filters do. When the range cannot be read — a manual dispatch, a first push or force-push, or a `before` commit the clone does not have — it runs the script with `--all` and deploys everything. A failure of the `changes` job itself also deploys everything: each deploy runs when `changes` did not succeed, as well as when it said `true`.
+**The `changes` job decides.** It first runs `scripts/promotion-targets.test.mjs`, then feeds `git diff --name-only --no-renames` over the pushed commit range to `scripts/promotion-targets.mjs`, which answers `backend`, `frontend`, `ropa_site` and `dso_map_site` with `true` or `false`. `--no-renames` makes a moved file count under both its old and its new name, as GitHub's own path filters do. When the range cannot be read — a manual dispatch, a first push or force-push, or a `before` commit the clone does not have — it runs the script with `--all` and deploys everything. A failure of the `changes` job itself also deploys everything: each deploy runs when `changes` did not succeed, as well as when it said `true`.
 
-**The backend goes first, and alone.** The two sites wait for it, then run in parallel. Each site deploys only when the backend's result is `success` or `skipped` — a positive list, so a cancelled backend stops them too — and its own target is needed. A failed backend stops both sites.
+**The backend goes first, and alone.** The three sites wait for it, then run in parallel. Each site deploys only when the backend's result is `success` or `skipped` — a positive list, so a cancelled backend stops them too — and its own target is needed. A failed backend stops all three.
 
-**The path rules live in one place.** `scripts/promotion-targets.mjs` holds the three patterns. The backend's and the frontend's include the root `package.json`, `package-lock.json` and `.nvmrc`; the ROPA site's does not. Changes to the ACC workflows or to the promotion workflow itself deploy nothing. The two production site workflows still carry their own paths on their `pull_request` trigger, and the test's drift guard fails when those lists and the script's patterns stop agreeing.
+**The path rules live in one place.** `scripts/promotion-targets.mjs` holds the four patterns. The backend's, the frontend's and the DSO map site's include the root `package.json`, `package-lock.json` and `.nvmrc`; the ROPA site's does not. Changes to the ACC workflows or to the promotion workflow itself deploy nothing. The three production site workflows still carry their own paths on their `pull_request` trigger, and the test's drift guard fails when those lists and the script's patterns stop agreeing.
 
 ### The production preview on a promotion pull request
 
-The frontend and ROPA site production workflows keep a `pull_request` trigger on `main`. A promotion pull request therefore builds a preview of the **production** site from `acc`, so the real thing can be looked at before anything is promoted. That preview is not part of the promotion sequence: a different trigger, a different concurrency group, and it runs before the promotion exists.
+The frontend, ROPA site and DSO map site production workflows keep a `pull_request` trigger on `main`. A promotion pull request therefore builds a preview of the **production** site from `acc`, so the real thing can be looked at before anything is promoted. That preview is not part of the promotion sequence: a different trigger, a different concurrency group, and it runs before the promotion exists.
 
 It was kept deliberately (commit `e14a79a`), with its costs recorded:
 
@@ -206,7 +216,7 @@ It was kept deliberately (commit `e14a79a`), with its costs recorded:
 
 The **backend is excluded on purpose**: a preview site is a page to look at, while a preview backend on production would be a second live API against production data.
 
-The site jobs are named **Build and Deploy Production Frontend** and **Build and Deploy Production ROPA Site**, distinct from the ACC jobs, because required checks are matched by job name.
+The site jobs are named **Build and Deploy Production Frontend**, **Build and Deploy Production ROPA Site** and **Build and Deploy Production DSO Map Site**, distinct from the ACC jobs, because required checks are matched by job name.
 
 ### The rulesets
 
@@ -216,6 +226,8 @@ The site jobs are named **Build and Deploy Production Frontend** and **Build and
 | `main promotion gate` | `main` | required, 0 approvals, merge commits only | `audit`, `scan` |
 
 Both also block deleting the branch and non-fast-forward pushes.
+
+The map site's ACC build, `Build and Deploy DSO Map Site`, is not among the required checks (read on 4 December 2026), so a failing map build does not stop a merge into `acc`. The job reports on every pull request, so it can be added.
 
 ### Supporting workflows
 
@@ -270,6 +282,7 @@ At each release, once both environments are deployed, run these against ACC and 
 | DSO paging | `POST /v1/dso/activiteiten/oin?env=prod` with the OIN of Provincie Zuid-Holland, `00000001002306608000` | every page combined — the item count equals `page.totalElements` |
 | SPARQL through the backend | `POST /v1/triplydb/query`, `ASK { ?s ?p ?o }` against the RONL endpoint | `{"boolean": true}` |
 | Public ROPA | `GET /v1/ropa/public`, and the public ROPA site | `200` for both |
+| DSO map | `GET /v1/dso/map/public/activities`, and the DSO map site | `200` for both; on production `datum` is today or yesterday |
 | Asset status | `GET /v1/assets/forms` | no form without a `status` |
 | Writes closed | `POST /v1/dmns/drd/deploy` without a token | `401`, `application/problem+json`, `code: UNAUTHENTICATED` |
 | Test deploys | `GET /v1/dmns/deploy/options` | `testDeploy.enabled` is `true` on ACC and `false` on production |

@@ -1,6 +1,7 @@
 # Linked Data Explorer — screenshots to capture
 
-*A running record across syncs, newest first. Last reviewed for **v2026.11.4** on
+*A running record across syncs, newest first. Last reviewed for **v2026.12.1** on
+4 December 2026 — three NEW captures of the DSO quality map, all delivered the same day. Before that, **v2026.11.4** on
 28 November 2026 — nothing to capture. Before that, **v2026.11.3** on 22 November 2026 — nothing to capture. Before that, **v2026.11.2** on
 12 November 2026 — two NEW captures for the sign-in are open; the figures are in the pages,
 the files are not yet captured. The two REPLACE rows of v2026.10.1 stay open.*
@@ -27,6 +28,18 @@ stale UI.
 **Nothing outstanding.** All three were re-shot on 19 August 2026 and are in
 `docs/assets/screenshots/`; a non-strict `mkdocs build` reports zero
 missing-image warnings.
+
+## Sync v2026.11.4 → v2026.12.1 — three captures, all done
+
+Reviewed on 4 December 2026 for **v2026.12.1**, in production (`origin/main` `4f89f40`). The releases add a public site, dso.open-regels.nl. In the Linked Data Explorer itself no captured view changed: the link that opens the DSO Explorer adds no element to it.
+
+| # | Status | File | Embedding page(s) | What it must show | Trigger |
+|---|---|---|---|---|---|
+| 1 | ✅ **DONE** (was NEW) | `linked-data-explorer-dso-map-overview.png` | `features/dso-quality-map.md` | The map view with the pickers, the coloured map, and the legend with *Waarde* and *Geen waarde* | v2026.12.0 |
+| 2 | ✅ **DONE** (was NEW) | `linked-data-explorer-dso-map-table.png` | `features/dso-quality-map.md` | The table of the same selection, with gemeenten with and without a value | v2026.12.0 |
+| 3 | ✅ **DONE** (was NEW) | `linked-data-explorer-dso-map-panel.png` | `features/dso-quality-map.md` | The side panel of one gemeente, Ommen: the chosen value, both rule set cards and *Openen in Linked Data Explorer* | v2026.12.0 |
+
+Delivered by the user on 4 December 2026, from production at v2026.12.1, build `4f89f40` #16.
 
 ## Sync v2026.11.3 → v2026.11.4 — nothing to capture
 

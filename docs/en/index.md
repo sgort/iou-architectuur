@@ -79,7 +79,8 @@ React-based application for creating CPSV-AP 3.2.0 compliant RDF/Turtle files fo
 
 Web application for SPARQL queries and BPMN & DMN orchestration with TriplyDB integration.
 
-**Live App**: [linkeddata.open-regels.nl](https://linkeddata.open-regels.nl)
+**Live App**: [linkeddata.open-regels.nl](https://linkeddata.open-regels.nl)  
+**DSO quality map**: [dso.open-regels.nl](https://dso.open-regels.nl)
 
 [View Documentation →](linked-data-explorer/index.md){ .md-button }
 
@@ -169,13 +170,13 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 
     [:octicons-arrow-right-24: Full changelog](cpsv-editor/developer/changelog-roadmap.md)
 
--   **🔍 Linked Data Explorer — v2026.11.4** · *November 2026*
+-   **🔍 Linked Data Explorer — v2026.12.1** · *December 2026*
 
     ---
 
-    **A new dependency waits for its assessment, and the RIP models link their eDOCS documents**
+    **A public map shows how readable each gemeente's rules are**
 
-    A pull request that adds a direct dependency now fails its required `lockfile-review` check until `dependency-register.json` records an assessment of it, checked against the npm registry and GitHub, with a reason wherever a criterion is not met. Any package version younger than 14 days is held back too, unless a Renovate security update or a committed override with an open issue lets it through, and the report logs each exception ([Deployment](linked-data-explorer/developer/deployment.md#supporting-workflows)). In the RIP R2.1 to R2.4 models, a document kept in eDOCS is now linked by its task rather than generated from a template, and R2.1 gains a step that finds the project's eDOCS projectmap; the models are in the repository, not yet on the process engines ([RIP Phase Ladder](linked-data-explorer/features/rip-phase-ladder.md)). Node moves to 24.22.3. The [suites](linked-data-explorer/developer/testing.md) stand at 3,698 tests in 171 files, all passing.
+    [dso.open-regels.nl](https://dso.open-regels.nl) is a new public site: a map and a table of all 342 gemeenten, coloured by the quality of the *toepasbare regels* they publish in the Digitaal Stelsel Omgevingswet for one activity. It shows one dimension at a time, without an overall score, and gives every reason for a missing value its own pattern and words ([DSO quality map](linked-data-explorer/features/dso-quality-map.md)). From a gemeente you open the same activity in the DSO Explorer. The backend collects the data once a night, within the DSO's limits, and serves them through a public API ([implementation](linked-data-explorer/developer/dso-quality-map.md)). Rule files with any DMN prefix are now read, so many more gemeenten have a quality profile. The [suites](linked-data-explorer/developer/testing.md) stand at 3,992 tests in 188 files, all passing.
 
     [:octicons-arrow-right-24: Full changelog](linked-data-explorer/developer/changelog-roadmap.md)
 
@@ -246,6 +247,7 @@ We welcome contributions! See the [Contributing Guide](contributing/index.md) fo
 | ------------------------ | ------------------------------------------------------------------------------ |
 | **CPSV Editor**          | [cpsv-editor.open-regels.nl](https://cpsv-editor.open-regels.nl)               |
 | **Linked Data Explorer** | [linkeddata.open-regels.nl](https://linkeddata.open-regels.nl)                 |
+| **DSO quality map**      | [dso.open-regels.nl](https://dso.open-regels.nl)                               |
 | **Backend API**          | [backend.linkeddata.open-regels.nl](https://backend.linkeddata.open-regels.nl) |
 | **Keycloak IAM**         | [keycloak.open-regels.nl](https://keycloak.open-regels.nl)                     |
 | **Custom Business API**  | [api.open-regels.nl](https://api.open-regels.nl)                               |

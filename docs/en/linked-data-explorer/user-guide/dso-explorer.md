@@ -164,6 +164,8 @@ own question text, and the article in the legal source it came from.
 5. **Dossier .md** downloads the whole dossier — legal source, annotations, decision criteria,
    submission requirements and the profile — as a Markdown document you can circulate.
 
+To see the same profile for **all** gemeenten at once, use the public [DSO quality map](../features/dso-quality-map.md). Its button **Openen in Linked Data Explorer** brings you to this tab, with the activity, the production environment and the date already chosen.
+
 The compact version of the same figures appears in the activity detail panel, summing both
 rule sets into one line each. That is a teaser pointing at this tab, not a score, and it only
 ever shows figures already fetched — selecting an activity never triggers the dossier call.
@@ -175,6 +177,8 @@ ever shows figures already fetched — selecting an activity never triggers the 
 **An activity card has only Indieningsvereisten — no Conclusie.** That activity has questionnaire logic but no full decision model. You can still link it to a BPMN subprocess and generate a form scaffold from it, but there is no DMN to extract.
 
 **The detail panel shows "not available in this environment".** The URN was queried with the wrong DSO environment toggle. Switch in Settings and try again.
+
+**A DMN you extracted does not deploy.** Some rule files in the DSO use DMN 1.1, and whether those models deploy to Operaton has not been tested ([#388](https://github.com/sgort/linked-data-explorer/issues/388)).
 
 **A werkzaamheid result shows no `ref:` line.** The Zoekinterface didn't return a `functioneleStructuurRef` for that werkzaamheid version. Try a different version from the version history, or contact the publishing authority — the activity may not yet carry a structuur reference.
 
@@ -191,5 +195,6 @@ ever shows figures already fetched — selecting an activity never triggers the 
 ## Related documentation
 
 - [DSO Integration](../features/dso-integration.md) — overview of the six APIs and what each enables
+- [DSO Quality Map](../features/dso-quality-map.md) — one activity's quality profile for all gemeenten
 - [DSO Integration Phase Plan](../features/dso-integration-phase-plan.md) — current phase status and test anchors
 - [BPMN Modeler — DSO activiteit linkage](../features/bpmn-modeler.md#dso-activiteit-linkage)

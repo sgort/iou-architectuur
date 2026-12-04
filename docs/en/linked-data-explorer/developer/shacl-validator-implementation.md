@@ -138,6 +138,9 @@ The routes are registered under `/v1/shacl`, so the full paths are `POST /v1/sha
 /// <reference path="../types/shacl-rdf.d.ts" />
 ```
 
+!!! warning "`rdf-validate-shacl` 0.7.0 is stricter on some values"
+    Since v2026.12.1 (from 0.6.5, with `rdf-validate-datatype` 0.3.0) the engine checks the bounds of `xsd:int`, the form of `xsd:gDay` and `xsd:gMonthDay`, double signs in numbers, and comparisons between values of different types. A file with such a value can get a finding it did not have before. For the 18 example and test files in the repository the results are the same ([#377](https://github.com/sgort/linked-data-explorer/pull/377)).
+
 !!! note
     The runtime requires Node ≥ 20.19 / 22, because the emitted CommonJS uses `require()` on these ESM packages. Azure App Service runs Node 24 (`NODE|24-lts`), so this is satisfied in all environments.
 

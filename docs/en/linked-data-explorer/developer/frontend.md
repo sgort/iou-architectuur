@@ -55,6 +55,7 @@ packages/frontend/src/
 │   └── templateService.ts         localStorage CRUD for templates + processes
 ├── utils/
 │   ├── authProblem.ts             a 401 or 403 as the sign-in message
+│   ├── dsoDeepLink.ts             reads a link that opens the DSO Explorer on an activity
 │   ├── exportService.ts           JSON + BPMN 2.0 export logic
 │   ├── exportFormats.ts           export format definitions
 │   ├── bpmnTemplates.ts           default BPMN XML templates

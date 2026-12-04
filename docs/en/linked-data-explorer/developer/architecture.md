@@ -4,7 +4,7 @@ component: Linked Data Explorer
 
 # Architecture
 
-The Linked Data Explorer is a monorepo with three workspaces under `packages/`: a React frontend SPA, a Node.js/Express backend API, and `ropa-site`, the static public site for the register of processing activities. The frontend renders in the browser; the backend handles SPARQL queries, Operaton calls, and chain orchestration.
+The Linked Data Explorer is a monorepo with four packages under `packages/`: a React frontend SPA, a Node.js/Express backend API, and two static public sites, `ropa-site` for the register of processing activities and `dso-map-site` for the [DSO quality map](dso-quality-map.md). The frontend renders in the browser; the backend handles SPARQL queries, Operaton calls, and chain orchestration.
 
 ---
 
@@ -16,7 +16,13 @@ Browser
             │ HTTPS/REST
   └── Backend (Node.js + Express, Azure App Service)
             ├── SPARQL ──────► TriplyDB (knowledge graph)
-            └── REST API ────► Operaton (DMN execution engine)
+            ├── REST API ────► Operaton (DMN execution engine)
+            ├── SQL ─────────► PostgreSQL (assets, RoPA records, DSO map results)
+            └── REST API ────► DSO (for users, and once a night for the map)
+
+Public sites (Azure Static Web Apps, no sign-in)
+  ├── ropa-site ─────► Backend, /v1/ropa/public
+  └── dso-map-site ──► Backend, /v1/dso/map/public
 ```
 
 The frontend does not call TriplyDB or Operaton itself. Queries, deployments and chain execution all go through the backend, which handles authentication, CORS, caching, variable orchestration — and, since v2026.09.5, the [outbound guard](backend.md#outbound-guard) that checks every host a caller names. That includes the SPARQL Query Editor, which until v2026.09.5 fetched the chosen endpoint straight from the browser and fell back to the third-party `api.allorigins.win` proxy; both paths are gone. The one thing the browser still loads from TriplyDB directly is organisation logo images, which the frontend's Content-Security-Policy admits in `img-src`.
@@ -75,15 +81,17 @@ src/
 │   ├── health · openapi · dmn · chain · template · process · shacl
 │   ├── norms (/v1) · norms.v2 (/v2) · norms.shared (validation, cache headers, envelope)
 │   ├── triplydb · vendor · dso · edocs · cache · cspReports
-│   └── assets · assets.public · ropa · ropa.public
+│   ├── assets · assets.public · ropa · ropa.public
+│   └── dsoMap (runs) · dsoMap.public
 ├── services/             one per external system or domain: sparql, operaton,
 │                         orchestration, triplydb, dso, edocs, vendor, norms, template,
-│                         dmn-validation, shacl-validation, assets, ropa, externalTaskWorker
+│                         dmn-validation, shacl-validation, assets, ropa, externalTaskWorker,
+│                         dsoMap (the nightly batch, its store and its timer), mapCell
 ├── db/                   pg pool, idempotent migrations, row mappers
 ├── openapi/              document.ts reads the built v1 and v2 descriptions; testing/ holds the
 │                         helpers that validate route responses against them
 ├── middleware/
-│   ├── cors.middleware.ts      allowlist, plus wildcard for the four public mounts
+│   ├── cors.middleware.ts      allowlist, plus wildcard for the five public mounts
 │   ├── error.middleware.ts     central RFC 9457 problem-details handler
 │   └── version.middleware.ts   API-Version header; Deprecation/Sunset/Link on /v1/norms
 └── utils/

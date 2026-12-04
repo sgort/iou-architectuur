@@ -399,6 +399,24 @@ profile: *Rijksmonumentenactiviteit* points at `RijksmonArchMonument` and `Rijkm
 which carry a Conclusie and Indieningsvereisten each. An activity with children **and** rules
 of its own is not a taxonomy node and does not get the notice.
 
+### Opening the Explorer from a link
+
+Since v2026.12.0 a link can open the DSO Explorer on one activity. The [DSO quality map](dso-quality-map.md) uses it for *Openen in Linked Data Explorer*:
+
+```
+https://linkeddata.open-regels.nl/?view=dso&tab=quality&env=prod&datum=02-12-2026&urn=nl.imow-gm0995.activiteit.X
+```
+
+| Parameter | Value |
+|---|---|
+| `view` | Always `dso`. Without it the rest is ignored |
+| `tab` | `begrippen`, `werkzaamheden`, `activiteiten` or `quality` |
+| `env` | `pre` or `prod` |
+| `datum` | The validity date, `dd-mm-yyyy` |
+| `urn` | The activity. Its authority and level are derived from it |
+
+The link wins over the view and the environment the browser remembered, and it is applied once: the query string is removed after it is read, so a reload does not apply it again. A value that is missing or not valid is left out. The environment is remembered afterwards, as when you choose it in Settings.
+
 ### The teaser in the detail panel
 
 The activity detail panel carries a compact quality-profile section — the **one** place the
@@ -457,6 +475,10 @@ As of v1.9.3 the Activity Detail panel includes an **Applicable Rules** section 
 | `uitv:bijlage` (attachment) | labelled placeholder textfield |
 | `uitv:geoVerwijzing` | **skipped** — not representable in form-js |
 
+Rule files may write their DMN elements with any namespace prefix. Until v2026.12.0 the backend
+read only `dmn:` or none, so a file with `<semantic:definitions>` gave *No DMN found*, an empty
+form scaffold and no quality figures ([#389](https://github.com/sgort/linked-data-explorer/pull/389)).
+
 A questionnaire containing a geo reference therefore produces a scaffold with that question
 missing; check the source STTR if a generated form looks short.
 
@@ -467,6 +489,9 @@ authorities outside the known presets, and show a green **DSO** badge in the For
 (v1.9.5).
 
 **Deploy-ready DMN.** `normalizeDmnForOperaton` applies five fixes that make Sogelink STTR Builder output both deployable and evaluatable (v1.9.4–v1.9.5): DMN 1.2 namespaces are upgraded to 1.3; missing `id`s are injected on `<input>` and `<inputExpression>`; `<variable>` names are made FEEL-safe with the `<inputExpression>` references rewritten to match (hyphens and spaces previously broke evaluation); untyped outputs get an explicit `typeRef` (BIZ-004); and `camunda:historyTimeToLive="180"` is set per decision so the model deploys exactly as handed off. Verified end-to-end against Operaton (the normalized `HoutopstandVellen` decision deploys with all 7 decisions and its root decision evaluates without the previous FEEL error).
+
+!!! warning "DMN 1.1 models are not tested on Operaton"
+    Some rule files in the DSO, many of them with the prefix `semantic:`, use DMN 1.1. `normalizeDmnForOperaton` upgrades DMN 1.2 namespaces only and leaves these as they are. Whether such a model deploys and evaluates has not been tested ([#388](https://github.com/sgort/linked-data-explorer/issues/388)).
 
 The DMN publish handoff is the LDE side of the same deep-link contract the CPSV Editor consumes via its [DSO → DMN import](../../cpsv-editor/features/dso-import.md). LDE has no local DMN store, so the link — `<VITE_CPSV_EDITOR_URL>/?dsoImport=dmn&dmnId=<id>&env=<pre|prod>` plus activity metadata — carries identifiers only; the CPSV Editor then fetches the XML from `GET /v1/dso/toepasbare-regels/{dmnId}/dmn` on this same backend. That endpoint is therefore a cross-application contract, not an internal route.
 
@@ -493,13 +518,14 @@ The verified URN survives saveXML round-trips and follows the same pattern as ot
 
 ## Phase plan
 
-The integration is delivered in phases. The detailed plan, current status, confirmed test anchors, and remaining work for each phase are tracked in [DSO Integration Phase Plan](dso-integration-phase-plan.md). Phases 1–3 are live as of v1.5.3; Phase 2a/2d and Phase 4 (STTR → DMN/form extraction, Import into LDE, and the DMN publish handoff) landed across v1.9.3–v1.9.5. v2026.09.6 added the activity dossier, its quality profile and the sixth upstream API they need.
+The integration is delivered in phases. The detailed plan, current status, confirmed test anchors, and remaining work for each phase are tracked in [DSO Integration Phase Plan](dso-integration-phase-plan.md). Phases 1–3 are live as of v1.5.3; Phase 2a/2d and Phase 4 (STTR → DMN/form extraction, Import into LDE, and the DMN publish handoff) landed across v1.9.3–v1.9.5. v2026.09.6 added the activity dossier, its quality profile and the sixth upstream API they need. v2026.12.0 put that profile on a public [map of all gemeenten](dso-quality-map.md).
 
 ---
 
 ## Related documentation
 
-- [DSO Viewer APIs — Slide Deck](dso-viewer-apis-deck.md) — the twelve-slide summary, plus the PDF
+- [DSO Quality Map](dso-quality-map.md) — the quality profile of one activity, for all gemeenten
+- [DSO Viewer APIs — Slide Deck](dso-viewer-apis-deck.md) — the thirteen-slide summary, plus the PDF
 - [DSO Explorer user guide](../user-guide/dso-explorer.md) — step-by-step search and link workflow
 - [DSO Integration Phase Plan](dso-integration-phase-plan.md) — phase status, test anchors, implementation order
 - [BPMN Modeler — DSO activiteit linkage](bpmn-modeler.md#dso-activiteit-linkage)
