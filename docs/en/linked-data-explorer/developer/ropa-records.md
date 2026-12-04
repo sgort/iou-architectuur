@@ -170,10 +170,16 @@ app.use((req, res, next) => {
 
 The same decision is made in the preflight `app.options('*', ...)` handler.
 
-**There are two public mounts, not one**, both listed in `utils/publicPaths.ts`: `/v1/ropa/public` for this register, and `/v1/bundles/public`, which the RONL Business API's caseworker dashboard reads. Both serve deliberately public, read-only data shaped for publication — `listPublicRopa` returns active records only and strips controller and DPO contacts — and the backend performs no inbound authentication, so these endpoints are already readable by anything that is not a browser. Wildcard CORS extends that to browser scripts on other origins, which is the point.
+**This is one of five public mounts**, all listed in `utils/publicPaths.ts`: `/v1/ropa/public` for this register, `/v1/bundles/public`, which the RONL Business API's caseworker dashboard reads, `/v1/dso/map/public` for the [DSO quality map](dso-quality-map.md), and the two OpenAPI documents. They serve deliberately public, read-only data shaped for publication — `listPublicRopa` returns active records only and strips controller and DPO contacts — and the backend performs no inbound authentication, so these endpoints are already readable by anything that is not a browser. Wildcard CORS extends that to browser scripts on other origins, which is the point.
 
 ```typescript
-const PUBLIC_MOUNTS = ['/v1/ropa/public', '/v1/bundles/public'];
+const PUBLIC_MOUNTS = [
+  '/v1/ropa/public',
+  '/v1/bundles/public',
+  '/v1/dso/map/public',
+  '/v1/openapi.json',
+  '/v2/openapi.json',
+];
 
 export const isPublicPath = (path: string) =>
   PUBLIC_MOUNTS.some((mount) => path === mount || path.startsWith(`${mount}/`));

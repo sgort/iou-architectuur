@@ -79,6 +79,33 @@ drained by the pass of 27 September, everything queued from 27 September to 3 Oc
    Renovate's, keyed on the pull request's author (`SECURITY-PIPELINE.md`, *Cooldown*); eight of 15 direct dependencies
    are marked to be replaced (open-regels/cprmv#48).
 
+### 4 December 2026 — Linked Data Explorer v2026.11.4 → v2026.12.1 (`7925e61` → `4f89f40`)
+
+1. **A fourth package and a second public site.** `packages/dso-map-site` (dso.open-regels.nl, acc.dso.open-regels.nl) is
+   an npm workspace with its own lint, typecheck, format check, tests and Renovate group. Evidence: its `package.json`,
+   `renovate.json`, `SECURITY-PIPELINE.md`. Bears on every contributing page that lists the repository's packages, sites
+   or addresses.
+2. **Fifteen workflows, eight of which deploy** (were twelve and six). New: `azure-dso-map-site-acc.yml`, `-prod.yml` and
+   `dso-map-nightly.yml`. The promotion calls four deploys. Both backend workflows first wake Azure's deployment service
+   (`scripts/wake-deploy-service.mjs`, #395). Bears on the CI and deployment pages.
+3. **`Build and Deploy DSO Map Site` is not a required check on `acc`** (rulesets read on 4 December). Adding it is the
+   user's decision; `SECURITY-PIPELINE.md` says it can be added once it has reported. Bears on the rulesets table and on
+   `contributing/process-control.md`.
+4. **Test counts:** 188 files and 3,992 tests (backend 87 and 2,345, frontend 93 and 1,586, map site 8 and 61), coverage
+   in `linked-data-explorer/developer/testing.md`. Script harnesses: eight, of which `npm run test:scripts` runs four.
+   `promotion-targets.test.mjs` has 26 checks.
+5. **Dependencies and ICTU:** 23 advisories cleared (#383) with two recorded cooldown exceptions under #378, a root override
+   of node-gyp's `tar`, and `libxmljs2` that can no longer be compiled from source. #378 stays open for dompurify
+   (GHSA-hrxw-jjj6-2g2j, high) until 3.5.0 is old enough on 6 December, the day of the pass: read its state again. The SBOM of
+   2026.12.1 has 494 components (475 at 2026.11.4), and `dependency-register.json` gained the map site's dependencies.
+6. **PSA:** a new public service and open data API without sign-in and without personal data; a machine client
+   (`lde-batch`) with a role of its own beside `lde-author`; a batch that limits its own calls to a national service; and
+   GitHub's scheduler judged unfit for a run with a fixed time. Read whether a decision or a risk names the public
+   services, the machine-to-machine access or the DSO as a dependency, and re-pin the Linked Data Explorer to `4f89f40`.
+7. **The first nightly run started by the backend** was due in the night of 4 to 5 December, and
+   `DSO_MAP_NIGHTLY_ENABLED` was still `false`. Check both at the pass. The component pages that say so are
+   `linked-data-explorer/developer/dso-quality-map.md` (*The nightly run*, *The daily check*), for the next component sync.
+
 ## Drained
 
 | Pass | Entries drained | Where they landed |

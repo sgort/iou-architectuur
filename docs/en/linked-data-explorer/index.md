@@ -7,7 +7,8 @@ component: Linked Data Explorer
 **A React-based SPARQL visualization and query tool for exploring Dutch Government Data (Regels Overheid)**
 
 🌐 **Live application:** [linkeddata.open-regels.nl](https://linkeddata.open-regels.nl)  
-🧪 **Acceptance environment:** [acc.linkeddata.open-regels.nl](https://acc.linkeddata.open-regels.nl)
+🧪 **Acceptance environment:** [acc.linkeddata.open-regels.nl](https://acc.linkeddata.open-regels.nl)  
+🗺️ **DSO quality map:** [dso.open-regels.nl](https://dso.open-regels.nl)
 
 [![Deployed on Azure Static Web Apps](https://img.shields.io/badge/Azure-Static_Web_Apps-blue?logo=microsoft-azure)](https://linkeddata.open-regels.nl)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript)](https://www.typescriptlang.org/)
@@ -41,6 +42,7 @@ The Linked Data Explorer lets you work with government decision models end-to-en
 - **Model processes** with a BPMN 2.0 editor that links directly to DMN decision models
 - **Track governance** status: see which DMNs have been validated by competent authorities
 - **Discover vendor implementations** of reference decision models
+- **Compare gemeenten** on the public [DSO quality map](features/dso-quality-map.md), which shows how readable their *toepasbare regels* in the Digitaal Stelsel Omgevingswet are
 
 ---
 
@@ -79,6 +81,8 @@ See also: [CPSV Editor documentation](../cpsv-editor/index.md).
 | **Branch** | `main` / `acc` | `main` / `acc` |
 | **Platform** | Azure Static Web Apps | Azure App Service (Linux, Node.js 24) |
 
+Two public sites read from the same backend, each an Azure Static Web App of its own: the register of processing activities at [ropa.open-regels.nl](https://ropa.open-regels.nl), and the DSO quality map at [dso.open-regels.nl](https://dso.open-regels.nl). Their acceptance versions have the prefix `acc.`.
+
 ---
 
 ## Technology stack
@@ -87,9 +91,10 @@ See also: [CPSV Editor documentation](../cpsv-editor/index.md).
 |---|---|---|
 | Frontend framework | React | 19.3.1 |
 | Language | TypeScript | 5.9.3 |
-| Build tool | Vite | 6.4.5 |
-| Graph visualisation | D3.js | 7.9.0 |
-| BPMN editor | bpmn-js | 18.31.1 |
+| Build tool | Vite | 6.4.6 |
+| Graph visualisation | D3.js | 7.9.2 |
+| Map (DSO quality map) | OpenLayers | 10.11.0 |
+| BPMN editor | bpmn-js | 18.33.0 |
 | Form editor | @bpmn-io/form-js | 1.26.1 |
 | Drag-and-drop | dnd-kit (core / sortable) | 6.3.1 / 10.0.0 |
 | Sign-in | keycloak-js (realm `ronl`) | 23.0.7 |
@@ -126,13 +131,16 @@ linked-data-explorer/
 │   │   ├── .env.acceptance
 │   │   └── .env.production
 │   │
-│   └── backend/                    # Node.js/Express orchestration API
-│       ├── src/
-│       │   ├── routes/             # /v1/dmns, /v1/chains, /v1/health
-│       │   ├── services/           # SPARQL, Operaton, orchestration
-│       │   ├── middleware/
-│       │   └── utils/
-│       └── .env.example
+│   ├── backend/                    # Node.js/Express orchestration API
+│   │   ├── src/
+│   │   │   ├── routes/             # /v1/dmns, /v1/chains, /v1/health
+│   │   │   ├── services/           # SPARQL, Operaton, orchestration
+│   │   │   ├── middleware/
+│   │   │   └── utils/
+│   │   └── .env.example
+│   │
+│   ├── ropa-site/                  # Public ROPA register (static, no build step)
+│   └── dso-map-site/               # Public DSO quality map (Vite, TypeScript, OpenLayers)
 │
 ├── examples/ttl/                   # Test DMN data (6 models)
 ├── .github/workflows/              # CI/CD pipelines (acc + production)

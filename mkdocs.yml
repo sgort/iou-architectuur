@@ -320,6 +320,7 @@ nav:
         - Multilingualism: linked-data-explorer/features/multilingualism.md
         - DSO Viewer & Integration: linked-data-explorer/features/dso-integration.md
         - DSO Viewer APIs (slides): linked-data-explorer/features/dso-viewer-apis-deck.md
+        - DSO Quality Map: linked-data-explorer/features/dso-quality-map.md
         - DSO (WIP): linked-data-explorer/features/dso-integration-phase-plan.md
         - Governance & Validation: linked-data-explorer/features/governance-validation.md
         - Vendor Services: linked-data-explorer/features/vendor-services.md
@@ -358,6 +359,7 @@ nav:
         - RoPA Records: linked-data-explorer/developer/ropa-records.md
         - Governance Implementation: linked-data-explorer/developer/governance.md
         - Vendor Services Implementation: linked-data-explorer/developer/vendor-services.md
+        - DSO Quality Map: linked-data-explorer/developer/dso-quality-map.md
         - Deployment: linked-data-explorer/developer/deployment.md
         - PostgreSQL Deployment: linked-data-explorer/developer/deployment-postgresql.md
         - Test Cases: linked-data-explorer/developer/test-cases.md

@@ -1,15 +1,23 @@
 {
-  "docs_built": "2026-12-02",
+  "docs_built": "2026-12-04",
   "last_patch": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "kind": "Component sync",
-    "summary": "RONL Business API v2026.12.0 and CPRMV v2026.11.2 (vocabulary 0.4.3), both in production: in the RONL Business API only the people a task names may claim it, complete it or request a signature on it, and a task's form appears once its documents are read; in CPRMV a new Python dependency waits for an assessment in a register, and versions younger than fourteen days are blocked on a person's change.",
+    "summary": "Linked Data Explorer v2026.12.0 and v2026.12.1, in production: dso.open-regels.nl, a new public map of how readable each gemeente's rules in the Digitaal Stelsel Omgevingswet are, filled once a night by the backend and served through a public API; a link from the map into the DSO Explorer; and rule files read with any DMN prefix.",
     "previous": {
-      "date": "2026-11-29",
-      "kind": "Weekly pass",
-      "summary": "Weekly pass of 29 November 2026: the ICTU guideline scores rise to 44, 43 and 42 (CPSV Editor, Linked Data Explorer, RONL Business API) now that the dependency register gate is required and the 14-day cooldown is enforced on every lockfile version; the contributing pages follow CPRMV's own gate for Python; the PSA is corrected on five chapters, with no status change."
+      "date": "2026-12-02",
+      "kind": "Component sync",
+      "summary": "RONL Business API v2026.12.0 and CPRMV v2026.11.2 (vocabulary 0.4.3), both in production: in the RONL Business API only the people a task names may claim it, complete it or request a signature on it, and a task's form appears once its documents are read; in CPRMV a new Python dependency waits for an assessment in a register, and versions younger than fourteen days are blocked on a person's change."
     },
     "open_findings": [
+      {
+        "label": "linked-data-explorer#388",
+        "url": "https://github.com/sgort/linked-data-explorer/issues/388"
+      },
+      {
+        "label": "linked-data-explorer#378",
+        "url": "https://github.com/sgort/linked-data-explorer/issues/378"
+      },
       {
         "label": "ronl-business-api#498",
         "url": "https://github.com/sgort/ronl-business-api/issues/498"
@@ -68,16 +76,16 @@
     {
       "name": "Linked Data Explorer",
       "icon": "🔍",
-      "version": "v2026.11.4",
+      "version": "v2026.12.1",
       "environment": "prod",
-      "commit": "7925e61...",
-      "commit_date": "2026-11-28",
+      "commit": "4f89f40...",
+      "commit_date": "2026-12-04",
       "build": {
-        "sha": "7925e61",
-        "run": 13,
-        "run_url": "https://github.com/sgort/linked-data-explorer/actions/runs/46130976178"
+        "sha": "4f89f40",
+        "run": 16,
+        "run_url": "https://github.com/sgort/linked-data-explorer/actions/runs/47301802518"
       },
-      "repo_url": "https://git.open-regels.nl/hosting/linked-data-explorer/-/commit/7925e618a0e3e1f062dc7d12f4631df234d75700",
+      "repo_url": "https://git.open-regels.nl/hosting/linked-data-explorer/-/commit/4f89f4010b3a21bbdd84c8be592971fd78002199",
       "ci_repo": "https://github.com/sgort/linked-data-explorer"
     },
     {

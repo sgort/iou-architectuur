@@ -55,7 +55,7 @@ az webapp config appsettings set \
 
 ### 4 — Deploy and verify
 
-Merge a pull request into `acc`. The merge starts the ACC backend workflow, which builds and deploys the backend. On first startup `migrate()` creates all six tables automatically — `process_definitions`, `form_schemas`, `document_templates`, `ropa_records`, `ropa_personal_data_fields` and `process_definitions_dedup_archive`.
+Merge a pull request into `acc`. The merge starts the ACC backend workflow, which builds and deploys the backend. On first startup `migrate()` creates all nine tables automatically — `process_definitions`, `form_schemas`, `document_templates`, `ropa_records`, `ropa_personal_data_fields`, `process_definitions_dedup_archive` and, since v2026.12.0, `dso_map_run`, `dso_map_item` and `dso_map_result` with the view `dso_map_latest` (see [DSO Quality Map](dso-quality-map.md#database)).
 
 Check the App Service log stream for:
 ```

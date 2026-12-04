@@ -98,6 +98,7 @@ The keys that matter locally:
 | `EDOCS_STUB_MODE` | `true` | eDOCS calls are stubbed. Stub mode is also the default when the key is absent. |
 | `DATABASE_URL` | `postgresql://lde_user:lde_password@localhost:5432/lde_assets` | Asset storage (see [PostgreSQL setup](#postgresql-setup-local)) |
 | `DSO_API_KEY` / `DSO_API_KEY_PROD` | `your-dso-api-key-here` | Replace these with real keys to use the DSO Explorer. The DSO base URLs default to pre-production, and the `_PROD` variants hold the production ones. |
+| `DSO_MAP_NIGHTLY_UTC` and the other `DSO_MAP_*` keys | commented out | The [DSO map's nightly batch](dso-quality-map.md#settings). Leave `DSO_MAP_NIGHTLY_UTC` empty locally: the batch calls the DSO's production environment. |
 | `DEPLOYMENT_ENV` | commented out | Tier label. Falls back to `NODE_ENV`, so leave it unset locally. |
 
 **Why `ALLOW_LOCAL_ENDPOINTS`.** Since v2026.09.5, the backend refuses any caller-supplied endpoint that does not use `https:` or that points to an internal address, including `localhost`. That is right for ACC and production and wrong for a laptop, where the useful endpoints are local. `ALLOW_LOCAL_ENDPOINTS=true` admits them. It takes effect only for the exact value `true`. For the same reason, the frontend's **Local Jena** endpoint preset appears only in development builds. See the [outbound guard](backend.md#outbound-guard).
@@ -314,7 +315,11 @@ npx serve .
 !!! warning "Opening from `file://` calls production"
     A page opened directly from disk has an empty hostname, so it falls through to the production backend and does not use your local one. Use `npx serve .` to test against local data.
 
-CORS does not get in the way: `middleware/cors.middleware.ts` answers the public mounts listed in `utils/publicPaths.ts` (`/v1/ropa/public`, `/v1/bundles/public`, `/v1/openapi.json` and `/v2/openapi.json`) with `origin: '*'` for `GET` and `OPTIONS`, whatever `CORS_ORIGIN` holds.
+CORS does not get in the way: `middleware/cors.middleware.ts` answers the public mounts listed in `utils/publicPaths.ts` (`/v1/ropa/public`, `/v1/bundles/public`, `/v1/dso/map/public`, `/v1/openapi.json` and `/v2/openapi.json`) with `origin: '*'` for `GET` and `OPTIONS`, whatever `CORS_ORIGIN` holds.
+
+### The DSO quality map
+
+With the backend on port 3001, `npm run dev --workspace=packages/dso-map-site` serves the map on `http://localhost:5501`. It chooses its backend by host name in the same way. A local database has no results until a run has filled it. See [DSO Quality Map — implementation](dso-quality-map.md#running-it-locally).
 
 ---
 
@@ -330,7 +335,7 @@ CORS does not get in the way: `middleware/cors.middleware.ts` answers the public
 | RoPA seed | Run manually: `npx tsx src/db/seed-ropa.ts` | Run manually. No workflow runs it. |
 | `ropa-site` API base | `http://localhost:3001`, derived from the hostname | `https://acc.backend.linkeddata.open-regels.nl`, derived from the hostname |
 | `ropa-site` hosting | `npx serve .` | Azure Static Web Apps, deployed by `azure-ropa-site-acc.yml` on a push to `acc` that touches `packages/ropa-site/**` |
-| CORS for public routes | `origin: '*'` for the four public mounts, regardless of `CORS_ORIGIN` | Same |
+| CORS for public routes | `origin: '*'` for the five public mounts, regardless of `CORS_ORIGIN` | Same |
 | `build` in `/v1/health` | `local build` | `build <sha> · #<run>` |
 
 ---
@@ -340,18 +345,18 @@ CORS does not get in the way: `middleware/cors.middleware.ts` answers the public
 From the repository root:
 
 ```bash
-npm test               # every workspace: backend Jest, frontend Vitest
+npm test               # every workspace: backend Jest, frontend and map site Vitest
 npm run typecheck      # tsc --noEmit in every workspace
 npm run lint           # ESLint in every workspace
 npm run lint:fix
 npm run format         # Prettier, writing
 npm run check-format   # Prettier, checking only
-npm run test:scripts   # two of the six test harnesses in scripts/
+npm run test:scripts   # four of the eight test harnesses in scripts/
 ```
 
 [Testing](testing.md) has the suites, their current counts, the contract subset and the CI gate.
 
-`npm run test:scripts` runs on Windows as well as Linux: both harnesses print `PASS: 24 checks` (measured on Windows, 10 October 2026). The other four harnesses have no npm script, and CI runs each in the workflow that uses the script it tests: `node scripts/lockfile-diff.test.mjs` and, since v2026.11.4, `node scripts/dependency-gate.test.mjs` in the `lockfile-review` job, `node scripts/write-sbom.test.mjs` in `sbom.yml`, and `node scripts/dependency-review.test.mjs` in `dependency-review.yml`.
+`npm run test:scripts` runs on Windows as well as Linux; all four harnesses passed on Windows on 4 December 2026. The other four have no npm script, and CI runs each in the workflow that uses the script it tests: `node scripts/lockfile-diff.test.mjs` and, since v2026.11.4, `node scripts/dependency-gate.test.mjs` in the `lockfile-review` job, `node scripts/write-sbom.test.mjs` in `sbom.yml`, and `node scripts/dependency-review.test.mjs` in `dependency-review.yml`.
 
 ### Git hooks
 
@@ -359,7 +364,7 @@ Husky installs two hooks:
 
 | Hook | Runs |
 |---|---|
-| `pre-commit` | `npx lint-staged`: `prettier --write` and `eslint --fix` on staged files in `packages/frontend/**` (`js`, `jsx`, `ts`, `tsx`, `json`, `css`, `md`) and `packages/backend/src/**/*.ts` |
+| `pre-commit` | `npx lint-staged`: `prettier --write` and `eslint --fix` on staged files in `packages/frontend/**` (`js`, `jsx`, `ts`, `tsx`, `json`, `css`, `md`), `packages/backend/src/**/*.ts` and `packages/dso-map-site/**` (Prettier only) |
 | `pre-push` | `npm run deps:check`, then `npm run check-rip-bpmn`, then `npm run lint`, then `npm run check-format` |
 
 When a hook fails, fix what it names. Never bypass it.
@@ -377,11 +382,12 @@ The root `package.json` also defines these scripts:
 | `check-supply-chain` | `node scripts/check-supply-chain.mjs` |
 | `sbom` | `node scripts/write-sbom.mjs`: writes the CycloneDX software bill of materials of the production dependencies, read from the lockfile, to `docs/sbom/<name>-<version>.cdx.json` |
 | `sbom:check` | `node scripts/write-sbom.mjs --check`: exits 1 when the committed SBOM for the current version is missing or its components or dependency graph no longer match the lockfile; the serial number, timestamp and the npm that wrote it are not compared. `sbom.yml` runs the same check on the release pull request. |
-| `test:scripts` | Tests `promotion-targets.mjs` and `dso-dossier.mjs`: `node scripts/promotion-targets.test.mjs && node scripts/dso-dossier.test.mjs` |
+| `test:scripts` | Tests `promotion-targets.mjs`, `dso-dossier.mjs` and, since v2026.12.1, `generate-gemeente-boundaries.mjs` and `wake-deploy-service.mjs`, one after the other |
 | `check-mirror` | `bash scripts/check-mirror.sh`: compares `acc` and `main` on `origin` with the `gitlab` mirror. It prints the push command for any drift and never pushes. |
 | `check-rip-bpmn` | `node scripts/check-rip-bpmn-copies.mjs`: compares the `e2e-fixtures/flevoland/` copies of the twelve RIP phase models byte for byte with their source under `examples/organizations/flevoland/`, and checks the source files against the sha256 fingerprints in `rip-bpmn-fingerprints.json`. The fingerprints also cover two declared-phase models, `GedelegeerdBesluitProcess.bpmn` and `ManagementCapacityClaimProcess.bpmn`. `--write` regenerates the fingerprints and refreshes the `e2e-fixtures` copies. `pre-push` runs it, and so does the required `audit` job in CI. |
 | `e2e:deploy-fixtures` | `node scripts/deploy-e2e-fixtures.mjs`: deploys the `e2e-fixtures/` bundle through the local LDE backend (`LDE_URL`, default `http://localhost:3001`): the shared decisions without a tenant, then each manifest process with its sub-processes, forms and documents under its tenant. It refuses an LDE backend that deploys to an Operaton that is not on this machine. It is a deploy helper, not a test runner. |
-| `authorities:generate` | `node scripts/generate-dso-authorities.mjs` |
+| `authorities:generate` | `node scripts/generate-dso-authorities.mjs`: writes the list of authorities for the frontend and, since v2026.12.0, for the backend |
+| `boundaries:generate` | `node scripts/generate-gemeente-boundaries.mjs`: writes the gemeente boundaries of a year for the [DSO map](dso-quality-map.md#every-january) |
 | `dso:dossier` | `node scripts/dso-dossier.mjs` |
 | `build` / `preview` | Builds the frontend or previews the build |
 
@@ -394,7 +400,7 @@ In `packages/backend`, `docker:check`, `build:openapi`, `lint:openapi`, `test:co
 `acc` accepts changes only through a pull request. The `acc supply-chain gate` ruleset blocks direct pushes, force-pushes and deletion. It requires a pull request, merged with a merge commit, and these status checks: `audit`, `scan`, `deploy`, `Build and Deploy Frontend`, `Build and Deploy ROPA Site` and `lockfile-review`. `lockfile-review` reports what a pull request changes in `package-lock.json`. It succeeds at once when the lockfile is unchanged and the dependency register parses. It fails on a package from a non-npmjs origin or without an integrity hash. Since v2026.11.4 it also fails on a direct dependency new to a manifest that has no valid entry in `dependency-register.json`, and on a package version younger than 14 days. See [Deployment → Supporting workflows](deployment.md#supporting-workflows) for the rules and the exceptions.
 
 1. Create a branch from `acc` and push it.
-2. Open a pull request into `acc`. The backend workflow's `deploy` job runs lint, the OpenAPI lint, typecheck, the full test suite and the build on the pull request, and skips its deploy steps. It does so only when the pull request touches `packages/backend/`, the root `package.json` or `package-lock.json`, `.nvmrc`, the workflow itself, or `e2e-fixtures/`, `examples/` or `packages/frontend/public/examples/`, which the backend's fixture and bundle tests read. The frontend and RoPA site workflows build from the pull request.
-3. Merge the pull request. The push to `acc` deploys the backend, frontend and RoPA site to ACC. Each of these workflows filters on the paths it deploys.
+2. Open a pull request into `acc`. The backend workflow's `deploy` job runs lint, the OpenAPI lint, typecheck, the full test suite and the build on the pull request, and skips its deploy steps. It does so only when the pull request touches `packages/backend/`, the root `package.json` or `package-lock.json`, `.nvmrc`, the workflow itself, or `e2e-fixtures/`, `examples/` or `packages/frontend/public/examples/`, which the backend's fixture and bundle tests read. The frontend, RoPA site and DSO map site workflows build from the pull request.
+3. Merge the pull request. The push to `acc` deploys the backend, frontend, RoPA site and DSO map site to ACC. Each of these workflows filters on the paths it deploys.
 
-Production follows the same pattern. A pull request from `acc` into `main` (the `main promotion gate` ruleset requires `audit` and `scan`), and its merge runs `promote-to-production.yml`, which deploys the backend first and the two sites after it. See [Deployment](deployment.md).
+Production follows the same pattern. A pull request from `acc` into `main` (the `main promotion gate` ruleset requires `audit` and `scan`), and its merge runs `promote-to-production.yml`, which deploys the backend first and the three sites after it. See [Deployment](deployment.md).

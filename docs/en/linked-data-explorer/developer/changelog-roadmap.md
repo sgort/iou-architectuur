@@ -8,6 +8,51 @@ component: Linked Data Explorer
 
 ## Changelog
 
+### v2026.12.1 — The Backend Starts the Nightly DSO Map Run Itself (December 2026)
+
+> How the run works and its settings: [DSO Quality Map — implementation](dso-quality-map.md). The wake step: [Deployment](deployment.md#post-deployment-verification). Measured suites: [Testing](testing.md).
+
+**The nightly run no longer depends on GitHub's clock** ([#394](https://github.com/sgort/linked-data-explorer/pull/394)). GitHub starts scheduled workflows hours late: over 70 runs, the daily dependency audit started a median of 6.6 hours after its time. The map's run would end up in office hours, and on its first night it did not start at all. The backend now starts it at `DSO_MAP_NIGHTLY_UTC`, which is `01:17` on production. Until three hours later it also starts a run that is still due, and resumes one that a restart cut short. Without the setting nothing runs. It needs *Always On* in App Service, so that Azure does not put the app to sleep. `dso-map-nightly.yml` now only checks once a day that the run stored new data, and can still start a run by hand.
+
+**A script updates the map on acceptance** ([#394](https://github.com/sgort/linked-data-explorer/pull/394)). Acceptance has no nightly run. `scripts/dso-map-run-acc.sh` starts one there, for all gemeenten or some, and follows it to its end. It takes no address, and refuses to run against any other environment.
+
+**A failed DSO call in the batch is repeated** ([#392](https://github.com/sgort/linked-data-explorer/pull/392), [#393](https://github.com/sgort/linked-data-explorer/pull/393)). One `503` from the DSO left a gap in a gemeente's profile until the next run. A call of the batch that gets a server error or no answer is now made once more after five seconds. Calls made for users are not repeated. This fix had been on production since 3 December, ahead of the release.
+
+**Backend deploys wake Azure's deployment service first** ([#395](https://github.com/sgort/linked-data-explorer/pull/395)). App Service puts its deployment service to sleep when it is not used, and starting it can take about 50 seconds, while the upload is cut off after a minute. Two deploys to acceptance in a row failed with a `503` that way. Both backend workflows now call the service until it answers quickly, for at most five minutes, and then deploy either way.
+
+**Dependencies.**
+
+- **bpmn-js 18.33.0**, with diagram-js 15.30.1, fixes a crafted label that could freeze the editor (GHSA-h54p-wcrm-cv7w, medium) ([#374](https://github.com/sgort/linked-data-explorer/pull/374)).
+- **rdf-validate-shacl 0.7.0** checks some values more strictly, so a file can get a finding it did not have before. See [SHACL Validator Implementation](shacl-validator-implementation.md#dependencies) ([#377](https://github.com/sgort/linked-data-explorer/pull/377)).
+- **Lock-file maintenance** updated 69 packages, 10 of them runtime, with none added, removed or downgraded ([#376](https://github.com/sgort/linked-data-explorer/pull/376)).
+- **dompurify stays at 3.4.18 for now.** Its advisory GHSA-hrxw-jjj6-2g2j (high) is fixed in 3.5.0, which is younger than the 14-day cooldown until 6 December. It concerns only the option `SAFE_FOR_TEMPLATES`, which neither the Linked Data Explorer nor the form viewer uses. The advisory stays open in [#378](https://github.com/sgort/linked-data-explorer/issues/378) until then.
+
+The [suites](testing.md) stand at 3,992 tests in 188 files, all passing: 2,345 in the backend, 1,586 in the frontend and 61 in the map site.
+
+---
+
+### v2026.12.0 — A Public Quality Map of All Gemeenten (December 2026)
+
+> What the map shows: [DSO Quality Map](../features/dso-quality-map.md). How it is built: [DSO Quality Map — implementation](dso-quality-map.md). The link into the DSO Explorer: [DSO Integration](../features/dso-integration.md#opening-the-explorer-from-a-link).
+
+**dso.open-regels.nl shows how readable each gemeente's rules are** ([#380](https://github.com/sgort/linked-data-explorer/pull/380)). The new site, `packages/dso-map-site`, is a map and a table of one dimension of the quality profile of one DSO activity, for all 342 gemeenten. A side panel shows a gemeente's full profile. There is no overall score, and every reason for having no value has its own pattern and words. The site is plain TypeScript, OpenLayers and Tailwind, without sign-in, cookies or requests to third parties.
+
+**A nightly batch fills it, and a public API serves it** ([#379](https://github.com/sgort/linked-data-explorer/pull/379)). The batch finds the configured activities of every gemeente in the DSO by name, and stores their quality profiles in PostgreSQL. There is one run at a time, and a restart does not lose it. A gemeente that fails shows its last successful result, marked with the date. The public reads are under `/v1/dso/map/public`; starting and following a run, under `/v1/dso/map/runs`, is for the Keycloak client and role `lde-batch` only.
+
+**The batch stays within the DSO's limits** ([#382](https://github.com/sgort/linked-data-explorer/pull/382)). It shares its API key with the rest of the Linked Data Explorer, and the DSO may withdraw a key that overloads it. A run starts at most five calls per second to all DSO APIs together, pauses when the DSO answers `429`, and ends at the fourth refusal.
+
+**DSO rule files are read with any DMN prefix** ([#389](https://github.com/sgort/linked-data-explorer/pull/389)). Many rule files write their model as `<semantic:definitions>`, while the backend accepted only `<dmn:definitions>` or no prefix. The first full run of the map showed it: the submission requirements of 163 of the 342 gemeenten came out as incomplete. For these files the Quality Profile now has figures, the DMN download gives the model instead of *No DMN found*, and the form scaffold has its questions instead of an empty form. Whether the DMN 1.1 models among them deploy to Operaton has not been tested ([#388](https://github.com/sgort/linked-data-explorer/issues/388)).
+
+**A link opens the DSO Explorer on an activity** ([#384](https://github.com/sgort/linked-data-explorer/pull/384)). The map uses it for *Openen in Linked Data Explorer*. It is applied once, and then removed from the address.
+
+**The site around the map.** Gemeenten without a value have visible borders ([#385](https://github.com/sgort/linked-data-explorer/pull/385)), the top of the page says which build it is ([#386](https://github.com/sgort/linked-data-explorer/pull/386)), and a shared link shows a card of its own for production and for acceptance ([#387](https://github.com/sgort/linked-data-explorer/pull/387)).
+
+**Advisories cleared** ([#383](https://github.com/sgort/linked-data-explorer/pull/383)). `npm audit` went from 23 advisories, one of them critical, to none, with tar 8.0.2, cross-spawn 7.1.2 and minimatch 11.0.9. The running backend never calls tar, and the other two are used in development only. tar and cross-spawn were younger than the 14-day cooldown and are recorded as exceptions under [#378](https://github.com/sgort/linked-data-explorer/issues/378). `libxmljs2` cannot be compiled from source until node-gyp supports tar 8, so an install needs its prebuilt binary.
+
+**Found while documenting it.** The map site's build, `Build and Deploy DSO Map Site`, is not a required check on `acc`, so a failing map build does not stop a merge.
+
+---
+
 ### v2026.11.4 — A New Dependency Waits for Its Assessment, and the RIP Models Link Their eDOCS Documents (November 2026)
 
 > How it is checked: [Deployment](deployment.md#supporting-workflows) and [Testing](testing.md#script-harnesses-outside-npm-test). The models: [RIP Phase Ladder](../features/rip-phase-ladder.md), [RIP R2.1 Bundle](../features/rip-phase1-bundle.md) and [RIP R2.2 VO Bundle](../features/rip-r22-bundle.md). Configuration: [Local Development](local-development.md). Measured suites: [Testing](testing.md).
