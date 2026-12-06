@@ -46,7 +46,7 @@ All five plugins are installed at user scope, from two marketplaces. Installed i
 | `claude-mem` | `thedotmack` | 13.12.1 | user | yes | Memory across sessions: observations captured as work proceeds, searchable later; also planning and execution skills (`make-plan`, `do`) |
 | `superpowers` | `claude-plugins-official` | 7.0.2 | user | yes | Skills for the working method: brainstorming a spec, writing a plan, executing it task by task with subagents and review, test-driven development, systematic debugging |
 | `semgrep` | `claude-plugins-official` | 2.7.0 | user | yes | Semgrep Guardian: scans code the assistant writes for security findings (code, secrets, supply chain) and manages custom rules |
-| `github` | `claude-plugins-official` | `0fbfda5a91f4` | user | no | The GitHub MCP server; disabled, so GitHub work goes through the `gh` CLI |
+| `github` | `claude-plugins-official` | `669039194fe2` | user | no | The GitHub MCP server; disabled, so GitHub work goes through the `gh` CLI |
 | `typescript-lsp` | `claude-plugins-official` | 1.0.0 | user | no | TypeScript language server for navigation and diagnostics; disabled |
 
 No repository enables or disables a plugin in its own settings, so the user-level entries are the whole picture.

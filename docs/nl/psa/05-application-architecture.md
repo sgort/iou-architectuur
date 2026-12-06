@@ -2,12 +2,12 @@
 title: "5. Applicatiearchitectuur"
 scope: cross-cutting
 verified:
-  date: 2026-11-29
+  date: 2026-12-06
   against:
     CPSV Editor: "c3105f0"
-    Linked Data Explorer: "7925e61"
-    RONL Business API: "9e8d9ec"
-    Norm Editor: "fed2de3"
+    Linked Data Explorer: "4f89f40"
+    RONL Business API: "a84e936"
+    Norm Editor: "bc3dad4"
     CPRMV: "17cfe59"
 ---
 
@@ -81,10 +81,10 @@ flowchart LR
 
 | Onderdeel | Rol | Bestaat uit | Laag |
 |---|---|---|---|
-| Norm Editor | Juridische interpretatie in FLINT | Webinterface, backend, drie diensten voor tekst- en taalanalyse | Vervangbaar |
+| Norm Editor | Juridische interpretatie in FLINT | Webinterface, backend, twee diensten voor tekst- en taalanalyse | Vervangbaar |
 | CPSV Editor | Diensten en regels beschrijven en publiceren | Webinterface; gebruikt de backend van de Linked Data Explorer voor validatie en publicatie | Kern |
 | CPRMV API | Wettekst en regels ophalen uit officiële bronnen | Eén API-dienst, zonder eigen opslag | Kern |
-| Linked Data Explorer | Beslissingen en processen ontwerpen en uitrollen; verwerkingsregister | Webinterface, backend met eigen database, publieke site voor het verwerkingsregister | Kern |
+| Linked Data Explorer | Beslissingen en processen ontwerpen en uitrollen; verwerkingsregister | Webinterface, backend met eigen database, publieke sites voor het verwerkingsregister en voor een kwaliteitskaart van omgevingsregels | Kern |
 | RONL Business API | Zaken uitvoeren; portalen voor medewerkers en inwoners; publieke site | Backend met auditopslag; webinterfaces voor werkomgeving en MijnOmgeving; publieke site | Kern |
 | Procesengine | Processen en beslissingen uitvoeren | Operaton | Vervangbaar |
 | Kennisgraaf | Gedeelde producten opslaan en bevraagbaar maken | TriplyDB | Vervangbaar |

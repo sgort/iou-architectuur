@@ -72,7 +72,7 @@ adapt the paths — the same staging applies.
 | Cross-cutting contributor docs | `docs/en/contributing/**` — **not component-scoped, and easy to miss.** These pages describe the tooling across *all* components at once: CI, git hooks, lint/format scripts, the repository table, the release process, the supply-chain gate, the assistant's plugin set and its working boundaries. A single component's release can falsify them, and they carry no `component:` front matter to flag them as in-scope. **Owned by the weekly pass (Stage 6); a component sync queues instead of editing them** |
 | Project Start Architectuur | `docs/{nl,en}/psa/**` — the PSA guide: what IOU decides per chapter, the decision register (AB-01…) with each decision's tier and status, and the risks. **Dutch is the original.** Status is measured on every component's `main`. **Owned by the weekly pass (Stage 6b-psa); a component sync queues instead of editing it** |
 | Cross-cutting queue | `cross-cutting-queue.md` at the repository root — what a component sync noticed and deferred. An operational artifact like the screenshot manifest, so never under `docs/`, where a file outside the nav warns on every build |
-| ICTU assessment series | `docs/data/ictu-assessments.yml` — one entry per Sunday: the three `acc` heads, eleven scores per component, and a reason per moved cell. Every table and chart on `contributing/ictu-dependency-guideline.md` is generated from it; write the week's scores here and nowhere else |
+| ICTU assessment series | `docs/data/ictu-assessments.yml` — one entry per Sunday: the four `acc` heads (CPRMV since 6 December 2026), eleven scores per component, and a reason per moved cell. Every table and chart on `contributing/ictu-dependency-guideline.md` is generated from it; write the week's scores here and nowhere else |
 | Assistant-tooling sources of truth | `~/.claude/CLAUDE.md` (working boundaries), `~/.claude/plugins/installed_plugins.json` (what is installed, and at which scope), `~/.claude/settings.json` → `enabledPlugins` (what is actually on), `~/.claude/plugins/known_marketplaces.json`. These are the **only** authority for `development-workflow/skills-and-boundaries.md` and `working-with-claude-code.md` — never restate those pages from memory. See Stage 2e |
 | Per-page metadata header | `component:` front matter on every edited/added component page; `scope: cross-cutting` on every `contributing/**` page (see below) |
 
@@ -1147,12 +1147,12 @@ component. A component's `version`,
 
 ### 6a — Inputs
 
-1. Stage 0's freshness checks, for this repository and for **all three** clones
-   (`../ttl-editor`, `../linked-data-explorer`, `../ronl-business-api`). Branch
-   from `origin/acc`.
+1. Stage 0's freshness checks, for this repository and for **all four** scored
+   clones (`../ttl-editor`, `../linked-data-explorer`, `../ronl-business-api`,
+   `../cprmv`). Branch from `origin/acc`.
 2. **Pin the heads and write them down**: `git -C ../<repo> rev-parse --short
    origin/acc` for each. Every score, every count and every stamp in this pass is
-   read at those three commits, and they are what the page and the data file
+   read at those four commits, and they are what the page and the data file
    record. Never mix a head from the fetch with a figure read yesterday.
 3. **Drain `cross-cutting-queue.md`** — the facts component syncs parked since the
    last pass. Each entry is a lead, not a finding: verify it against source now,
@@ -1237,13 +1237,14 @@ Entry shape, all of it required:
 ```yaml
   - date: 2026-09-27          # the Sunday
     kind: measured            # or: reconstructed, for a backfilled week
-    heads: {TTL: <sha>, LDE: <sha>, RBA: <sha>}
+    heads: {TTL: <sha>, LDE: <sha>, RBA: <sha>, CPRMV: <sha>}
     note: >-
       One or two sentences on what the week was about.
     scores:
       TTL: [ ... 11 integers, R1..R11 ... ]
       LDE: [ ... ]
       RBA: [ ... ]
+      CPRMV: [ ... ]          # since 6 December 2026, read for its Python toolchain
     changes:                  # one per cell that moved, in either direction
       - {component: LDE, recommendation: R9, from: 3, to: 4,
          why: "What changed, named concretely enough to check."}
@@ -1254,6 +1255,19 @@ specs, workflows running a suite, and whether a per-file coverage floor is
 configured — counted from the tree at those same heads. These feed the companion
 chart, which exists because the guideline scores dependency management and says
 almost nothing about whether the code works.
+
+**CPRMV is read for Python** (from 6 December 2026, the user's decision): the
+register and cooldown in `requirements-review`, hash-locked `requirements*.txt`
+installed with `--require-hashes --no-deps`, `PIP_UPLOADED_PRIOR_TO`, `pip-audit`
+and Dependabot on the requirements files, and the npm toolchain of its
+specification build where it applies. The page's *Why each score* table for CPRMV
+records the reading; keep later weeks consistent with it. Its tests row also
+counts `test_*.py` and `*.bats`. A component that joins later simply has no row in
+earlier entries — never backfill it — and the hook draws it from its first week.
+
+The two charts under *Over time* show the last `WINDOW_WEEKS` (16) weeks, counted
+by date back from the newest entry (`hooks/kpi_charts.py`, the user's decision of
+6 December 2026); the data file keeps every week.
 
 **Score what the source enforces today, not what was worked on.** Configuration
 that has not yet had its first scheduled run is configured, not enforced. A count
@@ -1329,6 +1343,8 @@ for e in d["assessments"]:
     if prev:
         moved = {(c["component"], c["recommendation"]) for c in e.get("changes", [])}
         for c in e["scores"]:
+            if c not in prev["scores"]:   # a component's first week
+                continue
             for i, rid in enumerate(order):
                 delta = e["scores"][c][i] - prev["scores"][c][i]
                 if delta and (c, rid) not in moved:

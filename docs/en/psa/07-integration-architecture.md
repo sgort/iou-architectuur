@@ -2,12 +2,12 @@
 title: "7. Integration architecture"
 scope: cross-cutting
 verified:
-  date: 2026-11-29
+  date: 2026-12-06
   against:
     CPSV Editor: "c3105f0"
-    Linked Data Explorer: "7925e61"
-    RONL Business API: "9e8d9ec"
-    Norm Editor: "fed2de3"
+    Linked Data Explorer: "4f89f40"
+    RONL Business API: "a84e936"
+    Norm Editor: "bc3dad4"
     CPRMV: "17cfe59"
 ---
 
@@ -45,6 +45,7 @@ are listed by name as allowed clients.
 | Cases, tasks, decisions, forms, documents | RONL Business API | Work environment and MijnOmgeving | Token from the OIDC issuer, with role and organisation |
 | Public catalogues | RONL Business API | Anyone | Without login, read only, with a limit on the number of requests (AB-22) |
 | Norms, decision models, process bundles | Linked Data Explorer | Other IOU components, other organisations | Reading public; writing with a token from the OIDC issuer and the author role (R-02) |
+| Quality map of environmental rules | Linked Data Explorer | Anyone | Without login, read only, no personal data |
 | Legal text and references | CPRMV API | Anyone who needs legal text | Public |
 | SPARQL | Knowledge graph | IOU components, other organisations | Reading according to the dataset's settings; writing with a token |
 
@@ -61,6 +62,7 @@ the reference deployment shows the following:
 | Signing | ValidSign | From a task in the process |
 | Message box | Doccle | From a task in the process |
 | Personal records database | BRP through Haal Centraal | Queried, not copied (AB-26); still a test service for now |
+| National service | Digitaal Stelsel Omgevingswet | Read only, with a key; a nightly batch limits its own request rate |
 
 ### Testing and accepting connections
 

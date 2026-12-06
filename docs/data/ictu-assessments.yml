@@ -1,4 +1,4 @@
-# Weekly assessment of the three applications against ICTU's eleven
+# Weekly assessment of the components against ICTU's eleven
 # dependency recommendations. One record, several renderings: the tables and
 # the charts on contributing/ictu-dependency-guideline.md are all generated
 # from this file by hooks/kpi_charts.py.
@@ -11,6 +11,8 @@
 # kind: reconstructed scored afterwards from the commits that were on `acc`
 #                     that day — the shape of the curve is reliable, an
 #                     individual cell is worth about ±1
+#
+# CPRMV is scored from 6 December 2026; earlier entries have no CPRMV row.
 #
 # `heads` names the last commit on each repository's `acc` that day, which is
 # what was read. `changes` records every cell that moved and why, so the chart
@@ -54,6 +56,9 @@ components:
   - key: RBA
     name: RONL Business API
     repo: https://github.com/sgort/ronl-business-api
+  - key: CPRMV
+    name: CPRMV
+    repo: https://github.com/open-regels/cprmv
 
 assessments:
   - date: 2026-08-16
@@ -1028,6 +1033,43 @@ assessments:
           none open on the Sunday. A stricter reading keeps 4 until a refresh
           merges within its week.
 
+  - date: 2026-12-06
+    kind: measured
+    heads:
+      TTL: 4ec37df
+      LDE: 365cd01
+      RBA: 05c4934
+      CPRMV: 61817f0
+    note: >-
+      CPRMV is scored for the first time, read the Python way: a register and
+      a cooldown check on its hash-locked requirements, both required, but a
+      cooldown that only logs on Renovate's pull requests, a lock-file refresh
+      that never opened, and a quarterly review that has not yet run. The
+      daily audits of the Linked Data Explorer and the RONL Business API have
+      been red since 1 December. The CPSV Editor and the RONL Business API
+      merged no Renovate pull request in the week; the Linked Data Explorer
+      merged four, its lock-file refresh among them.
+    scores:
+      TTL: [4, 4, 3, 4, 2, 5, 5, 5, 4, 4, 4]
+      LDE: [4, 4, 3, 4, 2, 5, 5, 5, 4, 3, 4]
+      RBA: [4, 4, 3, 4, 2, 5, 4, 4, 4, 3, 4]
+      CPRMV: [4, 4, 3, 4, 2, 4, 4, 3, 4, 3, 3]
+    changes:
+      - component: RBA
+        recommendation: R10
+        from: 4
+        to: 3
+        why: >-
+          Five Dependabot alerts opened from 2 December — `cross-spawn`
+          (critical, Windows only), `react-router` (high and moderate),
+          `dompurify` and a development `minimatch` — and the daily audit has
+          failed since 1 December. The assessment on #516 explains the
+          exposure and a fix date for `cross-spawn`, but two `react-router`
+          advisories are, in its own words, still waiting for a decision and
+          are not in the accepted-risk register. The 4 rested on every alert
+          being fixed, dismissed or accepted in writing. A lenient reading
+          keeps 4 for the written assessment.
+
 # The test work of the same period, which the guideline above barely scores.
 # Counted from the tree at each weekly commit: files whose name ends in
 # `.test.*` or `.spec.*`, end-to-end specs under an `e2e/` directory, the
@@ -1098,3 +1140,8 @@ tests:
     TTL: {files: 84, e2e: 4, ci: 5, workflows: 8, floor: true}
     LDE: {files: 177, e2e: 0, ci: 8, workflows: 12, floor: true}
     RBA: {files: 392, e2e: 20, ci: 13, workflows: 15, floor: true}
+  - date: 2026-12-06
+    TTL: {files: 84, e2e: 4, ci: 5, workflows: 8, floor: true}
+    LDE: {files: 196, e2e: 0, ci: 10, workflows: 15, floor: true}
+    RBA: {files: 393, e2e: 20, ci: 13, workflows: 15, floor: true}
+    CPRMV: {files: 22, e2e: 0, ci: 4, workflows: 7, floor: false}

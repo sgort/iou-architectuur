@@ -15,7 +15,7 @@ specs/PSA/2026-11-06-psa-design.md:
   (e) no forbidden fragment: hostnames, routes and header values that would
       turn a generic gap description into instructions, and claims the
       component code does not support;
-  (f) at most 12,000 words of prose (front matter, fenced blocks and table
+  (f) at most 12,500 words of prose (front matter, fenced blocks and table
       separator rows excluded);
   (g) all twelve page files exist.
 
@@ -38,7 +38,7 @@ import pathlib
 import re
 import sys
 
-WORD_BUDGET = 12000  # raised from 9,000 on 6 Nov 2026 (architect); condense later
+WORD_BUDGET = 12500  # 9,000 → 12,000 on 6 Nov, → 12,500 on 6 Dec 2026 (user, for R-18 and AB-18); condense later
 AB = re.compile(r"\bAB-\d{2}\b")
 RISK_ID = re.compile(r"R-\d{2}")
 
