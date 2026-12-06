@@ -2,12 +2,12 @@
 title: "8. Beveiliging en privacy"
 scope: cross-cutting
 verified:
-  date: 2026-11-29
+  date: 2026-12-06
   against:
     CPSV Editor: "c3105f0"
-    Linked Data Explorer: "7925e61"
-    RONL Business API: "9e8d9ec"
-    Norm Editor: "fed2de3"
+    Linked Data Explorer: "4f89f40"
+    RONL Business API: "a84e936"
+    Norm Editor: "bc3dad4"
     CPRMV: "17cfe59"
 ---
 
@@ -32,7 +32,8 @@ vervanging van.
 - **Autorisatie per zaak, in de backend** (AB-18). Een medewerker ziet alleen zaken
   van de eigen organisatie, een inwoner alleen de eigen zaken. Een inwoner start
   alleen diensten die voor inwoners bedoeld zijn, en zoekt in de BRP alleen
-  zichzelf op. Het organisatielabel zet de server zelf; bij twijfel weigert hij. Het scherm is geen
+  zichzelf op. Een taak oppakken, afronden of laten ondertekenen mag alleen wie
+  het proces daarvoor noemt. Het organisatielabel zet de server zelf; bij twijfel weigert hij. Het scherm is geen
   beveiligingsgrens.
 - **Betrouwbaarheidsniveau per handeling** (AB-19). Een beslissing laten berekenen
   vraagt `basis`, een proces starten `midden`, persoonsgegevens opzoeken in de

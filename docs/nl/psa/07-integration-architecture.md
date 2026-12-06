@@ -2,12 +2,12 @@
 title: "7. Integratiearchitectuur"
 scope: cross-cutting
 verified:
-  date: 2026-11-29
+  date: 2026-12-06
   against:
     CPSV Editor: "c3105f0"
-    Linked Data Explorer: "7925e61"
-    RONL Business API: "9e8d9ec"
-    Norm Editor: "fed2de3"
+    Linked Data Explorer: "4f89f40"
+    RONL Business API: "a84e936"
+    Norm Editor: "bc3dad4"
     CPRMV: "17cfe59"
 ---
 
@@ -45,6 +45,7 @@ namens zichzelf aanroepen, staan bij naam op een lijst van toegestane clients.
 | Zaken, taken, beslissingen, formulieren, documenten | RONL Business API | Werkomgeving en MijnOmgeving | Token van de OIDC-uitgever, met rol en organisatie |
 | Publieke catalogi | RONL Business API | Iedereen | Zonder inloggen, alleen lezen, met een limiet op het aantal verzoeken (AB-22) |
 | Normen, beslismodellen, procesbundels | Linked Data Explorer | Andere IOU-onderdelen, andere organisaties | Lezen openbaar; schrijven met een token van de OIDC-uitgever en de rol voor auteurs (R-02) |
+| Kwaliteitskaart van omgevingsregels | Linked Data Explorer | Iedereen | Zonder inloggen, alleen lezen, zonder persoonsgegevens |
 | Wettekst en verwijzingen | CPRMV API | Iedereen die wettekst nodig heeft | Openbaar |
 | SPARQL | Kennisgraaf | IOU-onderdelen, andere organisaties | Lezen volgens de instelling van de dataset; schrijven met een token |
 
@@ -61,6 +62,7 @@ keuze; de referentie-inrichting laat de volgende zien:
 | Ondertekening | ValidSign | Vanuit een taak in het proces |
 | Berichtenbox | Doccle | Vanuit een taak in het proces |
 | Basisregistratie personen | BRP via Haal Centraal | Bevragen, niet kopiëren (AB-26); nu nog een testvoorziening |
+| Landelijke voorziening | Digitaal Stelsel Omgevingswet | Alleen lezen, met een sleutel; een nachtelijke verwerking begrenst zelf hoeveel verzoeken zij doet |
 
 ### Test en acceptatie van koppelingen
 

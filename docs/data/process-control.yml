@@ -130,3 +130,34 @@ measurements:
       CPRMV: YYYNYYYN
       NE:    N-NNNNNN
       DOCS:  NNN-NNNN
+  - date: 2026-12-06
+    # acc for the three applications and CPRMV, main for the Norm Editor
+    heads: {TTL: "4ec37df", LDE: "365cd01", RBA: "05c4934", CPRMV: "61817f0", NE: "bc3dad4", DOCS: "139dd30"}
+    note: No change since the baseline; every kind and cell re-read against source.
+    kinds:
+      pr-only: gate
+      checks-acc: gate
+      checks-main: gate
+      coverage: gate
+      register: gate
+      cooldown: gate
+      pinning: gate
+      daily-audit: monitoring
+      weekly-pass: monitoring
+      docs-recheck: monitoring
+      guardian: local
+      permission-prompt: local
+      git-hooks: skippable
+      working-rules: instruction
+      working-method: instruction
+      human-approval: human
+      review: absent
+      protection-gap: absent
+    repositories:
+      #      PR, acc, main, coverage, register, cooldown, pinning, reviewer
+      TTL:   YYYYYYYN
+      LDE:   YYYYYYYN
+      RBA:   YYYYYYYN
+      CPRMV: YYYNYYYN
+      NE:    N-NNNNNN
+      DOCS:  NNN-NNNN

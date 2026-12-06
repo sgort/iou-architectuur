@@ -1,13 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-11-29
+  date: 2026-12-06
   against:
     CPSV Editor: "4ec37df"
-    Linked Data Explorer: "6ce7df8"
-    RONL Business API: "f267d7a"
-    CPRMV: "ad2fc91"
-    Norm Editor: "fed2de3"
+    Linked Data Explorer: "365cd01"
+    RONL Business API: "d37be90"
 ---
 
 # Branches & Promotion
@@ -56,7 +54,7 @@ base (`strict_required_status_checks_policy: false`).
 | Component | `acc` ruleset: required checks | `main` ruleset: required checks |
 |---|---|---|
 | CPSV Editor | `audit`, `scan`, `lockfile-review`, `Build and deploy ACC` | `audit`, `scan` |
-| Linked Data Explorer | `audit`, `scan`, `lockfile-review`, `deploy`, `Build and Deploy Frontend`, `Build and Deploy ROPA Site` | `audit`, `scan` |
+| Linked Data Explorer | `audit`, `scan`, `lockfile-review`, `deploy`, `Build and Deploy Frontend`, `Build and Deploy ROPA Site`; not `Build and Deploy DSO Map Site` ([linked-data-explorer#398](https://github.com/sgort/linked-data-explorer/issues/398)) | `audit`, `scan` |
 | RONL Business API | `audit`, `scan`, `lockfile-review`, `build`, `Build and Deploy ACC Frontend`, `Build and Deploy ACC PA Demo`, `Build and Deploy ACC Public Site` | `audit`, `scan` |
 | CPRMV | `audit`, `scan`, `requirements-review`, `test`, `build` | `audit`, `scan`, `requirements-review`, `test`, `build` |
 | Norm Editor | no `acc` branch | none: `main` is a protected branch on GitLab, but Maintainers may push to it directly and force-push is allowed, and a merge does not need a passing pipeline |
@@ -91,7 +89,7 @@ repository, so `audit` and `scan` report on every pull request, whatever its bas
 | Component | `acc` push deploys | `main` push deploys | Path filter on push |
 |---|---|---|---|
 | CPSV Editor | Azure Static Web App `orange-beach` (`Deploy ACC (orange-beach)`) | Azure Static Web App `white-sky` (`Deploy PROD (white-sky)`) | `paths-ignore`: docs, `.claude`, Markdown |
-| Linked Data Explorer | App Service `ronl-linkeddata-backend-acc`; Static Web Apps for the frontend and the ROPA site | `promote-to-production.yml`: backend (`ronl-linkeddata-backend-prod`), then frontend and ROPA site | ACC: `paths:` per workflow. PROD: none; `scripts/promotion-targets.mjs` decides which deploys run |
+| Linked Data Explorer | App Service `ronl-linkeddata-backend-acc`; Static Web Apps for the frontend, the ROPA site and the DSO map site | `promote-to-production.yml`: backend (`ronl-linkeddata-backend-prod`), then frontend, ROPA site and DSO map site | ACC: `paths:` per workflow. PROD: none; `scripts/promotion-targets.mjs` decides which deploys run |
 | RONL Business API | App Service `ronl-business-api-acc`; Static Web Apps for the frontend, PA demo and public site | `promote-to-production.yml`: backend (`ronl-business-api-prod`), then frontend, PA demo and public site | ACC: `paths:` per workflow. PROD: none; `scripts/promotion-targets.sh` decides |
 | CPRMV | `ci.yml` pushes `ghcr.io/open-regels/cprmv-api` and waits for `acc.cprmv.open-regels.nl` to run the commit | the same, for `cprmv.open-regels.nl` (environment `stable`) | none |
 | Norm Editor | no `acc` branch | `.gitlab-ci.yml` builds and pushes six images to Azure Container Registry; no deploy job | none |
@@ -132,7 +130,7 @@ repository the command opens pull requests and the user merges them.
   checks pass.
 - **`main` requires the scanners only.** For the three applications no build or test is a required check on the
   promotion pull request. Some PROD workflows build a preview on that pull request (CPSV Editor, the Linked Data
-  Explorer's frontend and ROPA site), but none of them is required; the production build and its tests run after the
+  Explorer's frontend, ROPA site and DSO map site), but none of them is required; the production build and its tests run after the
   merge.
 - **No up-to-date requirement.** A pull request can merge with a base that has moved since its checks ran.
 - **The GitLab side is unprotected by these rulesets.** The mirrors are pushed by hand ([The GitLab Mirror](the-gitlab-mirror.md)).

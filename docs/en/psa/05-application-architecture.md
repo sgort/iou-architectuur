@@ -2,12 +2,12 @@
 title: "5. Application architecture"
 scope: cross-cutting
 verified:
-  date: 2026-11-29
+  date: 2026-12-06
   against:
     CPSV Editor: "c3105f0"
-    Linked Data Explorer: "7925e61"
-    RONL Business API: "9e8d9ec"
-    Norm Editor: "fed2de3"
+    Linked Data Explorer: "4f89f40"
+    RONL Business API: "a84e936"
+    Norm Editor: "bc3dad4"
     CPRMV: "17cfe59"
 ---
 
@@ -80,10 +80,10 @@ flowchart LR
 
 | Component | Role | Consists of | Tier |
 |---|---|---|---|
-| Norm Editor | Legal interpretation in FLINT | Web interface, backend, three services for text and language analysis | Replaceable |
+| Norm Editor | Legal interpretation in FLINT | Web interface, backend, two services for text and language analysis | Replaceable |
 | CPSV Editor | Describe and publish services and rules | Web interface; uses the Linked Data Explorer's backend for validation and publication | Core |
 | CPRMV API | Fetch legal text and rules from official sources | One API service, without storage of its own | Core |
-| Linked Data Explorer | Design and deploy decisions and processes; record of processing activities | Web interface, backend with its own database, public site for the record of processing activities | Core |
+| Linked Data Explorer | Design and deploy decisions and processes; record of processing activities | Web interface, backend with its own database, public sites for the record of processing activities and for a quality map of environmental rules | Core |
 | RONL Business API | Execute cases; portals for staff and residents; public site | Backend with audit store; web interfaces for the work environment and MijnOmgeving; public site | Core |
 | Process engine | Execute processes and decisions | Operaton | Replaceable |
 | Knowledge graph | Store shared artefacts and make them queryable | TriplyDB | Replaceable |

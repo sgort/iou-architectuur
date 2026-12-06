@@ -1,13 +1,13 @@
 {
-  "docs_built": "2026-12-04",
+  "docs_built": "2026-12-06",
   "last_patch": {
-    "date": "2026-12-04",
-    "kind": "Component sync",
-    "summary": "Linked Data Explorer v2026.12.0 and v2026.12.1, in production: dso.open-regels.nl, a new public map of how readable each gemeente's rules in the Digitaal Stelsel Omgevingswet are, filled once a night by the backend and served through a public API; a link from the map into the DSO Explorer; and rule files read with any DMN prefix.",
+    "date": "2026-12-06",
+    "kind": "Weekly pass",
+    "summary": "The weekly pass: CPRMV scored against the ICTU dependency guideline for the first time (38 of 55), beside the CPSV Editor 44, the Linked Data Explorer 43 and the RONL Business API 41; the score chart now shows the last 16 weeks; process control unchanged at 7 of 18 guardrails; in the Project Start Architectuur a new risk for changes nobody else reviews, and the task check of the RONL Business API.",
     "previous": {
-      "date": "2026-12-02",
+      "date": "2026-12-04",
       "kind": "Component sync",
-      "summary": "RONL Business API v2026.12.0 and CPRMV v2026.11.2 (vocabulary 0.4.3), both in production: in the RONL Business API only the people a task names may claim it, complete it or request a signature on it, and a task's form appears once its documents are read; in CPRMV a new Python dependency waits for an assessment in a register, and versions younger than fourteen days are blocked on a person's change."
+      "summary": "Linked Data Explorer v2026.12.0 and v2026.12.1, in production: dso.open-regels.nl, a new public map of how readable each gemeente's rules in the Digitaal Stelsel Omgevingswet are, filled once a night by the backend and served through a public API; a link from the map into the DSO Explorer; and rule files read with any DMN prefix."
     },
     "open_findings": [
       {
@@ -19,12 +19,20 @@
         "url": "https://github.com/sgort/linked-data-explorer/issues/378"
       },
       {
+        "label": "linked-data-explorer#398",
+        "url": "https://github.com/sgort/linked-data-explorer/issues/398"
+      },
+      {
         "label": "ronl-business-api#498",
         "url": "https://github.com/sgort/ronl-business-api/issues/498"
       },
       {
         "label": "ronl-business-api#512",
         "url": "https://github.com/sgort/ronl-business-api/issues/512"
+      },
+      {
+        "label": "ronl-business-api#516",
+        "url": "https://github.com/sgort/ronl-business-api/issues/516"
       },
       {
         "label": "open-regels/cprmv#54",

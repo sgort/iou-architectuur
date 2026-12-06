@@ -490,6 +490,7 @@ button:focus {
   --ictu-s1: #7e56c2; /* CPSV Editor */
   --ictu-s2: #0b7285; /* Linked Data Explorer */
   --ictu-s3: #c9700f; /* RONL Business API */
+  --ictu-s4: #c2255c; /* CPRMV */
   --ictu-grid: var(--md-default-fg-color--lightest);
   --ictu-cell-empty: var(--md-default-fg-color--lightest);
   --ictu-cell-fill: #0b7285;
@@ -499,6 +500,7 @@ button:focus {
   --ictu-s1: #b197e0;
   --ictu-s2: #4fc3d9;
   --ictu-s3: #e8a552;
+  --ictu-s4: #f06595;
   --ictu-cell-fill: #4fc3d9;
 }
 
@@ -559,6 +561,14 @@ button:focus {
 .ictu-s3 {
   stroke: var(--ictu-s3);
 }
+.ictu-s4 {
+  stroke: var(--ictu-s4);
+}
+/* CPRMV joined the series later and is Python, not JavaScript: a dashed line
+   keeps it apart from the three applications without relying on hue alone. */
+path.ictu-s4 {
+  stroke-dasharray: 6 4;
+}
 
 circle.ictu-s1:not(.ictu-hollow),
 rect.ictu-s1,
@@ -575,6 +585,11 @@ rect.ictu-s3,
 text.ictu-s3 {
   fill: var(--ictu-s3);
 }
+circle.ictu-s4:not(.ictu-hollow),
+rect.ictu-s4,
+text.ictu-s4 {
+  fill: var(--ictu-s4);
+}
 
 rect.ictu-bar {
   stroke: none;
@@ -582,7 +597,8 @@ rect.ictu-bar {
 text.ictu-label,
 text.ictu-s1,
 text.ictu-s2,
-text.ictu-s3 {
+text.ictu-s3,
+text.ictu-s4 {
   stroke: none;
 }
 

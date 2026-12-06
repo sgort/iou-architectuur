@@ -10,6 +10,14 @@ leaving a placeholder on a line of its own:
     <!-- ictu:movement -->    what each week added, per component
     <!-- ictu:changes -->     the reasons for the last three passes, as a table
 
+The two charts over time (`totals` and `movement`) show a window of the last
+WINDOW_WEEKS weeks, counted back from the latest assessment, so the axis stays
+readable as the series grows; the data file keeps every week.
+
+A component can join the series later than the others (CPRMV was first scored
+on 6 December 2026). An assessment simply has no scores for it before then, and
+every renderer draws or compares a component only where it has a value.
+
 Why generate rather than write the tables by hand: the series is re-scored
 every week, and a hand-maintained table and chart drift apart the first time
 someone edits one of them. The data file is the single record; if a score is
@@ -31,7 +39,7 @@ replaced with an admonition saying so, and the rest of the page still builds.
 
 import os
 import re
-from datetime import date
+from datetime import date, timedelta
 
 import yaml
 
@@ -41,6 +49,15 @@ DATA_REL = os.path.join("data", "ictu-assessments.yml")
 # `preserveAspectRatio` keeps the aspect on narrow screens.
 W, H = 720, 300
 PAD_L, PAD_R, PAD_T, PAD_B = 46, 118, 18, 34
+
+# The charts over time show exactly this many weeks, ending at the latest
+# assessment: an assessment older than WINDOW_WEEKS weeks before it drops off.
+# Counted by date, not by entry, so a missed Sunday narrows the window rather
+# than stretching it back in time.
+WINDOW_WEEKS = 16
+
+# The minimum vertical distance between two line-end labels, in viewBox units.
+LABEL_GAP = 14
 
 
 def _esc(text):
@@ -88,6 +105,36 @@ def _total(entry, comp_key):
     return sum(entry["scores"][comp_key])
 
 
+def _has(entry, comp_key):
+    """Whether this assessment scored the component at all."""
+    return comp_key in entry.get("scores", {})
+
+
+def _as_date(value):
+    return date.fromisoformat(value) if isinstance(value, str) else value
+
+
+def _window(entries):
+    """The assessments of the last WINDOW_WEEKS weeks, ending at the latest."""
+    if not entries:
+        return entries
+    start = _as_date(entries[-1]["date"]) - timedelta(weeks=WINDOW_WEEKS)
+    return [e for e in entries if _as_date(e["date"]) > start]
+
+
+def _spread_labels(labels):
+    """Move line-end labels apart vertically so equal totals stay legible.
+
+    `labels` is a list of [y, ...] lists; the y values are adjusted in place,
+    keeping their order and at least LABEL_GAP apart.
+    """
+    ordered = sorted(labels, key=lambda item: item[0])
+    for prev, cur in zip(ordered, ordered[1:]):
+        if cur[0] - prev[0] < LABEL_GAP:
+            cur[0] = prev[0] + LABEL_GAP
+    return labels
+
+
 def _measured(entry):
     return entry.get("kind", "measured") == "measured"
 
@@ -114,15 +161,18 @@ def _scores_table(data):
         cells = []
         for comp in comps:
             index = [r for r, _ in _recommendations(data)].index(rid)
+            if not _has(latest, comp["key"]):
+                cells.append("—")
+                continue
             score = latest["scores"][comp["key"]][index]
-            if previous:
+            if previous and _has(previous, comp["key"]):
                 delta = score - previous["scores"][comp["key"]][index]
                 cells.append(f"{score} {_delta_badge(delta)}" if delta else str(score))
             else:
                 cells.append(str(score))
         rows.append(f"| {rid} | {rec['short']} | " + " | ".join(cells) + " |")
 
-    totals = [f"**{_total(latest, c['key'])}**" for c in comps]
+    totals = [f"**{_total(latest, c['key'])}**" if _has(latest, c["key"]) else "—" for c in comps]
     rows.append("| | **Total, of 55** | " + " | ".join(totals) + " |")
     return "\n".join(rows)
 
@@ -172,11 +222,11 @@ def _svg_open(title, desc, width=W, height=H):
 
 
 def _totals_chart(data):
-    entries = data["assessments"]
+    entries = _window(data["assessments"])
     comps = _components(data)
     xs = [PAD_L + i * (W - PAD_L - PAD_R) / max(len(entries) - 1, 1) for i in range(len(entries))]
 
-    values = [_total(e, c["key"]) for e in entries for c in comps]
+    values = [_total(e, c["key"]) for e in entries for c in comps if _has(e, c["key"])]
     top = max(values) + 4
     bottom = max(min(values) - 4, 0)
 
@@ -186,7 +236,8 @@ def _totals_chart(data):
     out = [
         _svg_open(
             "ICTU guideline score per component, per week",
-            "Total score out of 55 for each application at each weekly assessment.",
+            f"Total score out of 55 for each component at each weekly assessment "
+            f"of the last {WINDOW_WEEKS} weeks.",
         ),
         "<g class='ictu-grid'>",
     ]
@@ -205,19 +256,24 @@ def _totals_chart(data):
         )
     out.append("</g>")
 
+    labels = []
     for n, comp in enumerate(comps, start=1):
-        points = [(xs[i], y(_total(e, comp["key"]))) for i, e in enumerate(entries)]
+        present = [i for i, e in enumerate(entries) if _has(e, comp["key"])]
+        if not present:
+            continue
+        points = [(xs[i], y(_total(entries[i], comp["key"]))) for i in present]
         path = " ".join(
-            ("M" if i == 0 else "L") + f"{px:.1f},{py:.1f}" for i, (px, py) in enumerate(points)
+            ("M" if j == 0 else "L") + f"{px:.1f},{py:.1f}" for j, (px, py) in enumerate(points)
         )
         out.append(f"<path class='ictu-line ictu-s{n}' d='{path}'/>")
-        for i, (px, py) in enumerate(points):
+        for i, (px, py) in zip(present, points):
             hollow = "" if _measured(entries[i]) else " ictu-hollow"
             out.append(f"<circle class='ictu-dot ictu-s{n}{hollow}' cx='{px:.1f}' cy='{py:.1f}' r='4'/>")
         last_x, last_y = points[-1]
+        labels.append([last_y, last_x, n, f"{_esc(comp['name'])} {_total(entries[present[-1]], comp['key'])}"])
+    for label_y, label_x, n, text in _spread_labels(labels):
         out.append(
-            f"<text class='ictu-label ictu-s{n}' x='{last_x + 10:.1f}' y='{last_y + 4:.1f}'>"
-            f"{_esc(comp['name'])} {_total(entries[-1], comp['key'])}</text>"
+            f"<text class='ictu-label ictu-s{n}' x='{label_x + 10:.1f}' y='{label_y + 4:.1f}'>{text}</text>"
         )
     out.append("</svg>")
     return "".join(out)
@@ -225,7 +281,7 @@ def _totals_chart(data):
 
 def _movement_chart(data):
     """What each week added, per component: grouped bars of the weekly delta."""
-    entries = data["assessments"]
+    entries = _window(data["assessments"])
     comps = _components(data)
     weeks = list(zip(entries, entries[1:]))
     if not weeks:
@@ -233,8 +289,15 @@ def _movement_chart(data):
 
     height = 260
     pad_b = 46
+    # A component's first week has no previous total to compare with: no bar.
     deltas = [
-        [_total(to, c["key"]) - _total(frm, c["key"]) for c in comps] for frm, to in weeks
+        [
+            _total(to, c["key"]) - _total(frm, c["key"])
+            if _has(frm, c["key"]) and _has(to, c["key"])
+            else 0
+            for c in comps
+        ]
+        for frm, to in weeks
     ]
     top = max(max(row) for row in deltas) or 1
     slot = (W - PAD_L - 16) / len(weeks)
@@ -246,7 +309,8 @@ def _movement_chart(data):
     out = [
         _svg_open(
             "Points added per week, per component",
-            "The change in each application's total from one weekly assessment to the next.",
+            f"The change in each component's total from one weekly assessment to the next, "
+            f"over the last {WINDOW_WEEKS} weeks.",
             height=height,
         ),
         f"<line class='ictu-base' x1='{PAD_L}' x2='{W - 16}' y1='{y(0):.1f}' y2='{y(0):.1f}'/>",
@@ -310,8 +374,10 @@ def _heatmap(data):
         y = top_pad + r * (cell + gap)
         out.append(
             f"<text class='ictu-axis' x='{left + len(recs) * (cell + gap) + 8}' y='{y + cell / 2 + 4:.1f}'>"
-            f"{_esc(comp['name'])} {_total(latest, comp['key'])}</text>"
+            f"{_esc(comp['name'])} {_total(latest, comp['key']) if _has(latest, comp['key']) else '—'}</text>"
         )
+        if not _has(latest, comp["key"]):
+            continue
         for i, _ in enumerate(recs):
             score = latest["scores"][comp["key"]][i]
             x = left + i * (cell + gap)
@@ -342,8 +408,13 @@ def _tests_chart(data):
         return ""
 
     xs = [PAD_L + i * (W - PAD_L - PAD_R) / (len(series) - 1) for i in range(len(series))]
-    base = {c["key"]: series[0][c["key"]]["files"] for c in comps}
-    top = max(entry[c["key"]]["files"] - base[c["key"]] for entry in series for c in comps)
+    # Growth is measured from each component's own first week, so a component
+    # that joins later starts at +0: its first week is a single point.
+    drawn = [c for c in comps if any(c["key"] in e for e in series)]
+    base = {c["key"]: next(e[c["key"]]["files"] for e in series if c["key"] in e) for c in drawn}
+    top = max(
+        entry[c["key"]]["files"] - base[c["key"]] for entry in series for c in drawn if c["key"] in entry
+    )
     top = max(top + 6, 10)
 
     def y(value):
@@ -352,7 +423,8 @@ def _tests_chart(data):
     out = [
         _svg_open(
             "Test files added per component, per week",
-            "Growth in the number of test files in each application since 16 August 2026.",
+            "Growth in the number of test files in each component since its first week: "
+            "16 August 2026 for the three applications, 6 December 2026 for CPRMV.",
         ),
         "<g class='ictu-grid'>",
     ]
@@ -370,20 +442,25 @@ def _tests_chart(data):
         )
     out.append("</g>")
 
+    labels = []
     for n, comp in enumerate(comps, start=1):
         key = comp["key"]
-        points = [(xs[i], y(e[key]["files"] - base[key])) for i, e in enumerate(series)]
-        path = " ".join(
-            ("M" if i == 0 else "L") + f"{px:.1f},{py:.1f}" for i, (px, py) in enumerate(points)
-        )
-        out.append(f"<path class='ictu-line ictu-s{n}' d='{path}'/>")
+        if comp not in drawn:
+            continue
+        points = [(xs[i], y(e[key]["files"] - base[key])) for i, e in enumerate(series) if key in e]
+        if len(points) > 1:
+            path = " ".join(
+                ("M" if i == 0 else "L") + f"{px:.1f},{py:.1f}" for i, (px, py) in enumerate(points)
+            )
+            out.append(f"<path class='ictu-line ictu-s{n}' d='{path}'/>")
         for px, py in points:
             out.append(f"<circle class='ictu-dot ictu-s{n}' cx='{px:.1f}' cy='{py:.1f}' r='4'/>")
         last_x, last_y = points[-1]
         added = series[-1][key]["files"] - base[key]
+        labels.append([last_y, last_x, n, f"{_esc(comp['name'])} +{added}"])
+    for label_y, label_x, n, text in _spread_labels(labels):
         out.append(
-            f"<text class='ictu-label ictu-s{n}' x='{last_x + 10:.1f}' y='{last_y + 4:.1f}'>"
-            f"{_esc(comp['name'])} +{added}</text>"
+            f"<text class='ictu-label ictu-s{n}' x='{label_x + 10:.1f}' y='{label_y + 4:.1f}'>{text}</text>"
         )
     out.append("</svg>")
     return "".join(out)
@@ -403,6 +480,9 @@ def _tests_table(data):
     for entry in series:
         cells = []
         for comp in comps:
+            if comp["key"] not in entry:
+                cells.append("—")
+                continue
             item = entry[comp["key"]]
             floor = "✅" if item["floor"] else "—"
             cells.append(

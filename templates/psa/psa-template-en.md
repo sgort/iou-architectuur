@@ -9,7 +9,7 @@
 | Author | […] |
 | Approved by | […] |
 
-Based on the IOU PSA guide, verified on 2026-11-29 against CPSV Editor c3105f0, Linked Data Explorer 7925e61, RONL Business API 9e8d9ec, Norm Editor fed2de3, CPRMV 17cfe59.
+Based on the IOU PSA guide, verified on 2026-12-06 against CPSV Editor c3105f0, Linked Data Explorer 4f89f40, RONL Business API a84e936, Norm Editor bc3dad4, CPRMV 17cfe59.
 
 ## About this template
 
@@ -341,10 +341,10 @@ Every component sits at the step it belongs to. The tier is in brackets.
 
 | Component | Role | Consists of | Tier |
 |---|---|---|---|
-| Norm Editor | Legal interpretation in FLINT | Web interface, backend, three services for text and language analysis | Replaceable |
+| Norm Editor | Legal interpretation in FLINT | Web interface, backend, two services for text and language analysis | Replaceable |
 | CPSV Editor | Describe and publish services and rules | Web interface; uses the Linked Data Explorer's backend for validation and publication | Core |
 | CPRMV API | Fetch legal text and rules from official sources | One API service, without storage of its own | Core |
-| Linked Data Explorer | Design and deploy decisions and processes; record of processing activities | Web interface, backend with its own database, public site for the record of processing activities | Core |
+| Linked Data Explorer | Design and deploy decisions and processes; record of processing activities | Web interface, backend with its own database, public sites for the record of processing activities and for a quality map of environmental rules | Core |
 | RONL Business API | Execute cases; portals for staff and residents; public site | Backend with audit store; web interfaces for the work environment and MijnOmgeving; public site | Core |
 | Process engine | Execute processes and decisions | Operaton | Replaceable |
 | Knowledge graph | Store shared artefacts and make them queryable | TriplyDB | Replaceable |
@@ -541,6 +541,7 @@ are listed by name as allowed clients.
 | Cases, tasks, decisions, forms, documents | RONL Business API | Work environment and MijnOmgeving | Token from the OIDC issuer, with role and organisation |
 | Public catalogues | RONL Business API | Anyone | Without login, read only, with a limit on the number of requests (AB-22) |
 | Norms, decision models, process bundles | Linked Data Explorer | Other IOU components, other organisations | Reading public; writing with a token from the OIDC issuer and the author role (R-02) |
+| Quality map of environmental rules | Linked Data Explorer | Anyone | Without login, read only, no personal data |
 | Legal text and references | CPRMV API | Anyone who needs legal text | Public |
 | SPARQL | Knowledge graph | IOU components, other organisations | Reading according to the dataset's settings; writing with a token |
 
@@ -557,6 +558,7 @@ the reference deployment shows the following:
 | Signing | ValidSign | From a task in the process |
 | Message box | Doccle | From a task in the process |
 | Personal records database | BRP through Haal Centraal | Queried, not copied (AB-26); still a test service for now |
+| National service | Digitaal Stelsel Omgevingswet | Read only, with a key; a nightly batch limits its own request rate |
 
 #### Testing and accepting connections
 
@@ -635,7 +637,8 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/08-security
 - **Authorisation per case, in the backend** (AB-18). A staff member sees only
   cases of their own organisation, a resident only their own cases. A resident
   starts only services meant for residents, and looks up only themselves in the
-  BRP. The server sets
+  BRP. Only the people a process names for a task may claim, complete or sign
+  it. The server sets
   the organisation label itself; when in doubt, it refuses. The screen is not a
   security boundary.
 - **A level of assurance per action** (AB-19). Having a decision evaluated
@@ -948,7 +951,7 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/11-decision
 | AB-02 | Every step delivers its artefact in an open format; nothing is re-typed. | Core | partly | True from service description to execution. The step from legal interpretation (Norm Editor) to service description (CPSV Editor) is still manual. |
 | AB-03 | Shared artefacts use CPSV-AP 3.2.0, CPRMV 0.4.3, BPMN 2.0, DMN 1.3, RDF/Turtle, SKOS/NL-SBB, and ELI, BWB, CVDR and JuriConnect for references to legislation. | Core | partly | The CPSV Editor still writes CPRMV 0.4.1. |
 | AB-04 | Open source is the default (EUPL-1.2). A closed product is allowed only behind a replaceable interface. | Core | partly | CPSV Editor, Linked Data Explorer, RONL Business API and CPRMV are EUPL-1.2; the Norm Editor is Apache-2.0. The RONL Business API requires a closed language-model service (see AB-31). |
-| AB-05 | APIs follow the API Design Rules and have an OpenAPI 3.1 description that is checked automatically. | Core | partly | RONL Business API and Linked Data Explorer yes; CPRMV and the Norm Editor not yet. |
+| AB-05 | APIs follow the API Design Rules and have an OpenAPI 3.1 description that is checked automatically. | Core | partly | RONL Business API and Linked Data Explorer yes. The Norm Editor has an OpenAPI 3.1 description that is checked automatically, but does not follow the API Design Rules yet; CPRMV not yet. |
 | AB-06 | Public services are described and published with the CPSV Editor. | Core | realised | |
 | AB-07 | Rules are recorded in CPRMV: a rule set belongs to a public service, refers to the law it is based on, and has a validity period. | Core | partly | The CPSV Editor links a rule set to the law with a different relation than CPRMV prescribes. CPRMV is still a first public working draft. |
 | AB-08 | Processes are designed in the Linked Data Explorer and deployed only through its backend, as one bundle of process, forms and document templates. | Core | partly | This is how the Linked Data Explorer deploys, and only a staff member with the author role may do so; without signing in, only a decision model can be test-deployed outside production, into a separate test environment. Deploying around the Linked Data Explorer requires a login on the engine, but the backends sign in with full administrative rights (see AB-13). |
@@ -961,7 +964,7 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/11-decision
 | AB-15 | The organisation travels with every deployment and every case. A decision model is deployed once and shared; differences per organisation are in the decision table itself. | Core | realised | |
 | AB-16 | Published artefacts live in a SPARQL 1.1 triple store; IOU chooses TriplyDB. | Replaceable | realised | **Under review**: IOU is considering Apache Jena Fuseki. |
 | AB-17 | Backends accept tokens from one OIDC issuer, which brokers the login services for staff and residents. Which product the issuer is, is AB-32. | Core | partly | The RONL Business API and the Linked Data Explorer yes; the CPSV Editor has no backend of its own and uses the Linked Data Explorer's. The Norm Editor's backend does not check tokens yet (see AB-20). |
-| AB-18 | The backend decides per case who may do what, and refuses when in doubt: only the owning organisation or the applicant themselves. | Core | realised | In the RONL Business API. Who may start a process can be declared in the process model; the backend then refuses anyone else, and also when it cannot check. A resident starts only services meant for residents, and looks up only themselves in the BRP; a caseworker may look up anyone. |
+| AB-18 | The backend decides per case who may do what, and refuses when in doubt: only the owning organisation or the applicant themselves. | Core | realised | In the RONL Business API. Who may start a process can be declared in the process model; the backend then refuses anyone else, and also when it cannot check. Within the organisation, only the people a process names for a task, or its assignee, may claim it, complete it or send it for signature; a task that names nobody is refused ([ronl-business-api#517](https://github.com/sgort/ronl-business-api/pull/517)). Systems calling on their own behalf fall outside this check: they belong to no organisation and are named on a list of allowed clients. A resident starts only services meant for residents, and looks up only themselves in the BRP; a caseworker may look up anyone. |
 | AB-19 | Actions require a level of assurance: `basis` to have a decision evaluated, `midden` to start a process. | Core | partly | The check works. Looking up personal data in the BRP requires `hoog` for one's own record and `substantieel` for a caseworker. DigiD and eIDAS are prepared but switched off; eHerkenning does not exist yet. |
 | AB-20 | Every write in every component is authenticated, authorised and recorded. Publishing happens on behalf of a competent organisation. | Core | partly | The RONL Business API yes. The Linked Data Explorer and the CPSV Editor require a login with the author role for writes, but that role applies to every organisation, and only publishing is noted, in the ordinary log. The Norm Editor not yet. |
 | AB-21 | The design tools are for staff only; residents and businesses reach only the portals and the public site. | Core | partly | The Linked Data Explorer and the CPSV Editor let only staff with the author role write; outside production anyone may test-deploy a decision model. The Norm Editor does not enforce it yet (see AB-20). |
@@ -1004,3 +1007,4 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/11-decision
 | R-15 | A decision model can pass every check and still never give the right outcome: DMN does not require a model to prove that it works, nor say how it refers to the law. | AB-03 | Test every decision model with test cases before deployment, including the outcomes it must be able to give. Follow the development of [DMN-AP NL](https://github.com/sgort/ttl-editor/blob/main/docs/dmn-ap-nl-proposal.md). | — | […] | […] |
 | R-16 | The token with which the RONL Business API calls a connected service on a staff member's behalf is not yet shielded from that staff member's browser. Actions at that service can therefore bypass the audit store, within the rights the staff member has there. IOU has chosen the fix; it is not built yet. | AB-23 | Have the connected service record who does what itself, and give the connection no more rights than it needs. | Filed with the component; link follows once fixed | […] | […] |
 | R-17 | When personal data is looked up, the RONL Business API falls short in two ways. The portal shows the citizen service number from the token in the browser's developer tools. And the audit store does not always name every person asked for. Today the number is a test value (R-03); with DigiD it becomes real. | AB-23 | Have the BRP connection itself record which persons are looked up. Do not open phase 2 while the portal shows the citizen service number in the browser. | Filed with the component; link follows once fixed | […] | […] |
+| R-18 | No change gets a second reviewer. Where changes go only through a pull request, no one else's approval is required: one person writes a change, approves it and promotes it to production. For the Norm Editor and for this documentation, nothing enforces that a change goes through a pull request. The automated checks catch a lot, but not a mistake the author overlooks. | AB-29, AB-30 | Have every release you take into production reviewed by someone who did not write it, as part of your own acceptance test. | [iou-architectuur#147](https://github.com/sgort/iou-architectuur/issues/147) | […] | […] |

@@ -107,11 +107,11 @@ identical to the original in the Linked Data Explorer.
 
 | # | What the model demands | Test that would notice | Covered |
 |--:|---|---|---|
-| 1 | The phase can be worked from start to end | `rip-r21-journey.spec.ts` starts it and works 12 of the 13 tasks, with every decision answered favourably | **Partly:** run by hand, and [it stalls at the moment](https://github.com/sgort/ronl-business-api/issues/508) |
+| 1 | The phase can be worked from start to end | `rip-r21-journey.spec.ts` starts it and works its tasks, with every decision answered favourably | **Partly:** run by hand; it passed against a local stack on 2 December ([ronl-business-api#518](https://github.com/sgort/ronl-business-api/pull/518)), not yet on acceptance, where the models it needs are not deployed |
 | 2 | An intake that is not accepted goes back for improvement | None: the journey leaves this route out | **No** |
 | 3 | A rejected intake report goes back to the project leader | `bpmn-swimlane.test.ts` checks that the diagram draws the route; no test takes it | **Partly** |
 | 4 | Rejected starting points for the design phase go back to the project leader | The same diagram check, and `validsignCompletion.service.test.ts`: a signer who declines gives a rejection. No test follows it back | **Partly** |
-| 5 | Each task belongs to the role named for it | `task.routes.test.ts`: the task list shows a person the tasks of their roles | **Partly** |
+| 5 | Each task belongs to the role named for it | `task-access.test.ts` and `task.routes.test.ts`: only a task's candidate groups, named candidates or assignee may claim it, complete it or ask for its signature, and the task list shows a person the tasks of their roles. No test reads the roles from the R2.1 model | **Partly** |
 | 6 | The intake report, the PSU report and the starting points exist as documents | `externalTaskWorker.service.test.ts` renders all three. No test shows that finishing the step produces them | **Partly** |
 | 7 | The PSU presentation is linked before its task can be finished | `document-spec.test.ts` reads the demand from the R2.1 model; `logic.test.ts`, `task.routes.test.ts` and `TaskCompletion.test.tsx` refuse completion without the document | **Yes** |
 | 8 | The starting points are approved by signature | `operaton.service.test.ts` finds the signature demand; `validsignCompletion.service.test.ts` completes the task once signed | **Yes**, against a stand-in for ValidSign |
@@ -129,7 +129,7 @@ engine.
 **Would improve it:**
 
 - a test for each route on which a project is sent back (rows 2, 3 and 4);
-- the R2.1 journey repaired and run on a schedule, not only by hand (rows 1 and 11);
+- the R2.1 journey run on a schedule and on acceptance, not only by hand (rows 1 and 11);
 - the process model accepted by the province, with a date, so that the trace starts from something agreed;
 - the same trace for the other phases and boards.
 
