@@ -80,7 +80,7 @@ tooling, and `dependency-review.yml` runs `test_dependency_review.py`.
 | RONL Business API | backend | Jest | `packages/backend/jest.config.js` | branches 80, glob key `./src/**/*.ts` (per file), plus the conformance check | none |
 | RONL Business API | frontend, pa-cockpit, pa-demo, public-site | Vitest, v8 | each package's `vite.config.ts` (`vitest.config.ts` in pa-cockpit) | branches 80, `perFile: true` | none |
 | RONL Business API | shared | — | — | no tests; `check-shared` in `audit` fails on any function, class, conditional or loop in the package | — |
-| CPRMV | `serve_api` | pytest | none | no coverage measured (`pytest-cov` is installed, not invoked) | — |
+| CPRMV | `serve_api` | pytest | none | no coverage measured (`pytest-cov` is installed, not invoked); a 90% per-file branch floor is proposed in the test-foundation design, [open-regels/cprmv#29](https://github.com/open-regels/cprmv/pull/29), under review | — |
 | Norm Editor | gui, backend, three Python APIs | Vitest, pytest | `vitest.config.js`, none | no coverage measured | — |
 
 **What the floor applies to.** Coverage reports every source file, not only the files a

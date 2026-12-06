@@ -208,7 +208,11 @@ The reasons for every cell that moved in the last three passes:
 ## What the guideline does not measure
 
 The guideline scores how dependencies are managed, not whether the code works. Test work barely registers in the
-scores, so it is charted separately, from the `tests` series in the same data file.
+scores, so it is charted separately, from the `tests` series in the same data file. Each line counts the test files
+added since the component's first week: 16 August for the three applications, 6 December for CPRMV, whose first point
+is therefore +0. CPRMV has no coverage floor yet; its test foundation (unit tests against recorded responses, a 90%
+per-file branch floor, end-to-end tests on the built image) is a design under review in
+[open-regels/cprmv#29](https://github.com/open-regels/cprmv/pull/29).
 
 <!-- ictu:tests -->
 

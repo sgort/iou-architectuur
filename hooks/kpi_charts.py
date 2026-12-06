@@ -408,9 +408,9 @@ def _tests_chart(data):
         return ""
 
     xs = [PAD_L + i * (W - PAD_L - PAD_R) / (len(series) - 1) for i in range(len(series))]
-    # Growth is measured from each component's own first week, and a component
-    # with a single week has no growth to draw yet (the table still lists it).
-    drawn = [c for c in comps if sum(1 for e in series if c["key"] in e) >= 2]
+    # Growth is measured from each component's own first week, so a component
+    # that joins later starts at +0: its first week is a single point.
+    drawn = [c for c in comps if any(c["key"] in e for e in series)]
     base = {c["key"]: next(e[c["key"]]["files"] for e in series if c["key"] in e) for c in drawn}
     top = max(
         entry[c["key"]]["files"] - base[c["key"]] for entry in series for c in drawn if c["key"] in entry
@@ -423,7 +423,8 @@ def _tests_chart(data):
     out = [
         _svg_open(
             "Test files added per component, per week",
-            "Growth in the number of test files in each application since 16 August 2026.",
+            "Growth in the number of test files in each component since its first week: "
+            "16 August 2026 for the three applications, 6 December 2026 for CPRMV.",
         ),
         "<g class='ictu-grid'>",
     ]
@@ -441,22 +442,25 @@ def _tests_chart(data):
         )
     out.append("</g>")
 
+    labels = []
     for n, comp in enumerate(comps, start=1):
         key = comp["key"]
         if comp not in drawn:
             continue
         points = [(xs[i], y(e[key]["files"] - base[key])) for i, e in enumerate(series) if key in e]
-        path = " ".join(
-            ("M" if i == 0 else "L") + f"{px:.1f},{py:.1f}" for i, (px, py) in enumerate(points)
-        )
-        out.append(f"<path class='ictu-line ictu-s{n}' d='{path}'/>")
+        if len(points) > 1:
+            path = " ".join(
+                ("M" if i == 0 else "L") + f"{px:.1f},{py:.1f}" for i, (px, py) in enumerate(points)
+            )
+            out.append(f"<path class='ictu-line ictu-s{n}' d='{path}'/>")
         for px, py in points:
             out.append(f"<circle class='ictu-dot ictu-s{n}' cx='{px:.1f}' cy='{py:.1f}' r='4'/>")
         last_x, last_y = points[-1]
         added = series[-1][key]["files"] - base[key]
+        labels.append([last_y, last_x, n, f"{_esc(comp['name'])} +{added}"])
+    for label_y, label_x, n, text in _spread_labels(labels):
         out.append(
-            f"<text class='ictu-label ictu-s{n}' x='{last_x + 10:.1f}' y='{last_y + 4:.1f}'>"
-            f"{_esc(comp['name'])} +{added}</text>"
+            f"<text class='ictu-label ictu-s{n}' x='{label_x + 10:.1f}' y='{label_y + 4:.1f}'>{text}</text>"
         )
     out.append("</svg>")
     return "".join(out)
