@@ -103,38 +103,40 @@ cprmv/
 │   ├── src/
 │   │   ├── serve.py               # FastAPI application — endpoints, method loader, rule-path navigation
 │   │   └── utils/
-│   │       └── constants.py       # RDF namespaces, Path/Query parameter definitions
+│   │       ├── constants.py       # The version (read from pyproject.toml), RDF namespaces, Path/Query parameter definitions
+│   │       └── method_kinds.py    # A method's kinds (cprmv:methodKind) and their SKOS description in the output
 │   ├── methods/                   # Method modules: RuleMethod, PublicationMethod, ReferenceMethod,
 │   │                              # SerialisationMethod, OrganisationRegister, ServiceRegister base classes;
 │   │                              # core_web, core_api, core_xml, core_json, frbr_sru;
 │   │                              # bwb, cvdr, fmx4, dmn13, sttr, repository_overheid_nl, eucellar,
 │   │                              # operaton, iou, open_regels_nl, roo, dso, cprmvapi, juriconnect, eli
-│   ├── data/                      # Written by `make methods`
+│   ├── data/                      # Top level written by `make methods`
 │   │   ├── cprmv.ttl              # CPRMV vocabulary (loaded into the Methods KG)
 │   │   ├── cprmvmethods.ttl       # Method registry + all method definitions (loaded into the Methods KG)
 │   │   ├── bwb2cprmv.xsl          # XSLT: BWB XML → CPRMV Turtle
 │   │   ├── cvdr2cprmv.xsl         # XSLT: CVDR XML → CPRMV Turtle
 │   │   ├── fmx42cprmv.xsl         # XSLT: Formex v4 → CPRMV Turtle
 │   │   ├── dmn13operaton2cprmv.xsl# XSLT: DMN 1.3 (Operaton) → CPRMV Turtle
-│   │   └── sttr2cprmv.xsl         # XSLT: STTR (DSO) → CPRMV Turtle
+│   │   ├── sttr2cprmv.xsl         # XSLT: STTR (DSO) → CPRMV Turtle
+│   │   └── 0.4.3/                 # What 0.4.3 published, frozen; answers /0.4.3/methods/{method_name}
 │   ├── certs/                     # certSIGN Web CA intermediate for repository.officiele-overheidspublicaties.nl
 │   ├── respec/                    # Static CPRMV specification per version (served at /respec/)
-│   ├── test/                      # pytest suite
+│   ├── test/                      # pytest: unit/, e2e/ and live/, with recorded source fixtures
 │   ├── Dockerfile
 │   ├── Makefile                   # install, methods, deps / deps-linux, deps-upgrade, tests
 │   ├── RELEASE                    # The release number, vYYYY.MM.N; written only by a release
 │   ├── pip-compile.sh
 │   ├── requirements.txt / requirements-dev.txt
-│   └── pyproject.toml
+│   └── pyproject.toml             # Dependencies, and the API's version: the one place it is written
 ├── rdf/
-│   └── 0.4.0/ … 0.4.3/            # One folder per CPRMV version
-│       ├── cprmv.ttl              # CPRMV OWL vocabulary
+│   └── 0.4.0/ … 0.4.4/            # One folder per CPRMV version
+│       ├── cprmv.ttl              # CPRMV vocabulary: OWL classes and properties, SKOS concept schemes
 │       ├── cprmvmethods.ttl       # Method registry (acknowledged method lists)
 │       ├── cprmv.shacl.ttl        # SHACL shapes for validation
 │       └── methods/<module>/      # 0.4.2 and later: one folder per method module — method.ttl, README.md, XSLT
-├── html/                          # ReSpec source for the CPRMV specification (shaclgen.py generates chapters)
+├── html/                          # ReSpec source for the CPRMV specification (shaclgen.py generates chapters; build.sh in build.Dockerfile)
 ├── deployment/vm/                 # The two VMs: Compose stacks and Caddyfiles per tier, reconciler, provisioning
-├── scripts/                       # CI and release scripts (write-sbom.py) and their tests
+├── scripts/                       # CI and release scripts (write-sbom.py, build-spec.sh, bump-vocabulary.py) and their tests
 ├── .github/                       # Workflows, zizmor configuration, rulesets as JSON
 ├── .claude/commands/              # bump-release.md: cuts a release
 ├── docs/                          # Design specs, implementation plans, and the release SBOMs in docs/sbom/

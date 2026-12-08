@@ -23,9 +23,12 @@ component: CPRMV
 
 ---
 
+## Concept schemes
+
+---
+
 ## SHACL constraints
 
 ---
 
 ## External standards alignment
-

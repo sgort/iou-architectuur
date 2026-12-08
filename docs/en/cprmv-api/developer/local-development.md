@@ -57,8 +57,8 @@ The `Makefile` in `serve_api/` offers the same steps as targets:
 | `make install` | `pip install pip-tools==7.6.2`, then `pip install -r requirements-dev.txt` |
 | `make deps` / `make deps-linux` | Recompile both requirements files, with hashes, in a `python:3.14-bookworm` container pinned by digest, as CI checks them, with no version younger than 14 days; `ARGS=--upgrade` upgrades every pin |
 | `make deps-upgrade` | `make deps-linux ARGS=--upgrade` |
-| `make methods` | Regenerate `data/` from `rdf/0.4.3/` (see [Data files](#data-files)) |
-| `make tests` | `pytest test` |
+| `make methods` | Regenerate `data/` from `rdf/<version>/`, where `<version>` is `version` in `pyproject.toml`, today `0.4.4` (see [Data files](#data-files)) |
+| `make tests` | `pytest`, which runs the unit tests in `test/unit` (`testpaths` in `pyproject.toml`) |
 
 `pip-compile.sh` also takes `-P <package>` (repeatable) to upgrade a single package. `make install` does not recompile. CI's `audit` check recompiles both files on Linux and fails on any difference, so a file compiled on Windows is rejected. Windows has no `make`; `SECURITY-PIPELINE.md` in the repository gives the equivalent `docker run`.
 
@@ -75,7 +75,7 @@ fastapi dev src/serve.py
 The server starts on `http://127.0.0.1:8000`. The Swagger UI is at `http://127.0.0.1:8000/docs`.
 
 !!! note "Working directory"
-    `serve.py` uses relative paths to load `./data/cprmvmethods.ttl`, `./data/cprmv.ttl` and `./respec/`, and `core_xml` reads its XSLT files from `./data/`. Start the server from `serve_api/`. The method modules are found relative to `src/`, in `serve_api/methods/`.
+    `serve.py` uses relative paths to load `./data/cprmvmethods.ttl`, `./data/cprmv.ttl`, the frozen versions in `./data/<version>/` and `./respec/`, and `core_xml` reads its XSLT files from `./data/`. Start the server from `serve_api/`. The method modules are found relative to `src/`, in `serve_api/methods/`, and the version is read from `serve_api/pyproject.toml`, also relative to `src/`.
 
 ---
 
@@ -119,7 +119,20 @@ Dev extras: `pytest`, `pytest-cov`, `httpx`, `pre-commit`. Tool extras: `bandit`
 | `dmn13operaton2cprmv.xsl` | DMN 1.3 → CPRMV |
 | `fmx42cprmv.xsl` | Formex 4 → CPRMV |
 | `sttr2cprmv.xsl` | STTR (DSO) → CPRMV |
+| `0.4.3/cprmvmethods.ttl`, `0.4.3/cprmv.ttl` | What vocabulary version 0.4.3 published, frozen; `/0.4.3/methods/{method_name}` answers from it |
 
 The files are committed and copied into the Docker image at build time.
 
-`make methods` regenerates them from the specification: it copies `rdf/0.4.3/cprmv.ttl` and `rdf/0.4.3/cprmvmethods.ttl`, appends every `rdf/0.4.3/methods/*/method.ttl` to `cprmvmethods.ttl`, and copies the methods' `*.xsl` files. Run it after changing a method definition. At v0.4.3 the committed files are exactly what `make methods` generates.
+`make methods` regenerates the files at the top of `data/` from the specification of the API's version, `version` in `serve_api/pyproject.toml` (`0.4.4`): it copies `rdf/0.4.4/cprmv.ttl` and `rdf/0.4.4/cprmvmethods.ttl`, appends every `rdf/0.4.4/methods/*/method.ttl` to `cprmvmethods.ttl`, and copies the methods' `*.xsl` files. Run it after changing a method definition. At `ba31b3b` the committed `cprmvmethods.ttl` and `cprmv.ttl` are byte for byte what `make methods` generates. It does not touch the version folders: `scripts/bump-vocabulary.py`, which raises the vocabulary version, writes the folder of the version it replaces.
+
+---
+
+## The ReSpec specification
+
+The CPRMV specification the API serves under `/respec/` is built in a pinned container, on any machine with Docker (Git Bash on Windows too). From the repository root:
+
+```bash
+sh scripts/build-spec.sh
+```
+
+It builds the image of `html/build.Dockerfile`, which holds every tool the build needs at a pinned version (Node, Chromium for ReSpec, Java and PlantUML, pandoc and LaTeX for the PDF, rdflib), and runs `html/build.sh` in it as your own user, with the checkout mounted. `--skip-image` uses an image `cprmv-spec-build:local` that is already there. The build regenerates the Markdown and diagrams from `rdf/<version>/` (`html/shaclgen.py`), renders the HTML, the diagrams and the PDF, and writes `html/public/<version>/`, `serve_api/respec/<version>/` and the top level of `serve_api/respec/`, where `<version>` is the one in `html/package.json`. It never writes the folders of earlier versions. All of it is committed, and the `spec` check in CI fails when the committed specification differs from what the sources build (the PDF aside).

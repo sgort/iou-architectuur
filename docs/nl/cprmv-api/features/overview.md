@@ -31,7 +31,7 @@ component: CPRMV
 
 ---
 
-## Definition extraction with unformat
+## Definition extraction with `unformat`
 
 ---
 
@@ -43,9 +43,12 @@ component: CPRMV
 
 ---
 
+## Method knowledge
+
+---
+
 ## MCP server
 
 ---
 
 ## CPRMV Specification hosting
-

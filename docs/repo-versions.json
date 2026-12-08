@@ -1,27 +1,15 @@
 {
-  "docs_built": "2026-12-06",
+  "docs_built": "2026-12-08",
   "last_patch": {
-    "date": "2026-12-06",
-    "kind": "Weekly pass",
-    "summary": "The weekly pass: CPRMV scored against the ICTU dependency guideline for the first time (38 of 55), beside the CPSV Editor 44, the Linked Data Explorer 43 and the RONL Business API 41; the score chart now shows the last 16 weeks; process control unchanged at 7 of 18 guardrails; in the Project Start Architectuur a new risk for changes nobody else reviews, and the task check of the RONL Business API.",
+    "date": "2026-12-08",
+    "kind": "Component sync",
+    "summary": "Linked Data Explorer v2026.12.2, in production: DSO decision models downloaded from the Explorer now evaluate on Operaton, the public DSO map gives a contact address and its build is a required check, and dompurify 3.5.0 closes a high advisory. CPRMV v2026.12.0 with vocabulary 0.4.4, on acceptance: RuleMethods typed by SKOS concept and echelons as concepts, and a test foundation with a 90% branch-coverage floor per file and end-to-end and live tests.",
     "previous": {
-      "date": "2026-12-04",
-      "kind": "Component sync",
-      "summary": "Linked Data Explorer v2026.12.0 and v2026.12.1, in production: dso.open-regels.nl, a new public map of how readable each gemeente's rules in the Digitaal Stelsel Omgevingswet are, filled once a night by the backend and served through a public API; a link from the map into the DSO Explorer; and rule files read with any DMN prefix."
+      "date": "2026-12-06",
+      "kind": "Weekly pass",
+      "summary": "The weekly pass: CPRMV scored against the ICTU dependency guideline for the first time (38 of 55), beside the CPSV Editor 44, the Linked Data Explorer 43 and the RONL Business API 41; the score chart now shows the last 16 weeks; process control unchanged at 7 of 18 guardrails; in the Project Start Architectuur a new risk for changes nobody else reviews, and the task check of the RONL Business API."
     },
     "open_findings": [
-      {
-        "label": "linked-data-explorer#388",
-        "url": "https://github.com/sgort/linked-data-explorer/issues/388"
-      },
-      {
-        "label": "linked-data-explorer#378",
-        "url": "https://github.com/sgort/linked-data-explorer/issues/378"
-      },
-      {
-        "label": "linked-data-explorer#398",
-        "url": "https://github.com/sgort/linked-data-explorer/issues/398"
-      },
       {
         "label": "ronl-business-api#498",
         "url": "https://github.com/sgort/ronl-business-api/issues/498"
@@ -35,8 +23,16 @@
         "url": "https://github.com/sgort/ronl-business-api/issues/516"
       },
       {
-        "label": "open-regels/cprmv#54",
-        "url": "https://github.com/open-regels/cprmv/issues/54"
+        "label": "open-regels/cprmv#67",
+        "url": "https://github.com/open-regels/cprmv/issues/67"
+      },
+      {
+        "label": "open-regels/cprmv#64",
+        "url": "https://github.com/open-regels/cprmv/issues/64"
+      },
+      {
+        "label": "open-regels/cprmv#75",
+        "url": "https://github.com/open-regels/cprmv/issues/75"
       }
     ]
   },
@@ -84,32 +80,32 @@
     {
       "name": "Linked Data Explorer",
       "icon": "🔍",
-      "version": "v2026.12.1",
+      "version": "v2026.12.2",
       "environment": "prod",
-      "commit": "4f89f40...",
-      "commit_date": "2026-12-04",
+      "commit": "b7c226f...",
+      "commit_date": "2026-12-08",
       "build": {
-        "sha": "4f89f40",
-        "run": 16,
-        "run_url": "https://github.com/sgort/linked-data-explorer/actions/runs/47301802518"
+        "sha": "b7c226f",
+        "run": 17,
+        "run_url": "https://github.com/sgort/linked-data-explorer/actions/runs/48039527719"
       },
-      "repo_url": "https://git.open-regels.nl/hosting/linked-data-explorer/-/commit/4f89f4010b3a21bbdd84c8be592971fd78002199",
+      "repo_url": "https://git.open-regels.nl/hosting/linked-data-explorer/-/commit/b7c226f61083bd031ce19c50b4b8a2888a7e8b6e",
       "ci_repo": "https://github.com/sgort/linked-data-explorer"
     },
     {
       "name": "CPRMV",
       "icon": "📜",
-      "version": "v2026.11.2",
-      "vocabulary": "0.4.3",
-      "environment": "prod",
-      "commit": "17cfe59...",
-      "commit_date": "2026-11-28",
+      "version": "v2026.12.0",
+      "vocabulary": "0.4.4",
+      "environment": "acc",
+      "commit": "ba31b3b...",
+      "commit_date": "2026-12-08",
       "build": {
-        "sha": "17cfe59",
-        "run": 66,
-        "run_url": "https://github.com/open-regels/cprmv/actions/runs/46175844677"
+        "sha": "ba31b3b",
+        "run": 107,
+        "run_url": "https://github.com/open-regels/cprmv/actions/runs/48119577419"
       },
-      "repo_url": "https://github.com/open-regels/cprmv/commit/17cfe5960e2329620471a9d69773ec8e837b8bf1",
+      "repo_url": "https://github.com/open-regels/cprmv/commit/ba31b3beb33d8578c5a4905696d40f9783293a6f",
       "ci_repo": "https://github.com/open-regels/cprmv"
     }
   ]

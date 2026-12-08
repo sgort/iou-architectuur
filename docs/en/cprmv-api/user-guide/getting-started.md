@@ -15,7 +15,7 @@ The CPRMV API is available as a live service. No account is required, and most s
 | **Production** | [https://cprmv.open-regels.nl/docs](https://cprmv.open-regels.nl/docs) (also [https://cprmv.open-rules.eu/docs](https://cprmv.open-rules.eu/docs)) |
 | **Acceptance** | [https://acc.cprmv.open-regels.nl/docs](https://acc.cprmv.open-regels.nl/docs) |
 
-Every environment exposes FastAPI's interactive Swagger UI at `/docs`, where every endpoint can be called directly in the browser. `GET /` returns the running version, for example `{"CPRMV Rules Serve API": "0.4.3"}`.
+Every environment exposes FastAPI's interactive Swagger UI at `/docs`, where every endpoint can be called directly in the browser. `GET /` returns the running vocabulary and API version: `{"CPRMV Rules Serve API": "0.4.4"}` on acceptance, `"0.4.3"` on production.
 
 ---
 
@@ -77,7 +77,7 @@ The CPRMV specification in ReSpec format is served at:
 https://acc.cprmv.open-regels.nl/respec/
 ```
 
-This describes the full vocabulary — classes, properties, and cardinality constraints — that the API's output conforms to.
+This describes the full vocabulary — classes, properties, the concept schemes of method kinds and echelons, and cardinality constraints — that the API's output conforms to.
 
 ---
 
@@ -87,4 +87,10 @@ This describes the full vocabulary — classes, properties, and cardinality cons
 GET https://acc.cprmv.open-regels.nl/methods?format=turtle
 ```
 
-Returns the Methods Knowledge Graph in Turtle format: the acknowledged method lists (`cprmvmethods:rulemethods`, `publicationmethods`, `referencemethods`, `analysismethods`, …) and the definition of each method with its configuration properties. The graph is loaded from `serve_api/data/cprmvmethods.ttl`, which `make methods` generates from `rdf/0.4.3/`. `/methods?method_name=iou-norms` narrows it to the configured IOU Norms source (see [API Endpoints](../reference/api-endpoints.md#get-methods) for how a name is matched).
+Returns the Methods Knowledge Graph in Turtle format: the acknowledged method lists (`cprmvmethods:rulemethods`, `publicationmethods`, `referencemethods`, `analysismethods`, …) and the definition of each method with its configuration properties. The graph is loaded from `serve_api/data/cprmvmethods.ttl`, which `make methods` generates from `rdf/0.4.4/`, and holds the vocabulary too, with its method kinds and echelons. To see one method, put the version in the path:
+
+```
+GET https://acc.cprmv.open-regels.nl/0.4.4/methods/iou-norms?format=turtle
+```
+
+narrows it to the configured IOU Norms source (see [API Endpoints](../reference/api-endpoints.md#get-versionmethodsmethod_name) for how a name is matched). `/0.4.3/methods/{method_name}` answers what 0.4.3 published.

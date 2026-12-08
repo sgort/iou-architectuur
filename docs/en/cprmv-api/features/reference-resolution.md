@@ -56,7 +56,7 @@ GET /ref?reference=http://data.europa.eu/eli/reg/2018/1805/oj
 
 redirects to `http://publications.europa.eu/resource/cellar/83e4752e-f2e5-11e8-9982-01aa75ed71a1.0017.02/DOC_1`.
 
-The method is tried for every reference that `cprmvapi` and `juriconnect` do not recognise, and it puts the reference into its SPARQL query as a string literal. So it answers only a reference that matches `http://data.europa.eu/eli/[A-Za-z0-9._/-]+` in full and its reference format, `http://data.europa.eu/eli/{typedoc}/{year}/{naturalnumber}/{start-date}`; any other passes on to `elinl` without a CELLAR query. Without that guard, before v2026.11.1, a crafted reference could rewrite the query and so choose the item, and with it the redirect target.
+The method is tried for every reference that `cprmvapi` and `juriconnect` do not recognise, and it puts the reference into its SPARQL query as a string literal. So it answers only a reference that matches `http://data.europa.eu/eli/[A-Za-z0-9._/-]+` in full and its reference format, `http://data.europa.eu/eli/{typedoc}/{year}/{naturalnumber}/{start-date}`; any other passes on to `elinl` without a CELLAR query. The guard keeps a crafted reference from rewriting the query and so choosing the item, and with it the redirect target.
 
 ---
 
@@ -93,7 +93,7 @@ The supported reference methods are acknowledged in the `cprmvmethods:referencem
     - `cprmv-serve:reference-mapping-valid-on` — the locatie-string key that carries the valid-on date (`g`).
     - `cprmv-serve:reference-mapping-seen-on` — the locatie-string key for the sighting date (`z`).
 
-`cprmv-serve:` is the namespace `https://cprmv.open-regels.nl/0.4.3/serve-api/`.
+`cprmv-serve:` is the namespace `https://cprmv.open-regels.nl/0.4.4/serve-api/`. The reference methods have the kind `cprmv:ReferenceMethod`, which is narrower than `cprmv:PublicationMethod`.
 
 If no method matches, the endpoint returns `{"error": "not a valid or supported reference..."}`.
 

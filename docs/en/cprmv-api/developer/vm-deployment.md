@@ -152,7 +152,7 @@ Outbound HTTPS is open, as on an Azure VM by default. The VM needs GitHub, GHCR 
 
 ## What the tests verify
 
-The scripts are shellchecked and tested with bats in CI's `test` job: 69 tests in six files, all passing in CI run 66 on 28 November 2026.
+The scripts are shellchecked and tested with bats in CI's `test` job: 96 tests in ten files, all passing in CI [run 107](https://github.com/open-regels/cprmv/actions/runs/48119577419) on 8 December 2026.
 
 | File | Tests | What they pin down |
 |---|---|---|
@@ -160,8 +160,12 @@ The scripts are shellchecked and tested with bats in CI's `test` job: 69 tests i
 | `scripts/test/wait-for-deploy.bats` | 11 | passes only when the status and `/health` agree; fails on `broken`, even when the commit matches, and on this commit failed, but not on an older failed commit; superseded; an unreachable status polls until the time-out; a status value cannot start a workflow command; usage |
 | `scripts/test/smoke-health.bats` | 5 | matching, mismatching and null `build.sha`; no answer within the deadline; usage |
 | `scripts/test/read-release.bats` | 15 | the release number CI builds into the image: a valid release is printed, with or without a trailing newline; an absent file gives an empty release; the default path; a missing `v`, month 13, month 00 or an unpadded month, more than one line, trailing text, a CRLF ending, an empty file, a NUL byte, two trailing newlines and a leading space all fail without printing a release; usage |
+| `scripts/test/read-version.bats` | 8 | the vocabulary version CI labels and tags the image with: a valid version is printed as `version=<value>`; the default path is `serve_api/pyproject.toml`; a version that is not `MAJOR.MINOR.PATCH` or not a string, a missing file, a file without a project version and a file that is not TOML all fail without printing a version; usage |
 | `scripts/test/ci-tier.bats` | 5 | `acc` and `main` map to their tiers; other branches, tags and no argument fail |
+| `scripts/test/e2e-caddyfile.bats` | 7 | the Caddyfile of CI's `e2e` stack: the host-name block is gone for `acc` and `stable`; the `(app)` snippet and the `:80` block are kept whole; a Caddyfile without either fails; a missing file; usage |
+| `scripts/test/live-issue-body.bats` | 6 | the body of `e2e-live`'s public tracking issue: the report's tail with the commit and the run; `DSO_API_KEY` blanked out wherever it appears, and the report unchanged without a key; only the last 40 lines; a missing report says so; missing arguments |
 | `scripts/test/audit-requirements.bats` | 9 | the [dependency audit](ci-cd.md#dependency-audit-dependency-audityml): shipped findings fail, development-only findings do not, accepted ids are ignored, a clean file is clean, tool errors and skipped shipped packages are failures |
+| `scripts/test/audit-npm-lock.bats` | 6 | the [dependency audit](ci-cd.md#dependency-audit-dependency-audityml) of the ReSpec toolchain's `html/package-lock.json`: a high or critical advisory fails, a moderate one is listed and does not; a clean lockfile passes; a missing lockfile and unparsable audit output are failures, not clean; usage |
 
 The reconciler's tests run in temporary git repositories against stubbed `docker` and `curl`; they start no real containers. Nothing tests `provision.sh`, `cloud-init.yaml` or `cutover-dns.sh` beyond shellcheck.
 

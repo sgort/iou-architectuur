@@ -11,7 +11,7 @@
 
 ---
 
-## cprmv-json
+## cprmv-json (default)
 
 ---
 
@@ -20,4 +20,3 @@
 ---
 
 ## Methods endpoint format
-

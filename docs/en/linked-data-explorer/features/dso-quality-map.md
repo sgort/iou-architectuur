@@ -6,7 +6,7 @@ component: Linked Data Explorer
 
 **[dso.open-regels.nl](https://dso.open-regels.nl)** is a public map of the Netherlands that shows, for one activity in the Digitaal Stelsel Omgevingswet (DSO), how readable each gemeente's *toepasbare regels* are. It answers one question: *Hoe leesbaar zijn de toepasbare regels per gemeente?*
 
-It is new in v2026.12.0. The map puts the [Quality Profile](dso-integration.md#activity-dossier-and-quality-profile) of the DSO Explorer side by side for all 342 gemeenten, where the Explorer shows one activity of one authority at a time. The site is in Dutch. It needs no sign-in, sets no cookies, and sends no requests to third parties.
+It is new in v2026.12.0. The map puts the [Quality Profile](dso-integration.md#activity-dossier-and-quality-profile) of the DSO Explorer side by side for all 342 gemeenten, where the Explorer shows one activity of one authority at a time. The site is in Dutch. It needs no sign-in, sets no cookies, and sends no requests to third parties. Its header gives info@open-regels.nl for questions or remarks, also when there are no data.
 
 <figure markdown style="width:100%; margin:0;">
   ![Screenshot: the DSO Kwaliteitskaart in the map view for the activity Boom kappen of houtopstand vellen, rule set Conclusie and dimension Besluitnaamgeving — a map of all gemeenten coloured from light yellow for 0% to dark blue for 100%, with a legend that lists the value scale, 271 gemeenten met waarde, and each reason for having no value with its own pattern and count](../../assets/screenshots/linked-data-explorer-dso-map-overview.png)

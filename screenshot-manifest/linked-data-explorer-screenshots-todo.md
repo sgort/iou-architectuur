@@ -1,6 +1,7 @@
 # Linked Data Explorer — screenshots to capture
 
-*A running record across syncs, newest first. Last reviewed for **v2026.12.1** on
+*A running record across syncs, newest first. Last reviewed for **v2026.12.2** on
+8 December 2026 — nothing to capture; a stale map header was left as it is, by choice. Before that, **v2026.12.1** on
 4 December 2026 — three NEW captures of the DSO quality map, all delivered the same day. Before that, **v2026.11.4** on
 28 November 2026 — nothing to capture. Before that, **v2026.11.3** on 22 November 2026 — nothing to capture. Before that, **v2026.11.2** on
 12 November 2026 — two NEW captures for the sign-in are open; the figures are in the pages,
@@ -28,6 +29,15 @@ stale UI.
 **Nothing outstanding.** All three were re-shot on 19 August 2026 and are in
 `docs/assets/screenshots/`; a non-strict `mkdocs build` reports zero
 missing-image warnings.
+
+## Sync v2026.12.1 → v2026.12.2 — nothing to capture this pass
+
+Reviewed on 8 December 2026 for **v2026.12.2**, in production (`origin/main` `b7c226f`). One view changed: the header of
+dso.open-regels.nl now ends with *Vragen of opmerkingen?* and info@open-regels.nl, so
+`linked-data-explorer-dso-map-overview.png` (and the panel and table captures, as far as they show the header) no
+longer matches the site exactly; its build line also still reads v2026.12.1 · #16. The user chose not to re-shoot it in
+this pass, so no row is open. In the Linked Data Explorer itself no captured view changed: the DMN fix changes the
+downloaded file, not the screen.
 
 ## Sync v2026.11.4 → v2026.12.1 — three captures, all done
 

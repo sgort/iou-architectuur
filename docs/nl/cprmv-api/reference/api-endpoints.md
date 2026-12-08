@@ -27,7 +27,7 @@ component: CPRMV
 
 ---
 
-## GET /0.4.3/methods/{method_name}
+## GET /{version}/methods/{method_name}
 
 ---
 
@@ -48,4 +48,3 @@ component: CPRMV
 ---
 
 ## Static: /respec/
-

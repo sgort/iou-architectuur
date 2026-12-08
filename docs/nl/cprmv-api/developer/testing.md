@@ -19,15 +19,39 @@ component: CPRMV
 
 ---
 
+## Layout
+
+---
+
 ## Running the tests
 
 ---
 
-## What CI runs
+## Recorded sources
 
 ---
 
-## Test inventory
+## Unit tests
+
+---
+
+## Coverage floor
+
+---
+
+## End-to-end tests (`e2e`)
+
+---
+
+## Live tests (`e2e-live`)
+
+---
+
+## Specification generator tests
+
+---
+
+## Script tests
 
 ---
 
@@ -35,12 +59,12 @@ component: CPRMV
 
 ---
 
-## SBOM script tests
-
----
-
 ## SHACL validation
 
 ---
 
-## What is not covered
+## What CI runs
+
+---
+
+## What is not tested

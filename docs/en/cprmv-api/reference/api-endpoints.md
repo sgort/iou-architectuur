@@ -9,7 +9,7 @@ Interactive documentation is available at the live environments:
 - **Production:** [https://cprmv.open-regels.nl/docs](https://cprmv.open-regels.nl/docs) (also [https://cprmv.open-rules.eu/docs](https://cprmv.open-rules.eu/docs))
 - **Acceptance:** [https://acc.cprmv.open-regels.nl/docs](https://acc.cprmv.open-regels.nl/docs)
 
-Responses from `/methods` and `/rules`, and errors from `/raw`, are plain text (`text/plain; charset=utf-8`) whatever the requested serialisation. Errors are reported in the body with HTTP status `200`, except where noted.
+Responses from `/methods` and `/rules`, and errors from `/raw`, are plain text (`text/plain; charset=utf-8`) whatever the requested serialisation. Errors are reported in the body with HTTP status `200`, except where noted ([open-regels/cprmv#67](https://github.com/open-regels/cprmv/issues/67)).
 
 `/rules` and `/raw` accept an optional `x-api-key` header. The API passes it on to a source that needs the caller's own key — today the DSO methods (see [Publication Repositories](../features/publication-repositories.md#dso-sttr)); the other sources need none. `/ref` takes no key.
 
@@ -17,12 +17,12 @@ Responses from `/methods` and `/rules`, and errors from `/raw`, are plain text (
 
 ## GET /
 
-Returns the API title and the vocabulary and API version.
+Returns the API title and the vocabulary and API version, which the API reads from `version` in `serve_api/pyproject.toml`.
 
-**Response:**
+**Response** (from `acc.cprmv.open-regels.nl`):
 
 ```json
-{"CPRMV Rules Serve API": "0.4.3"}
+{"CPRMV Rules Serve API": "0.4.4"}
 ```
 
 ---
@@ -31,12 +31,12 @@ Returns the API title and the vocabulary and API version.
 
 Reports liveness and what the host runs. Every field is read when the request arrives; one that is not set, or is empty, is `null`.
 
-**Response** (from `cprmv.open-regels.nl` on 27 November 2026):
+**Response** (from `acc.cprmv.open-regels.nl` on 8 December 2026):
 
 ```json
-{"status": "ok", "version": "0.4.3", "environment": "stable", "release": "v2026.11.0",
- "build": {"sha": "502a3517f0c1d1f56aa4f57a42a37a42daf28657", "run": "21"},
- "image": {"digest": "sha256:047d4d416d50a3fe9147d2e63d81d06ab07ec8b7f44c1aa83ffedceb7091b8fc"}}
+{"status": "ok", "version": "0.4.4", "environment": "acceptance", "release": "v2026.12.0",
+ "build": {"sha": "ba31b3beb33d8578c5a4905696d40f9783293a6f", "run": "107"},
+ "image": {"digest": "sha256:e03ecb18bfc8f0fde46c204329421298baccb946d22472c8775600b2c3d00c66"}}
 ```
 
 | Field | Source |
@@ -62,19 +62,31 @@ Returns the Methods Knowledge Graph, loaded at start-up from `data/cprmvmethods.
 | Parameter | Type | Default | Values |
 |---|---|---|---|
 | `format` | string | `json-ld` | `json-ld`, `xml`, `turtle`, `ttl`, `n3`, `turtle2` |
-| `method_name` | string | — | A method's local name, e.g. `iou-norms` or `core-api` (names starting with `core` are looked up in `cprmv-serve:`, the others in `cprmvmethods:`) |
+| `method_name` | string | — | Meant to select one method, as `/{version}/methods/{method_name}` does; on `/methods` every name answers `404` (see below) |
 
-**Response:** Plain text in the requested RDF serialisation; `null` for any other `format` value.
+**Response:** Plain text in the requested RDF serialisation; `null` with status `200` for any other `format` value ([open-regels/cprmv#64](https://github.com/open-regels/cprmv/issues/64)).
 
-The graph lists the acknowledged methods per category (`cprmvmethods:rulemethods`, `publicationmethods`, `referencemethods`, `analysismethods`, `formalisationmethods`, `serialisationmethods`, `executionmethods`, …) and each method's definition. It is the committed `data/cprmvmethods.ttl`, which `make methods` generates from `rdf/0.4.3/`, merged with the vocabulary.
+The graph lists the acknowledged methods per category (`cprmvmethods:rulemethods`, `publicationmethods`, `referencemethods`, `analysismethods`, `formalisationmethods`, `serialisationmethods`, `executionmethods`, …) and each method's definition. It is the committed `data/cprmvmethods.ttl`, which `make methods` generates from `rdf/0.4.4/`, merged with the vocabulary, so it holds the concept schemes `cprmv:MethodKinds` and `cprmv:Echelons` as well.
 
-With `method_name`, the response is the description of one node whose type is that method, following blank nodes — for `iou-norms`, the configured instance `norms-backend.linkeddata.open-regels.nl`, not the `iou-norms` method itself. A name that no node is typed by, such as `roo`, `dso` or a misspelling, returns the whole graph with status `200`, not an error ([open-regels/cprmv#2](https://github.com/open-regels/cprmv/issues/2)).
+`/methods` with a `method_name` answers `404` for every name, a valid one included: the route has no version, and `serve.py` looks the name up in the namespaces of version `None` (`{"detail":"no method bwb in version None"}`). Use `/{version}/methods/{method_name}`. Filed as [#75](https://github.com/open-regels/cprmv/issues/75).
 
 ---
 
-## GET /0.4.3/methods/{method_name}
+## GET /{version}/methods/{method_name}
 
-The same as `/methods?method_name=…`, as a path, so that the method URIs in the ReSpec value lists (`https://cprmv.open-regels.nl/0.4.3/methods/…`) lead to the API. Takes `format` like `/methods`, and selects the same way.
+Returns what a version of the vocabulary publishes about one method, so that the method IRIs in the ReSpec value lists (`https://cprmv.open-regels.nl/0.4.4/methods/…`) lead to the API. Takes `format` like `/methods`.
+
+| `version` | Answered from |
+|---|---|
+| the API's own version, `0.4.4` | the loaded knowledge graph, as `/methods` |
+| an earlier released version with a folder in `serve_api/data/`, today only `0.4.3` | a frozen copy of what that version published, `data/0.4.3/cprmvmethods.ttl` and `data/0.4.3/cprmv.ttl` |
+| any other, e.g. `0.4.2` | `404`, `{"detail":"version 0.4.2 is not served"}` |
+
+`method_name` is a method's local name, e.g. `bwb`, `iou-norms` or `core-api`. Names starting with `core` are looked up in that version's `cprmv-serve:` namespace (`https://cprmv.open-regels.nl/{version}/serve-api/`), the others in its `cprmvmethods:` namespace (`https://cprmv.open-regels.nl/{version}/methods/`). A name whose IRI does not occur in that version's knowledge, such as a misspelling, answers `404`, `{"detail":"no method nosuch in version 0.4.4"}`.
+
+The response is the description of one node whose type is that method, following blank nodes — for `bwb`, the configured instance `repository-overheid-nl-bwb`; for `iou-norms`, `norms-backend.linkeddata.open-regels.nl`; not the method itself. A name whose IRI occurs but that no node is typed by, such as `roo` or `dso`, returns the whole graph of that version with status `200` ([open-regels/cprmv#2](https://github.com/open-regels/cprmv/issues/2)).
+
+In the `0.4.4` answer, the instance also carries the settings of the methods it inherits from and some of the vocabulary's own annotations (for `bwb`, `rdfs:subClassOf cprmv:Method` and the `skos:prefLabel` "RuleMethod"): the API copies a parent's properties onto a method when it loads the methods, and the frozen `0.4.3` copy is not loaded that way.
 
 ---
 
@@ -98,6 +110,8 @@ Retrieves a rule or rule set from an official publication repository.
 | `unformat` | string | `""` | `parse` pattern for structured extraction from `cprmv:definition`. Works with **any** `format` — the extracted values are added as triples on the rule. |
 
 **Response:** Plain text in the requested format. The endpoint always returns a `cprmv:RuleSet` with at least the selected `cprmv:Rule` as its `cprmv:hasPart` — even when a specific sub-rule is requested — so RuleSet-level properties (method, validity, provenance) always travel with the rule. The output (and JSON dumps) are UTF-8 encoded.
+
+In every format except `cprmv-json`, the output also describes the rule set's method: its IRI typed `cprmv:RuleMethod`, its other types and `cprmv:id`, a `cprmv:methodKind` for every kind it has (less a kind that is only broader than another it names), and the SKOS description of those kinds and their broader kinds (`rdf:type`, `skos:inScheme`, `skos:prefLabel`, `skos:definition`, `skos:broader`). The output therefore validates against the SHACL shapes without `cprmv.ttl` (see [CPRMV Vocabulary](cprmv-vocabulary.md#shacl-constraints)). For `BWBR0015703`, the method `cprmvmethods:bwb` has the kinds `cprmv:AnalysisMethod` and `cprmv:SerialisationMethod`; see [Output Formats](../features/output-formats.md).
 
 **Error responses:**
 
@@ -156,4 +170,4 @@ Resolves an external legal reference to a CPRMV API path and returns an HTTP red
 
 ## Static: /respec/
 
-Serves the CPRMV specification as a static ReSpec HTML site, with one folder per version (`/respec/0.4.0/` … `/respec/0.4.3/`); `/respec/` itself opens 0.4.3. From 0.4.1 on, each version folder also holds a PDF (`cprmv.pdf`). Navigate to `/respec/` in a browser.
+Serves the CPRMV specification as a static ReSpec HTML site, with one folder per version (`/respec/0.4.0/` … `/respec/0.4.4/`); `/respec/` itself opens 0.4.4. From 0.4.1 on, each version folder also holds a PDF (`cprmv.pdf`). Navigate to `/respec/` in a browser.

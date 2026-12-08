@@ -16,15 +16,15 @@ A custom recursive JSON format produced directly from rdflib's graph traversal, 
 
 ```json
 {
-    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": "https://standaarden.open-regels.nl/standards/cprmv/0.4.3#RuleSet",
-    "https://standaarden.open-regels.nl/standards/cprmv/0.4.3#id": "BWBR0015703_2025-07-01_0",
-    "https://standaarden.open-regels.nl/standards/cprmv/0.4.3#validFrom": "2025-07-01",
-    "https://standaarden.open-regels.nl/standards/cprmv/0.4.3#hasMethod": "https://cprmv.open-regels.nl/0.4.3/methods/bwb",
-    "https://standaarden.open-regels.nl/standards/cprmv/0.4.3#hasPart": {
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": "https://standaarden.open-regels.nl/standards/cprmv/0.4.4#RuleSet",
+    "https://standaarden.open-regels.nl/standards/cprmv/0.4.4#id": "BWBR0015703_2025-07-01_0",
+    "https://standaarden.open-regels.nl/standards/cprmv/0.4.4#validFrom": "2025-07-01",
+    "https://standaarden.open-regels.nl/standards/cprmv/0.4.4#hasMethod": "https://cprmv.open-regels.nl/0.4.4/methods/bwb",
+    "https://standaarden.open-regels.nl/standards/cprmv/0.4.4#hasPart": {
         "Artikel 20": {
-            "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": "https://standaarden.open-regels.nl/standards/cprmv/0.4.3#Rule",
-            "https://standaarden.open-regels.nl/standards/cprmv/0.4.3#id": "Artikel 20",
-            "https://standaarden.open-regels.nl/standards/cprmv/0.4.3#hasPart": {
+            "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": "https://standaarden.open-regels.nl/standards/cprmv/0.4.4#Rule",
+            "https://standaarden.open-regels.nl/standards/cprmv/0.4.4#id": "Artikel 20",
+            "https://standaarden.open-regels.nl/standards/cprmv/0.4.4#hasPart": {
                 "lid 1": { ... }
             }
         }
@@ -54,10 +54,39 @@ For all non-`cprmv-json` formats, the API serialises the rule set node's triples
 
 The description (built by `iterative_cbd`) includes all triples directly about the rule set node and follows blank nodes, so the `cprmv:hasPart` RDF lists and the blank-node rules they contain are included.
 
-The API also adds the rule set's `cprmv:RuleMethod`: for each `cprmv:hasMethod` object it copies the method's `rdf:type` and `cprmv:id` from the Methods Knowledge Graph and asserts `rdf:type cprmv:RuleMethod`, so the output validates against the SHACL `RuleSetShape` and `RuleMethodShape`.
+The API also adds the rule set's `cprmv:RuleMethod`. For each `cprmv:hasMethod` object it copies the method's `rdf:type` and `cprmv:id` from the Methods Knowledge Graph, asserts `rdf:type cprmv:RuleMethod`, and names every kind the method has with `cprmv:methodKind` — the kinds it states, those of the method nodes it is `a`, less a kind that is only broader than another it names. It adds the SKOS description of those kinds and of their broader kinds. The output thus validates against the SHACL `RuleSetShape`, `RuleMethodShape` and `MethodKindShape` on its own, without `cprmv.ttl`. For `BWBR0015703_2025-07-01_0, Artikel 20, onderdeel a.` with `format=turtle` (`acc.cprmv.open-regels.nl`, prefixes renamed for reading):
+
+```turtle
+<http://cprmv.open-regels.nl/BWBR0015703-2025-07-01> a cprmv:RuleSet ;
+    cprmv:hasMethod cprmvmethods:bwb ;
+    cprmv:hasPart ( [ a cprmv:Rule ;
+                cprmv:definition "een alleenstaande van 18, 19 of 20 jaar: € 337,98;"@nl ;
+                cprmv:id "onderdeel a."@nl ] ) ;
+    cprmv:id "BWBR0015703_2025-07-01_0"@nl ;
+    cprmv:validFrom "2025-07-01"^^xsd:date .
+    # … cprmv:isOutputOf and the BWB identifiers left out
+
+cprmvmethods:bwb a cprmvmethods:module, cprmv-serve:core-xml, cprmv:RuleMethod ;
+    cprmv:id "bwb"@nl ;
+    cprmv:methodKind cprmv:AnalysisMethod, cprmv:SerialisationMethod .
+
+cprmv:AnalysisMethod a skos:Concept ;
+    skos:definition "A Rule Method with which an existing Rule is extended through analysis, …"@en ;
+    skos:inScheme cprmv:MethodKinds ;
+    skos:prefLabel "AnalysisMethod"@en .
+
+cprmv:SerialisationMethod a skos:Concept ;
+    skos:definition "A meta Rule Method with which an existing Rule is serialised as a textual file …"@en ;
+    skos:inScheme cprmv:MethodKinds ;
+    skos:prefLabel "SerialisationMethod"@en .
+```
+
+Here `cprmv:` is `https://standaarden.open-regels.nl/standards/cprmv/0.4.4#`, `cprmvmethods:` is `https://cprmv.open-regels.nl/0.4.4/methods/` and `cprmv-serve:` is `https://cprmv.open-regels.nl/0.4.4/serve-api/`. `cprmvmethods:bwb` states the kind `cprmv:AnalysisMethod`; it has `cprmv:SerialisationMethod` through `cprmv-serve:core-xml`.
+
+`cprmv-json` has none of this: it names the method by its IRI only.
 
 ---
 
 ## Methods endpoint format
 
-The `/methods` endpoint accepts the RDF format strings `json-ld` (default), `xml`, `turtle`, `ttl`, `n3` and `turtle2`, and serialises the entire Methods Knowledge Graph, loaded from `data/cprmvmethods.ttl` and `data/cprmv.ttl`. For any other value it returns `null`. With `method_name` it returns only the description of a node typed by that method (see [API Endpoints](../reference/api-endpoints.md#get-methods)).
+The `/methods` endpoint accepts the RDF format strings `json-ld` (default), `xml`, `turtle`, `ttl`, `n3` and `turtle2`, and serialises the entire Methods Knowledge Graph, loaded from `data/cprmvmethods.ttl` and `data/cprmv.ttl`. For any other value it returns `null` with status `200`. `/{version}/methods/{method_name}` takes the same values and returns only the description of a node typed by that method (see [API Endpoints](../reference/api-endpoints.md#get-versionmethodsmethod_name)).
