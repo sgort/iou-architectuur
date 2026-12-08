@@ -27,7 +27,7 @@ The building blocks are:
 
 | Base | Role |
 |---|---|
-| `PublicationMethod` | Normalises the identifier, parses it against the configured formats, and triggers the `latest` lookup; reads `cprmv-serve:utilizes` to find the service or organisation register a method consults |
+| `PublicationMethod` | Normalises the identifier, parses it against the configured formats, and triggers the `latest` lookup; reads `cprmv-serve:utilizes` to find the register a method consults, a service register or an organisation register by the register's `cprmv:methodKind` |
 | `core_web` | Downloads the publication from `cprmv-serve:repository-publication-location-format` |
 | `core_api` | Downloads from an API, with the HTTP method (`core-api:http-method`, `GET` or `POST`) and request headers (`core-api:api-headers`) from the configuration, passing the caller's `x-api-key` on where configured |
 | `frbr_sru` | Finds the version valid on a date through an SRU service, configured with `frbr-sru:url` and the `frbr-sru:response-*` terms |
@@ -36,9 +36,11 @@ The building blocks are:
 | `bwb`, `cvdr`, `fmx4`, `dmn13`, `sttr` | Serialisation methods, each naming its XSLT (`sttr2cprmv.xsl` for STTR) |
 | `OrganisationRegister`, `ServiceRegister` | Base classes for a register a method can consult |
 
-`frbr-sru:` is the namespace `https://cprmv.open-regels.nl/0.4.3/methods/frbr-sru/`; `cprmv-serve:` is `https://cprmv.open-regels.nl/0.4.3/serve-api/`.
+`frbr-sru:` is the namespace `https://cprmv.open-regels.nl/0.4.4/methods/frbr-sru/`; `cprmv-serve:` is `https://cprmv.open-regels.nl/0.4.4/serve-api/`.
 
-Method definitions are maintained per method module in `rdf/0.4.3/methods/<module>/method.ttl`; `make methods` concatenates them into `serve_api/data/cprmvmethods.ttl` and copies the XSLT files to `serve_api/data/`. The API reads only the copy in `data/`. The committed copy is what `make methods` produces, so `/methods` lists the full contents of `rdf/0.4.3/methods/`.
+Each method states its kind with `cprmv:methodKind` and inherits the kinds of the method nodes it is `a`: `repository-overheid-nl-bwb` is `a bwb` (`cprmv:AnalysisMethod`, and through `core-xml` `cprmv:SerialisationMethod`) and `a frbr-sru` (through `core-web`, `cprmv:PublicationMethod`); `dso-service-register` has the kind `cprmv:ServiceRegister`, and the three ROO methods `cprmv:OrganisationRegister`. `core-api`, `core-rdf` and `operaton` are `a cprmv-serve:core-web`, so the methods built on them have the kind `cprmv:PublicationMethod` too. See [Data Model](../developer/data-model.md#rulemethod-and-its-kinds).
+
+Method definitions are maintained per method module in `rdf/0.4.4/methods/<module>/method.ttl`; `make methods` concatenates them into `serve_api/data/cprmvmethods.ttl` and copies the XSLT files to `serve_api/data/`. The API reads only the copy in `data/`. The committed copy is what `make methods` produces, so `/methods` lists the full contents of `rdf/0.4.4/methods/`.
 
 ---
 

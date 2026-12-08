@@ -4,7 +4,7 @@ component: CPRMV
 
 # Architecture
 
-The CPRMV API is a single-process FastAPI application. The application, its endpoints and the rule-path traversal live in `serve_api/src/serve.py`; namespaces and parameter definitions are in `serve_api/src/utils/constants.py`. Everything that is specific to a publication repository, a serialisation or a reference format lives in a method module under `serve_api/methods/`, which `serve.py` loads at startup.
+The CPRMV API is a single-process FastAPI application. The application, its endpoints and the rule-path traversal live in `serve_api/src/serve.py`; the version, namespaces and parameter definitions are in `serve_api/src/utils/constants.py`, and how a method's kinds are read in `serve_api/src/utils/method_kinds.py`. Everything that is specific to a publication repository, a serialisation or a reference format lives in a method module under `serve_api/methods/`, which `serve.py` loads at startup.
 
 ---
 
@@ -49,11 +49,12 @@ When `serve.py` is imported it:
 
 1. Builds an SSL context that adds the bundled certSIGN Web CA intermediate (`certs/certsign-webca.crt`) to the default trust store, and stores it as `app.SSL_CONTEXT`. `repository.officiele-overheidspublicaties.nl` leaves this intermediate out of its TLS handshake, so without it every download from that repository fails certificate verification.
 2. Sets the Dutch locale (see [Locale](#locale)).
-3. Creates the FastAPI `app` (version `0.4.3`), whose lifespan also starts the MCP app once it exists (see [MCP](#mcp)).
+3. Creates the FastAPI `app`, whose lifespan also starts the MCP app once it exists (see [MCP](#mcp)). Its version is `VERSION` from `constants.py`, which reads `version` from `serve_api/pyproject.toml` (`0.4.4`) and refuses to start unless it is `MAJOR.MINOR.PATCH`. The image copies `pyproject.toml` next to `src/` for this. The `cprmv:`, `cprmvmethods:`, `cprmv-serve:` and `core-api:` namespaces are built from the same version.
 4. Calls `set_CPRMVMETHODSKG` twice: `./data/cprmvmethods.ttl` into a new graph, then `./data/cprmv.ttl` merged into the same graph. The result is `app.cprmvsettings["CPRMVMETHODS_KG"]`, the methods knowledge graph used at request time.
-5. Registers a middleware that keeps each request's headers in a context variable (`app.current_request_headers`). `/rules` and `/raw` add the caller's `x-api-key` to it, so a method can pass the key on to its source; `/ref` does not use it.
-6. Calls `load_methods()` and stores the instances in `app.cprmvmethods`.
-7. Builds the MCP server and mounts it at `/mcp` — last, after every route (see [MCP](#mcp)).
+5. Loads the frozen method knowledge of earlier versions (`load_frozen_methods`): every folder in `./data/` named `MAJOR.MINOR.PATCH`, other than the API's own version, is parsed into a graph of its own from its `cprmvmethods.ttl` and `cprmv.ttl`. Today that is `data/0.4.3/`. `/{version}/methods/{method_name}` answers from these graphs (see [API Endpoints](../reference/api-endpoints.md#get-versionmethodsmethod_name)).
+6. Registers a middleware that keeps each request's headers in a context variable (`app.current_request_headers`). `/rules` and `/raw` add the caller's `x-api-key` to it, so a method can pass the key on to its source; `/ref` does not use it.
+7. Calls `load_methods()` and stores the instances in `app.cprmvmethods`, then prints a warning for each loaded method whose Python class stands for a kind (`PublicationMethod`, `ReferenceMethod`, `SerialisationMethod`, `OrganisationRegister`, `ServiceRegister`) that the method lacks in the knowledge graph (`unmatched_method_kinds`). The warning does not stop the start.
+8. Builds the MCP server and mounts it at `/mcp` — last, after every route (see [MCP](#mcp)).
 
 ---
 
@@ -65,16 +66,18 @@ In each module it considers every class whose name starts or ends with the modul
 
 1. Walks the list that `cprmvmethods:rulemethods` holds under `cprmv:acknowledged`.
 2. Compares each method's `cprmv:id`, with `.` and `-` replaced by `_`, to the class name — `operaton.open-regels.nl` in RDF becomes `operaton_open_regels_nl` in Python.
-3. On a match, copies the predicate-objects of the method's parent RDF types (except `rdf:type` and `cprmv:` predicates) onto the method node, following the type hierarchy upwards (bounded at ten), so a method's code reads its inherited settings from its own node.
+3. On a match, copies the predicate-objects of the method's parent RDF types (except `rdf:type` and `cprmv:` predicates, so not `cprmv:methodKind`) onto the method node, following the type hierarchy upwards (bounded at ten), so a method's code reads its inherited settings from its own node.
+
+A method's kinds are not copied but counted when needed: `method_kinds` in `utils/method_kinds.py` collects the `cprmv:methodKind` of the method and of every method node it is `a`, level by level, and adds every kind broader than those along `skos:broader`. `has_method_kind` asks whether a method has a kind.
 
 A class with an acknowledged configuration is instantiated as `cls(app, config)`, where `config` is the method's node in the knowledge graph. A class without one is skipped silently. If the `methods/` directory is absent, the glob finds nothing and the API starts with no methods at all — `/` still answers, but no publication or reference can be resolved.
 
-The Python classes mirror the RDF method hierarchy:
+The Python classes mirror the RDF method hierarchy, in a class hierarchy of their own; where a class named after a kind and the method's kinds in the knowledge graph disagree, the start-up warning above says so:
 
 | Module | Class | Inherits from | Role |
 |---|---|---|---|
 | `RuleMethod.py` | `RuleMethod` | — | Holds `app` and the method's `config` node |
-| `PublicationMethod.py` | `PublicationMethod` | `RuleMethod` | Id normalisation, `interpret_publication_id`, `find_publication_version_valid_on_date`, `get_raw_publication`; reads `cprmv-serve:utilizes` to find the service or organisation register it consults |
+| `PublicationMethod.py` | `PublicationMethod` | `RuleMethod` | Id normalisation, `interpret_publication_id`, `find_publication_version_valid_on_date`, `get_raw_publication`; reads `cprmv-serve:utilizes` to find the register it consults, a service register or an organisation register by the register's `cprmv:methodKind` |
 | `OrganisationRegister.py`, `ServiceRegister.py` | `OrganisationRegister`, `ServiceRegister` | — | Base classes for registers of organisations and of services |
 | `ReferenceMethod.py` | `ReferenceMethod` | `RuleMethod` | `parse_reference` (against `cprmv-serve:reference-format`), `transform_reference` |
 | `SerialisationMethod.py` | `SerialisationMethod` | `RuleMethod` | `get_cprmv_rule_set_from_raw_publication` |
@@ -96,7 +99,7 @@ The Python classes mirror the RDF method hierarchy:
 | `juriconnect.py` | `juriconnect` | `ReferenceMethod` | Juriconnect 1.3 and 1.31 |
 | `eli.py` | `elifmx4`, `elinl` | `ReferenceMethod` | ELI to Formex 4 on EU CELLAR; ELI on Dutch publications |
 
-`METHODS.md` in the repository describes how to add a method: an RDF definition in `rdf/0.4.3/methods/<module>/method.ttl`, a Python module in `serve_api/methods/`, and `make methods` to regenerate `serve_api/data/` (see [Local Development](local-development.md#data-files)).
+`METHODS.md` in the repository describes how to add a method: an RDF definition in `rdf/0.4.4/methods/<module>/method.ttl`, a Python module in `serve_api/methods/`, and `make methods` to regenerate `serve_api/data/` (see [Local Development](local-development.md#data-files)).
 
 ---
 
@@ -138,7 +141,7 @@ The first method that returns a publication wins. `load_rule_set` then calls the
 
 When the rule found is not the root, the root's `cprmv:hasPart` is replaced by a one-item list holding that rule, so the response is always the rule set with only the matched branch.
 
-For `cprmv-json`, `get_rule(g, rule)` recursively collects all predicate-object pairs for a rule node; for `cprmv:hasPart` it walks the RDF list and builds a nested dict keyed by `cprmv:id`. For other values the API recursively collects the object's own triples too (`cbd_cprmv_json`), so an object such as `cprmv:isOutputOf` arrives as a nested service object. For RDF formats, the response is the root's triples, following blank nodes (`iterative_cbd`), to which the API adds `rdf:type cprmv:RuleMethod` and the method's type and `cprmv:id` triples from the methods knowledge graph, so the output satisfies the RuleSet and RuleMethod SHACL shapes.
+For `cprmv-json`, `get_rule(g, rule)` recursively collects all predicate-object pairs for a rule node; for `cprmv:hasPart` it walks the RDF list and builds a nested dict keyed by `cprmv:id`. For other values the API recursively collects the object's own triples too (`cbd_cprmv_json`), so an object such as `cprmv:isOutputOf` arrives as a nested service object. For RDF formats, the response is the root's triples, following blank nodes (`iterative_cbd`), to which the API adds `rdf:type cprmv:RuleMethod` and the method's type and `cprmv:id` triples from the methods knowledge graph, a `cprmv:methodKind` for each kind the method has (`named_method_kinds`: less a kind that is only broader than another it names), and the SKOS description of those kinds and their broader kinds (`describe_method_kinds`), so the output satisfies the RuleSet, RuleMethod and method-kind SHACL shapes without `cprmv.ttl` (see [Output Formats](../features/output-formats.md#rdf-formats)).
 
 ---
 
@@ -150,7 +153,7 @@ For `cprmv-json`, `get_rule(g, rule)` recursively collects all predicate-object 
 
 ## Static files
 
-The `/respec` path is served as a static file directory mounted from `serve_api/respec/`, which holds the ReSpec HTML of the current version and versioned folders (`0.4.0/` … `0.4.3/`), from `0.4.1/` on each with a PDF (`cprmv.pdf`). The Docker image includes the folder at build time.
+The `/respec` path is served as a static file directory mounted from `serve_api/respec/`, which holds the ReSpec HTML of the current version and versioned folders (`0.4.0/` … `0.4.4/`), from `0.4.1/` on each with a PDF (`cprmv.pdf`). `sh scripts/build-spec.sh` writes the current version's folder and the top level; the folders of earlier versions are never written (see [Local Development](local-development.md#the-respec-specification)). The Docker image includes the folder at build time.
 
 ---
 

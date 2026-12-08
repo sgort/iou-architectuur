@@ -102,6 +102,12 @@ See [Reference Resolution](reference-resolution.md) for details and examples.
 
 ---
 
+## Method knowledge
+
+`/methods` serves the methods knowledge graph: every acknowledged method, its settings and its kinds, with the CPRMV vocabulary. `/{version}/methods/{method_name}` serves one method as a version of the vocabulary published it, so that the method IRIs in the specification (`https://cprmv.open-regels.nl/{version}/methods/{method_name}`) lead to the API. The IRIs of 0.4.3 keep resolving, from a frozen copy of what 0.4.3 published; any other version answers `404`. See [API Endpoints](../reference/api-endpoints.md#get-versionmethodsmethod_name).
+
+---
+
 ## MCP server
 
 `serve.py` turns the API's routes into a **Model Context Protocol** server with FastMCP (`FastMCP.from_fastapi`) and mounts it on the API at `/mcp/`. It answers on production and acceptance (checked 24 November 2026). Use the address with the trailing slash: `/mcp` is redirected to an `http://` URL ([open-regels/cprmv#2](https://github.com/open-regels/cprmv/issues/2)).
@@ -110,7 +116,7 @@ See [Reference Resolution](reference-resolution.md) for details and examples.
 
 ## CPRMV Specification hosting
 
-The API serves the CPRMV specification in ReSpec format as static files under `/respec/`, one folder per version (`/respec/0.4.0/` … `/respec/0.4.3/`). On the live hosts, `/respec/` itself opens the 0.4.3 specification. This makes the canonical specification directly co-located with the API that implements it:
+The API serves the CPRMV specification in ReSpec format as static files under `/respec/`, one folder per version (`/respec/0.4.0/` … `/respec/0.4.4/`); `/respec/` itself opens the 0.4.4 specification. Production runs vocabulary version 0.4.3, and serves the folders up to `/respec/0.4.3/` and opens 0.4.3. This makes the canonical specification directly co-located with the API that implements it:
 
 - [cprmv.open-regels.nl/respec/](https://cprmv.open-regels.nl/respec/) — production
 - [acc.cprmv.open-regels.nl/respec/](https://acc.cprmv.open-regels.nl/respec/) — acceptance

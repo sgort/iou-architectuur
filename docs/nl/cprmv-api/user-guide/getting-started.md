@@ -27,9 +27,12 @@
 
 ---
 
+## Downloading the original publication
+
+---
+
 ## Checking the CPRMV specification
 
 ---
 
 ## Checking supported methods
-

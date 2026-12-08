@@ -4,14 +4,14 @@ component: CPRMV
 
 # Data Model
 
-The CPRMV API produces and consumes data conforming to the CPRMV OWL vocabulary (`rdf/0.4.3/cprmv.ttl`), validated by the SHACL shapes in `rdf/0.4.3/cprmv.shacl.ttl`. The `rdf/` folder keeps one subfolder per version (`0.4.0/` … `0.4.3/`).
+The CPRMV API produces and consumes data conforming to the CPRMV vocabulary (`rdf/0.4.4/cprmv.ttl`), validated by the SHACL shapes in `rdf/0.4.4/cprmv.shacl.ttl`. The `rdf/` folder keeps one subfolder per version (`0.4.0/` … `0.4.4/`). The API's version, `version` in `serve_api/pyproject.toml`, names the folder `make methods` copies from and the version in every namespace below.
 
 ---
 
 ## Namespace
 
 ```
-https://standaarden.open-regels.nl/standards/cprmv/0.4.3#
+https://standaarden.open-regels.nl/standards/cprmv/0.4.4#
 ```
 
 Prefix: `cprmv:`
@@ -45,7 +45,7 @@ A bundle of rules that is the output of a deliberation in a public service's del
     stylesheets a `puburl`. Two exceptions: a RuleSet read from JSON (IOU Norms, ROO)
     points at the publication URL with `cprmv:isBasedOn`, and the STTR stylesheet (DSO)
     still writes a `prov:wasDerivedFrom`, which, left without a URL, resolves to its
-    base address `https://cprmv.open-regels.nl/0.4.3/methods/dso/`.
+    base address `https://cprmv.open-regels.nl/0.4.4/methods/dso/`.
 
 ### cprmv:Analysis
 
@@ -71,7 +71,7 @@ An individual rule within a rule set. Subclass of `prov:Entity`.
 | `cprmv:sourcequote` | `xsd:string` or `rdf:langString` | 0..* | |
 | `cprmv:comment` | `xsd:string` or `rdf:langString` | 0..* | |
 | `cprmv:isBasedOn` | `cprmv:Rule` | 0..* | |
-| `cprmv:hasPart` | RDF list | 0..* | Sub-rules |
+| `cprmv:hasPart` | RDF list of `cprmv:Rule` | 0..* | Sub-rules |
 
 ### cprmv:Parameter
 
@@ -83,34 +83,37 @@ Subclass of `cprmv:Rule`. A rule that represents a parameter value (e.g. income 
 
 ---
 
-## RuleMethod hierarchy
+## RuleMethod and its kinds
 
-| Class | Subclass of | Description |
-|---|---|---|
-| `cprmv:RuleMethod` | `cprmv:Method` | Base class of the rule methods |
-| `cprmv:AnalysisMethod` | `cprmv:RuleMethod` | Methods for analysing legislation (e.g. JAS, FLINT) |
-| `cprmv:FormalisationMethod` | `cprmv:RuleMethod` | Methods for formalising rules (e.g. DMN 1.3) |
-| `cprmv:SerialisationMethod` | `cprmv:RuleMethod` | How a publication is serialised (e.g. BWB XML, Formex 4) |
-| `cprmv:CodificationMethod` | `cprmv:RuleMethod` | Methods for codifying rules |
-| `cprmv:ExecutionMethod` | `cprmv:RuleMethod` | Methods for executing rules |
-| `cprmv:ExplanationMethod` | `cprmv:RuleMethod` | Methods for explaining rules |
-| `cprmv:TestMethod` | `cprmv:RuleMethod` | Methods for testing rules |
-| `cprmv:PublicationMethod` | `cprmv:RuleMethod` | Methods tied to a publication repository |
-| `cprmv:ReferenceMethod` | `cprmv:PublicationMethod` | Methods for referencing rules |
-| `cprmv:OrganisationRegister` | `cprmv:PublicationMethod` | Register of acknowledged organisations |
-| `cprmv:ServiceRegister` | `cprmv:PublicationMethod` | Register of acknowledged services |
+`cprmv:RuleMethod` is the one class of rule methods, a subclass of `cprmv:Method`. `cprmv:Method` is one of three **instruments**: `cprmv:Instrument` — something used in relation to rules — has the subclasses `cprmv:Standard`, `cprmv:Tool` and `cprmv:Method`.
 
-`cprmv:Method` is one of three **instruments**: `cprmv:Instrument` — something used in relation to rules — has the subclasses `cprmv:Standard`, `cprmv:Tool` and `cprmv:Method`.
+The kinds of rule method are not classes but SKOS concepts in the concept scheme `cprmv:MethodKinds`. A method states its kind or kinds with `cprmv:methodKind` (domain `cprmv:RuleMethod`, range `skos:Concept`); a method can have more than one.
 
-The concrete methods are defined in `rdf/0.4.3/methods/<module>/method.ttl`, grouped into method modules (`cprmvmethods:module`, listing its methods with `cprmvmethods:hasMethods`), each method with a `cprmv:id` equal to its local name. The API loads only those that have a Python module (see [Architecture](architecture.md#method-plugins)).
+| Kind | Broader kind | Refines from | Refines towards |
+|---|---|---|---|
+| `cprmv:AnalysisMethod` | — | Natural, Semantic, Ontologic | Natural, Semantic, Ontologic |
+| `cprmv:FormalisationMethod` | — | Natural, Semantic, Ontologic, Logic | Logic, Operable |
+| `cprmv:SerialisationMethod` | — | — | — |
+| `cprmv:CodificationMethod` | — | Natural, Semantic, Ontologic, Logic | Operable |
+| `cprmv:ExecutionMethod` | — | Natural, Logic, Operable | Operable |
+| `cprmv:ExplanationMethod` | — | Natural, Semantic, Ontologic, Logic, Operable | Operable |
+| `cprmv:TestMethod` | — | Operable | Support |
+| `cprmv:PublicationMethod` | — | Natural, Semantic, Ontologic, Logic, Operable | Operable |
+| `cprmv:ReferenceMethod` | `cprmv:PublicationMethod` | — | — |
+| `cprmv:OrganisationRegister` | `cprmv:PublicationMethod` | — | — |
+| `cprmv:ServiceRegister` | `cprmv:PublicationMethod` | — | — |
+
+The eight kinds without a broader kind are the top concepts of the scheme; the other three are narrower than `cprmv:PublicationMethod` (`skos:broader`). The last two columns are the echelons (see below) a kind states with `cprmv:refinesFrom` and `cprmv:refinesTowards`.
+
+The concrete methods are defined in `rdf/0.4.4/methods/<module>/method.ttl`, grouped into method modules (`cprmvmethods:module`, listing its methods with `cprmvmethods:hasMethods`), each method with a `cprmv:id` equal to its local name. A method is `a cprmv:RuleMethod` and can also be `a` another method node, whose settings and kinds it inherits: `cprmvmethods:bwb` states `cprmv:AnalysisMethod` and is `a cprmv-serve:core-xml`, which states `cprmv:SerialisationMethod`. The API counts a method's kinds through those method nodes and along `skos:broader` (`serve_api/src/utils/method_kinds.py`). The API loads only the methods that have a Python module (see [Architecture](architecture.md#method-plugins)).
 
 ---
 
 ## Echelons
 
-`cprmv:Echelon` categorises rule sets in the context of service delivery. It has six subclasses: `cprmv:NaturalEchelon`, `cprmv:SemanticEchelon`, `cprmv:OntologicEchelon`, `cprmv:LogicEchelon`, `cprmv:OperableEchelon` and `cprmv:SupportEchelon`.
+The echelons categorise rule sets in the context of service delivery. They are SKOS concepts in the concept scheme `cprmv:Echelons`, all top concepts: `cprmv:NaturalEchelon`, `cprmv:SemanticEchelon`, `cprmv:OntologicEchelon`, `cprmv:LogicEchelon`, `cprmv:OperableEchelon` and `cprmv:SupportEchelon`. There is no echelon class.
 
-A rule method states which echelons it refines between with `cprmv:refinesFrom` and `cprmv:refinesTowards` (domain `cprmv:RuleMethod`, range `cprmv:Echelon`). The SHACL shapes for each method class limit which echelons are allowed — a `cprmv:TestMethod`, for example, refines from `cprmv:OperableEchelon` towards `cprmv:SupportEchelon`.
+`cprmv:refinesFrom` and `cprmv:refinesTowards` (domain a `cprmv:RuleMethod` or a `skos:Concept`, range `skos:Concept`) name an echelon. Stated on a kind, they are the echelons methods of that kind can refine rule sets from and towards, as in the table above; a `cprmv:TestMethod`, for example, refines from `cprmv:OperableEchelon` towards `cprmv:SupportEchelon`. Stated on a method, they are the echelons that method refines between. No method definition in `rdf/0.4.4/methods/` states them.
 
 ---
 
@@ -118,9 +121,9 @@ A rule method states which echelons it refines between with `cprmv:refinesFrom` 
 
 | Class | Subclass of | Notes |
 |---|---|---|
-| `cprmv:OrganisationCatalog` | `cprmv:RuleSet` | Its `cprmv:hasMethod` must be a `cprmv:OrganisationRegister` |
+| `cprmv:OrganisationCatalog` | `cprmv:RuleSet` | Its `cprmv:hasMethod` must have the `cprmv:methodKind` `cprmv:OrganisationRegister` |
 | `cprmv:AcknowledgedOrganisation` | `cprmv:Rule` | `cprmv:acknowledges` at least one `cv:PublicOrganisation` |
-| `cprmv:ServiceCatalog` | `cprmv:RuleSet` | Its `cprmv:hasMethod` must be a `cprmv:ServiceRegister` |
+| `cprmv:ServiceCatalog` | `cprmv:RuleSet` | Its `cprmv:hasMethod` must have the `cprmv:methodKind` `cprmv:ServiceRegister` |
 | `cprmv:AcknowledgedService` | `cprmv:Rule` | `cprmv:acknowledges` at least one `cpsv:PublicService` |
 
 ---
@@ -137,10 +140,10 @@ The methods registry uses four namespaces:
 
 | Prefix | Namespace | Holds |
 |---|---|---|
-| `cprmvmethods:` | `https://cprmv.open-regels.nl/0.4.3/methods/` | Method definitions, modules and the value lists (`rulemethods`, `publicationmethods`, `referencemethods`, …) |
-| `cprmv-serve:` | `https://cprmv.open-regels.nl/0.4.3/serve-api/` | API settings on method nodes, and the `core-*` base methods |
-| `core-api:` | `https://cprmv.open-regels.nl/0.4.3/methods/core-api#` | Settings of API sources: `api-base-url`, `api-headers`, `http-method` |
-| `frbr-sru:` | `https://cprmv.open-regels.nl/0.4.3/methods/frbr-sru/` | Settings of the FRBR SRU version lookup |
+| `cprmvmethods:` | `https://cprmv.open-regels.nl/0.4.4/methods/` | Method definitions, modules and the value lists (`rulemethods`, `publicationmethods`, `referencemethods`, …) |
+| `cprmv-serve:` | `https://cprmv.open-regels.nl/0.4.4/serve-api/` | API settings on method nodes, and the `core-*` base methods |
+| `core-api:` | `https://cprmv.open-regels.nl/0.4.4/methods/core-api#` | Settings of API sources: `api-base-url`, `api-headers`, `http-method` |
+| `frbr-sru:` | `https://cprmv.open-regels.nl/0.4.4/methods/frbr-sru/` | Settings of the FRBR SRU version lookup |
 
 Key properties on method nodes:
 
@@ -163,6 +166,14 @@ Settings defined on a parent method are copied onto the method that inherits the
 
 ## SHACL shapes
 
-`rdf/0.4.3/cprmv.shacl.ttl` defines node shapes for `cprmv:RuleSet`, `cprmv:DecisionModel`, `cprmv:Rule`, `cprmv:RuleMethod`, the analysis, formalisation, codification, execution, explanation, test and publication method classes (each with its echelon constraints), `cprmv:ReferenceMethod`, the two catalogs, `cprmv:Echelon`, `cprmv:Explanation`, and the test, case and decision classes, plus the property shapes `cprmv:hasPartShape` and the two `cprmv:acknowledges` shapes. They enforce the cardinalities listed above.
+`rdf/0.4.4/cprmv.shacl.ttl` uses core SHACL only: no SPARQL constraints, and no shape that refers to itself. It defines node shapes for `cprmv:RuleSet`, `cprmv:DecisionModel`, `cprmv:Rule`, `cprmv:RuleMethod`, the two catalogs, `cprmv:Explanation`, and the test, case and decision classes, plus the property shapes `cprmv:hasPartShape` and the two `cprmv:acknowledges` shapes. They enforce the cardinalities listed above.
 
-`rdf/0.4.3/test.sh` validates the example data, every method definition and sample API output for BWB, CVDR, DMN 1.3 and Formex 4 against them with pyshacl; see [Testing](testing.md#shacl-validation).
+For the kinds and echelons there are three shapes instead of one per kind:
+
+- **`cprmv:RuleMethodShape`** requires a `cprmv:id` and at least one `cprmv:methodKind`; each kind must conform to `cprmv:MethodKindShape`, and each `cprmv:refinesFrom` or `cprmv:refinesTowards` on the method to `cprmv:EchelonShape`.
+- **`cprmv:MethodKindShape`**, on every object of `cprmv:methodKind`: the kind, and every kind broader than it (a `skos:broader` path, not recursion), is in `cprmv:MethodKinds` and has a `skos:prefLabel` and a `skos:definition`; the echelons it refines from and towards conform to `cprmv:EchelonShape`.
+- **`cprmv:EchelonShape`**, on every object of `cprmv:refinesFrom` and `cprmv:refinesTowards`: the echelon is in `cprmv:Echelons`.
+
+The shapes check that a method's kinds and echelons are concepts in the right scheme. They do not check that a method's own echelons are among those its kinds allow. The catalog shapes require the method of an `cprmv:OrganisationCatalog` or `cprmv:ServiceCatalog` to have the kind `cprmv:OrganisationRegister` or `cprmv:ServiceRegister`.
+
+`rdf/0.4.4/test.sh` validates the example data, the invalid examples in `testinvalid.ttl`, every method definition and sample API output for BWB, CVDR, DMN 1.3 and Formex 4 against them with pyshacl, and fails when a run does not give the number of results it expects; see [Testing](testing.md#shacl-validation). The method definitions and examples use the kinds and echelons without describing them, so `cprmv.ttl` is passed to them as data. The API output carries the description of its kinds itself and is validated on its own; each sample still reports `cprmv:id` missing on the list node of `cprmv:hasPart` ([open-regels/cprmv#72](https://github.com/open-regels/cprmv/issues/72)).

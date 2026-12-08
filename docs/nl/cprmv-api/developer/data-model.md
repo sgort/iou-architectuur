@@ -23,7 +23,7 @@ component: CPRMV
 
 ---
 
-## RuleMethod hierarchy
+## RuleMethod and its kinds
 
 ---
 

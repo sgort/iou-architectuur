@@ -6,13 +6,30 @@ component: CPRMV
 
 ---
 
-CPRMV has two version numbers ([why](ci-cd.md#two-version-numbers)). A **release** (`vYYYY.MM.N`) is what runs on production: `/health` reports it as `release`, it tags the image and it names the release's bill of materials. The **vocabulary and API version** (`0.4.3`) is the version of the CPRMV vocabulary, its specification and the API's routes and namespaces; it changes only when they do, and several releases can share it.
+CPRMV has two version numbers ([why](ci-cd.md#two-version-numbers)). A **release** (`vYYYY.MM.N`) is what runs on production: `/health` reports it as `release`, it tags the image and it names the release's bill of materials. The **vocabulary and API version** (`0.4.4`) is the version of the CPRMV vocabulary, its specification and the API's routes and namespaces; it changes only when they do, and several releases can share it.
 
 ---
 
 ## Releases
 
 Releases are numbered since 27 November 2026 and have no changelog of their own in the repository; each entry below is written from the release's pull requests.
+
+### v2026.12.0 — A Test Foundation, and RuleMethods Typed by Concept (December 2026)
+
+> The vocabulary: [CPRMV Vocabulary](../reference/cprmv-vocabulary.md) and [Data Model](data-model.md). The route for method IRIs: [API Endpoints](../reference/api-endpoints.md). The tests: [Testing](testing.md). The jobs and the required checks: [CI/CD](ci-cd.md).
+
+Vocabulary and API version **0.4.4** ([below](#v044-december-2026)). **On acceptance, not yet in production:** `acc` runs `ba31b3b` since 8 December 2026, after the release pull request [#74](https://github.com/open-regels/cprmv/pull/74); production still runs v2026.11.2 with vocabulary 0.4.3.
+
+- **RuleMethods are typed by concept, and echelons are concepts** ([#73](https://github.com/open-regels/cprmv/pull/73), closes [#69](https://github.com/open-regels/cprmv/issues/69)). The kinds of RuleMethod are SKOS concepts in `cprmv:MethodKinds`, stated with `cprmv:methodKind`, and the echelons are concepts in `cprmv:Echelons`; which echelons a kind refines between is data on the kind. The SHACL shapes use core SHACL only. A published RuleSet names every kind of its method and carries their SKOS description, so the API's output validates against the shapes on its own.
+- **Vocabulary version 0.4.4** ([#61](https://github.com/open-regels/cprmv/pull/61)). The version is written once, in `serve_api/pyproject.toml`, and namespaces and routes follow it. Method IRIs of a released version keep resolving: `/0.4.3/methods/{name}` answers from a frozen copy of what 0.4.3 published, under the route `/{version}/methods/{name}`. Three method definitions that pointed at core-web under a wrong name now inherit from it.
+- **The specification is built in a pinned container** ([#41](https://github.com/open-regels/cprmv/pull/41)). `sh scripts/build-spec.sh` builds the ReSpec documentation on any machine with Docker, and the new workflow *Specification* checks that what is committed is what the sources build. The specification's generator, `shaclgen.py`, has tests and was refactored behind them ([#56](https://github.com/open-regels/cprmv/pull/56)). A daily audit now also reads the specification's npm lockfile.
+- **A test foundation for the API** ([#29](https://github.com/open-regels/cprmv/pull/29)). Unit tests for every route and method module run offline against recorded responses from the sources, and every file must reach 90% branch coverage. The image is tested in its deployment stack on every pull request (`e2e`, required on `acc` since [#71](https://github.com/open-regels/cprmv/pull/71)), and the deployed acceptance API against the real sources after each deploy (`e2e-live`). Writing them found two errors in the organisation registers, now fixed, and recorded two more as expected failures: errors are answered with status 200 ([#67](https://github.com/open-regels/cprmv/issues/67)) and an unknown format with 200 and `null` ([#64](https://github.com/open-regels/cprmv/issues/64)).
+- **Documentation of the repository.** `requirements-review` is recorded as required on `acc` and `main` ([#68](https://github.com/open-regels/cprmv/pull/68), closes [#54](https://github.com/open-regels/cprmv/issues/54)); lvg moved to `open-regels/lvg`, and secret scanning is a prerequisite ([#60](https://github.com/open-regels/cprmv/pull/60)).
+- **Dependencies.** For development only: `filelock` 4.3.0, a security update ([#62](https://github.com/open-regels/cprmv/pull/62)). The release's bill of materials is `docs/sbom/cprmv-api-v2026.12.0.cdx.json` (98 components).
+- **Deployed to acceptance.** CI [run 107](https://github.com/open-regels/cprmv/actions/runs/48119577419) tested, built and published `ba31b3b`; the acceptance VM reported it running, and `e2e-live` passed.
+- **Tests.** Run 107 passed 197 unit tests with 13 expected failures, at 98% branch-aware coverage and every file above the floor; 49 specification generator tests; 96 bats tests; 14 end-to-end and 12 live tests.
+
+**Found while documenting it.** On acceptance `/methods?method_name=bwb` answers `404` with `no method bwb in version None`, for every name, while production answers `200`: the unversioned route passes no version to `method_namespaces` (`serve_api/src/serve.py`). `/{version}/methods/{name}` works. No test covers the query parameter ([#75](https://github.com/open-regels/cprmv/issues/75)). See [API Endpoints](../reference/api-endpoints.md#get-methods).
 
 ### v2026.11.2 — A New Python Dependency Waits for an Assessment (November 2026)
 
@@ -61,6 +78,32 @@ Vocabulary and API version **0.4.3**, unchanged. Production runs `502a351` since
 This changelog is maintained starting from CPRMV / CPRMV API v0.4.0.
 Usage of earlier versions is deprecated and at own risk.
 Note that CPRMV / CPRMV API still is highly subject to change.
+
+### v0.4.4 (December 2026)
+
+> The concept schemes: [CPRMV Vocabulary](../reference/cprmv-vocabulary.md). The route: [API Endpoints](../reference/api-endpoints.md). Carried by release v2026.12.0, on acceptance.
+
+**v0.4.4 - CPRMV**
+
+- The kinds of RuleMethod are no longer OWL subclasses but SKOS concepts in the new concept scheme `cprmv:MethodKinds`, and keep their IRIs (`cprmv:AnalysisMethod`, `cprmv:PublicationMethod`, ...). A RuleMethod states its kind or kinds with the new property `cprmv:methodKind`.
+- The echelons are SKOS concepts in the new concept scheme `cprmv:Echelons`; the class `cprmv:Echelon` is removed. Which echelons a kind can refine from and towards is now data on the kind (`cprmv:refinesFrom`, `cprmv:refinesTowards`) instead of one SHACL shape per subclass.
+- The SHACL shapes use core SHACL only, without SPARQL constraints or recursive shapes. They check that a method's kinds are in `cprmv:MethodKinds` and its echelons in `cprmv:Echelons`.
+- The range of `cprmv:hasPart` is `cprmv:Rule`.
+- The ReSpec documentation describes both concept schemes in chapter 3, with a diagram, and lists the kinds of each method.
+- The ReSpec documentation is built in a pinned container on any machine with Docker (`sh scripts/build-spec.sh`), and CI checks that what is committed is what the sources build. Text and links that the old build cut up are whole again; the published 0.4.3 documentation is left as it is.
+- Method diagrams show the names of properties whose URI ends in `/name`, and the open-regels.nl module has its description in the documentation.
+- Fixes three method definitions that pointed at core-web under a wrong name, so methods built on core-api, core-rdf and operaton now inherit from it.
+
+**v0.4.4 - CPRMV API**
+
+- Supports the changes in the CPRMV vocabulary version 0.4.4.
+- A published RuleSet names every kind of its method and carries the SKOS description of those kinds, so the API output validates against the SHACL shapes on its own, without `cprmv.ttl`.
+- The vocabulary version is written in one place, `serve_api/pyproject.toml`; namespaces and routes follow it.
+- The `/0.4.3/methods/{name}` IRIs keep resolving, answered from a frozen copy of what 0.4.3 published. The route is now `/{version}/methods/{name}`; an unknown version or name gives 404.
+- Unit tests for every route and method module, run offline against recorded responses from the sources, with at least 90% branch coverage per file. The image is tested in its deployment stack on every pull request, and the deployed acceptance API against the real sources after each deploy.
+- Fixes two errors in the organisation registers found by the new tests.
+
+---
 
 ### v0.4.3 (November 2026)
 
@@ -172,6 +215,8 @@ Note that CPRMV / CPRMV API still is highly subject to change.
 
 | Feature | Version |
 | ------- | ------- |
+| A test foundation: offline unit tests, a 90% branch floor per file, end-to-end and live tests (acceptance) | v2026.12.0 |
+| RuleMethods typed by concept, echelons as concepts, core SHACL only (acceptance) | v0.4.4 |
 | `/ref` without echoed headers or off-site redirects; the first Semgrep triage | v2026.11.1 |
 | Release numbers, a release SBOM, `/bump-release` | v2026.11.0 |
 | CPRMV / CPRMV API | v0.4.3  |
@@ -187,6 +232,8 @@ Note that CPRMV / CPRMV API still is highly subject to change.
 The repository's roadmap notes that it can change at any moment.
 
 **v0.4.4 — expected by 21 December 2026**
+
+The soft typing of echelons and rule methods, the first item below, is in vocabulary 0.4.4 on acceptance; the repository's roadmap still lists the other items for 0.4.4.
 
 - *CPRMV:* echelons and rule methods soft-typed with a type property, to simplify the vocabulary; method configuration layered by governance level (local, national, EU, worldwide); acknowledgement of the methods in the legal-technology typology inventory, PNA Group's iKnow as an analysis method, and more; DMN knowledge sources read as `cprmv:isBasedOn`; Operaton rulesets referenced by name.
 - *CPRMV API:* every RuleSet referenced to a service with the right competent authority, for all supported methods; organisation and service catalogs in references; rule-method types keep their own class in the API; Catala, RegelSpraak, OpenFisca, Legifrance and MC/DC; `cprmv:isBasedOn` relations found automatically with ref2link and usable in references.

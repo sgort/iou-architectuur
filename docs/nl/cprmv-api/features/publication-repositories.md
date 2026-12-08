@@ -19,21 +19,32 @@ component: CPRMV
 
 ---
 
-## BWB
+## BWB — Basis Wettenbestand (Dutch national law)
 
 ---
 
-## CVDR
+## CVDR — Centrale Voorziening Decentrale Regelgeving (municipal regulations)
 
 ---
 
-## EU CELLAR
+## EU CELLAR — European Union legislation (Formex v4)
 
 ---
 
-## DMN 1.3 via Operaton
+## DMN 1.3 via Operaton (experimental)
 
 ---
 
-## Analysis methods
+## IOU Norms (open-regels.nl)
 
+---
+
+## Register van Overheidsorganisaties (ROO)
+
+---
+
+## DSO (STTR)
+
+---
+
+## Analysis methods (non-publication)

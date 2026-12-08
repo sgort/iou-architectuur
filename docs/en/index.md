@@ -180,13 +180,13 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 
     [:octicons-arrow-right-24: Full changelog](linked-data-explorer/developer/changelog-roadmap.md)
 
--   **📜 CPRMV API — v2026.11.2** · *vocabulary 0.4.3* · *November 2026*
+-   **📜 CPRMV API — v2026.12.0** · *vocabulary 0.4.4* · *December 2026*
 
     ---
 
-    **Organisations, norms and the DSO as sources, and the original publication on request**
+    **RuleMethods typed by concept, and an API tested offline, in its stack and live**
 
-    A RuleSet is now an FRBR Endeavor, so it can be a Work, an Expression, a Manifestation or an Item, and methods come in modules ([vocabulary](cprmv-api/reference/cprmv-vocabulary.md)). The API reads organisations from the Register van Overheidsorganisaties, norms from the IOU Norms API and STTR decision models from the DSO, which takes your own key ([sources](cprmv-api/features/publication-repositories.md)). `/raw` returns the original publication, `/methods` narrows to one method, and the EU CELLAR helpers are gone ([endpoints](cprmv-api/reference/api-endpoints.md)). The MCP server now answers at `/mcp/`, and the specification has new introductory chapters, a diagram per class and a PDF that builds again. Since 28 November production runs release v2026.11.2: a new Python dependency cannot merge without an assessment in a register, and no version younger than fourteen days enters through a person's change ([CI/CD](cprmv-api/developer/ci-cd.md#dependency-register-gate-requirements-review)). Release v2026.11.1 made `/ref` safe: it no longer sends your request headers back or redirects anywhere but this API and EU CELLAR. Release v2026.11.0 was the first with a release number beside vocabulary version 0.4.3: CPRMV is developed on GitHub, each tier runs on its own VM that deploys the head of its branch, rolls back when a deploy fails its check and reports the release it runs, and every release keeps a bill of materials ([releases](cprmv-api/developer/changelog-roadmap.md#releases), [VM deployment](cprmv-api/developer/vm-deployment.md)).
+    On acceptance, not yet in production. In vocabulary 0.4.4 the kinds of RuleMethod and the echelons are SKOS concepts in two concept schemes, a method states its kinds with `cprmv:methodKind`, and the SHACL shapes use core SHACL only, so a RuleSet from the API validates on its own ([vocabulary](cprmv-api/reference/cprmv-vocabulary.md)). The version is written in one place, and method IRIs of 0.4.3 keep resolving under `/{version}/methods/{name}` ([endpoints](cprmv-api/reference/api-endpoints.md)). Unit tests cover every route and method module against recorded source responses, with 90% branch coverage per file; the image is tested in its stack on every pull request, and the acceptance API against the real sources after each deploy ([testing](cprmv-api/developer/testing.md)). The specification is built in a pinned container and checked against its sources. Production still runs release v2026.11.2 with vocabulary 0.4.3 ([releases](cprmv-api/developer/changelog-roadmap.md#releases)).
 
     [:octicons-arrow-right-24: Full changelog](cprmv-api/developer/changelog-roadmap.md)
 

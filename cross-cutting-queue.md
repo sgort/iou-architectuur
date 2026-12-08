@@ -78,6 +78,32 @@ drained by the pass of 27 September, everything queued from 27 September to 3 Oc
    and the DMN download names unnamed outputs (#404). `ictu-dependency-guideline.md` cites the red daily audit on the
    `dompurify` high (R10 row and the 6 December narrative); re-read LDE's audit state at the next pass.
 
+### 8 December 2026 — CPRMV v2026.11.2 → v2026.12.0 on `acc` (`ba31b3b`, not yet on `main`)
+
+Read on `origin/acc`; production (`main` `17cfe59`) is unchanged. Most of carry-over 3 above lands here.
+
+1. **CPRMV's rulesets: `acc` requires six checks, `main` five.** `gh api repos/open-regels/cprmv/rulesets` on 8 December:
+   *acc supply-chain gate* `audit, scan, test, build, requirements-review, e2e` (`e2e` added by #71); *main promotion
+   gate* `audit, scan, test, build, requirements-review`. Bears on `branch-protection.md` and CPRMV's cells in
+   `docs/data/process-control.yml`.
+2. **CPRMV has a per-file branch-coverage floor of 90%, with a ratchet**, enforced in CI's `test` job
+   (`scripts/check-coverage.py serve_api/coverage.json serve_api/coverage-ratchet.json`; run 107: "every file reaches 90%
+   or its ratchet (0 listed)") — on `acc` only. Bears on `coverage-floor.md`, the CPRMV tests row in
+   `ictu-assessments.yml` (floor `false` → `true` once read at the pass's head) and process control's coverage guardrail.
+3. **CPRMV's tests row grows.** At `ba31b3b`: 21 unit test files in `serve_api/test/unit` (197 tests, 13 xfail), 2
+   specification test files in `html/test` (49), `serve_api/test/e2e` and `serve_api/test/live` (14 and 12 in run 107),
+   and 10 `*.bats` files (96). Count them at the 13 December head for the ICTU tests chart.
+4. **CPRMV runs seven workflows**: `spec.yml` (*Specification*, not a required check) checks the committed specification
+   against its sources; the specification is built in a digest-pinned container (`scripts/build-spec.sh`); and
+   `dependency-audit.yml` also audits `html/package-lock.json`. That daily audit has **failed on 6, 7 and 8 December**:
+   `main`'s ReSpec toolchain lockfile has high advisories (basic-ftp, extract-zip, ip-address, js-yaml, tar-fs, ws, zod),
+   and `filelock` 4.2.10 on `main` (fixed in 4.3.0 on `acc`, #62). Bears on `supply-chain.md`, `dependency-scanning.md`,
+   `controls.md`, `code-standards.md` and CPRMV's R10 cell. This supersedes carry-over 3 above for everything except the
+   promotion itself.
+5. **open-regels/cprmv#54 is closed** (#68) and #69 too (#73). Two defects are open and recorded as expected test
+   failures: #67 (the API answers errors with status 200) and #64 (an unknown format answers 200 `null`). Check whether
+   the PSA's API decisions or risks (AB-05, R-07) should name #67.
+
 ## Drained
 
 | Pass | Entries drained | Where they landed |
