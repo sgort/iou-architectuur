@@ -178,7 +178,7 @@ ever shows figures already fetched — selecting an activity never triggers the 
 
 **The detail panel shows "not available in this environment".** The URN was queried with the wrong DSO environment toggle. Switch in Settings and try again.
 
-**A DMN you extracted does not deploy.** Some rule files in the DSO use DMN 1.1, and whether those models deploy to Operaton has not been tested ([#388](https://github.com/sgort/linked-data-explorer/issues/388)).
+**A DMN you extracted evaluates to an empty result.** The download names the output of a decision table with a single output, which Operaton needs to return a result. A table with several outputs and no names is left as it is, since nothing says which output is the result: name them in a DMN editor before you deploy the model.
 
 **A werkzaamheid result shows no `ref:` line.** The Zoekinterface didn't return a `functioneleStructuurRef` for that werkzaamheid version. Try a different version from the version history, or contact the publishing authority — the activity may not yet carry a structuur reference.
 

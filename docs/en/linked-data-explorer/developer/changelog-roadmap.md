@@ -8,6 +8,26 @@ component: Linked Data Explorer
 
 ## Changelog
 
+### v2026.12.2 — DSO Decision Models Evaluate on Operaton (December 2026)
+
+> The DMN download: [DSO Integration](../features/dso-integration.md#applicable-rules-lde-assets-phase-4). The map: [DSO Quality Map](../features/dso-quality-map.md). The rulesets: [Deployment](deployment.md#the-rulesets). Measured suites: [Testing](testing.md).
+
+**Downloaded DSO decision models evaluate on Operaton** ([#404](https://github.com/sgort/linked-data-explorer/pull/404), closes [#388](https://github.com/sgort/linked-data-explorer/issues/388)). The DMN 1.1 models that RuleArts exports on DSO production leave every output column without a name, for example the *Indieningsvereisten* for *Boom kappen of houtopstand vellen* of Groningen (15650). Operaton deploys them, but an unnamed output evaluates to an empty answer or a `400`. The DMN download now names the output of a single-output table after its decision's result variable. A table with several outputs is left as it is, since nothing says which one is the result. DMN 1.1 itself needs no change: Operaton deploys and evaluates it. All three files that were checked deploy and evaluate.
+
+**The DSO map gives a contact address** ([#410](https://github.com/sgort/linked-data-explorer/pull/410)). The header of dso.open-regels.nl now follows its question with *Vragen of opmerkingen?* and info@open-regels.nl as a mail link. It is shown also when there are no data, which is when a visitor is most likely to need it.
+
+**The DSO map site's build is a required check** ([#405](https://github.com/sgort/linked-data-explorer/pull/405), closes [#398](https://github.com/sgort/linked-data-explorer/issues/398)). The `acc` ruleset now also requires `Build and Deploy DSO Map Site`, so a pull request that breaks the map site's lint, types, tests or build can no longer be merged. A pull request that does not touch the map reports the check as skipped, which passes. `acc` now requires seven checks.
+
+**dompurify 3.5.0 closes a high advisory** ([#407](https://github.com/sgort/linked-data-explorer/pull/407), closes [#378](https://github.com/sgort/linked-data-explorer/issues/378)). The daily dependency audit failed on GHSA-hrxw-jjj6-2g2j in dompurify 3.4.18, a `SAFE_FOR_TEMPLATES` bypass. 3.5.0 fixes it and had passed the 14-day cooldown. Only the lockfile changed; the form viewer does not use `SAFE_FOR_TEMPLATES`, so the risk here was low.
+
+**How Renovate treats the npm cooldown, corrected** ([#409](https://github.com/sgort/linked-data-explorer/pull/409)). With `min-release-age` in `.npmrc`, Renovate passes npm no `--before` of its own and leaves the 14 days to npm, on update pull requests and lock-file maintenance alike. `.npmrc` and `SECURITY-PIPELINE.md` said it takes the stricter of two cutoffs and retries without one on `ETARGET`; neither happens. So a security fix younger than 14 days stops at npm, and its lockfile has to be updated by hand with `--min-release-age=0` on the command line.
+
+**Dependencies.** bpmn-js 18.33.1, bpmn-js-properties-panel 5.65.4 and @bpmn-io/properties-panel 3.60.2, patch releases behind the BPMN Modeler ([#399](https://github.com/sgort/linked-data-explorer/pull/399)). zizmor-action v0.9.2, pinned by hash, with the pin register in `SECURITY-PIPELINE.md` updated to match ([#401](https://github.com/sgort/linked-data-explorer/pull/401), [#406](https://github.com/sgort/linked-data-explorer/pull/406)); zizmor itself stays at 1.29.0. Development only: typescript-eslint 8.74.0 in all three packages ([#402](https://github.com/sgort/linked-data-explorer/pull/402), [#403](https://github.com/sgort/linked-data-explorer/pull/403), [#408](https://github.com/sgort/linked-data-explorer/pull/408)) and lint-staged 17.6.2 ([#400](https://github.com/sgort/linked-data-explorer/pull/400)).
+
+The [suites](testing.md) stand at 3,998 tests in 188 files, all passing: 2,350 in the backend, 1,586 in the frontend and 62 in the map site.
+
+---
+
 ### v2026.12.1 — The Backend Starts the Nightly DSO Map Run Itself (December 2026)
 
 > How the run works and its settings: [DSO Quality Map — implementation](dso-quality-map.md). The wake step: [Deployment](deployment.md#post-deployment-verification). Measured suites: [Testing](testing.md).

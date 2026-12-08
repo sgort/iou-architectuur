@@ -14,8 +14,8 @@ site in v2026.12.0. Before v2026.07.0 the repository had no test files at all an
 !!! info "Figures on this page are measured, not estimated"
     The headline counts, the coverage totals, the per-area tables, the runner
     times and the script harness counts below were produced by running the suites
-    against **v2026.12.1** on **4 December 2026**: `4f89f40` on `main`, run at the
-    checkout `365cd01` on `acc`, whose tree is identical, so ACC and production
+    against **v2026.12.2** on **8 December 2026**: `b7c226f` on `main`, run at the
+    checkout `400b12a` on `acc`, whose tree is identical, so ACC and production
     both run what was measured. The run used **Node v24.22.3**, the version
     `.nvmrc` names.
 
@@ -27,21 +27,33 @@ site in v2026.12.0. Before v2026.07.0 the repository had no test files at all an
     The per-file coverage figures further down, where they name a date, are of that
     date and were not read again.
 
-**At a glance:** 188 test files · **3992 tests**, all passing · backend 98.53%
+**At a glance:** 188 test files · **3998 tests**, all passing · backend 98.53%
 statements, frontend 95.75%, DSO map site 97.92%.
 
 | Package | Runner | Files | Tests | Runner time | Statements | Branches | Functions | Lines |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `packages/backend` | Jest + ts-jest | 87 | 2345 | 52.4 s (serial) | 98.53% | 92.55% | 98.11% | 99.17% |
-| `packages/frontend` | Vitest + RTL | 93 | 1586 | 217.0 s (serial) | 95.75% | 93.00% | 94.21% | 96.78% |
-| `packages/dso-map-site` | Vitest | 8 | 61 | 44.2 s (serial) | 97.92% | 93.43% | 98.24% | 98.15% |
+| `packages/backend` | Jest + ts-jest | 87 | 2350 | 63.3 s (serial) | 98.53% | 92.57% | 98.12% | 99.17% |
+| `packages/frontend` | Vitest + RTL | 93 | 1586 | 241.0 s (serial) | 95.75% | 93.00% | 94.21% | 96.78% |
+| `packages/dso-map-site` | Vitest | 8 | 62 | 46.6 s (serial) | 97.92% | 93.43% | 98.24% | 98.15% |
 
 `packages/ropa-site` has no `package.json` and is not an npm workspace member, so
 `npm test` never reaches it. Eight further test files live outside the packages
 and outside the total above — see
 [Script harnesses outside `npm test`](#script-harnesses-outside-npm-test).
 
-**Against v2026.11.4 that is 17 files and 294 tests more**, for v2026.12.0 and
+**Against v2026.12.1 that is 6 tests more, in no new file**, all for v2026.12.2.
+
+- **Backend, +5 tests.** `services/dso.service.test.ts` +5 (now 103): the DMN download
+  names the output of a single-output table after its decision's FEEL-safe result
+  variable, leaves a named output and a table with several outputs alone, and makes a
+  RuleArts DMN 1.1 export evaluable while keeping it DMN 1.1
+  ([#404](https://github.com/sgort/linked-data-explorer/pull/404)). Branches moved
+  92.55% → **92.57%** and functions 98.11% → **98.12%**.
+- **DSO map site, +1 test.** `app.test.ts` +1 (now 21): the header's contact address,
+  also when there are no data ([#410](https://github.com/sgort/linked-data-explorer/pull/410)).
+- **Frontend: no test file changed.**
+
+**Against v2026.11.4, v2026.12.0 and v2026.12.1 added 17 files and 294 tests**, for v2026.12.0 and
 v2026.12.1 together. Nearly all of it is the DSO quality map.
 
 - **Backend, +8 files and +215 tests.** New: `services/mapCell.service.test.ts`
@@ -357,10 +369,10 @@ the three workspaces with `--workspaces --if-present`.
 
 | Command | Scope | Files | Tests | Time |
 |---|---|---:|---:|---:|
-| `npm test` | All three packages | 188 | 3992 | not timed as one command |
-| `npm test -w packages/backend` | Backend only (Jest, with coverage) | 87 | 2345 | 52.4 s, one file at a time |
-| `npm test -w packages/frontend` | Frontend only (Vitest, with coverage) | 93 | 1586 | 217.0 s, one file at a time |
-| `npm test -w packages/dso-map-site` | DSO map site only (Vitest, with coverage) | 8 | 61 | 44.2 s, one file at a time |
+| `npm test` | All three packages | 188 | 3998 | not timed as one command |
+| `npm test -w packages/backend` | Backend only (Jest, with coverage) | 87 | 2350 | 63.3 s, one file at a time |
+| `npm test -w packages/frontend` | Frontend only (Vitest, with coverage) | 93 | 1586 | 241.0 s, one file at a time |
+| `npm test -w packages/dso-map-site` | DSO map site only (Vitest, with coverage) | 8 | 62 | 46.6 s, one file at a time |
 | `npm run test:contract -w packages/backend` | `src/openapi` and `src/routes`, without coverage | 33 | 914 | 21.3 s |
 | `npm run test:dso-map-smoke -w packages/backend` | The DSO map's SQL against a real scratch database — **not** part of `npm test`, and not run for this page | 1 | — | — |
 | `npm run test:shacl-smoke -w packages/backend` | The four SHACL smoke scripts against the real shapes — **not** part of `npm test` | 4 | 4 checks | — |
@@ -510,7 +522,7 @@ uses `fileURLToPath`, and stops with a named failure if the resolved path does
 not exist, so a regression reports its cause instead of four unexplained
 command-line failures.
 
-**Their checks are deliberately excluded from the 3992.** They are not
+**Their checks are deliberately excluded from the 3998.** They are not
 comparable to a Jest or Vitest test: they have no per-case isolation, no setup or
 teardown, no reporter and no coverage instrumentation. Folding them into the
 headline would inflate it with a different unit of measurement. Counted as files
@@ -712,7 +724,7 @@ the DSO map in v2026.12.0 and v2026.12.1: two route files, five services and two
 
 | Area | Files | Tests | Covers |
 |---|---:|---:|---|
-| `src/services` | 26 | 978 | Every service: operaton, sparql, dso (98), the DSO map — mapCell 48, dsoMap 28, its store 19 and its timer 11 — dossier, quality, ozon, norms, edocs, ropa, vendor, assets, template, triplydb, orchestration, shacl-validation, dmn-validation, externalTaskWorker, testDeploy. `operaton.service` is 82, `sparql.service` 75, `norms.service` 62, `triplydb.service` 58, `assets.service` 31, `testDeploy.service` 23 |
+| `src/services` | 26 | 983 | Every service: operaton, sparql, dso (103), the DSO map — mapCell 48, dsoMap 28, its store 19 and its timer 11 — dossier, quality, ozon, norms, edocs, ropa, vendor, assets, template, triplydb, orchestration, shacl-validation, dmn-validation, externalTaskWorker, testDeploy. `operaton.service` is 82, `sparql.service` 75, `norms.service` 62, `triplydb.service` 58, `assets.service` 31, `testDeploy.service` 23 |
 | `src/routes` | 29 | 867 | Every route module plus `routes/index` and `routes/registry`, each mounted in isolation (a fresh `express()` app per file, not the full `index.ts`) with the service layer mocked and supertest driving requests — and each response validated against the OpenAPI document of its major version. `dmn.routes` 115, `triplydb.routes` 87, `assets.routes` 85, `norms.routes` 37, `norms.v2.routes` 35, `dsoMap.public.routes` 26, `dsoMap.routes` 17. `write-auth` (32) checks every state-changing route on every mount for its sign-in, `dmn.testdeploy.routes` (17) the anonymous test deploy, and `triplydb.publish.transport` (2) that a real error keeps the TriplyDB token out of every answer and log line |
 | `src/utils` | 16 | 327 | `outboundUrl` 62, `config` 51, `amsterdamDate` 23, `outboundHttp` 23, `errors` 23, `dsoMapConfig` 22, `publicPaths` 18, `dsoPace` 17, `etag` 15, `ttl-cache` 13, `rootViews` 13, `buildInfo` 13, `logger` 11, `problem` 10, `engine-segment` 8, `operaton-auth` 5 |
 | `src/openapi` | 4 | 47 | The conformance helpers routes are checked with (16), route-to-operation matching per major version (13), the two served documents (12), and the coverage rule that fails when a `/v1` or `/v2` route is undocumented, or a documented operation is not served (6) |
@@ -832,7 +844,7 @@ library, since the site has none.
 
 | File | Tests | Covers |
 |---|---:|---|
-| `app.test.ts` | 20 | The page: loading, choosing, redrawing, the search field |
+| `app.test.ts` | 21 | The page: loading, choosing, redrawing, the search field, the contact address |
 | `model.test.ts` | 14 | States, percentages, the colour scale, sorting and searching |
 | `api.test.ts` | 7 | Reading the backend's answers |
 | `buildInfo.test.ts` | 6 | The build line, *local build* included |

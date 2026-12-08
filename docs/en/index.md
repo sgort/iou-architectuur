@@ -170,13 +170,13 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 
     [:octicons-arrow-right-24: Full changelog](cpsv-editor/developer/changelog-roadmap.md)
 
--   **🔍 Linked Data Explorer — v2026.12.1** · *December 2026*
+-   **🔍 Linked Data Explorer — v2026.12.2** · *December 2026*
 
     ---
 
-    **A public map shows how readable each gemeente's rules are**
+    **DSO decision models downloaded from the Explorer evaluate on Operaton**
 
-    [dso.open-regels.nl](https://dso.open-regels.nl) is a new public site: a map and a table of all 342 gemeenten, coloured by the quality of the *toepasbare regels* they publish in the Digitaal Stelsel Omgevingswet for one activity. It shows one dimension at a time, without an overall score, and gives every reason for a missing value its own pattern and words ([DSO quality map](linked-data-explorer/features/dso-quality-map.md)). From a gemeente you open the same activity in the DSO Explorer. The backend collects the data once a night, within the DSO's limits, and serves them through a public API ([implementation](linked-data-explorer/developer/dso-quality-map.md)). Rule files with any DMN prefix are now read, so many more gemeenten have a quality profile. The [suites](linked-data-explorer/developer/testing.md) stand at 3,992 tests in 188 files, all passing.
+    The DMN models that RuleArts exports on DSO production leave their output columns without a name, so Operaton deployed them but answered with an empty result. The DMN download now names the output of a single-output table after its decision's result, and the models evaluate ([DSO integration](linked-data-explorer/features/dso-integration.md)). The public map at [dso.open-regels.nl](https://dso.open-regels.nl), new in v2026.12.0, now gives a contact address and is filled by the backend every night ([DSO quality map](linked-data-explorer/features/dso-quality-map.md)); its build has become a required check on `acc`. dompurify 3.5.0 closes a high advisory. The [suites](linked-data-explorer/developer/testing.md) stand at 3,998 tests in 188 files, all passing.
 
     [:octicons-arrow-right-24: Full changelog](linked-data-explorer/developer/changelog-roadmap.md)
 

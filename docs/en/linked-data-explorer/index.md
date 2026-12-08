@@ -94,7 +94,7 @@ Two public sites read from the same backend, each an Azure Static Web App of its
 | Build tool | Vite | 6.4.6 |
 | Graph visualisation | D3.js | 7.9.2 |
 | Map (DSO quality map) | OpenLayers | 10.11.0 |
-| BPMN editor | bpmn-js | 18.33.0 |
+| BPMN editor | bpmn-js | 18.33.1 |
 | Form editor | @bpmn-io/form-js | 1.26.1 |
 | Drag-and-drop | dnd-kit (core / sortable) | 6.3.1 / 10.0.0 |
 | Sign-in | keycloak-js (realm `ronl`) | 23.0.7 |

@@ -222,12 +222,12 @@ The site jobs are named **Build and Deploy Production Frontend**, **Build and De
 
 | Ruleset | Branch | Pull request | Required checks |
 |---|---|---|---|
-| `acc supply-chain gate` | `acc` | required, 0 approvals, merge commits only | `audit`, `scan`, `deploy`, `Build and Deploy Frontend`, `Build and Deploy ROPA Site`, `lockfile-review` |
+| `acc supply-chain gate` | `acc` | required, 0 approvals, merge commits only | `audit`, `scan`, `deploy`, `Build and Deploy Frontend`, `Build and Deploy ROPA Site`, `lockfile-review`, `Build and Deploy DSO Map Site` |
 | `main promotion gate` | `main` | required, 0 approvals, merge commits only | `audit`, `scan` |
 
 Both also block deleting the branch and non-fast-forward pushes.
 
-The map site's ACC build, `Build and Deploy DSO Map Site`, is not among the required checks (read on 4 December 2026), so a failing map build does not stop a merge into `acc`. The job reports on every pull request, so it can be added.
+The map site's ACC build, `Build and Deploy DSO Map Site`, is required (read on 8 December 2026), so a pull request that breaks the map site's lint, types, tests or build cannot be merged into `acc`. A pull request that does not touch the map reports the check as skipped, which passes.
 
 ### Supporting workflows
 

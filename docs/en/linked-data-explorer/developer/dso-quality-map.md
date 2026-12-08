@@ -46,7 +46,7 @@ The batch calls the same `buildDossier` and `profileDossier` as the Quality Prof
 
 **The backend starts it itself** (v2026.12.1). `DSO_MAP_NIGHTLY_UTC` holds the time, and the backend looks every minute whether the run is due. Until three hours after that time it still starts a run that has not happened, and resumes one that a restart cut short. A run that failed is not repeated before the next night, since the DSO may have refused it. GitHub does not start the run, because its scheduled workflows start late: the repository's daily audit started a median of 6.6 hours late over 70 runs. That would put the run in office hours.
 
-**App Service must keep the app awake**, so *Always On* has to be on for the production app. On 4 December 2026 both settings were in place on production, with the time `01:17`. The first run started by the timer was due in the following night.
+**App Service must keep the app awake**, so *Always On* has to be on for the production app. On 4 December 2026 both settings were in place on production, with the time `01:17`. The timer runs: on 8 December 2026 the public API gave data of that same date, with 339 gemeenten `done` and 3 `not_published`.
 
 **One run at a time.** A PostgreSQL advisory lock guards it. A run works through its pending items, two gemeenten at the same time by default. A full run on acceptance takes about 13 minutes, according to the script that starts one.
 
@@ -75,7 +75,7 @@ It asks for the secret of the Keycloak client `lde-batch` on acceptance, and ref
 
 ### The daily check
 
-`dso-map-nightly.yml` reads the public map once a day, at 04:47 UTC, and fails when last night's run stored no new data, or when every gemeente failed. It does so only when the repository variable `DSO_MAP_NIGHTLY_ENABLED` is `true`. On 4 December 2026 it was still `false`: it is to be turned on after the first night. The cron time has to stay behind the three-hour window, so a change of `DSO_MAP_NIGHTLY_UTC` needs a change here too.
+`dso-map-nightly.yml` reads the public map once a day, at 04:47 UTC, and fails when last night's run stored no new data, or when every gemeente failed. It does so only when the repository variable `DSO_MAP_NIGHTLY_ENABLED` is `true`, which it was on 8 December 2026. The cron time has to stay behind the three-hour window, so a change of `DSO_MAP_NIGHTLY_UTC` needs a change here too.
 
 The same workflow can be started by hand, for all gemeenten or for a list of activities and gemeente codes.
 
