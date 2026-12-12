@@ -321,7 +321,7 @@ covered by shapes that already exist.
 - The 100-case rule-coverage suite (one case per rule) passes 100/100
   unchanged after grounding, confirming the attributes stay inert to FEEL
   evaluation. MC/DC — a pair of cases per condition — is the candidate method
-  [DMN-AP NL proposes for §4.4](https://github.com/sgort/ttl-editor/blob/main/docs/dmn-ap-nl-proposal.md),
+  [DMN-AP NL proposes for §4.4](https://github.com/open-regels/ttl-editor/blob/main/docs/dmn-ap-nl-proposal.md),
   to be tested on Participatiewet art. 36.
 
 ### The Amsterdam model

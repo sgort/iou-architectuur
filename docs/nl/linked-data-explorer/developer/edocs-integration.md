@@ -1,3 +1,7 @@
+---
+component: Linked Data Explorer
+---
+
 # eDOCS-integratie
 
 !!! info "Documentatie in ontwikkeling"
@@ -16,10 +20,6 @@
 ---
 
 ## EdocsService
-
----
-
-## Externe taakwerker
 
 ---
 

@@ -160,23 +160,23 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 
     [:octicons-arrow-right-24: Full changelog](norm-editor/developer/changelog-roadmap.md)
     
--   **✏️ CPSV Editor — v2026.11.3** · *November 2026*
+-   **✏️ CPSV Editor — v2026.12.0** · *December 2026*
 
     ---
 
-    **A new dependency waits for its assessment, and large vendor logos publish**
+    **A publish nobody can confirm says so, and a logo without a size is refused**
 
-    The required lockfile review now blocks a pull request that adds a direct dependency without an assessment in the new dependency register, checked against what the npm registry and GitHub say, and any package version younger than 14 days, whatever wrote the lockfile; `keycloak-js` is the first entry, kept until the Keycloak 26 migration ([deployment](cpsv-editor/developer/deployment.md#supply-chain-guards-around-the-install)). The Vendor tab scales a logo to fit 512 px, so a large one no longer fails the whole publish ([vendor integration](cpsv-editor/user-guide/vendor-integration.md#vendor-metadata-form)), and a publish whose answer cannot be read ends in a warning instead of an error ([publishing](cpsv-editor/user-guide/publishing-to-triplydb.md)). Node 24.22.3. The [suites](cpsv-editor/developer/testing.md) stand at 903 tests in 76 files, all passing.
+    When the backend answers a publish with nothing the editor can read, the dialog now ends in *Publish not confirmed* and asks you to check the dataset in TriplyDB before publishing again, instead of reporting success; no dataset choice is kept ([publishing](cpsv-editor/user-guide/publishing-to-triplydb.md)). An SVG logo without a width and height is refused rather than stored empty, and the upload hint says what is kept: a PNG of at most 512 px ([vendor integration](cpsv-editor/user-guide/vendor-integration.md)). The strict SBOM check compares content only, and the repository now lives at [open-regels/ttl-editor](https://github.com/open-regels/ttl-editor). The [suites](cpsv-editor/developer/testing.md) stand at 906 tests in 76 files, all passing.
 
     [:octicons-arrow-right-24: Full changelog](cpsv-editor/developer/changelog-roadmap.md)
 
--   **🔍 Linked Data Explorer — v2026.12.2** · *December 2026*
+-   **🔍 Linked Data Explorer — v2026.12.3** · *December 2026*
 
     ---
 
-    **DSO decision models downloaded from the Explorer evaluate on Operaton**
+    **ACC's engine keeps itself in step with the E2E fixtures**
 
-    The DMN models that RuleArts exports on DSO production leave their output columns without a name, so Operaton deployed them but answered with an empty result. The DMN download now names the output of a single-output table after its decision's result, and the models evaluate ([DSO integration](linked-data-explorer/features/dso-integration.md)). The public map at [dso.open-regels.nl](https://dso.open-regels.nl), new in v2026.12.0, now gives a contact address and is filled by the backend every night ([DSO quality map](linked-data-explorer/features/dso-quality-map.md)); its build has become a required check on `acc`. dompurify 3.5.0 closes a high advisory. The [suites](linked-data-explorer/developer/testing.md) stand at 3,998 tests in 188 files, all passing.
+    On acceptance the backend now checks `e2e-fixtures/` against Operaton at start-up and every 15 minutes and deploys what is out of step; `/v1/health` reports the sync, and an ACC deploy waits until it is in step ([deployment](linked-data-explorer/developer/deployment.md)). The backend's own eDOCS task worker is gone, since the RONL Business API does that work; a test deploy looks up at most 25 decisions, and running out of key lookups refuses the token instead of reporting an outage. The Modeler's properties panel is English throughout, and a refused save no longer stays in the local cache ([BPMN Modeler](linked-data-explorer/features/bpmn-modeler.md)). The repository now lives at [open-regels/linked-data-explorer](https://github.com/open-regels/linked-data-explorer). The [suites](linked-data-explorer/developer/testing.md) stand at 4,038 tests in 190 files, all passing.
 
     [:octicons-arrow-right-24: Full changelog](linked-data-explorer/developer/changelog-roadmap.md)
 

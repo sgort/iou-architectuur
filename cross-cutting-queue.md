@@ -104,6 +104,48 @@ Read on `origin/acc`; production (`main` `17cfe59`) is unchanged. Most of carry-
    failures: #67 (the API answers errors with status 200) and #64 (an unknown format answers 200 `null`). Check whether
    the PSA's API decisions or risks (AB-05, R-07) should name #67.
 
+### 12 December 2026 — CPSV Editor v2026.11.3 → v2026.12.0 (`main` `ae39d11`) and Linked Data Explorer v2026.12.2 → v2026.12.3 (`main` `dee6649`)
+
+1. **Both repositories moved to the `open-regels` GitHub organisation on 12 December**: `open-regels/ttl-editor` and
+   `open-regels/linked-data-explorer` (`gh repo view` answers under the new names; the old ones redirect). The LDE
+   recorded it in its own source (8132405: `package.json` `repository.url`, the OpenAPI issue links, the problem-type
+   links, the lockfile-review criteria link); the CPSV Editor changed no link in its source, and its workflows,
+   `.npmrc`, `README.md` and `SECURITY-PIPELINE.md` still name `sgort/…` in comments and links. This sync moved the
+   links on the two components' own pages and their `ci_repo`/`repo_url`. Still naming `sgort/ttl-editor` or
+   `sgort/linked-data-explorer`: `contributing/index.md` (2), `branch-protection.md` (1), `coverage-floor.md` (1),
+   `ictu-dependency-guideline.md` (8), `process-control.md` (1), `docs/data/ictu-assessments.yml` (2), the PSA's
+   `index.md`, `03-architecture-frameworks.md` (1 each) and `11-decisions-and-risks.md` (3) in both languages (then
+   regenerate the template zips), and `ci-posture-deck.md` (EN 2, NL 1). The RONL Business API's pages (21 links in
+   nine pages) are for its next component sync. **The RONL Business API moved as well**: its clone's `origin` is
+   `open-regels/ronl-business-api` and `gh repo view sgort/ronl-business-api` answers with the new name, but its
+   `ci_repo` still names `sgort`, so `stamp-staleness.py` exits 1 on every stamp naming it ("no remote … points at
+   github.com/sgort/ronl-business-api"). Its next component sync updates `ci_repo` and `repo_url` with the user. Check also `docs/data/process-control.yml` and `stamp-staleness.py`'s
+   remote matching against the new `ci_repo`.
+2. **The rulesets came across unchanged** (read with `gh api repos/open-regels/<repo>/rulesets` on 12 December): the
+   CPSV Editor's `acc` requires `audit`, `scan`, `Build and deploy ACC` and `lockfile-review`, its `main` `audit` and
+   `scan`; the LDE's `acc` requires the seven of 8 December, its `main` `audit` and `scan`. No approvals required on
+   any. Bears on `branch-protection.md`, `process-control.yml`.
+3. **CPSV Editor: the strict SBOM check compares content only** (2786217, ttl-editor#269): the release-PR check now
+   also ignores `metadata.tools`, as the LDE's (#299) does. **zizmor-action v0.9.2** is pinned by digest `1b4550e9` and
+   registered in `SECURITY-PIPELINE.md` (97094dc, cda6b7a), still running zizmor 1.29.0, and `zizmor.yml` describes the
+   action's lock files (a871d73, #270). The Renovate/`min-release-age` correction landed here too (2cfaf16,
+   linked-data-explorer#373), completing the carry-over in all three applications. Bears on `supply-chain.md`,
+   `code-standards.md`.
+4. **LDE deploys wait longer and check more** (422e69c, #357; f5902ca and 5970282, #414): both backend workflows poll
+   `/v1/health` against a ten-minute deadline instead of twelve attempts; the ACC deploy package carries
+   `e2e-fixtures/`, and a new step "E2E fixtures in step" fails the run when the engine's sync reports failed, is off,
+   or does not settle within five minutes. Bears on `code-standards.md` (the CI section) and
+   `development-workflow/overview.md` if it describes the ACC deploy.
+5. **The LDE backend's external task worker is removed** (aa81166, linked-data-explorer#372): the eDOCS writes belong
+   to the RONL Business API alone; `GET /v1/edocs/status` stays. A lead for the PSA's integration decisions and any
+   risk that names two workers on one engine.
+6. **Semgrep registers projects by `GITHUB_REPOSITORY`** (comment in both `semgrep.yml` files): after the move the
+   scans register `open-regels/ttl-editor` and `open-regels/linked-data-explorer`, so the Semgrep projects and any
+   triage under the `sgort/…` names may have to be carried over. Check on `supply-chain.md` / `dependency-scanning.md`.
+7. **Tests, measured 12 December at the `main` heads**: CPSV Editor 76 files, 906 tests; LDE 190 files, 4,038 tests
+   (backend 89 / 2,380, frontend 93 / 1,596, map site 8 / 62), plus the new `scripts/wait-for-fixtures.test.mjs` in
+   `test:scripts`. Count the tests rows at the 13 December `acc` heads.
+
 ## Drained
 
 | Pass | Entries drained | Where they landed |

@@ -105,7 +105,7 @@ The `useDsoImport` hook (`src/hooks/useDsoImport.js`) consumes a deep-link hando
 | Frontend | React 19, Vite, Tailwind CSS, Lucide icons, `keycloak-js` (sign-in) |
 | State management | React hooks (`useEditorState`, `useArrayHandlers`), no external state library |
 | Build & lint | Vite, ESLint, Prettier, Husky (pre-commit/pre-push), lint-staged |
-| Testing | Vitest 5, `@testing-library/react`, Playwright — 894 tests across 74 files, all passing (measured 22 November 2026), at 91.37% statements, 89.46% branches, 81.97% functions and 92.01% lines; plus 4 end-to-end journeys ([Testing](testing.md)) |
+| Testing | Vitest 5, `@testing-library/react`, Playwright — 906 tests across 76 files, all passing (measured 12 December 2026, v2026.12.0), at 91.47% statements, 89.51% branches, 82.18% functions and 92.19% lines; plus 4 end-to-end journeys ([Testing](testing.md)) |
 | TTL parsing | Custom hand-written parser (no RDF library dependency) |
 | DMN parsing | Browser DOMParser (XML) |
 | External APIs | Keycloak (OIDC sign-in, realm `ronl`) directly from the browser; TriplyDB, Operaton (Camunda-compatible REST), the RONL SPARQL vocabulary and the DSO APIs only through the shared backend |
@@ -152,7 +152,7 @@ That establishes **who** the user is and that they may change the shared library
 
 **Advice for the DevOps team:**
 
-- **Backend-mediated publishing — done.** Since v2026.11.1 the browser never holds a TriplyDB token. The backend holds the service credentials and accepts a publish only from an author, which also removed the localStorage token ([ttl-editor#234](https://github.com/sgort/ttl-editor/issues/234)).
+- **Backend-mediated publishing — done.** Since v2026.11.1 the browser never holds a TriplyDB token. The backend holds the service credentials and accepts a publish only from an author, which also removed the localStorage token ([ttl-editor#234](https://github.com/open-regels/ttl-editor/issues/234)).
 
 - **Authorization per organization — open.** Map an author to the organizations they may publish for — a token claim or a Keycloak group — and have the backend refuse a publish whose `organization` is not among them, and possibly restrict the datasets as well.
 

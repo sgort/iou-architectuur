@@ -14,23 +14,23 @@ The testing roadmap that ran from P0 to P7 is **complete**: every phase has
 landed, and the per-file 80% branch floor is enforced natively by the runner.
 
 !!! info "Figures on this page are measured, not estimated"
-    Every unit-suite figure below was re-measured against **v2026.11.3** on
-    **28 November 2026** at `c3105f0` on `main` (run at `4ec37df`, whose tree is
-    identical), on **Vitest 5.1.0** and Node v24.22.2 — `.nvmrc` now names
-    24.22.3. A first run, made while the machine was short of memory, lost
-    files to workers that failed to start and was discarded; each suite was
-    then run on its own. The full run with coverage reported **76 files and
-    903 tests, all passing, in 124.00 s** (Vitest's own duration; 208 s wall
-    clock). v2026.11.3 added 9 tests. `test:p2` and `test:p5`, whose files
-    changed, were also run alone and agree; `test:app` and `test:p4`, each one
-    test up in one file, are counted from the full run's per-file figures, and
-    the other scripts select no changed file. The self-tests of the scripts the
-    supply-chain jobs run passed: `dependency-gate.test.mjs` (130 checks, new
-    in v2026.11.3), `dependency-review.test.mjs` (49), `lockfile-diff.test.mjs`
-    (84) and `write-sbom.test.mjs` (7). The release's SBOM is committed as
-    `docs/sbom/ttl-editor-2026.11.3.cdx.json`.
-    The **end-to-end journeys were not re-run for v2026.11.3**: no spec,
-    fixture or Playwright config changed. Nor for v2026.11.2, when only the
+    Every unit-suite figure below was re-measured against **v2026.12.0** on
+    **12 December 2026** at `ae39d11` on `main`, on **Vitest 5.1.2** and Node
+    v24.22.3, the version `.nvmrc` names. The full run with coverage
+    (`npx vitest run --coverage`) reported **76 files and 906 tests, all
+    passing, in 83.72 s** (Vitest's own duration; 106 s wall clock).
+    v2026.12.0 added 3 tests, all in `logoImage.test.js`. Each of the eight
+    phase scripts was also run on its own, and their counts sum exactly to the
+    full run's. `npm run lint` and `npm run check-format` are clean. The
+    self-tests of the scripts the supply-chain jobs run were last measured for
+    v2026.11.3: `dependency-gate.test.mjs` (130 checks),
+    `dependency-review.test.mjs` (49), `lockfile-diff.test.mjs` (84) and
+    `write-sbom.test.mjs` (7), which v2026.12.0 extends with five checks that
+    the strict SBOM comparison ignores which npm wrote the document but not a
+    different component list or dependency graph. The release's SBOM is
+    committed as `docs/sbom/ttl-editor-2026.12.0.cdx.json`.
+    The **end-to-end journeys were not re-run for v2026.12.0 or v2026.11.3**:
+    no spec, fixture or Playwright config changed. Nor for v2026.11.2, when only the
     preflight in `e2e/stack.js` changed, to check Keycloak too. Nor
     were they re-run for v2026.11.1, when the three stack journeys began to sign
     in as `lde-e2e` before deploying, which needs Keycloak on `:8080` and
@@ -43,11 +43,11 @@ landed, and the per-file 80% branch floor is enforced natively by the runner.
     Rerun the commands in [Running the tests](#running-the-tests) to reproduce
     them.
 
-**At a glance:** 76 files · **903 tests** · all passing · 124.00 s for a full run
+**At a glance:** 76 files · **906 tests** · all passing · 83.72 s for a full run
 with coverage on this measurement, plus **4 end-to-end
 journeys** run separately (last run on 10 October 2026).
 
-Coverage: **91.54% statements · 89.53% branches · 82.43% functions · 92.28%
+Coverage: **91.47% statements · 89.51% branches · 82.18% functions · 92.19%
 lines**, with every file at or above the 80% branch floor.
 
 !!! danger "Measure after `npm ci`, never after `npm install`"
@@ -68,12 +68,12 @@ from the repository root after `npm ci`.
 
 | Command | Scope | Suites | Tests |
 |---|---|---:|---:|
-| `npm run test:ci` | Everything, once, with coverage | 76 | 903 |
-| `npm test` | Everything, interactive watch mode | 76 | 903 |
+| `npm run test:ci` | Everything, once, with coverage | 76 | 906 |
+| `npm test` | Everything, interactive watch mode | 76 | 906 |
 | `npm run test:generator` | TTL generator regression tests | 9 | 131 |
 | `npm run test:roundtrip` | TTL round-trip, parser and import tests (P1) | 5 | 61 |
 | `npm run test:app` | The `src/App.*` suites | 6 | 34 |
-| `npm run test:p2` | Pure-logic utilities, the vendor-logo scaler, and the phase-script guard (P2) | 11 | 205 |
+| `npm run test:p2` | Pure-logic utilities, the vendor-logo scaler, and the phase-script guard (P2) | 11 | 208 |
 | `npm run test:p3` | State hooks (P3) | 3 | 37 |
 | `npm run test:p4` | Network-touching utilities and sign-in state (P4) | 7 | 86 |
 | `npm run test:p5` | Tab components, PreviewPanel, PublishDialog, sign-in controls (P5) | 28 | 240 |
@@ -86,7 +86,7 @@ least one phase script: `src/testing/phaseScripts.test.js` (3 tests, run by
 the file, when a test file matches no phase script's filter, or when a `:watch`
 script selects other files than its run script. The filters are path substrings
 and may overlap, but on this measurement none does: the eight scripts' counts
-sum exactly to the full run's 76 files and 903 tests.
+sum exactly to the full run's 76 files and 906 tests.
 
 ### End-to-end journeys need a live stack
 
@@ -331,7 +331,7 @@ it.
 | `src/utils/validators.test.js` | 29 | Pure unit | All eight exports: the six per-section validators, the `validateForm` aggregation across every section including array fields, and the `isValidDate` helper |
 | `src/utils/iknowParser.test.js` | 31 | Real DOM parsing | Both iKnow XML export formats, format auto-detection, the field-map helper, the dot-path value extractor, and `applyMapping` including filters and transforms — plus the two guards: prototype path segments are neither read nor written, and a nested-quantifier or over-long transform pattern throws |
 | `src/utils/cprmvImport.test.js` | 13 | Pure unit | `flattenCprmvRules` — sub-clause folding, namespace variants (0.4.1 slash, 0.3.0 `contains`, legacy flat arrays), multi-entry input, malformed input tolerance, id uniqueness |
-| `src/utils/logoImage.test.js` | 5 | Pure unit | `fitWithin`, the size a vendor logo is scaled to (v2026.11.3): an image that fits is left alone, a wide or a tall one is scaled to 512 px on its longer side with its proportions kept, no side is rounded down to 0, and the maximum is 512. `readScaledImage`, which reads and draws the file, is tested through the Vendor tab (P5) |
+| `src/utils/logoImage.test.js` | 8 | Pure unit, with a stubbed `Image` | `fitWithin`, the size a vendor logo is scaled to (v2026.11.3): an image that fits is left alone, a wide or a tall one is scaled to 512 px on its longer side with its proportions kept, no side is rounded down to 0, and the maximum is 512. `readScaledImage` rejects an image that decodes as 0 × 0, 0 × 40 or 40 × 0 — as an SVG with only a `viewBox` can — with *no size*, instead of storing an empty logo (v2026.12.0). Scaling and drawing a logo that has a size is tested through the Vendor tab (P5) |
 | `src/utils/ronlHelper.test.js` | 5 | `global.fetch` mock | The two SPARQL functions that query the RONL vocabulary through the shared backend proxy |
 
 ### State hooks (P3)
@@ -346,7 +346,7 @@ it.
 
 | File | Tests | Style | Covers |
 |---|---:|---|---|
-| `src/utils/triplydbHelper.test.js` | 33 | `global.fetch` mock + the `utils/auth` test double | All seven exports since v2026.11.1: graph-IRI construction, the dataset-name check, the one publish call to the backend with the author's token (its warning, 401/403, problem-detail, bare-status and network-failure branches, and since v2026.11.3 a 200 whose body is not JSON, which counts as published), the dataset check through the backend, the publish target, and the `localStorage` config that keeps only the dataset and removes an older version's token |
+| `src/utils/triplydbHelper.test.js` | 33 | `global.fetch` mock + the `utils/auth` test double | All seven exports since v2026.11.1: graph-IRI construction, the dataset-name check, the one publish call to the backend with the author's token (its warning, 401/403, problem-detail, bare-status and network-failure branches, and since v2026.11.3 a 200 whose body is not JSON, returned as `answerUnreadable` rather than thrown), the dataset check through the backend, the publish target, and the `localStorage` config that keeps only the dataset and removes an older version's token |
 | `src/utils/shaclHelper.test.js` | 4 | `global.fetch` mock | `validateTtl` — success, a parsed-but-invalid backend response, and the distinct `unavailable` shape on network failure. SHACL validation is advisory and must never block publishing |
 
 `src/utils/serviceCatalogHelper.test.js` (11 tests, v2026.11.0) is the same kind of
@@ -454,7 +454,7 @@ Four Playwright specs, three of them run against a live stack rather than mocks.
 None of them changed in v2026.10.2 or v2026.11.0. In v2026.11.1 the three stack
 journeys gained a sign-in as `lde-e2e` before deploying (see
 [above](#end-to-end-journeys-need-a-live-stack)), and they were not re-run for it. No
-spec changed in v2026.11.2 or v2026.11.3; in v2026.11.2 the preflight now also checks Keycloak, and a run today ends
+spec changed in v2026.11.2, v2026.11.3 or v2026.12.0; in v2026.11.2 the preflight now also checks Keycloak, and a run today ends
 its preflight line with `, Keycloak http://localhost:8080/realms/ronl (HTTP 200)`. The
 figures below are carried forward from 10 October 2026. Last measured on 10 October 2026 against v2026.10.1 on a local stack — the Linked Data
 Explorer backend on `:3001`, Operaton on `:8081`, and the dev server Playwright's
@@ -520,9 +520,9 @@ so the journey is not blocked, and the threshold is documented rather than dodge
 ## Coverage
 
 Measured with Vitest's `--coverage` (`npx vitest run --coverage`, what
-`npm run test:ci` runs) against v2026.11.3 on 28 November 2026, at `c3105f0`.
+`npm run test:ci` runs) against v2026.12.0 on 12 December 2026, at `ae39d11`.
 
-**Overall: 91.54% statements · 89.53% branches · 82.43% functions · 92.28%
+**Overall: 91.47% statements · 89.51% branches · 82.18% functions · 92.19%
 lines** — against 54.75% / 40.88% / 38.68% / 55.57% at v2026.09.0. The jump is
 P5, P6 and the branch-floor work landing together; v2026.09.3's two parser guards
 moved `src/utils` a little further. At v2026.10.0 `src/utils` rose again and
@@ -552,16 +552,22 @@ test, lifting `src` on every measure, and the Vendor tab's logo tests lifted
 branches and 71.42% functions: no test reaches its two error callbacks, for a file
 that cannot be read or decoded, or the branch for a browser without a canvas, so
 `src/utils` fell slightly on every measure, most on functions.
+v2026.12.0 moved every total down by at most a quarter of a point, all of it in `src`.
+`App.jsx` gained the *Publish not confirmed* branch, whose dialog and message timers no
+test reaches, and stands at 79.84% statements, 84.11% branches and 62.71% functions
+(37 of 59). `logoImage.js` rose to 86.20% statements and 90.90% branches with the
+size-less-image tests, lifting `src/utils` slightly; its two error callbacks and the
+no-canvas branch are still unreached, so its functions stay at 71.42%.
 
 | Area | Statements | Branches | Functions | Lines |
 |---|---:|---:|---:|---:|
 | `src/hooks` | 100% | 94.20% | 100% | 100% |
-| `src/utils` | 95.28% | 89.78% | 97.43% | 96.20% |
+| `src/utils` | 95.29% | 89.81% | 97.43% | 96.21% |
 | `src/testing` (the `utils/auth` test double) | 93.75% | 100% | 90.00% | 92.85% |
 | `src/config` | 90.56% | 81.13% | 75.00% | 90.19% |
 | `src/components` | 93.63% | 94.55% | 100% | 96.03% |
 | `src/components/tabs` | 85.98% | **92.66%** | 69.36% | 86.22% |
-| `src` (App, index, parser) | 88.57% | 82.53% | 68.75% | 89.75% |
+| `src` (App, index, parser) | 88.13% | 82.36% | 66.66% | 89.27% |
 
 The rows are the runner's own per-directory figures, so `src/components` counts only the
 files directly in that folder — the dialogs and panels — and the tabs have a row of their
@@ -592,7 +598,7 @@ at 98% branches, from 45.73% at v2026.09.1.
 !!! note "What the branch column does not see"
     A branch floor steps straight over branch-free code. `ConceptsTab.jsx` reads
     80.55% on branches but **71.62% statements and 63.33% functions**;
-    `App.jsx` reads 84.70% / 80.49% / **64.91%**. The uncovered code there is
+    `App.jsx` reads 84.11% / 79.84% / **62.71%**. The uncovered code there is
     largely whole handlers no test calls. That asymmetry is why a functions floor
     is [a separate decision](../../contributing/coverage-floor.md#coverage-floors)
     rather than a free companion setting.
@@ -720,7 +726,7 @@ Not phases, but the honest remaining edges:
 - **Three files one branch above the floor**, with no ratchet left to absorb a
   regression.
 - **A functions floor**, which is a separate decision needing its own
-  measurement — `App.jsx` sits at 64.91% functions against 84.70% branches.
+  measurement — `App.jsx` sits at 62.71% functions against 84.11% branches.
 
 **Deliberately out of scope for now:** swapping in an RDF library (the
 round-trip tests are the data that should decide whether the hand-rolled

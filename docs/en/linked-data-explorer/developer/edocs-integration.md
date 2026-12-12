@@ -4,18 +4,16 @@ component: Linked Data Explorer
 
 # eDOCS Integration
 
-The LDE backend integrates with **OpenText eDOCS** — the document management system used by Province of Flevoland — to automatically file process documents into project workspaces as part of the RIP Phase 1 workflow.
+**OpenText eDOCS** is the document management system the Province of Flevoland uses. The RIP models file their project documents there, and **the eDOCS writes belong to the RONL Business API**: its external task worker handles the RIP models' eDOCS steps, among them R2.1's *Aanmaken projectmap eDOCS* (topic `rip-edocs-projectmap`), and its `rip-relatics-workspace` step ([RIP R2.1 Bundle](../features/rip-phase1-bundle.md#bpmn)).
 
-The integration uses the **external task pattern**: the LDE backend's worker polls Operaton with `fetchAndLock` for tasks on its topics, and completes or fails each one itself, rather than Operaton calling the backend. Every one of those calls logs in with the engine credentials (`OPERATON_USERNAME` and `OPERATON_PASSWORD`, since v2026.11.1). This keeps the coupling loose and makes the integration resilient to temporary eDOCS unavailability.
+The LDE backend keeps one eDOCS route, `GET /v1/edocs/status`, which reports whether eDOCS is reachable and whether stub mode is on.
 
-!!! warning "The R2.1 model's eDOCS step is not this worker's"
-    The topics below date from the RIP Phase 1 model this integration was built for. No BPMN in the
-    repository uses `rip-edocs-workspace` or `rip-edocs-document` any more. `RipR21Process`, its successor,
-    has had an eDOCS step since v2026.11.4: *Aanmaken projectmap eDOCS*, with topic `rip-edocs-projectmap`.
-    That topic, and the model's `rip-relatics-workspace`, are handled by the **RONL Business API's** external
-    task worker, not this one ([RIP R2.1 Bundle](../features/rip-phase1-bundle.md#bpmn)). The RONL Business
-    API's worker also subscribes to `rip-edocs-workspace` and `rip-edocs-document`, so with both backends
-    polling one engine, whichever locked a task on those topics first would handle it.
+!!! info "The LDE backend no longer runs an external task worker"
+    Until v2026.12.3 the LDE backend had a worker of its own, which polled Operaton for the topics
+    `rip-edocs-workspace` and `rip-edocs-document` of the RIP Phase 1 model this integration was built
+    for. No model used those topics any more, and the RONL Business API's worker subscribes to the same
+    two, so with both polling one engine, whichever locked a task first would have handled it. v2026.12.3
+    removed the LDE worker ([#372](https://github.com/open-regels/linked-data-explorer/issues/372)).
 
 ---
 
@@ -23,29 +21,21 @@ The integration uses the **external task pattern**: the LDE backend's worker pol
 
 ```mermaid
 sequenceDiagram
-    participant O as Operaton
-    participant W as ExternalTaskWorker
+    participant C as Caller
+    participant R as edocs.routes.ts
     participant E as EdocsService
     participant D as eDOCS REST API
 
-    W->>O: fetchAndLock (topic: rip-edocs-workspace)
-    W->>E: ensureWorkspace(projectNumber, projectName)
-    E->>D: POST /connect → X-DM-DST token
-    E->>D: GET /workspaces?filter=projectNumber
-    D-->>E: workspace found / not found
-    alt workspace not found
-        E->>D: POST /workspaces
-        D-->>E: { id: 2993897 }
+    C->>R: GET /v1/edocs/status
+    R->>E: healthCheck()
+    alt EDOCS_STUB_MODE=true
+        E-->>R: { status: stub }
+    else live
+        E->>D: GET /libraries (X-DM-DST session token)
+        D-->>E: answer or error
+        E-->>R: { status: up | down, latency?, error? }
     end
-    E-->>W: { workspaceId, workspaceName, created }
-    W->>O: complete task (sets edocsWorkspaceId)
-
-    W->>O: fetchAndLock (topic: rip-edocs-document)
-    W->>E: uploadDocument(workspaceId, filename, content, metadata)
-    E->>D: POST /documents (with _restapi.ref.id: workspaceId)
-    D-->>E: { DOCNUMBER: "2993898" }
-    E-->>W: { documentId, documentNumber }
-    W->>O: complete task (sets edocsIntakeReportId)
+    R-->>C: { status, stubMode, latencyMs?, error? }
 ```
 
 ---
@@ -66,12 +56,14 @@ The service authenticates once via `POST /connect`, which returns an `X-DM-DST` 
 |--------|-------------|
 | `ensureWorkspace(projectNumber, projectName)` | Searches for an existing workspace by `projectNumber`. Creates one if not found. Returns `{ workspaceId, workspaceName, created }`. |
 | `uploadDocument(workspaceId, filename, contentBase64, metadata)` | Uploads a base64-encoded document to the workspace. Returns `{ documentId, documentNumber }`. |
-| `getWorkspaceDocuments(workspaceId)` | Lists all documents in a workspace. Used for audit and verification. |
-| `healthCheck()` | Returns `{ status: 'up' | 'down' | 'stub', latencyMs? }`. |
+| `getWorkspaceDocuments(workspaceId)` | Lists all documents in a workspace. |
+| `healthCheck()` | Calls `GET /libraries` and returns `{ status: 'up' | 'down' | 'stub', latency?, error? }`. |
+
+Only `healthCheck()` has a caller in the LDE backend, the status route. The write methods stay in the service, but nothing in the backend calls them since the worker was removed.
 
 ### Workspace naming convention
 
-Workspaces are named `<projectNumber> — <projectName>`, e.g. `123456789 — N308 Reconstructie`. The project number is used as the search key so that re-deploying or restarting the process does not create duplicate workspaces.
+Workspaces are named `<projectNumber> — <projectName>`, e.g. `123456789 — N308 Reconstructie`. The project number is used as the search key, so that calling `ensureWorkspace()` again does not create a duplicate workspace.
 
 ### Document IDs
 
@@ -79,41 +71,9 @@ eDOCS workspace and document IDs are plain integers (e.g. `2993896`). The `_rest
 
 ---
 
-## External task worker
-
-`packages/backend/src/services/externalTaskWorker.service.ts`
-
-Polls Operaton using long-polling (`asyncResponseTimeout: 20 000 ms`). Two topics are subscribed:
-
-### `rip-edocs-workspace`
-
-Called once per process instance, immediately after the intake form is submitted.
-
-**Variables read from Operaton:** `projectNumber`, `projectName`
-
-**Variables written back:** `edocsWorkspaceId` (String), `edocsWorkspaceName` (String), `edocsWorkspaceCreated` (Boolean)
-
-### `rip-edocs-document`
-
-Called three times per process instance — once for the intake report, once for the PSU report, and once for the preliminary design principles.
-
-The `documentTemplateId` and `edocsDocumentVariableName` are set as `camunda:inputParameter` elements on each ServiceTask in the BPMN, making this single topic handler reusable across all three document upload steps.
-
-**Variables read from Operaton:** `edocsWorkspaceId`, `documentTemplateId`, `edocsDocumentVariableName`, plus all template-specific process variables.
-
-**Variables written back:** `<edocsDocumentVariableName>` (String) — the eDOCS document number, e.g. `edocsIntakeReportId`.
-
-### Worker lifecycle
-
-The worker is started inside the `app.listen()` callback in `packages/backend/src/index.ts` and stopped cleanly in both `SIGTERM` and `SIGINT` handlers. It will not start polling until the HTTP server is fully bound.
-
----
-
 ## Stub mode
 
-When `EDOCS_STUB_MODE=true` (the default), all `EdocsService` methods return realistic fake responses and log what they would have done. The worker, routes, and BPMN process behave identically — the stub is fully transparent to callers.
-
-This allows the complete RIP Phase 1 process to run end-to-end in development and acceptance environments before a live eDOCS server is available.
+When `EDOCS_STUB_MODE=true` (the default), all `EdocsService` methods return realistic fake responses and log what they would have done, and `healthCheck()` answers `stub`.
 
 To switch to a live server, set `EDOCS_STUB_MODE=false` and provide real credentials. No code changes are required.
 
@@ -154,10 +114,10 @@ Document;<library>;<document_number>;<version>
  
 For example: `Document;DOCUVITP;2993896;R`
  
-The document number matches the `documentNumber` field returned by `uploadDocument()` in the external task worker and stored as the process variable (e.g. `edocsIntakeReportId`).
+The document number matches the `documentNumber` field that `uploadDocument()` returns.
  
 ---
  
 ## REST endpoints
  
-See the [API Specification](../reference/api-specification.md) for the request and response of `GET /v1/edocs/status`, the one eDOCS endpoint left. v2026.11.2 removed the three write routes, which had no client: the worker calls `EdocsService` directly.
+See the [API Specification](../reference/api-specification.md) for the request and response of `GET /v1/edocs/status`, the one eDOCS endpoint left. v2026.11.2 removed the three write routes, which had no client, and v2026.12.3 removed the worker that called `EdocsService` directly.

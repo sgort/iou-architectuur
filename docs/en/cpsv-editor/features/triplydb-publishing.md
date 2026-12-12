@@ -46,7 +46,7 @@ The publish dialog lists three steps:
 2. Generating TTL
 3. Publishing to TriplyDB
 
-The editor does the first two itself. The third is the one call to the backend, which uploads the Turtle and the logos and then syncs the dataset's SPARQL service; the dialog marks the step under way in bold and ticks the finished ones. When the Turtle is in TriplyDB but the service sync or a logo upload fails, or the backend's answer cannot be read, the result is a warning that names each, not an error: the data is in TriplyDB. On success the dialog says so and closes automatically after two seconds, and the dataset's URL appears in a message under the page title. Errors are surfaced inside the dialog with details, and an inline message appears under the page title after the dialog closes.
+The editor does the first two itself. The third is the one call to the backend, which uploads the Turtle and the logos and then syncs the dataset's SPARQL service; the dialog marks the step under way in bold and ticks the finished ones. When the Turtle is in TriplyDB but the service sync or a logo upload fails, the result is a warning that names each, not an error: the data is in TriplyDB. When the backend's answer cannot be read, the result is neither: the dialog says *Publish not confirmed* and asks you to check the dataset in TriplyDB before publishing again, because a proxy can answer a publish that worked that way, but so can a host that is not the backend at all. On success the dialog says so and closes automatically after two seconds, and the dataset's URL appears in a message under the page title. Errors are surfaced inside the dialog with details, and an inline message appears under the page title after the dialog closes.
 
 ---
 

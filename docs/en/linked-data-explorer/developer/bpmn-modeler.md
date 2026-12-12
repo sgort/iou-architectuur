@@ -22,7 +22,7 @@ packages/frontend/src/components/BpmnModeler/
 ├── RopaSelector.tsx           RoPA record selector, in the footer pinned below the process list
 ├── DsoActiviteitSelector.tsx  DSO activiteit URN selector, in the same footer
 ├── ProcessPhasesEditor.tsx    the process's phase scheme and own phases, for RBA's stepper
-├── PhaseMarkerSelector.tsx    "Start van fase": the phase a node starts
+├── PhaseMarkerSelector.tsx    "Starts phase": the phase a node starts
 ├── ronlModdleDescriptor.json  registers the ronl: attributes bpmn-js reads as properties
 └── BpmnModeler.css            custom styles for canvas rendering fixes and badge overlays
 
@@ -474,7 +474,7 @@ The backend keeps one stored process per organisation and process id, and answer
 
 - **`handleCreateProcess`** gives every new process a fresh process id — `freshProcessId(templateId)`, the template's id plus a timestamp, written with `renameProcessId` — since every new process would otherwise share the template's id.
 - **An import** whose id is taken is dropped from the local cache with `BpmnService.forgetLocal` (the server never stored it), and `resolveImportConflict` asks: replace the holder's content with the import, keeping its LDE id, record, status and deploy stamp, or give the import another id, prompted with a fresh one and checked with `isValidProcessId`.
-- **A save** whose process id was renamed to a taken one shows an error naming the holder.
+- **A save** whose process id was renamed to a taken one shows an error naming the holder. `saveProcessDetailed` writes the process to `localStorage` before it posts, so on that refusal it restores the cache with `restoreLocal`: the copy it replaced is put back, or a process that was not cached before is dropped again (since v2026.12.3, [#300](https://github.com/open-regels/linked-data-explorer/issues/300)). The refused version no longer stays cached ahead of the server until the next reload.
 
 `renameProcessId` rewrites only the `<process>` id, a participant's `processRef` and the diagram plane's `bpmnElement`.
 
@@ -496,7 +496,7 @@ The descriptor declares seven type entries:
 
 | Type | Extends | Attribute |
 |---|---|---|
-| `DocumentRefMixin` | `bpmn:UserTask` | `documentRef` — one or more template ids, comma-separated; `signatureRef` — the one template a signature task signs |
+| `DocumentRefMixin` | `bpmn:UserTask` | `documentRef` — one or more template ids, comma-separated; `signatureRef` — the one template a signature task signs; and the four linked-document attributes `linkedDocumentRef`, `documentFigures`, `documentChecklist` and `kredietCheck` |
 | `RopaRefMixin` | `bpmn:Process` | `ropaRef` |
 | `DsoActiviteitMixin` | `bpmn:Process` | `dsoActiviteitUrn` |
 | `LanguageMixin` | `bpmn:Process` | `language` |
@@ -506,7 +506,7 @@ The descriptor declares seven type entries:
 
 `ronl:signatureRef` is registered, but the Modeler offers no control for it: it is written by hand in the BPMN. `ronlModdleDescriptor.test.ts` reads `documentRef` and `signatureRef` on a user task as typed properties, because an unregistered attribute still round-trips, parked in `$attrs`, and a missing registration would otherwise fail silently.
 
-The four linked-document attributes that the RIP R2.1 to R2.4 models carry since v2026.11.4 — `ronl:linkedDocumentRef`, `ronl:documentFigures`, `ronl:documentChecklist` and `ronl:kredietCheck` — are **not** registered in `ronlModdleDescriptor.json`. They live in `$attrs`. No LDE code reads them, no test pins their round-trip, and only the RONL Business API interprets them ([Linked documents](../features/bpmn-modeler.md#linked-documents)).
+The four linked-document attributes that the RIP R2.1 to R2.4 models carry — `ronl:linkedDocumentRef`, `ronl:documentFigures`, `ronl:documentChecklist` and `ronl:kredietCheck` — are registered on user tasks, like `signatureRef` (since v2026.12.3, [#372](https://github.com/open-regels/linked-data-explorer/issues/372)). Unregistered, they survived a save parked in `$attrs`, but nothing pinned that, and a save that dropped them would silently switch off the RONL Business API's completion check for the model. `ronlModdleDescriptor.test.ts` reads each one on a user task as a typed property, and round-trips the four RIP models R2.1 to R2.4 through `bpmn-moddle`, checking that every linked-document attribute survives per element and value. The Modeler offers no control for them, and only the RONL Business API interprets them ([Linked documents](../features/bpmn-modeler.md#linked-documents)).
 
 The phase attributes are registered so the phase editors can write them with `modeling.updateModdleProperties`; the test also reads them as typed properties and round-trips them through a save.
 
@@ -574,6 +574,8 @@ packages/frontend/src/utils/phases/
 ### The panel
 
 `BpmnCanvas.tsx` renders the panel into the properties panel's scroll container, below the other selectors: `ProcessPhasesEditor` when the process is the target — nothing selected, or a participant — and `PhaseMarkerSelector` for a flow node. The panel keeps one React root across edits and only re-renders it with the new phase view, so typing in a field survives the recompute; it re-mounts only when the selection or the process changes. Both components take `readByRba`: a pool other than the first process RBA reads gets an explanation instead of controls.
+
+The panel is English throughout (since v2026.12.3, [#300](https://github.com/open-regels/linked-data-explorer/issues/300)). `PhaseMarkerSelector` is headed **Starts phase**; its select offers **(inherits)**, which removes the marker, and every phase as `<label> · <name>`. Below the select, a node without a marker reads *Inherits Fase 2 (<name>)*, or *No phase: before the first phase marker*. Without declared phases it says *Declare phases on the process first*. In a pool RBA does not read it says *RBA reads only the first process of this collaboration; phases in this pool do not count.*; for an element inside a sub-process, *This element does not count for phases: RBA counts only elements directly in the process.*; and for a kind of element RBA does not count, that RBA does not count it and a phase does not inherit through it, suggesting a specific task type. Phase labels such as *Fase 2*, or an Awb name such as *Archiefwet*, stay as RBA's stepper shows them.
 
 Awb phases have no process attribute — RBA recognises them by their markers — so a fresh **Awb phases** choice lives in the canvas's `schemeIntent` state until the first marker exists.
 
@@ -745,7 +747,7 @@ After changes to any BPMN Modeler component:
 - [ ] UserTask with a form — attach two document templates: two chips, the badge reads **2 documents**, removing a chip updates the badge
 - [ ] Deploy modal — lists every `.document` named by `ronl:documentRef` and `ronl:signatureRef`; a missing form or document disables Deploy
 - [ ] Process selected — **Own phases**: add, rename, recode, reorder and remove a phase; one undo takes back each edit
-- [ ] Node selected — **Start van fase** sets and clears a marker; the canvas badge turns solid or outlined within a moment
+- [ ] Node selected — **Starts phase** sets and clears a marker; the canvas badge turns solid or outlined within a moment
 - [ ] Deploy modal — own phases plus an `ronl:awbPhase` marker shows the red finding and disables Deploy
 - [ ] New process — gets a process id of its own; importing a BPMN whose id the organisation already uses asks to replace or rename
 - [ ] Scroll to zoom — wheel event zooms without requiring Ctrl

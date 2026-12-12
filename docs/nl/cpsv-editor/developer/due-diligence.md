@@ -107,7 +107,7 @@ De `useDsoImport`-hook (`src/hooks/useDsoImport.js`, v1.9.6) verwerkt een deep-l
 | Frontend | React 19, Vite, Tailwind CSS, Lucide-iconen, `keycloak-js` (inloggen) |
 | Statusbeheer | React hooks (`useEditorState`, `useArrayHandlers`), geen externe state-library |
 | Build & lint | Vite, ESLint, Prettier, Husky (pre-commit/pre-push), lint-staged |
-| Testen | Vitest 5, `@testing-library/react`, Playwright — 894 tests in 74 bestanden, alle geslaagd (gemeten op 22 november 2026), met 91,37% statements, 89,46% branches, 81,97% functions en 92,01% lines; plus 4 end-to-end-journeys ([Testing](testing.md)) |
+| Testen | Vitest 5, `@testing-library/react`, Playwright — 906 tests in 76 bestanden, alle geslaagd (gemeten op 12 december 2026, v2026.12.0), met 91,47% statements, 89,51% branches, 82,18% functions en 92,19% lines; plus 4 end-to-end-journeys ([Testing](testing.md)) |
 | TTL-parsing | Eigen handgeschreven parser (geen RDF-library-afhankelijkheid) |
 | DMN-parsing | Browser DOMParser (XML) |
 | Externe API's | Keycloak (OIDC-inloggen, realm `ronl`) rechtstreeks vanuit de browser; TriplyDB, Operaton (Camunda-compatibele REST), de RONL SPARQL-vocabulaire en de DSO-API's alleen via de gedeelde backend |
@@ -154,7 +154,7 @@ Daarmee staat vast **wie** de gebruiker is en dat die de gedeelde bibliotheek ma
 
 **Advies voor het DevOps-team:**
 
-- **Backend-gemedieerde publicatie — gerealiseerd.** Sinds v2026.11.1 heeft de browser nooit een TriplyDB-token. De backend beheert de servicecredentials en accepteert een publicatie alleen van een auteur; daarmee is ook het token uit localStorage verdwenen ([ttl-editor#234](https://github.com/sgort/ttl-editor/issues/234)).
+- **Backend-gemedieerde publicatie — gerealiseerd.** Sinds v2026.11.1 heeft de browser nooit een TriplyDB-token. De backend beheert de servicecredentials en accepteert een publicatie alleen van een auteur; daarmee is ook het token uit localStorage verdwenen ([ttl-editor#234](https://github.com/open-regels/ttl-editor/issues/234)).
 
 - **Autorisatie per organisatie — open.** Koppel een auteur aan de organisaties waarvoor die mag publiceren — een tokenclaim of een Keycloak-groep — en laat de backend een publicatie weigeren waarvan de `organization` daar niet bij hoort; beperk eventueel ook de datasets.
 

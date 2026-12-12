@@ -144,7 +144,7 @@ The warning is non-blocking — the **Deploy** button remains active. It is inte
 
 ## Public website
 
-Active RoPA records are served from a CORS-open public endpoint and rendered on a dedicated static site **[ropa.open-regels.nl](https://acc.ropa.open-regels.nl)** deployed separately from the LDE. The site displays collapsible cards — one per record — with all GDPR Art. 30 fields including the personal data fields table with colour-coded data categories and Art. 9/10 flags. The site lists shell records first and subprocess records after them, without the nesting of the record list ([#284](https://github.com/sgort/linked-data-explorer/issues/284)).
+Active RoPA records are served from a CORS-open public endpoint and rendered on a dedicated static site **[ropa.open-regels.nl](https://acc.ropa.open-regels.nl)** deployed separately from the LDE. The site displays collapsible cards — one per record — with all GDPR Art. 30 fields including the personal data fields table with colour-coded data categories and Art. 9/10 flags. The site lists shell records first and subprocess records after them, without the nesting of the record list ([#284](https://github.com/open-regels/linked-data-explorer/issues/284)).
 
 <figure markdown style="width:100%; margin:0;">
   ![Screenshot: ropa.flevoland.nl public site showing four collapsible record cards — AWB Shell Zorgtoeslag (Processchil, Actief), AWB Shell Tree Felling Permit (Processchil, Actief), Zorgtoeslag provisional entitlement assessment (Deelproces, Actief), Tree Felling Permit material law assessment (Deelproces, Actief)](../../assets/screenshots/ropa-site-overview.png)

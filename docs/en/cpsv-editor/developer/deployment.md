@@ -162,7 +162,11 @@ production package npm does not list at all stops the generation with an error
 instead of being dropped silently. It has three modes: write (`npm run sbom`, a
 release step), `--check` (`npm run sbom:check`: strict, a missing or stale
 document fails) and `--verify-release` (a missing document fails, drift only
-warns).
+warns). The comparison leaves out the three fields that change when the content
+does not — `serialNumber`, `metadata.timestamp` and `metadata.tools`, the npm
+that generated the document — so a release SBOM written with another npm than
+CI's still matches; a different component list or dependency graph still fails.
+The committed file keeps all three fields (ttl-editor#269).
 
 The workflow runs both checks **before** it generates the document, because
 generation overwrites the committed file and a check after it would compare the
@@ -235,7 +239,15 @@ copy is the durable one.
   cannot reach. npm 11.10 or newer honours it (Node 24.22.3 bundles 11.19);
   `npm ci` ignores it by design, so CI is neither blocked nor protected by it.
   The dependency gate checks the same 14 days on the lockfile a pull request
-  brings, and that is where CI is protected.
+  brings, and that is where CI is protected. With the key present, Renovate
+  passes npm no `--before` of its own and leaves the cutoff to npm, on its
+  update pull requests and on lock-file maintenance alike. So a security fix
+  younger than 14 days stops at npm: Renovate raises the pull request without
+  waiting, npm refuses the version, and Renovate does not retry. Update the
+  lockfile on that branch by hand with
+  `npm install <package>@<version> --min-release-age=0` — on that one command
+  line, never in `.npmrc` — and say why in the pull request
+  (linked-data-explorer#373).
 - **Majors.** Renovate never offers an npm package's `X.0.0`, so the earliest a
   major can arrive is its first patch, and majors wait for Dependency Dashboard
   approval. The Ubuntu 26.04 runner major is deferred by a Renovate rule that

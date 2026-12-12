@@ -24,9 +24,11 @@ as a whole.
     kredietcheck (`ronl:kredietCheck`). The RONL Business API asks for them when the
     task is completed —
     [Documents at a task](../../ronl-business-api/user-guide/infra-board.md#documents-at-a-task).
-    That is what the models declare. The release puts them in this repository and
-    deploys nothing to Operaton, and on 28 November 2026 the changed models are not yet
-    deployed on ACC or production.
+    That is what the models declare. R2.1 and R2.2 are among the E2E fixtures, so
+    since v2026.12.3 the
+    [e2e-fixtures sync](../developer/backend.md#the-e2e-fixtures-sync-acc) keeps them
+    on ACC's engine; R2.3 and R2.4 are not. On 28 November 2026 none of the four was
+    deployed on production.
 
 ---
 

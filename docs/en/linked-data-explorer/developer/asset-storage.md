@@ -31,7 +31,7 @@ On **delete** by a signed-in author, each service:
 1. Removes the record from `localStorage` immediately.
 2. Fires a background `DELETE /v1/assets/{type}/:id`.
 
-One refusal is not swallowed. When the backend answers a BPMN save with `409 PROCESS_ID_TAKEN`, `BpmnService.saveProcessDetailed()` returns the conflict, and the BPMN Modeler shows it: a save that renames a process to a process id the organisation already uses is reported as not saved, and an import with such an id asks whether to replace the existing process or give the import another process id.
+One refusal is not swallowed. When the backend answers a BPMN save with `409 PROCESS_ID_TAKEN`, `BpmnService.saveProcessDetailed()` returns the conflict, and the BPMN Modeler shows it: a save that renames a process to a process id the organisation already uses is reported as not saved, and an import with such an id asks whether to replace the existing process or give the import another process id. The process was written to `localStorage` before the post, so on that refusal the service restores the cache: the copy the save replaced is put back, or a process that was not cached before is dropped again (since v2026.12.3). The refused version does not stay cached.
 
 Examples are seeded on the frontend from static files in `public/examples/` and from `defaultTemplates.ts`, and carry `status: 'example'`. Seeding saves them through the same service call as a user edit, so every example with `readonly: false` is written to the backend too. Only records with `readonly: true` are never written: the BPMN example `example_dvtp_toestemming` and the document template `example_dvtp_consent_receipt`. Hydration keeps those two from `localStorage` and takes everything else from the server.
 
