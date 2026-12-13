@@ -163,7 +163,7 @@ Read on `origin/acc`; production (`main` `17cfe59`) is unchanged. Most of carry-
    react-router-dom 6 in all four apps and its four findings leave `SECURITY-PIPELINE.md`'s accepted-risk table
    (#542); cross-spawn 7.1.1 clears the critical and two high advisories behind the failing daily audit (#543);
    dompurify 3.5.0. `audit-tree.mjs` now reads `audit-accepted.json` (an advisory with a reason, an issue and an until
-   date is reported but does not fail the audit until then); it is empty again. #516 is still open. Bears on RBA's R10
+   date is reported but does not fail the audit until then); it is empty again. #516 was closed on 13 December by a clean audit run started by hand (run 49089591898). Bears on RBA's R10
    cell, `supply-chain.md`, `dependency-scanning.md`.
 4. **Two new checks run on a schedule or a gate**: `security-txt.yml` checks every `security.txt` copy and the live
    file daily and opens an issue 45 days before `Expires` (cbc4ec1, closes #512; tests in

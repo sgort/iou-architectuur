@@ -11,10 +11,6 @@
     },
     "open_findings": [
       {
-        "label": "ronl-business-api#516",
-        "url": "https://github.com/open-regels/ronl-business-api/issues/516"
-      },
-      {
         "label": "open-regels/cprmv#67",
         "url": "https://github.com/open-regels/cprmv/issues/67"
       },
