@@ -2,11 +2,11 @@
 title: "3. Architecture frameworks"
 scope: cross-cutting
 verified:
-  date: 2026-12-06
+  date: 2026-12-13
   against:
-    CPSV Editor: "c3105f0"
-    Linked Data Explorer: "4f89f40"
-    RONL Business API: "a84e936"
+    CPSV Editor: "ae39d11"
+    Linked Data Explorer: "dee6649"
+    RONL Business API: "a856500"
     Norm Editor: "bc3dad4"
     CPRMV: "17cfe59"
 ---
@@ -66,7 +66,7 @@ development unless you explain why not.
 | CPSV-AP 3.2.0 | Service descriptions (AB-06) | Not on the list; European standard |
 | CPRMV 0.4.3 | Rules and their methods (AB-07) | Not on the list; first public working draft |
 | ELI | References to legislation | Not on the list; European standard |
-| BPMN 2.0, DMN 1.3 | Process and decision models | Not on the list; international standards. For DMN, IOU proposes a Dutch application profile: [DMN-AP NL](https://github.com/sgort/ttl-editor/blob/main/docs/dmn-ap-nl-proposal.md) |
+| BPMN 2.0, DMN 1.3 | Process and decision models | Not on the list; international standards. For DMN, IOU proposes a Dutch application profile: [DMN-AP NL](https://github.com/open-regels/ttl-editor/blob/main/docs/dmn-ap-nl-proposal.md) |
 | SPARQL | Querying the knowledge graph | Not on the list |
 
 IOU has not established, standard by standard, whether every component fully

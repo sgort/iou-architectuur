@@ -43,7 +43,7 @@ rapid prototyping.
     - **De statusvoetnoot.** De genoemde commits zijn de koppen van 12 september. De
       huidige `acc`-koppen zijn `3ba847f` en `fe841f9`. De `main` van de Linked Data Explorer (`4e80c74`)
       draagt dezelfde boom als zijn `acc`; die van de CPSV Editor (`5d6345c`) loopt één fix achter
-      ([ttl-editor#268](https://github.com/sgort/ttl-editor/pull/268)): de schaal van het leverancierslogo,
+      ([ttl-editor#268](https://github.com/open-regels/ttl-editor/pull/268)): de schaal van het leverancierslogo,
       en een publicatieantwoord dat geen JSON is.
 
     De gevraagde beslissing verandert hier niet door: de leveringspijplijn onder het

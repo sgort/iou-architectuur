@@ -2,11 +2,11 @@
 title: "10. Beheer en continuïteit"
 scope: cross-cutting
 verified:
-  date: 2026-12-06
+  date: 2026-12-13
   against:
-    CPSV Editor: "c3105f0"
-    Linked Data Explorer: "4f89f40"
-    RONL Business API: "a84e936"
+    CPSV Editor: "ae39d11"
+    Linked Data Explorer: "dee6649"
+    RONL Business API: "a856500"
     Norm Editor: "bc3dad4"
     CPRMV: "17cfe59"
 ---
@@ -56,8 +56,7 @@ is er nog niet: alle onderdelen leveren via het spoor voor snelle prototypes
 
 Dit geldt volledig voor de CPSV Editor, de Linked Data Explorer en de RONL
 Business API. CPRMV wordt op dezelfde manier gebouwd en geleverd, op GitHub, maar
-nog zonder minimale testdekking per bestand en zonder wekelijkse meting tegen de
-ICTU-richtlijn. De Norm Editor wordt op GitLab gebouwd, met een eigen, lichter
+nog zonder minimale testdekking per bestand. De Norm Editor wordt op GitLab gebouwd, met een eigen, lichter
 regime: hij test vóór elke build op zijn hoofdbranch, zonder minimale testdekking,
 en kent alleen een productiebranch.
 

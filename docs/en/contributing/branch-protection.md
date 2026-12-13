@@ -1,11 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-06
+  date: 2026-12-13
   against:
-    CPSV Editor: "4ec37df"
-    Linked Data Explorer: "365cd01"
-    RONL Business API: "d37be90"
+    CPSV Editor: "217219c"
+    Linked Data Explorer: "b83fc59"
+    RONL Business API: "7f34c5c"
 ---
 
 # Branches & Promotion
@@ -54,9 +54,9 @@ base (`strict_required_status_checks_policy: false`).
 | Component | `acc` ruleset: required checks | `main` ruleset: required checks |
 |---|---|---|
 | CPSV Editor | `audit`, `scan`, `lockfile-review`, `Build and deploy ACC` | `audit`, `scan` |
-| Linked Data Explorer | `audit`, `scan`, `lockfile-review`, `deploy`, `Build and Deploy Frontend`, `Build and Deploy ROPA Site`; not `Build and Deploy DSO Map Site` ([linked-data-explorer#398](https://github.com/sgort/linked-data-explorer/issues/398)) | `audit`, `scan` |
+| Linked Data Explorer | `audit`, `scan`, `lockfile-review`, `deploy`, `Build and Deploy Frontend`, `Build and Deploy ROPA Site`, `Build and Deploy DSO Map Site` | `audit`, `scan` |
 | RONL Business API | `audit`, `scan`, `lockfile-review`, `build`, `Build and Deploy ACC Frontend`, `Build and Deploy ACC PA Demo`, `Build and Deploy ACC Public Site` | `audit`, `scan` |
-| CPRMV | `audit`, `scan`, `requirements-review`, `test`, `build` | `audit`, `scan`, `requirements-review`, `test`, `build` |
+| CPRMV | `audit`, `scan`, `requirements-review`, `test`, `build`, `e2e` | `audit`, `scan`, `requirements-review`, `test`, `build` |
 | Norm Editor | no `acc` branch | none: `main` is a protected branch on GitLab, but Maintainers may push to it directly and force-push is allowed, and a merge does not need a passing pipeline |
 
 Where the check names come from:
@@ -66,7 +66,7 @@ Where the check names come from:
 | `audit`, `lockfile-review`, `requirements-review` (CPRMV) | `zizmor.yml` (Supply-chain audit) | [Pinning](supply-chain.md), [Dependencies](dependency-scanning.md) |
 | `scan` | `semgrep.yml` | [Dependencies](dependency-scanning.md) |
 | `Build and deploy ACC`, `deploy`, `build`, `Build and Deploy …` | the ACC deploy workflows | [Tests & Coverage Gates](coverage-floor.md) |
-| `test`, `build` (CPRMV) | `ci.yml` | [Tests & Coverage Gates](coverage-floor.md) |
+| `test`, `build`, `e2e` (CPRMV) | `ci.yml` | [Tests & Coverage Gates](coverage-floor.md) |
 
 The merge method is also a repository setting. The three applications allow merge commits only and delete the head
 branch on merge. CPRMV's repository settings still allow squash and rebase, but both rulesets pin
@@ -102,7 +102,8 @@ checks `/health`, and restores the previous release if that fails. The `deploy` 
 The production promotions in the Linked Data Explorer and the RONL Business API call the individual production deploy
 workflows as reusable workflows (`workflow_call`); those workflows have no push trigger of their own. Each one has a
 `workflow_dispatch` trigger for deploying a single part by hand. In the Linked Data Explorer the `production`
-environment accepts deployments from `main` only; the other repositories' environments carry no protection rules.
+environment accepts deployments from `main` only, and in CPRMV the `acceptance` environment from `acc` only; the
+other environments carry no protection rules.
 
 ## Releases
 

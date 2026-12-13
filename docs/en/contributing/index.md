@@ -1,13 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-11-29
+  date: 2026-12-13
   against:
-    CPSV Editor: "4ec37df"
-    Linked Data Explorer: "6ce7df8"
-    RONL Business API: "f267d7a"
-    CPRMV: "ad2fc91"
-    Norm Editor: "fed2de3"
+    CPSV Editor: "217219c"
+    Linked Data Explorer: "b83fc59"
+    RONL Business API: "7f34c5c"
 ---
 
 # Contributing
@@ -20,16 +18,16 @@ build records. Each mechanism has its own page; [Controls at a Glance](controls.
 
 | Component | Repository | CI runs on | Branches | Issues | Release numbering |
 |---|---|---|---|---|---|
-| CPSV Editor | [sgort/ttl-editor](https://github.com/sgort/ttl-editor) | GitHub Actions | `acc`, `main` | [GitHub](https://github.com/sgort/ttl-editor/issues) | CalVer `YYYY.MM.N` |
-| Linked Data Explorer | [sgort/linked-data-explorer](https://github.com/sgort/linked-data-explorer) | GitHub Actions | `acc`, `main` | [GitHub](https://github.com/sgort/linked-data-explorer/issues) | CalVer `YYYY.MM.N`, one sequence for all packages |
-| RONL Business API | [sgort/ronl-business-api](https://github.com/sgort/ronl-business-api) | GitHub Actions | `acc`, `main` | [GitHub](https://github.com/sgort/ronl-business-api/issues) | CalVer `YYYY.MM.N` |
+| CPSV Editor | [open-regels/ttl-editor](https://github.com/open-regels/ttl-editor) | GitHub Actions | `acc`, `main` | [GitHub](https://github.com/open-regels/ttl-editor/issues) | CalVer `YYYY.MM.N` |
+| Linked Data Explorer | [open-regels/linked-data-explorer](https://github.com/open-regels/linked-data-explorer) | GitHub Actions | `acc`, `main` | [GitHub](https://github.com/open-regels/linked-data-explorer/issues) | CalVer `YYYY.MM.N`, one sequence for all packages |
+| RONL Business API | [open-regels/ronl-business-api](https://github.com/open-regels/ronl-business-api) | GitHub Actions | `acc`, `main` | [GitHub](https://github.com/open-regels/ronl-business-api/issues) | CalVer `YYYY.MM.N` |
 | CPRMV | [open-regels/cprmv](https://github.com/open-regels/cprmv) | GitHub Actions; GitLab CI publishes the ReSpec only | `acc`, `main` | [GitHub](https://github.com/open-regels/cprmv/issues) | release `vYYYY.MM.N` beside a vocabulary version |
 | Norm Editor | [regels/editor](https://git.open-regels.nl/regels/editor) (GitLab) | GitLab CI | `main` | [GitLab](https://git.open-regels.nl/regels/editor/-/issues) | git tags `YYYY.MM.N`, plus a SemVer version per service |
 
 `acc` is the default branch of the four GitHub repositories; `main` is production. The three applications and CPRMV
 keep a copy on `git.open-regels.nl` that is pushed by hand ([The GitLab Mirror](the-gitlab-mirror.md)); issues and
-pull requests go to GitHub. Every IOU component is moving to the `open-regels` GitHub organisation; CPRMV is there
-already.
+pull requests go to GitHub. Every IOU component is moving to the `open-regels` GitHub organisation; the three applications and
+CPRMV are there already.
 
 ## How a change travels
 
@@ -56,7 +54,7 @@ flowchart TD
    the supply-chain `audit`, the Semgrep `scan`, the `lockfile-review` ([Pinning](supply-chain.md),
    [Dependencies](dependency-scanning.md)) and the deploy workflows' build jobs, which run lint, type checks and the
    unit suites under a per-file coverage floor ([Tests & Coverage Gates](coverage-floor.md),
-   [Code Standards & Hooks](code-standards.md)). CPRMV requires `audit`, `scan`, `requirements-review`, `test` and `build`. In the three
+   [Code Standards & Hooks](code-standards.md)). CPRMV requires `audit`, `scan`, `requirements-review`, `test`, `build` and `e2e`. In the three
    applications, git hooks run lint and format before the push.
 3. **ACC deploy.** The merge pushes `acc`, which fires the acceptance deploys. Each build stamps its commit and run
    number, and the backend deploys wait until `/health` reports that commit ([Build Provenance](build-provenance.md)).

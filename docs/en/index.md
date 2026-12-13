@@ -29,23 +29,24 @@ The Information Architecture Framework for IOU integrates semantic web technolog
 ```mermaid
 graph TB
     subgraph "IOU Architecture Ecosystem"
-        A[Municipality Portal<br/>React] -->|OIDC/JWT| B[Keycloak IAM]
+        A[Municipality Portal<br/>React] -->|OIDC sign-in| B[Keycloak IAM]
         B -->|Validated Token| C[Business API<br/>Node.js]
         C -->|REST| D[Operaton BPMN<br/>Business Rules]
+        C -->|MCP| I
+        C -->|SPARQL via MCP| F
 
-        E[CPSV Editor<br/>React] -->|TTL| F[TriplyDB<br/>Knowledge Graph]
-        E -->|DMN Files| D
+        E[CPSV Editor<br/>React] -->|OIDC sign-in| B
+        E -->|publish, deploy, evaluate, query| G
 
-        F -->|SPARQL| G[Orchestration Service<br/>Node.js]
-        G -->|Deploy BPMN+DMN| D
+        H[Linked Data Explorer<br/>React] -->|OIDC sign-in| B
+        H -->|API Calls| G
+
+        G[Orchestration Service<br/>Node.js<br/>LDE backend] -->|verifies tokens| B
+        G -->|SPARQL / publish| F[TriplyDB<br/>Knowledge Graph]
+        G -->|Deploy BPMN+DMN, evaluate| D
         G -->|asset storage| K[PostgreSQL<br/>lde_assets]
 
-        H[Linked Data Explorer<br/>React] -->|API Calls| G
-        H -->|Direct SPARQL| F
-
         I[CPRMV API<br/>Python/FastAPI] -->|XML download| J[BWB / CVDR / CELLAR]
-        I -->|cprmv-json / RDF| F
-        I -->|cprmv-json / RDF| H
     end
 ```
 
@@ -103,7 +104,7 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 | **IAM**             | Keycloak          | Apache 2.0         |
 | **BPMN Engine**     | Operaton          | Apache 2.0         |
 | **Backend**         | Node.js + Express | MIT                |
-| **Frontend**        | React             | MIT                |
+| **Frontend**        | React; Vue/Quasar (Norm Editor) | MIT        |
 | **Database**        | PostgreSQL        | PostgreSQL License |
 | **Cache**           | Redis             | BSD 3-Clause       |
 | **Reverse Proxy**   | Caddy             | Apache 2.0         |
@@ -118,9 +119,6 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 - **CPSV-AP 3.2.0** - EU Public Service Vocabulary
 - **CPRMV** - Core Public Rule Management Vocabulary
 - **RONL** - Dutch Rules Vocabulary
-- **BIO** - Baseline Informatiebeveiliging Overheid
-- **NEN 7510** - Healthcare information security
-- **AVG/GDPR** - Data protection
 
 ---
 
@@ -248,14 +246,13 @@ We welcome contributions! See the [Contributing Guide](contributing/index.md) fo
 | **CPSV Editor**          | [cpsv-editor.open-regels.nl](https://cpsv-editor.open-regels.nl)               |
 | **Linked Data Explorer** | [linkeddata.open-regels.nl](https://linkeddata.open-regels.nl)                 |
 | **DSO quality map**      | [dso.open-regels.nl](https://dso.open-regels.nl)                               |
-| **Backend API**          | [backend.linkeddata.open-regels.nl](https://backend.linkeddata.open-regels.nl) |
+| **LDE backend API**      | [backend.linkeddata.open-regels.nl](https://backend.linkeddata.open-regels.nl) |
 | **Keycloak IAM**         | [keycloak.open-regels.nl](https://keycloak.open-regels.nl)                     |
-| **Custom Business API**  | [api.open-regels.nl](https://api.open-regels.nl)                               |
+| **RONL Business API**    | [api.open-regels.nl](https://api.open-regels.nl)                               |
+| **Business API portal**  | [mijn.open-regels.nl](https://mijn.open-regels.nl)                             |
 | **Operaton**             | [operaton.open-regels.nl](https://operaton.open-regels.nl)                     |
 | **CPRMV API**            | [cprmv.open-regels.nl/docs](https://cprmv.open-regels.nl/docs)                 |
 
 ---
 
-**Documentation Version**: 1.0  
-**Last Updated**: February 2026  
-**License**: EUPL v1.2
+**License**: [EUPL v1.2](https://github.com/sgort/iou-architectuur/blob/acc/LICENSE)

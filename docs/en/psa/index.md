@@ -2,11 +2,11 @@
 title: "About this Project Start Architecture"
 scope: cross-cutting
 verified:
-  date: 2026-12-06
+  date: 2026-12-13
   against:
-    CPSV Editor: "c3105f0"
-    Linked Data Explorer: "4f89f40"
-    RONL Business API: "a84e936"
+    CPSV Editor: "ae39d11"
+    Linked Data Explorer: "dee6649"
+    RONL Business API: "a856500"
     Norm Editor: "bc3dad4"
     CPRMV: "17cfe59"
 ---
@@ -116,7 +116,7 @@ rule durably, how a decision model refers to the law it implements, and what a
 model must be able to prove. A model can pass every check and still never give
 the right outcome. IOU therefore proposes to Forum Standaardisatie, which also
 owns CPRMV, a Dutch application profile for DMN:
-[DMN-AP NL](https://github.com/sgort/ttl-editor/blob/main/docs/dmn-ap-nl-proposal.md).
+[DMN-AP NL](https://github.com/open-regels/ttl-editor/blob/main/docs/dmn-ap-nl-proposal.md).
 The profile constrains DMN the way CPSV-AP does for CPSV, asks nothing of the
 international standard, and is first tried on new regulations before anyone is
 asked to adopt it.

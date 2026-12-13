@@ -1,13 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-11-29
+  date: 2026-12-13
   against:
-    CPSV Editor: "4ec37df"
-    Linked Data Explorer: "6ce7df8"
-    RONL Business API: "f267d7a"
-    CPRMV: "ad2fc91"
-    Norm Editor: "fed2de3"
+    CPSV Editor: "217219c"
+    Linked Data Explorer: "b83fc59"
+    RONL Business API: "7f34c5c"
 ---
 
 # Controls at a Glance
@@ -20,7 +18,7 @@ mechanism, names its files and lists its limits; a cell says only whether and wh
 | Control | CPSV Editor | Linked Data Explorer | RONL Business API | CPRMV | Norm Editor |
 |---|---|---|---|---|---|
 | [Pull request required into `acc` and `main`](branch-protection.md#what-blocks-a-merge) | required | required | required | required | not in place |
-| [Required checks on `acc`](branch-protection.md#what-blocks-a-merge) | 4, with build | 6, with builds | 7, with builds | 5, with test | no `acc` |
+| [Required checks on `acc`](branch-protection.md#what-blocks-a-merge) | 4, with build | 7, with builds | 7, with builds | 6, with test | no `acc` |
 | [Required checks on `main`](branch-protection.md#what-blocks-a-merge) | audit, scan | audit, scan | audit, scan | audit, scan, requirements-review, test, build | not in place |
 | [Actions pinned by hash](supply-chain.md#what-is-pinned-per-repository) | all | all | all | all | no Actions |
 | [Images by digest](supply-chain.md#what-is-pinned-per-repository) | none built | none built | mostly | all | by tag |
@@ -33,9 +31,9 @@ mechanism, names its files and lists its limits; a cell says only whether and wh
 | [Registry signatures](dependency-scanning.md#when-the-scans-run) | in `audit` | in `audit` | in `audit` | hashes instead | not in place |
 | [Quarterly dependency review](dependency-scanning.md#when-the-scans-run) | quarterly | quarterly | quarterly | quarterly | not in place |
 | [Semgrep](dependency-scanning.md#when-the-scans-run) | required, both | required, both | required, both | required, both | not in place |
-| [Per-file coverage floor](coverage-floor.md#coverage-floors) | 80% branches | 80% branches | 80% branches | no coverage | no coverage |
+| [Per-file coverage floor](coverage-floor.md#coverage-floors) | 80% branches | 80% branches | 80% branches | 90% branches, `acc` only | no coverage |
 | [Tests before deploy](coverage-floor.md#per-repository) | ACC and PROD | ACC and PROD | ACC and PROD | ACC and stable | before image build |
-| [End-to-end tests in CI](coverage-floor.md#per-repository) | by hand | none | PA demo only | none | none |
+| [End-to-end tests in CI](coverage-floor.md#per-repository) | by hand | none | PA demo only | `acc` only | none |
 | [Lint, format, type check in CI](code-standards.md#per-repository) | lint, format | all three | all three | shellcheck only | not in place |
 | [Git hooks](code-standards.md#per-repository) | Husky | Husky | Husky | not in place | opt-in, commit messages |
 | [Build id on the running app](build-provenance.md#per-repository) | changelog tab | changelog | changelog, footer | no frontend | not in place |

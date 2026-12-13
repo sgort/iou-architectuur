@@ -1,13 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-02
+  date: 2026-12-13
   against:
-    CPSV Editor: "4ec37df"
-    Linked Data Explorer: "6ce7df8"
-    RONL Business API: "f267d7a"
-    CPRMV: "ad2fc91"
-    Norm Editor: "fed2de3"
+    CPSV Editor: "217219c"
+    Linked Data Explorer: "b83fc59"
+    RONL Business API: "7f34c5c"
 ---
 
 # The Method
@@ -107,7 +105,7 @@ identical to the original in the Linked Data Explorer.
 
 | # | What the model demands | Test that would notice | Covered |
 |--:|---|---|---|
-| 1 | The phase can be worked from start to end | `rip-r21-journey.spec.ts` starts it and works its tasks, with every decision answered favourably | **Partly:** run by hand; it passed against a local stack on 2 December ([ronl-business-api#518](https://github.com/sgort/ronl-business-api/pull/518)), not yet on acceptance, where the models it needs are not deployed |
+| 1 | The phase can be worked from start to end | `rip-r21-journey.spec.ts` starts it and works its tasks, with every decision answered favourably | **Partly:** run by hand, not in CI or on a schedule; it passed against a local stack ([ronl-business-api#518](https://github.com/open-regels/ronl-business-api/pull/518)) |
 | 2 | An intake that is not accepted goes back for improvement | None: the journey leaves this route out | **No** |
 | 3 | A rejected intake report goes back to the project leader | `bpmn-swimlane.test.ts` checks that the diagram draws the route; no test takes it | **Partly** |
 | 4 | Rejected starting points for the design phase go back to the project leader | The same diagram check, and `validsignCompletion.service.test.ts`: a signer who declines gives a rejection. No test follows it back | **Partly** |
@@ -123,8 +121,7 @@ identical to the original in the Linked Data Explorer.
 process as a whole is not. The favourable route depends on one test that a person has to run. The unfavourable routes,
 where a project is sent back, are not taken by any test.
 
-The models that declare the documents of row 7 are in the repository and not yet on the acceptance or production
-engine.
+The models that declare the documents of row 7 are deployed on the acceptance and production engines.
 
 **Would improve it:**
 

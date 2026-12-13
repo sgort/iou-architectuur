@@ -1,13 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-11-29
+  date: 2026-12-13
   against:
-    CPSV Editor: "4ec37df"
-    Linked Data Explorer: "6ce7df8"
-    RONL Business API: "f267d7a"
-    CPRMV: "ad2fc91"
-    Norm Editor: "fed2de3"
+    CPSV Editor: "217219c"
+    Linked Data Explorer: "b83fc59"
+    RONL Business API: "7f34c5c"
 ---
 
 # Dependencies
@@ -168,6 +166,12 @@ audit itself, without touching the issue.
 CPRMV passes accepted advisory IDs from `scripts/pip-audit-accepted.txt` as `--ignore-vuln`; each needs a row in
 the accepted-findings table of its `SECURITY-PIPELINE.md`. The file lists none.
 
+In the RONL Business API, `audit-tree.mjs` also reads `audit-accepted.json`: a production high or critical advisory
+listed there with a reason, an issue and an `until` date is reported under its own heading and fails the audit again
+after that date. Each entry repeats a row of the accepted-risk table in its `SECURITY-PIPELINE.md`; the file is read
+from the branch being audited, and lists none. The CPSV Editor's and the Linked Data Explorer's `audit-tree.mjs` have
+no such list.
+
 **Registry signatures.** In the three applications the `audit` job runs `npm run audit:signatures`
 (`scripts/audit-signatures.sh`) after `npm ci`: it checks the registry signature of every installed package and the
 provenance attestation of those that have one, and fails on an invalid or missing signature or an advertised
@@ -201,8 +205,8 @@ pins it logged on the previous quarter's Renovate pull requests; the issue is la
 | Component | Lockfile review | Register entries | Daily audit (issue labels) | Cooldown proof | Quarterly review | `scan` | Accepted-findings table |
 |---|---|---|---|---|---|---|---|
 | CPSV Editor | `lockfile-review`, required on `acc` | 1 | npm (`security`, `ci`) | not in place | yes | required on `acc` and `main` | not in place |
-| Linked Data Explorer | `lockfile-review`, required on `acc` | 5 | npm (`dependencies`, `security`) | not in place | yes | required on `acc` and `main` | not in place |
-| RONL Business API | `lockfile-review`, required on `acc` | 3 | npm (`dependencies`, `security`) | daily | yes | required on `acc` and `main` | *Semgrep findings we accept, and why* |
+| Linked Data Explorer | `lockfile-review`, required on `acc` | 16 | npm (`dependencies`, `security`) | not in place | yes | required on `acc` and `main` | not in place |
+| RONL Business API | `lockfile-review`, required on `acc` | 7 | npm (`dependencies`, `security`) | daily | yes | required on `acc` and `main` | *Semgrep findings we accept, and why* |
 | CPRMV | `requirements-review`, required on `acc` and `main` | 15, every direct dependency | pip-audit (`security`, `ci`) | not in place | yes | required on `acc` and `main` | *Findings we accept, and why* |
 | Norm Editor | not in place | — | not in place | not in place | not in place | not in place | — |
 
@@ -240,7 +244,7 @@ lockfile review, no Semgrep.
 | Dependency gate | `scripts/dependency-gate.mjs` (rules in its header comment); CPRMV `scripts/dependency_gate.py`, `scripts/gate_common.py`, `scripts/pypi_evidence.py`, tests in `scripts/test/` |
 | Register | `dependency-register.json` (`dependencies`, `cooldownOverrides`); CPRMV `serve_api/dependency-register.json` |
 | Criteria | Linked Data Explorer `docs/dependency-criteria.md` |
-| Daily audit | `.github/workflows/dependency-audit.yml`; `scripts/audit-tree.mjs`; CPRMV `scripts/audit-requirements.sh`, `scripts/pip-audit-accepted.txt` |
+| Daily audit | `.github/workflows/dependency-audit.yml`; `scripts/audit-tree.mjs`; CPRMV `scripts/audit-requirements.sh`, `scripts/pip-audit-accepted.txt`; RONL Business API `audit-accepted.json` |
 | Cooldown proof | RONL Business API `scripts/cooldown-proof.mjs` |
 | Registry signatures | `scripts/audit-signatures.sh` (`npm run audit:signatures`) |
 | Semgrep | `.github/workflows/semgrep.yml`, `.semgrepignore` |

@@ -1,6 +1,6 @@
 ---
 name: iou-document-patch
-description: Use when the user asks to sync, patch or update the IOU architecture documentation site (iou-architectuur) to a component's latest release — CPSV Editor / ttl-editor, Linked Data Explorer, RONL Business API, Norm Editor, CPRMV — or invokes /iou-document-patch; and use when the user asks for the weekly Sunday pass, the cross-cutting contributor pages under docs/en/contributing/, the Project Start Architectuur pages under docs/{nl,en}/psa/, a new ICTU dependency-guideline assessment or score, or the test-posture figures behind its charts. The run has two modes that touch different files — a component sync edits that component's own pages and defers the cross-cutting half, while the weekly pass edits the contributing pages, the PSA pages and docs/data/ictu-assessments.yml and reads no component changelog. Establish which mode before Stage 0.
+description: Use when the user asks to sync, patch or update the IOU architecture documentation site (iou-architectuur) to a component's latest release — CPSV Editor / ttl-editor, Linked Data Explorer, RONL Business API, Norm Editor, CPRMV — or invokes /iou-document-patch; and use when the user asks for the weekly Sunday pass, the cross-cutting contributor pages under docs/en/contributing/, the Project Start Architectuur pages under docs/{nl,en}/psa/, a new ICTU dependency-guideline assessment or score, or the test-posture figures behind its charts. The run has two modes that touch different files — a component sync edits that component's own pages and defers the cross-cutting half, while the weekly pass edits the contributing pages, the PSA pages, the home page outside its What's New cards and docs/data/ictu-assessments.yml and reads no component changelog. Establish which mode before Stage 0.
 ---
 
 # IOU Document Patch
@@ -26,7 +26,7 @@ before Stage 0, and say so in your first message.
 | Triggered by | a component and/or a version — "sync RBA", "patch the docs to v2026.09.9", `/iou-document-patch <component>` | "the Sunday pass", "the weekly pass", "a new assessment", "score the guideline", "the cross-cutting pages", `/iou-document-patch weekly` |
 | Cadence | whenever a component ships | every Sunday, over all components at once |
 | Reads | that component's changelog at its branch of record | the three repositories' `acc` heads, and the queue (below); for the PSA pages, all five components' `main` heads |
-| Edits | `docs/{en,nl}/<component>/**`, the What's New card, `repo-versions.json`, the screenshot manifest | `docs/{en,nl}/contributing/**`, `docs/{nl,en}/psa/**`, `docs/data/ictu-assessments.yml`, `docs/data/process-control.yml` |
+| Edits | `docs/{en,nl}/<component>/**`, the What's New card, `repo-versions.json`, the screenshot manifest | `docs/{en,nl}/contributing/**`, `docs/{nl,en}/psa/**`, `docs/data/ictu-assessments.yml`, `docs/data/process-control.yml`, and the home page `docs/{en,nl}/index.md` outside the What's New cards (6b-home) |
 | Must not edit | **anything under `docs/{en,nl}/contributing/` or `docs/{nl,en}/psa/`**, and no `verified:` stamp | any component page, `repo-versions.json`, the What's New card |
 | Stages | 0, 1, 2, 2b, 2c, 2d, 3, 4, 5 — **2e is deferred, not skipped** | 6 (which has its own staging) |
 
@@ -1140,7 +1140,8 @@ re-checked against source, and one new point in the assessment series that the
 same re-check produced.
 
 **It edits `docs/{en,nl}/contributing/**`, `docs/{nl,en}/psa/**`,
-`docs/data/ictu-assessments.yml` and `docs/data/process-control.yml`, and nothing else** — with two exceptions in `repo-versions.json`, `docs_built` and
+`docs/data/ictu-assessments.yml`, `docs/data/process-control.yml` and the home page
+`docs/{en,nl}/index.md` outside its What's New cards (6b-home), and nothing else** — with two exceptions in `repo-versions.json`, `docs_built` and
 `last_patch` (Stage 3 step 11), which date the documentation rather than any
 component. A component's `version`,
 `commit` or `build` never moves in this pass; that is a component sync's job.
@@ -1165,6 +1166,32 @@ Run **Stage 2e in full** — the stamp report first, then the page-by-page
 staleness table, the required checks, the re-count of every counted claim, and the
 re-derivation of the assistant-tooling pages from `~/.claude/`. That stage is
 written for this pass; nothing here replaces it.
+
+### 6b-home — Re-check the home page
+
+`docs/{en,nl}/index.md` describes every component at once, so it is cross-cutting
+and goes stale the same way the contributing pages do: a component gains a
+connection, a service or a standard, and the home page's picture of the whole never
+hears of it. It has been in this pass's scope since 13 December 2026 (the user's
+decision), after the Architecture Overview diagram still showed no Keycloak
+connection for the CPSV Editor and the Linked Data Explorer weeks after both gained
+a sign-in.
+
+- **In scope:** *What is IOU Architecture?*, the **Architecture Overview** Mermaid
+  diagram, **Ecosystem Components**, **Technology Stack**, **Standards Compliance**,
+  the PSA and slide-deck sections, *Development Workflow*, *Contributing* and *Quick
+  Links*. Read each claim against the components' `main` heads (what is released),
+  as for the PSA: every edge in the diagram must be a call or sign-in the source
+  makes, every listed technology a dependency or service the source uses, every
+  standard one the source implements. A connection that exists only on `acc` waits
+  for its promotion.
+- **Out of scope:** the **What's New** cards and the **Documentation Status** table,
+  which `repo-versions.json` drives. Those belong to the component syncs; this pass
+  never moves a version, a card or a build.
+- **Dutch:** `docs/nl/index.md` mirrors the English `##` headers as a placeholder
+  without cards; keep its headers in step when the English structure changes, and
+  correct only Dutch prose the source falsifies.
+- Present proposed home-page changes with the other page corrections in 6d.
 
 ### 6b-psa — Re-check the PSA pages
 

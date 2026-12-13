@@ -2,11 +2,11 @@
 title: "Over deze Project Start Architectuur"
 scope: cross-cutting
 verified:
-  date: 2026-12-06
+  date: 2026-12-13
   against:
-    CPSV Editor: "c3105f0"
-    Linked Data Explorer: "4f89f40"
-    RONL Business API: "a84e936"
+    CPSV Editor: "ae39d11"
+    Linked Data Explorer: "dee6649"
+    RONL Business API: "a856500"
     Norm Editor: "bc3dad4"
     CPRMV: "17cfe59"
 ---
@@ -117,7 +117,7 @@ blijvend identificeert, hoe een beslismodel verwijst naar de wet die het
 uitvoert, en wat een model moet kunnen aantonen. Een model kan alle controles
 doorstaan en toch nooit de juiste uitkomst geven. IOU stelt daarom aan Forum
 Standaardisatie, dat ook eigenaar is van CPRMV, een Nederlands toepassingsprofiel
-voor DMN voor: [DMN-AP NL](https://github.com/sgort/ttl-editor/blob/main/docs/dmn-ap-nl-voorstel.md). Het profiel beperkt DMN zoals CPSV-AP dat
+voor DMN voor: [DMN-AP NL](https://github.com/open-regels/ttl-editor/blob/main/docs/dmn-ap-nl-voorstel.md). Het profiel beperkt DMN zoals CPSV-AP dat
 doet voor CPSV, vraagt niets van de internationale standaard, en wordt eerst
 beproefd op nieuwe regelgeving voordat iemand wordt gevraagd het over te nemen.
 

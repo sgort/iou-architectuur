@@ -9,7 +9,7 @@
 | Auteur | […] |
 | Vastgesteld door | […] |
 
-Gebaseerd op de IOU PSA-gids, geverifieerd op 2026-12-06 tegen CPSV Editor c3105f0, Linked Data Explorer 4f89f40, RONL Business API a84e936, Norm Editor bc3dad4, CPRMV 17cfe59.
+Gebaseerd op de IOU PSA-gids, geverifieerd op 2026-12-13 tegen CPSV Editor ae39d11, Linked Data Explorer dee6649, RONL Business API a856500, Norm Editor bc3dad4, CPRMV 17cfe59.
 
 ## Over dit sjabloon
 
@@ -179,7 +179,7 @@ uitlegt waarom niet.
 | CPSV-AP 3.2.0 | Dienstbeschrijvingen (AB-06) | Niet op de lijst; Europese standaard |
 | CPRMV 0.4.3 | Regels en hun methoden (AB-07) | Niet op de lijst; eerste openbare werkversie |
 | ELI | Verwijzingen naar wetgeving | Niet op de lijst; Europese standaard |
-| BPMN 2.0, DMN 1.3 | Proces- en beslismodellen | Niet op de lijst; internationale standaarden. Voor DMN stelt IOU een Nederlands toepassingsprofiel voor: [DMN-AP NL](https://github.com/sgort/ttl-editor/blob/main/docs/dmn-ap-nl-voorstel.md) |
+| BPMN 2.0, DMN 1.3 | Proces- en beslismodellen | Niet op de lijst; internationale standaarden. Voor DMN stelt IOU een Nederlands toepassingsprofiel voor: [DMN-AP NL](https://github.com/open-regels/ttl-editor/blob/main/docs/dmn-ap-nl-voorstel.md) |
 | SPARQL | Bevragen van de kennisgraaf | Niet op de lijst |
 
 IOU heeft niet per verplichte standaard vastgesteld of elk onderdeel er volledig
@@ -360,8 +360,8 @@ Elk onderdeel staat bij de stap waar het hoort. Tussen haakjes staat de laag.
 | CPSV Editor | Kennisgraaf | Publiceren | HTTPS, via de backend van de Linked Data Explorer, als ingelogde auteur |
 | Norm Editor | Kennisgraaf | Interpretaties opslaan | HTTPS, via de API van TriplyDB |
 | Linked Data Explorer | Kennisgraaf | Beslismodellen vinden, regels afnemen | SPARQL 1.1 |
-| Linked Data Explorer | Procesengine | Procesbundels uitrollen; taken die het systeem zelf uitvoert | Camunda 7 REST-API |
-| RONL Business API | Procesengine | Zaken starten, taken afhandelen, beslissingen berekenen | Camunda 7 REST-API |
+| Linked Data Explorer | Procesengine | Procesbundels uitrollen; beslissingen berekenen | Camunda 7 REST-API |
+| RONL Business API | Procesengine | Zaken starten, taken afhandelen, beslissingen berekenen; taken die het systeem zelf uitvoert | Camunda 7 REST-API |
 | RONL Business API | Kennisgraaf | Regelcatalogus, procesbibliotheek | SPARQL 1.1, live gelezen |
 | RONL Business API | Linked Data Explorer | Gepubliceerde procesbundels | REST; daarnaast nog rechtstreeks uit de database (AB-25, risico R-09) |
 | RONL Business API | CPRMV API | Wettekst voor de assistent | Staat bewust uit zolang de uitgerolde versie van de CPRMV API de benodigde functie nog niet levert |
@@ -640,8 +640,8 @@ Toelichting in de gids: <https://iou-architectuur.open-regels.nl/nl/psa/08-secur
 - **Autorisatie per zaak, in de backend** (AB-18). Een medewerker ziet alleen zaken
   van de eigen organisatie, een inwoner alleen de eigen zaken. Een inwoner start
   alleen diensten die voor inwoners bedoeld zijn, en zoekt in de BRP alleen
-  zichzelf op. Een taak oppakken, afronden of laten ondertekenen mag alleen wie
-  het proces daarvoor noemt. Het organisatielabel zet de server zelf; bij twijfel weigert hij. Het scherm is geen
+  zichzelf op. Een taak oppakken, afronden, er documenten aan koppelen of laten
+  ondertekenen mag alleen wie het proces daarvoor noemt. Het organisatielabel zet de server zelf; bij twijfel weigert hij. Het scherm is geen
   beveiligingsgrens.
 - **Betrouwbaarheidsniveau per handeling** (AB-19). Een beslissing laten berekenen
   vraagt `basis`, een proces starten `midden`, persoonsgegevens opzoeken in de
@@ -683,8 +683,7 @@ Toelichting in de gids: <https://iou-architectuur.open-regels.nl/nl/psa/08-secur
 
 - **Reproduceerbaar bouwen** (AB-28): alles wat een build ophaalt is vastgepind,
   elke release heeft een SBOM, en updates wachten een vaste periode af. Dat geldt
-  voor de CPSV Editor, de Linked Data Explorer, de RONL Business API en CPRMV, al
-  wordt CPRMV nog niet wekelijks gemeten tegen de ICTU-richtlijn; de Norm Editor
+  voor de CPSV Editor, de Linked Data Explorer, de RONL Business API en CPRMV; de Norm Editor
   voldoet er nog niet aan (risico R-07). IOU ondertekent zijn eigen releases niet.
   Wel controleert IOU wat het binnenhaalt: aan de handtekening of aan een
   vastgelegde hash.
@@ -692,7 +691,9 @@ Toelichting in de gids: <https://iou-architectuur.open-regels.nl/nl/psa/08-secur
 #### Wat IOU niet regelt
 
 - Geen meldpunt voor kwetsbaarheden: geen van de onderdelen heeft een
-  `SECURITY.md` of een geldige `security.txt`.
+  `SECURITY.md`. Alleen de gedeelde voorzieningen die IOU zelf draait, zoals de
+  OIDC-uitgever en de procesengine, publiceren een geldige `security.txt` met een
+  algemeen contactadres; die wordt dagelijks gecontroleerd.
 - Geen penetratietest en geen dreigingsanalyse.
 - Geen afbeelding op de BIO2 en geen DPIA.
 - Geen sleutel- en geheimbeheer voor uw omgeving; dat hoort bij uw inrichting.
@@ -902,8 +903,7 @@ is er nog niet: alle onderdelen leveren via het spoor voor snelle prototypes
 
 Dit geldt volledig voor de CPSV Editor, de Linked Data Explorer en de RONL
 Business API. CPRMV wordt op dezelfde manier gebouwd en geleverd, op GitHub, maar
-nog zonder minimale testdekking per bestand en zonder wekelijkse meting tegen de
-ICTU-richtlijn. De Norm Editor wordt op GitLab gebouwd, met een eigen, lichter
+nog zonder minimale testdekking per bestand. De Norm Editor wordt op GitLab gebouwd, met een eigen, lichter
 regime: hij test vóór elke build op zijn hoofdbranch, zonder minimale testdekking,
 en kent alleen een productiebranch.
 
@@ -949,11 +949,11 @@ Toelichting in de gids: <https://iou-architectuur.open-regels.nl/nl/psa/11-decis
 
 | ID | Besluit | Laag | Status | Toelichting |
 |---|---|---|---|---|
-| AB-01 | IOU neemt standaarden die nog in ontwikkeling zijn stap voor stap over, en geeft terug wat het daarbij leert. Een functie die een nieuwere versie nodig heeft, staat bewust uit tot die versie is uitgerold; de rest werkt door. | Kern | gerealiseerd | IOU en CPRMV groeien zo samen; voor DMN stelt IOU een Nederlands toepassingsprofiel voor, [DMN-AP NL](https://github.com/sgort/ttl-editor/blob/main/docs/dmn-ap-nl-voorstel.md). Zie [Hoe IOU zich ontwikkelt](https://iou-architectuur.open-regels.nl/nl/psa/#hoe-iou-zich-ontwikkelt). |
+| AB-01 | IOU neemt standaarden die nog in ontwikkeling zijn stap voor stap over, en geeft terug wat het daarbij leert. Een functie die een nieuwere versie nodig heeft, staat bewust uit tot die versie is uitgerold; de rest werkt door. | Kern | gerealiseerd | IOU en CPRMV groeien zo samen; voor DMN stelt IOU een Nederlands toepassingsprofiel voor, [DMN-AP NL](https://github.com/open-regels/ttl-editor/blob/main/docs/dmn-ap-nl-voorstel.md). Zie [Hoe IOU zich ontwikkelt](https://iou-architectuur.open-regels.nl/nl/psa/#hoe-iou-zich-ontwikkelt). |
 | AB-02 | Elke stap levert zijn product op in een open formaat; niets wordt overgetypt. | Kern | deels | Van dienstbeschrijving tot uitvoering klopt dit. De stap van juridische interpretatie (Norm Editor) naar dienstbeschrijving (CPSV Editor) gaat nog met de hand. |
 | AB-03 | Gedeelde producten gebruiken CPSV-AP 3.2.0, CPRMV 0.4.3, BPMN 2.0, DMN 1.3, RDF/Turtle, SKOS/NL-SBB en ELI, BWB, CVDR en JuriConnect voor verwijzingen naar wetgeving. | Kern | deels | De CPSV Editor schrijft nog CPRMV 0.4.1. |
 | AB-04 | Open source is de standaard (EUPL-1.2). Een gesloten product kan alleen achter een vervangbare koppeling. | Kern | deels | CPSV Editor, Linked Data Explorer, RONL Business API en CPRMV hebben EUPL-1.2; de Norm Editor heeft Apache-2.0. De RONL Business API vraagt een gesloten taaldienst (zie AB-31). |
-| AB-05 | API's volgen de API Design Rules en hebben een OpenAPI 3.1-beschrijving die automatisch wordt gecontroleerd. | Kern | deels | RONL Business API en Linked Data Explorer wel. De Norm Editor heeft een OpenAPI 3.1-beschrijving die automatisch wordt gecontroleerd, maar volgt de API Design Rules nog niet; CPRMV nog niet. |
+| AB-05 | API's volgen de API Design Rules en hebben een OpenAPI 3.1-beschrijving die automatisch wordt gecontroleerd. | Kern | deels | RONL Business API en Linked Data Explorer wel. De Norm Editor heeft een OpenAPI 3.1-beschrijving die automatisch wordt gecontroleerd, maar volgt de API Design Rules nog niet; CPRMV nog niet: het beantwoordt fouten met status 200 ([open-regels/cprmv#67](https://github.com/open-regels/cprmv/issues/67)). |
 | AB-06 | Publieke dienstverlening wordt beschreven en gepubliceerd met de CPSV Editor. | Kern | gerealiseerd | |
 | AB-07 | Regels worden vastgelegd in CPRMV: een regelset hoort bij een publieke dienst, verwijst naar de wet waarop hij berust, en heeft een geldigheidsperiode. | Kern | deels | De CPSV Editor koppelt een regelset aan de wet met een andere relatie dan CPRMV voorschrijft. CPRMV is nog een eerste openbare werkversie. |
 | AB-08 | Processen worden ontworpen in de Linked Data Explorer en alleen via zijn backend uitgerold, als één bundel van proces, formulieren en documentsjablonen. | Kern | deels | Zo rolt de Linked Data Explorer uit, en alleen een medewerker met de rol voor auteurs mag dat; zonder inloggen kan buiten productie alleen een beslismodel worden proefuitgerold, in een afgescheiden testomgeving. Een uitrol buiten de Linked Data Explorer om vraagt een login op de engine, maar de backends loggen in met volledige beheerrechten (zie AB-13). |
@@ -966,7 +966,7 @@ Toelichting in de gids: <https://iou-architectuur.open-regels.nl/nl/psa/11-decis
 | AB-15 | De organisatie reist mee met elke uitrol en elke zaak. Een beslismodel wordt één keer uitgerold en gedeeld; verschillen per organisatie staan in de beslistabel zelf. | Kern | gerealiseerd | |
 | AB-16 | Gepubliceerde producten staan in een SPARQL 1.1-triplestore; IOU kiest TriplyDB. | Vervangbaar | gerealiseerd | **Onder herziening**: IOU overweegt Apache Jena Fuseki. |
 | AB-17 | Backends accepteren tokens van één OIDC-uitgever, die de inlogvoorzieningen voor medewerkers en inwoners achter zich koppelt. Welk product de uitgever is, staat in AB-32. | Kern | deels | De RONL Business API en de Linked Data Explorer wel; de CPSV Editor heeft geen eigen backend en gebruikt die van de Linked Data Explorer. De backend van de Norm Editor controleert nog geen tokens (zie AB-20). |
-| AB-18 | De backend bepaalt per zaak wie iets mag, en weigert bij twijfel: alleen de eigen organisatie of de aanvrager zelf. | Kern | gerealiseerd | In de RONL Business API. Wie een proces mag starten, kan in het procesmodel staan; de backend weigert dan anderen, en ook wanneer hij dat niet kan nagaan. Binnen de organisatie mag alleen wie het proces voor een taak noemt, of aan wie de taak is toegewezen, die taak oppakken, afronden of ter ondertekening aanbieden; een taak die niemand noemt, wordt geweigerd ([ronl-business-api#517](https://github.com/sgort/ronl-business-api/pull/517)). Systemen die namens zichzelf aanroepen, vallen buiten deze controle: zij horen bij geen organisatie en staan bij naam op een lijst van toegestane clients. Een inwoner start alleen diensten die voor inwoners bedoeld zijn, en zoekt in de BRP alleen zichzelf op; een behandelaar mag iedereen opzoeken. |
+| AB-18 | De backend bepaalt per zaak wie iets mag, en weigert bij twijfel: alleen de eigen organisatie of de aanvrager zelf. | Kern | gerealiseerd | In de RONL Business API. Wie een proces mag starten, kan in het procesmodel staan; de backend weigert dan anderen, en ook wanneer hij dat niet kan nagaan. Binnen de organisatie mag alleen wie het proces voor een taak noemt, of aan wie de taak is toegewezen, die taak oppakken, afronden, er documenten aan koppelen of ter ondertekening aanbieden; een taak die niemand noemt, wordt geweigerd ([ronl-business-api#517](https://github.com/open-regels/ronl-business-api/pull/517)). Systemen die namens zichzelf aanroepen, vallen buiten deze controle: zij horen bij geen organisatie en staan bij naam op een lijst van toegestane clients. Een inwoner start alleen diensten die voor inwoners bedoeld zijn, en zoekt in de BRP alleen zichzelf op; een behandelaar mag iedereen opzoeken. |
 | AB-19 | Handelingen vragen een betrouwbaarheidsniveau: `basis` om een beslissing te laten berekenen, `midden` om een proces te starten. | Kern | deels | De controle werkt. Persoonsgegevens opzoeken in de BRP vraagt `hoog` voor de eigen gegevens en `substantieel` voor een behandelaar. DigiD en eIDAS zijn voorbereid maar uitgeschakeld; eHerkenning is er nog niet. |
 | AB-20 | Elke schrijfactie in elk onderdeel is geauthenticeerd, geautoriseerd en vastgelegd. Publiceren gebeurt namens een bevoegde organisatie. | Kern | deels | De RONL Business API wel. De Linked Data Explorer en de CPSV Editor vragen voor schrijven een login met de rol voor auteurs, maar die rol geldt voor alle organisaties, en alleen publiceren wordt genoteerd, in het gewone log. De Norm Editor nog niet. |
 | AB-21 | De ontwerptools zijn alleen voor medewerkers; inwoners en ondernemers komen alleen bij de portalen en de publieke site. | Kern | deels | De Linked Data Explorer en de CPSV Editor laten alleen medewerkers met de rol voor auteurs schrijven; buiten productie mag iedereen een beslismodel proefuitrollen. De Norm Editor dwingt het nog niet af (zie AB-20). |
@@ -976,7 +976,7 @@ Toelichting in de gids: <https://iou-architectuur.open-regels.nl/nl/psa/11-decis
 | AB-25 | Elk onderdeel beheert zijn eigen gegevens; geen onderdeel leest de database van een ander. | Kern | deels | De RONL Business API leest nog rechtstreeks uit de database van de Linked Data Explorer. |
 | AB-26 | Gegevens blijven bij de bron: basisregistraties worden bevraagd, niet gekopieerd. | Kern | deels | De BRP wordt bevraagd via de Haal Centraal-API, maar in elke omgeving, ook productie, nog tegen een testvoorziening. Andere registraties zijn nog niet gekoppeld. |
 | AB-27 | Het verwerkingsregister (AVG artikel 30) wordt per proces bijgehouden in de Linked Data Explorer en gepubliceerd. | Vervangbaar | gerealiseerd | U mag uw register ook elders bijhouden. |
-| AB-28 | Elk IOU-onderdeel bouwt reproduceerbaar: niets wat een build ophaalt is ongepind, elke release heeft een CycloneDX-SBOM, updates wachten een vaste periode af, en de ICTU-richtlijn voor afhankelijkheden wordt wekelijks gemeten. | Kern | deels | CPSV Editor, Linked Data Explorer en RONL Business API wel. CPRMV pint alles, heeft een SBOM bij elke release en laat updates wachten, maar wordt nog niet wekelijks gemeten tegen de ICTU-richtlijn. De Norm Editor nog niet. |
+| AB-28 | Elk IOU-onderdeel bouwt reproduceerbaar: niets wat een build ophaalt is ongepind, elke release heeft een CycloneDX-SBOM, updates wachten een vaste periode af, en de ICTU-richtlijn voor afhankelijkheden wordt wekelijks gemeten. | Kern | deels | CPSV Editor, Linked Data Explorer, RONL Business API en CPRMV wel. De Norm Editor nog niet. |
 | AB-29 | Elk onderdeel heeft zelfstandige releases met kalenderversies; wijzigingen bereiken acceptatie en productie alleen via een pull request. | Kern | deels | CPSV Editor, Linked Data Explorer, RONL Business API en CPRMV wel; de Norm Editor kent alleen een productiebranch. |
 | AB-30 | Productie wordt geleverd via een standaard leverstraat met een kwaliteitspoort. | Kern | nog niet | Alle onderdelen leveren nu via het spoor voor snelle prototypes. |
 | AB-31 | Een taalmodel-assistent is optioneel en de keuze van de organisatie. | Eigen keuze | nog niet | De RONL Business API start in geen enkele omgeving zonder sleutel voor een gesloten taaldienst. |
@@ -992,8 +992,8 @@ Toelichting in de gids: <https://iou-architectuur.open-regels.nl/nl/psa/11-decis
 
 | ID | Risico | Raakt | Wat u ondertussen doet | Issue | Geldt voor ons? | Onze maatregel |
 |---|---|---|---|---|---|---|
-| R-01 | De procesengine is nog van buitenaf bereikbaar. Wijzigen vraagt een login, maar wie de inloggegevens heeft, komt buiten de controles van de Business API om bij de engine, en de backends gebruiken accounts met volledige rechten. Mislukte inlogpogingen van buitenaf kunnen de backends tijdelijk van de engine afsluiten. | AB-08, AB-13 | Plaats de engine in uw eigen netwerk zo dat alleen de backends hem bereiken. Geef elke backend een eigen account met alleen de rechten die hij nodig heeft. | [ronl-business-api#415](https://github.com/sgort/ronl-business-api/issues/415) heeft alleen het deel gedicht waarvoor geen login nodig was; het risico blijft open | […] | […] |
-| R-02 | De Norm Editor accepteert schrijfacties zonder dat vaststaat wie ze doet. De Linked Data Explorer en de CPSV Editor vragen een login met de rol voor auteurs, maar die rol is niet per organisatie, en wat een auteur doet wordt niet in een auditopslag vastgelegd. Buiten productie mag iedereen een beslismodel proefuitrollen in een afgescheiden testomgeving. | AB-17, AB-20, AB-21, AB-23 | Maak de Norm Editor alleen bereikbaar binnen uw netwerk, achter de inlogvoorziening van uw organisatie. Geef de rol voor auteurs alleen aan wie namens uw organisatie mag uitrollen en publiceren. | [linked-data-explorer#163](https://github.com/sgort/linked-data-explorer/issues/163) en [ttl-editor#234](https://github.com/sgort/ttl-editor/issues/234) hebben het deel voor de Linked Data Explorer en de CPSV Editor gedicht; het risico blijft open | […] | […] |
+| R-01 | De procesengine is nog van buitenaf bereikbaar. Wijzigen vraagt een login, maar wie de inloggegevens heeft, komt buiten de controles van de Business API om bij de engine, en de backends gebruiken accounts met volledige rechten. Mislukte inlogpogingen van buitenaf kunnen de backends tijdelijk van de engine afsluiten. | AB-08, AB-13 | Plaats de engine in uw eigen netwerk zo dat alleen de backends hem bereiken. Geef elke backend een eigen account met alleen de rechten die hij nodig heeft. | [ronl-business-api#415](https://github.com/open-regels/ronl-business-api/issues/415) heeft alleen het deel gedicht waarvoor geen login nodig was; het risico blijft open | […] | […] |
+| R-02 | De Norm Editor accepteert schrijfacties zonder dat vaststaat wie ze doet. De Linked Data Explorer en de CPSV Editor vragen een login met de rol voor auteurs, maar die rol is niet per organisatie, en wat een auteur doet wordt niet in een auditopslag vastgelegd. Buiten productie mag iedereen een beslismodel proefuitrollen in een afgescheiden testomgeving. | AB-17, AB-20, AB-21, AB-23 | Maak de Norm Editor alleen bereikbaar binnen uw netwerk, achter de inlogvoorziening van uw organisatie. Geef de rol voor auteurs alleen aan wie namens uw organisatie mag uitrollen en publiceren. | [linked-data-explorer#163](https://github.com/open-regels/linked-data-explorer/issues/163) en [ttl-editor#234](https://github.com/open-regels/ttl-editor/issues/234) hebben het deel voor de Linked Data Explorer en de CPSV Editor gedicht; het risico blijft open | […] | […] |
 | R-03 | Toegang voor inwoners en ondernemers werkt nog niet echt: DigiD en eIDAS staan uit, eHerkenning ontbreekt, de BRP is een testvoorziening. Tot DigiD aan staat, is het burgerservicenummer in het token een testwaarde die op testaccounts is gezet. | AB-19, AB-26 | Beperk de ingebruikname tot fase 1. Plan de aansluiting op DigiD, eHerkenning en de BRP als eigen project vóór fase 2. | — | […] | […] |
 | R-04 | Wat de CPSV Editor schrijft, wijkt af van CPRMV 0.4.3, en CPRMV is zelf nog een werkversie. Dat hoort bij hoe IOU en CPRMV samen groeien, maar het betekent dat gedeelde regels tussen versies kunnen verschillen. | AB-03, AB-07 | Valideer gepubliceerde regels tegen de CPRMV-shapes, volg de ontwikkeling van CPRMV, en geef wat u tegenkomt terug aan IOU. | — | […] | […] |
 | R-05 | SHACL-validatie geeft alleen advies; een product met fouten kan worden gepubliceerd. | AB-11 | Spreek af dat niemand publiceert zolang de validatie fouten meldt. | — | […] | […] |
@@ -1003,10 +1003,10 @@ Toelichting in de gids: <https://iou-architectuur.open-regels.nl/nl/psa/11-decis
 | R-09 | Eén onderdeel leest rechtstreeks de database van een ander; wijzigingen aan die database kunnen het breken. | AB-25 | Neem beide onderdelen altijd samen op in uw acceptatietest. | — | […] | […] |
 | R-10 | Er wordt geen bewaartermijn toegepast op auditgegevens. | AB-23 | Stel uw bewaartermijn vast en richt het opschonen zelf in. | — | […] | […] |
 | R-11 | De juridische interpretatie wordt met de hand overgenomen in de dienstbeschrijving, en de Norm Editor is nog niet compleet. | AB-02, AB-12 | Leg vast wie de overname controleert, en hoe. | — | […] | […] |
-| R-12 | De procesengine heeft nog geen eigen productie-instantie: acceptatie en productie delen één engine. Voor de engine en de database van de Linked Data Explorer is geen back-up ingericht. | — | Richt in uw eigen omgeving een aparte engine per omgeving in, met een productiedatabase, back-up en een geteste herstelprocedure. | Gemeld bij het onderdeel; link volgt na herstel | […] | […] |
+| R-12 | De procesengine heeft nog geen eigen productie-instantie: acceptatie en productie delen één engine. De acceptatieomgeving van de Linked Data Explorer rolt daarin ook zelf testmodellen uit. Voor de engine en de database van de Linked Data Explorer is geen back-up ingericht. | — | Richt in uw eigen omgeving een aparte engine per omgeving in, met een productiedatabase, back-up en een geteste herstelprocedure. | Gemeld bij het onderdeel; link volgt na herstel | […] | […] |
 | R-13 | Overstappen naar een andere triplestore of hosting vraagt aanpassingen in de code; niet alle adressen zijn instelbaar. | AB-16 | Reken bij een andere triplestore of hosting op ontwikkelwerk, en neem dat op in de planning. | — | […] | […] |
 | R-14 | Op test en acceptatie breekt de keten: de bestaande voorzieningen waaraan IOU koppelt (bijvoorbeeld documentbeheer, ondertekening, identiteitsbeheer, financiën) hebben vaak alleen een productieomgeving. Acceptatie toetst dan een nabootsing, of raakt productiegegevens. | — | Laat beheerders en leveranciers een test- en acceptatieomgeving inrichten voor elke gekoppelde voorziening (route 3 in [hoofdstuk 7](https://iou-architectuur.open-regels.nl/nl/psa/07-integration-architecture/)). Tot die er is: toets met nabootsingen, en leg vast dat de echte koppeling pas in productie voor het eerst wordt gebruikt. | — | […] | […] |
-| R-15 | Een beslismodel kan alle controles doorstaan en toch nooit de juiste uitkomst geven: DMN eist niet dat een model aantoont dat het werkt, en zegt niet hoe het naar de wet verwijst. | AB-03 | Test elk beslismodel met testgevallen vóór uitrol, ook op de uitkomsten die het moet kunnen geven. Volg de ontwikkeling van [DMN-AP NL](https://github.com/sgort/ttl-editor/blob/main/docs/dmn-ap-nl-voorstel.md). | — | […] | […] |
+| R-15 | Een beslismodel kan alle controles doorstaan en toch nooit de juiste uitkomst geven: DMN eist niet dat een model aantoont dat het werkt, en zegt niet hoe het naar de wet verwijst. | AB-03 | Test elk beslismodel met testgevallen vóór uitrol, ook op de uitkomsten die het moet kunnen geven. Volg de ontwikkeling van [DMN-AP NL](https://github.com/open-regels/ttl-editor/blob/main/docs/dmn-ap-nl-voorstel.md). | — | […] | […] |
 | R-16 | Het token waarmee de RONL Business API namens een medewerker een gekoppelde voorziening aanroept, is nog niet afgeschermd van de browser van die medewerker. Handelingen bij die voorziening kunnen daardoor buiten de auditopslag om gaan, binnen de rechten die de medewerker daar zelf heeft. IOU heeft de oplossing gekozen; die is nog niet gebouwd. | AB-23 | Laat de gekoppelde voorziening zelf vastleggen wie wat doet, en geef de koppeling niet meer rechten dan ze nodig heeft. | Gemeld bij het onderdeel; link volgt na herstel | […] | […] |
 | R-17 | Bij het opvragen van persoonsgegevens schiet de RONL Business API op twee punten tekort. Het portaal laat het burgerservicenummer uit het token zien in de ontwikkelhulpmiddelen van de browser. En de auditopslag noemt bij een opvraging niet altijd elke persoon naar wie werd gevraagd. Nu is het nummer een testwaarde (R-03); met DigiD wordt het echt. | AB-23 | Laat de aansluiting op de BRP zelf vastleggen welke personen worden opgevraagd. Open fase 2 niet zolang het portaal het burgerservicenummer in de browser laat zien. | Gemeld bij het onderdeel; link volgt na herstel | […] | […] |
 | R-18 | Geen wijziging krijgt een tweede beoordelaar. Waar wijzigingen alleen via een pull request gaan, is geen goedkeuring van een ander nodig: één persoon schrijft een wijziging, keurt haar goed en zet haar door naar productie. Bij de Norm Editor en bij deze documentatie dwingt niets af dat een wijziging via een pull request gaat. De geautomatiseerde controles vangen veel af, maar geen fout die de schrijver zelf over het hoofd ziet. | AB-29, AB-30 | Laat elke release die u in productie neemt beoordelen door iemand die er niet aan schreef, als deel van uw eigen acceptatietest. | [iou-architectuur#147](https://github.com/sgort/iou-architectuur/issues/147) | […] | […] |

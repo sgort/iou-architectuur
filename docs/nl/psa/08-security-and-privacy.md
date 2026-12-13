@@ -2,11 +2,11 @@
 title: "8. Beveiliging en privacy"
 scope: cross-cutting
 verified:
-  date: 2026-12-06
+  date: 2026-12-13
   against:
-    CPSV Editor: "c3105f0"
-    Linked Data Explorer: "4f89f40"
-    RONL Business API: "a84e936"
+    CPSV Editor: "ae39d11"
+    Linked Data Explorer: "dee6649"
+    RONL Business API: "a856500"
     Norm Editor: "bc3dad4"
     CPRMV: "17cfe59"
 ---
@@ -32,8 +32,8 @@ vervanging van.
 - **Autorisatie per zaak, in de backend** (AB-18). Een medewerker ziet alleen zaken
   van de eigen organisatie, een inwoner alleen de eigen zaken. Een inwoner start
   alleen diensten die voor inwoners bedoeld zijn, en zoekt in de BRP alleen
-  zichzelf op. Een taak oppakken, afronden of laten ondertekenen mag alleen wie
-  het proces daarvoor noemt. Het organisatielabel zet de server zelf; bij twijfel weigert hij. Het scherm is geen
+  zichzelf op. Een taak oppakken, afronden, er documenten aan koppelen of laten
+  ondertekenen mag alleen wie het proces daarvoor noemt. Het organisatielabel zet de server zelf; bij twijfel weigert hij. Het scherm is geen
   beveiligingsgrens.
 - **Betrouwbaarheidsniveau per handeling** (AB-19). Een beslissing laten berekenen
   vraagt `basis`, een proces starten `midden`, persoonsgegevens opzoeken in de
@@ -75,8 +75,7 @@ vervanging van.
 
 - **Reproduceerbaar bouwen** (AB-28): alles wat een build ophaalt is vastgepind,
   elke release heeft een SBOM, en updates wachten een vaste periode af. Dat geldt
-  voor de CPSV Editor, de Linked Data Explorer, de RONL Business API en CPRMV, al
-  wordt CPRMV nog niet wekelijks gemeten tegen de ICTU-richtlijn; de Norm Editor
+  voor de CPSV Editor, de Linked Data Explorer, de RONL Business API en CPRMV; de Norm Editor
   voldoet er nog niet aan (risico R-07). IOU ondertekent zijn eigen releases niet.
   Wel controleert IOU wat het binnenhaalt: aan de handtekening of aan een
   vastgelegde hash.
@@ -84,7 +83,9 @@ vervanging van.
 ### Wat IOU niet regelt
 
 - Geen meldpunt voor kwetsbaarheden: geen van de onderdelen heeft een
-  `SECURITY.md` of een geldige `security.txt`.
+  `SECURITY.md`. Alleen de gedeelde voorzieningen die IOU zelf draait, zoals de
+  OIDC-uitgever en de procesengine, publiceren een geldige `security.txt` met een
+  algemeen contactadres; die wordt dagelijks gecontroleerd.
 - Geen penetratietest en geen dreigingsanalyse.
 - Geen afbeelding op de BIO2 en geen DPIA.
 - Geen sleutel- en geheimbeheer voor uw omgeving; dat hoort bij uw inrichting.

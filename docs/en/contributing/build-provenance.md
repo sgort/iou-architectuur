@@ -1,11 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-06
+  date: 2026-12-13
   against:
-    CPSV Editor: "4ec37df"
-    Linked Data Explorer: "365cd01"
-    RONL Business API: "d37be90"
+    CPSV Editor: "217219c"
+    Linked Data Explorer: "b83fc59"
+    RONL Business API: "7f34c5c"
 ---
 
 # Build Provenance
@@ -55,7 +55,7 @@ one.
 | Component | Build line in the app | Health endpoint and its build field | Deploy waits for the SHA | Attestation | Release SBOM |
 |---|---|---|---|---|---|
 | CPSV Editor | changelog tab (`ChangelogTab.jsx`) | no backend | no | not in place | `docs/sbom/ttl-editor-<version>.cdx.json` |
-| Linked Data Explorer | frontend changelog (`Changelog.tsx`); the DSO map site's header; the ROPA site has none | `/v1/health` → `build`: `sha`, `shortSha`, `run`, `isTracked`, `label` | yes, backend ACC and PROD (also waits for `shacl.complete`) | not in place | `docs/sbom/linked-data-explorer-<version>.cdx.json` |
+| Linked Data Explorer | frontend changelog (`Changelog.tsx`); the DSO map site's header; the ROPA site has none | `/v1/health` → `build`: `sha`, `shortSha`, `run`, `isTracked`, `label` | yes, backend ACC and PROD (also waits for `shacl.complete`; ACC also until `e2eFixtures` reports the engine in step) | not in place | `docs/sbom/linked-data-explorer-<version>.cdx.json` |
 | RONL Business API | frontend changelog panel; public-site footer; the PA demo has none | `/v1/health` → `data.build`: `sha`, `run`, `runId`, or `null` when not recorded | yes, backend ACC and PROD | not in place | `docs/sbom/ronl-business-api-<version>.cdx.json` |
 | CPRMV | no frontend | `/health` → `version` (vocabulary), `release`, `environment`, `build.sha`, `build.run`, `image.digest` | yes, via `deploy-status.json` and `/health` | build provenance (`actions/attest-build-provenance`) and BuildKit SBOM, both stored with the image in GHCR | `docs/sbom/cprmv-api-<release>.cdx.json` |
 | Norm Editor | not found in source | not found in source | no deploy job | not in place | not in place |
@@ -97,7 +97,7 @@ SBOM was found.
 
 | Step | What it checks |
 |---|---|
-| Release pull request (the one that changes this version's SBOM file) | the committed SBOM matches the lockfile exactly (`--check`) |
+| Release pull request (the one that changes this version's SBOM file) | the committed SBOM matches what the lockfile generates (`--check`), compared without `serialNumber`, `metadata.timestamp` and `metadata.tools` |
 | Promotion (push to `main`) | the SBOM for the released version exists; drift is a warning (`--verify-release`) |
 | Every run | generates the SBOM and uploads it as artifact `sbom-<sha>`, kept 90 days |
 

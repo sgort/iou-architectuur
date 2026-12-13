@@ -2,8 +2,8 @@
   "docs_built": "2026-12-13",
   "last_patch": {
     "date": "2026-12-13",
-    "kind": "Component sync",
-    "summary": "RONL Business API v2026.12.1, in production and now in the open-regels GitHub organisation: React Router 7 and cross-spawn 7.1.1 clear the production advisories, machine-to-machine completion checks a task's documents, the Infra-board lists its phases with one engine query, and security.txt is renewed and checked daily.",
+    "kind": "Component sync and weekly pass",
+    "summary": "RONL Business API v2026.12.1, in production and now in the open-regels GitHub organisation, and the weekly pass: ICTU scores 44, 44, 42 and 38 with the Linked Data Explorer's and the RONL Business API's daily audits green again, CPRMV's coverage floor counted in process control, the contributing and PSA pages re-checked, and the home page's architecture overview corrected against source.",
     "previous": {
       "date": "2026-12-12",
       "kind": "Component sync",
@@ -21,6 +21,10 @@
       {
         "label": "open-regels/cprmv#75",
         "url": "https://github.com/open-regels/cprmv/issues/75"
+      },
+      {
+        "label": "iou-architectuur#153",
+        "url": "https://github.com/sgort/iou-architectuur/issues/153"
       }
     ]
   },
