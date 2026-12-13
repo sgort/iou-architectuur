@@ -4,13 +4,16 @@ component: RONL Business API
 
 # Coverage
 
-The package totals of the backend and the frontend were measured again on
-**2 December 2026** for **v2026.12.0** (`main` at `a84e936`), on Node 24.22.3,
-each serially on its own; see *What moved in v2026.12.0* below. The other
-three packages did not change and were not re-run, and **the per-area tables
-are those of 27 November**.
+The package totals of all five packages were measured again on
+**13 December 2026** for **v2026.12.1** (`main` at `a856500`, a tree identical
+to `acc` at `7f34c5c`), on Node 24.22.3 and npm 11.19.1, each serially on its
+own: the backend by `npx jest --coverage --runInBand`, each Vitest workspace by
+`vitest run --coverage --no-file-parallelism` — their `test:serial` commands.
+See *What moved in v2026.12.1* below. **The per-area tables are those of
+27 November** and were not re-derived; the package totals and the
+repository-wide figure are.
 
-Those were measured on **27 November 2026** against **v2026.11.6** (`main` at
+The per-area tables were measured on **27 November 2026** against **v2026.11.6** (`main` at
 `7416c65`), at `aa68931` — a tree identical to `7416c65` — on **Node
 24.22.2**; `.nvmrc` then named Node 22.23.4, and names 24.22.3 since
 v2026.11.7. The backend was re-run on 28 November for v2026.11.7 (`main` at
@@ -28,7 +31,21 @@ the coverage map each run wrote (`coverage-final.json`), truncated to two
 decimals as istanbul truncates; the five totals match the *All files* row of
 their run's console table.
 
-!!! info "Re-measured at v2026.11.6: three package totals reproduced, the backend and the frontend moved"
+!!! info "Re-measured at v2026.12.1: pa-demo and the public site reproduced, three packages moved"
+    All five packages were run serially on 13 December. pa-demo and the
+    public site reproduced all four figures to the decimal. The **backend
+    rose on statements, functions and lines and held on branches**, 98.81 →
+    **98.92**, 97.81 → **98.17**, 99.22 → **99.31**, branches 94.85 →
+    **94.84**. The **frontend** moved by hundredths, 95.63 → **95.57**,
+    93.37 → **93.44**, 92.18 → **92.09**, 96.07 → **96.00**, and
+    **pa-cockpit** fell on statements and functions, 92.61 → **92.57** and
+    89.57 → **89.44**, on a package whose only source change was the React
+    Router import. Of the 361 instrumented files none is below 80% branches,
+    and three are below 85, as on 27 November: the backend's
+    `rip-swimlane/document-spec.ts` at 84.21% and the frontend's
+    `BesluitOverzichtSection.tsx` at 80.43% and `phaseSet.ts` at 83.33%.
+
+!!! note "History: re-measured at v2026.11.6, three package totals reproduced, the backend and the frontend moved"
     pa-cockpit, pa-demo and the public site reproduced every package total
     and every area row: v2026.11.6 changed none of their source or tests,
     only pa-cockpit's `vite` range. The **backend rose on three measures and
@@ -92,13 +109,15 @@ their run's console table.
 
 | Package | Statements | Branches | Functions | Lines | Δ branches since v2026.08.36 |
 |---|---:|---:|---:|---:|---|
-| Backend | 98.81% | 94.85% | 97.81% | 99.22% | **+4.84** |
-| Frontend | 95.63% | 93.37% | 92.18% | 96.07% | **+13.04** |
-| pa-cockpit | 92.61% | 93.89% | 89.57% | 93.13% | **+18.34** |
+| Backend | 98.92% | 94.84% | 98.17% | 99.31% | **+4.83** |
+| Frontend | 95.57% | 93.44% | 92.09% | 96.00% | **+13.11** |
+| pa-cockpit | 92.57% | 93.89% | 89.44% | 93.13% | **+18.34** |
 | pa-demo | 93.75% | 96.15% | 85.00% | 93.10% | **+9.20** |
 | Public site | 96.68% | 97.41% | 95.09% | 97.23% | **+27.02** |
 
-The comparison below is the one made on 27 November, for v2026.11.6.
+All five rows are the serial runs of 13 December; the comparison with
+v2026.12.0 is under *What moved in v2026.12.1* below. The comparison that
+follows is the one made on 27 November, for v2026.11.6.
 Against the reading of v2026.11.5 plus hot fix #473 on 18 November,
 **pa-cockpit, pa-demo and the public site reproduced all four figures to the
 decimal**. The **backend** rose 98.78 → **98.81**, 97.64 → **97.80** and
@@ -174,12 +193,12 @@ packages/pa-cockpit packages/public-site packages/pa-demo` is empty. That
 hundredth is the noise the *last two decimals* warning below describes.
 
 !!! info "The repository-wide figure, and why it is not an average of that column"
-    Across all five workspaces together, as summed on 27 November:
-    **96.74% statements · 94.17% branches · 93.45% functions · 97.22% lines**.
+    Across all five workspaces together, as summed on 13 December:
+    **96.75% statements · 94.19% branches · 93.50% functions · 97.23% lines**.
 
     Those come from **summing the covered and total counts** across the five
-    workspaces' coverage reports and dividing once — 16018/16557 statements,
-    10529/11180 branches, 3728/3989 functions, 14403/14814 lines — not from
+    workspaces' coverage reports and dividing once — 16139/16680 statements,
+    10592/11245 branches, 3756/4017 functions, 14510/14923 lines — not from
     averaging the five percentages in the table. Averaging the column would
     weight pa-demo's 96 statements exactly as heavily as the backend's 7591 and
     give a repository-wide branch figure of 95.14% instead of 94.17%: nearly a
@@ -189,7 +208,12 @@ hundredth is the noise the *last two decimals* warning below describes.
     summed from each workspace's coverage map, which every one of the five
     runs reports; each workspace's own total reproduces the table row above.
 
-    Against the v2026.11.5 sum of 18 November the repository-wide figures
+    Against the v2026.11.6 sum of 27 November the repository-wide figures
+    moved by one to five hundredths: 96.74 → 96.75, 94.17 → 94.19,
+    93.45 → 93.50, 97.22 → 97.23, on a body of code that grew by
+    123 statements and 65 branches, nearly all of it the backend's.
+
+    History, 27 November: against the v2026.11.5 sum of 18 November the repository-wide figures
     moved by a few hundredths to a quarter of a point: 96.65 → 96.74,
     94.20 → 94.17, 93.18 → 93.45, 97.12 → 97.22, on a body of code that grew
     by 932 statements and 801 branches, all of it the backend's and the
@@ -488,6 +512,33 @@ figures previously spanned a byte-identical copy of the cockpit with
 `src/vendor/**` excluded by hand; the fork was deleted in v2026.08.28 and the
 package is now a thin host adapter over `@ronl/pa-cockpit`. There is nothing
 left to exclude — see [pa-demo by area](#pa-demo-by-area) below.
+
+**What moved in v2026.12.1** — measured 13 December, against 2 December
+(the backend and the frontend) and 27 November (the other three). Every run
+was serial.
+
+- **Backend: +1 test file, +36 tests, 2954 → 2990**, and two new source
+  files at 100 on all four: `utils/request-timing.ts`, the slow-request log,
+  and `auth/may-work-task.ts`, the candidate rule on its own. Package figures
+  98.81 → **98.92**, 94.85 → **94.84**, 97.81 → **98.17**, 99.22 →
+  **99.31**; 3807 of 4014 branches covered. Of the files it changed,
+  `routes/m2m.routes.ts` reads **100 / 98.82 / 100 / 100**,
+  `routes/rip.routes.ts` **99.37 / 90.41 / 100 / 100**,
+  `routes/edocs.access.ts` **98.80 / 92.50 / 100 / 100**,
+  `services/operaton.service.ts` **99.69 / 92.68 / 100 / 100**,
+  `services/edocs.service.ts` **97.50 / 93.01 / 100 / 98.21**,
+  `services/rip-documents/rip-documents.service.ts` **99.43 / 97.05 / 100 /
+  100** and `services/externalTaskWorker.service.ts` **100 / 97.18 / 100 /
+  100**.
+- **Frontend: +10 tests, 1865 → 1875**, and no new source file. Package
+  figures 95.63 → **95.57**, 93.37 → **93.44**, 92.18 → **92.09**, 96.07 →
+  **96.00**. `components/rip-documents` reads **97.49 / 94.23 / 98.78 /
+  98.72**, from 97.41 / 93.42 / 98.75 / 98.68, with `TaskDocuments.tsx` at
+  **95.20 / 93.92 / 97.87 / 97.58**; `components/process` stays at 100 on
+  all four.
+- **pa-cockpit: no test change**, 92.61 → **92.57** statements and 89.57 →
+  **89.44** functions, branches and lines unchanged. **pa-demo and the public
+  site** reproduced all four figures.
 
 **What moved in v2026.12.0** — measured 2 December, against 27 November.
 
@@ -1246,7 +1297,7 @@ production change `73a6764` made anywhere: `lib/api.ts` reads
 `vi.stubEnv`. `lib/api.ts` itself went from 83.78% branches — the lowest file
 in the package from v2026.09.11 to v2026.09.13 — to 97.29% then, and has read
 **96.55%** since 3 October; the arms left cannot occur in Node and are tracked in
-[#294](https://github.com/sgort/ronl-business-api/issues/294). The lowest files by branches are `lib/useQueryState.ts` and
+[#294](https://github.com/open-regels/ronl-business-api/issues/294). The lowest files by branches are `lib/useQueryState.ts` and
 `pages/herkomst/HerkomstTrace.tsx`, both at 87.50%.
 
 The new `src/indexHtml.test.ts` adds no row: it tests `index.html`'s

@@ -4,16 +4,21 @@ component: RONL Business API
 
 # Backend suite
 
-`packages/backend`, Jest with the `ts-jest` preset. **116 files · 2954 tests ·
-all passing · nothing skipped · `Time: 32.062 s`** under `--runInBand`,
+`packages/backend`, Jest with the `ts-jest` preset. **117 files · 2990 tests ·
+all passing · nothing skipped · `Time: 79.294 s`** under `--runInBand`,
 followed by *"✓ all 141 documented operations were checked against a real
 response"*. Coverage is on by default; see
 [Coverage](coverage.md#backend-by-area) for the per-area figures.
 
-Measured on **2 December 2026** for v2026.12.0 (`main` at `a84e936`), the way
-`npm run test:serial` runs it, on Node 24.22.3. v2026.12.0 added one file and
+Measured on **13 December 2026** for v2026.12.1 (`main` at `a856500`, a tree
+identical to `acc` at `7f34c5c`), the way `npm run test:serial` runs it —
+`npx jest --coverage --runInBand`, then
+`node scripts/check-conformance-coverage.cjs` — on Node 24.22.3 and
+npm 11.19.1. v2026.12.1 added one file and 36 tests to the 2954 measured on
+2 December for v2026.12.0 (`Time: 32.062 s`), which had added one file and
 22 tests to the 2932 of 27 November, all for the check on who may claim,
-complete or sign a task. The earlier measurements: on **27 November 2026** for v2026.11.6 — `main` at `7416c65` — with
+complete or sign a task. On 13 December the 117 files of Jest's JSON report
+summed to the runner's 2990. The earlier measurements: on **27 November 2026** for v2026.11.6 — `main` at `7416c65` — with
 `npx jest --coverage --runInBand` followed by
 `node scripts/check-conformance-coverage.cjs`, which is what
 `npm run test:serial --workspace=packages/backend` runs, at `aa68931` (a tree
@@ -71,21 +76,37 @@ runner's 2633 exactly at `ebec288`, and 2457 and every per-area figure the
     404. On 3 October it was 133 from 30 September plus the two Besluitvorming
     lists and `POST /v1/m2m/process/history`.
 
-    **That figure, and 2954 / 116, are this package's alone.** The repository
-    runs **360 test files and 5720 tests** across five workspaces — see
+    **That figure, and 2990 / 117, are this package's alone.** The repository
+    runs **361 test files and 5766 tests** across five workspaces — see
     [Overview](overview.md). Quoting the backend's count as a repository total
     understates the suite by over two thousand tests.
 
-!!! note "2011 → 2008 → 2028 → 2072 → 2198 → 2202 → 2370 → 2457 → 2633 → 2638 → 2681 → 2737 → 2753 → 2754 → 2932 → 2954, and nothing was lost on the way"
+!!! note "2011 → 2008 → 2028 → 2072 → 2198 → 2202 → 2370 → 2457 → 2633 → 2638 → 2681 → 2737 → 2753 → 2754 → 2932 → 2954 → 2990, and nothing was lost on the way"
     The suite reported **2011** for several releases, of which 2008 ran and
     **three were permanently skipped**. Those three guarded the
     `PHASE_NOT_MODELLED` branch of the RIP phase model. v2026.09.7 made an
     unmodelled phase unrepresentable (issue #85), the branch went, and the
     three skipped cases went with it — a deletion of dead tests rather than a
-    regression. The **2954** measured here is growth on that 2008 base. No
+    regression. The **2990** measured here is growth on that 2008 base. No
     workspace in this repository skips anything.
 
-    **v2026.12.0 added +22 tests and one file**, against 27 November:
+    **v2026.12.1 added +36 tests and one file**, against 2 December:
+
+    | File | Tests | What changed |
+    |---|---:|---|
+    | `utils/request-timing.test.ts` | **5** (new) | The slow-request log: a request over the threshold logged with its Operaton calls, their total and longest duration and the time before the first; nothing for a faster one; nothing recorded outside a request |
+    | `routes/edocs.access.test.ts` | 23 → **31** | `ripEdocsAccess`: the RIP document routes admit an Infra-board role as well as caseworker and admin, treat machine clients as `edocsAccess` does, and `/v1/edocs` stays caseworker or admin |
+    | `services/operaton.service.test.ts` | 230 → **236** | `getRipPhaseLists`, one query for every phase and one for the four variables; the timing of every Operaton call, a slow one logged |
+    | `routes/m2m.routes.test.ts` | 93 → **97** | The document gate on `POST /task/:id/complete`: checked as the service account, link variables dropped, `422 LINKED_DOCUMENT_MISSING`, the gate's variables stored over those sent |
+    | `routes/rip.routes.test.ts` | 77 → **80** | The phase lists asked once and failing as a whole; `uploadMaxBytes`; `?edocs=false` needing no eDOCS access |
+    | `services/rip-documents/rip-documents.service.test.ts` | 45 → **48** | The assignee of the open task may link outside its candidate groups |
+    | `rip-swimlane/bpmn-swimlane.test.ts` | 204 → **206** | A lane without `flowNodeRef` gets no row; R2.1's *Uitvoeren PSU* in the Projectleider row |
+    | `services/externalTaskWorker.service.test.ts` | 42 → **44** | Why the R2.1 step found no projectmap: a refused create or a failed search |
+    | `services/edocs.service.test.ts` | 96 → **98** | `EdocsWorkspaceCreateError` for a refused create, an ordinary error for a failed search |
+    | `utils/config.test.ts` | 42 → **43** | `CPRMV_URL` ends in a slash |
+    | `services/mcp/CprmvMcpProvider.test.ts` | **17** (same count) | The two tools CPRMV 0.4.3 still has; no prompt naming `celex_cellar_by_celex` |
+
+    **History: v2026.12.0 added +22 tests and one file**, against 27 November:
 
     | File | Tests | What changed |
     |---|---:|---|
@@ -289,34 +310,40 @@ per-file 80% branch floor in `jest.config.js` rides along with it rather than
 needing a coverage job of its own — and so do the OpenAPI coverage gate, an
 ordinary test file, and the conformance-coverage check that `npm test` runs
 after Jest. Since v2026.09.7 `azure-backend-acc.yml` also
-triggers on `pull_request`, so these 2954 tests run *before* a merge rather than
+triggers on `pull_request`, so these 2990 tests run *before* a merge rather than
 only after one — and since **19 September 2026 that run is a required check**,
 so a red backend suite now blocks the merge to `acc` outright. See
 [Overview → What actually gates a merge](overview.md#what-actually-gates-a-merge).
 
 | Area | Files | Tests |
 |---|---:|---:|
-| `src/services` (with `rip-documents/`) | 32 | 806 |
-| `src/routes` | 21 | 795 |
+| `src/services` (with `rip-documents/`) | 32 | 819 |
+| `src/routes` | 21 | 810 |
 | `src/pa-monitoring` | 15 | 551 |
-| `src/rip-swimlane` | 4 | 233 |
-| `src/utils` | 19 | 194 |
-| `src/media-aggregator` | 8 | 112 |
+| `src/rip-swimlane` | 4 | 235 |
+| `src/utils` | 20 | 200 |
 | `src/auth` | 6 | 118 |
+| `src/media-aggregator` | 8 | 112 |
 | `src/mcp-servers` | 3 | 63 |
 | `src/openapi` | 4 | 43 |
 | `src/middleware` | 4 | 39 |
 
 !!! success "Both columns are current, and they sum"
-    Derived on 27 November 2026 from Jest's JSON report and raised on
-    2 December by the four test files v2026.12.0 changed, counted the same
-    way: the Files column accounts for all **116** files and the Tests column
-    sums to **2954**, the measured total. Earlier versions of this page carried a
+    Re-derived on 13 December 2026 from Jest's JSON report of the measured
+    run: the Files column accounts for all **117** files and the Tests column
+    sums to **2990**, the measured total. Earlier versions of this page carried a
     Files column from one date and a Tests column from another that fell
     274 short, with a warning attached; that gap is closed and has stayed
     closed in every re-derivation since.
 
-    **Three areas moved in v2026.12.0, and one file was added**: `src/auth`
+    **Four areas moved in v2026.12.1, and one file was added**: `src/services`
+    806 → **819** (`operaton.service` +6, `rip-documents.service` +3,
+    `edocs.service` +2, `externalTaskWorker.service` +2), `src/routes` 795 →
+    **810** (`edocs.access` +8, `m2m.routes` +4, `rip.routes` +3),
+    `src/utils` 19 → **20** files and 194 → **200** (`request-timing` new,
+    `config` +1) and `src/rip-swimlane` 233 → **235** (`bpmn-swimlane` +2).
+
+    **History: three areas moved in v2026.12.0, and one file was added**: `src/auth`
     5 → **6** files and 110 → **118** (`task-access` new), `src/routes`
     784 → **795** (`task.routes` +10, `validsign.routes` +1) and `src/services`
     803 → **806** (`operaton.service` +3).
@@ -498,10 +525,10 @@ directory.
 |---|---|
 | `src/pa-monitoring` | Public Affairs monitoring — the largest area in the repository. `pa.routes` and `pa-dossiers.routes` for dossier authoring, `curation.service`, `rules` (pure scoring), the TK/OB/EU/agenda/media source clients, `pa-cache`, `query-match`, `rss`, `notifications.service` |
 | `src/services` | Every service — new in v2026.11.6, **`rip-documents/`**: the documents a RIP instance needs, linking an eDOCS document to it and uploading one into its workspace, and the check that refuses to complete a task while one is missing — and `operaton`, `edocs` and, new in v2026.10.1, **`edocs-author`** (the member of staff who acted, stamped as `edocsAuthor` and `edocsAuthorName`), `doccle`, `audit`, `berichten`, `nieuws`, `search`, `regelcatalogus`, `productenDiensten`, `mcpChat`, `externalTaskWorker`, `lde`, the `llm/` providers (Anthropic, OpenAI), the `mcp/` provider wrappers (Cprmv, Lde, Operaton, TriplyDb), and the three [ValidSign](../validsign-signing.md) services |
-| `src/routes` | Every route module, mounted with the service layer and auth mocked and supertest driving requests — `m2m`, `process`, `public.routes` and its security counterpart, `edocs`, `task`, `rip`, plus `doccle`, `mcp`, `health`, `hr`, `capacity`, `decision`, `brp`, `admin`, `validsign`, `root` (new in v2026.09.11, and now built from the registry's advertised endpoints), and, new in v2026.10.1, **`edocs.access`**: a machine client on `EDOCS_ALLOWED_CLIENTS` acts as the service account, a caseworker or admin as themselves, and each refusal has its own code — `EDOCS_CLIENT_NOT_ALLOWED`, `FORBIDDEN`, `EDOCS_USER_TOKEN_UNAVAILABLE`, `EDOCS_REAUTH_REQUIRED`, `EDOCS_ACCESS_DENIED`. In v2026.10.1 `process.routes` gained `GET /available`, the citizen's services, and `m2m` lost the deprecated `GET` history spelling, which a test now asserts no longer answers. Since v2026.10.0 every refusal and failure these suites assert is an RFC 9457 problem — `code` and `detail` where they used to read `error.code` and `error.message` (#216) — and two suites are new or reshaped by the release: **`besluitvorming.routes`**, the tenant-scoped running and completed besluit lists, and **`m2m`**, which now asserts `400 RESERVED_VARIABLE` before any engine call on start and on completion (#261) and the filtered `POST /process/history` (#263). New in v2026.09.12: **`openapi.routes`** — `GET /v1/openapi.json` serves the document with any origin allowed, reads it once when the router is built rather than per request (so a zip deploy cannot serve a document from an artifact the process is not running), and answers a 500 problem rather than crashing at load when the file is missing; and **`registry`** — every mount is under `/v1`, the ValidSign callback router precedes the authenticated one on the same mount, only `/v1/validsign` and `/v1/pa` carry two routers, and every path the root banner advertises is actually mounted, the drift that let it promise `/v1/docs` from the initial commit (#67) |
+| `src/routes` | Every route module, mounted with the service layer and auth mocked and supertest driving requests — `m2m`, `process`, `public.routes` and its security counterpart, `edocs`, `task`, `rip`, plus `doccle`, `mcp`, `health`, `hr`, `capacity`, `decision`, `brp`, `admin`, `validsign`, `root` (new in v2026.09.11, and now built from the registry's advertised endpoints), and, new in v2026.10.1, **`edocs.access`**: a machine client on `EDOCS_ALLOWED_CLIENTS` acts as the service account, a caseworker or admin as themselves, and each refusal has its own code — `EDOCS_CLIENT_NOT_ALLOWED`, `FORBIDDEN`, `EDOCS_USER_TOKEN_UNAVAILABLE`, `EDOCS_REAUTH_REQUIRED`, `EDOCS_ACCESS_DENIED` — and, since v2026.12.1, `ripEdocsAccess`, which lets the RIP document routes admit an Infra-board role too. In v2026.10.1 `process.routes` gained `GET /available`, the citizen's services, and `m2m` lost the deprecated `GET` history spelling, which a test now asserts no longer answers. Since v2026.10.0 every refusal and failure these suites assert is an RFC 9457 problem — `code` and `detail` where they used to read `error.code` and `error.message` (#216) — and two suites are new or reshaped by the release: **`besluitvorming.routes`**, the tenant-scoped running and completed besluit lists, and **`m2m`**, which now asserts `400 RESERVED_VARIABLE` before any engine call on start and on completion (#261) and the filtered `POST /process/history` (#263). New in v2026.09.12: **`openapi.routes`** — `GET /v1/openapi.json` serves the document with any origin allowed, reads it once when the router is built rather than per request (so a zip deploy cannot serve a document from an artifact the process is not running), and answers a 500 problem rather than crashing at load when the file is missing; and **`registry`** — every mount is under `/v1`, the ValidSign callback router precedes the authenticated one on the same mount, only `/v1/validsign` and `/v1/pa` carry two routers, and every path the root banner advertises is actually mounted, the drift that let it promise `/v1/docs` from the initial commit (#67) |
 | `src/openapi` | New in v2026.09.12 (#200), and completed in v2026.09.14 (#214, #269). **`coverage`** is the contract gate, three rules: both sides actually loaded, since two empty lists agree perfectly; every served operation is documented in `openapi/openapi.yaml`; and every documented operation is still served. The pending list that used to sit beside it — `openapi/pending.json`, with a ceiling of 18 that could only move down — is **gone**: #214 described the last undocumented operations, the rules that read the list became trivially true, and they were deleted with the file, so a route added without a description now fails here rather than being let in with the number bumped. **`testing/conformance`** tests `expectToMatchOperation`, which the route suites call on real supertest responses: the operation is documented, the status is documented for it (falling back to `default`), a 2xx carries `API-Version` (ADR API-57), and the content type is documented and the body validates against its schema with Ajv's JSON Schema 2020-12 validator, formats included and strict schema checking on. It also records every operation it is asked about, even one whose check then fails, so that `scripts/check-conformance-coverage.cjs` can fail `npm test` if any documented operation was never checked. **`document`** reads the real built `openapi.json` and rejects anything that is not an OpenAPI document with paths, without masking a missing file. **`testing/routeOperations`** turns the registry and the document into comparable operation lists, and throws rather than skips on a nested router, a non-string path or an unsupported method, since skipping would hide an operation from the gate |
 | `src/media-aggregator` | `net-guard` (the SSRF guard: IPv4/IPv6 rules, every DNS path), `ingest`, `search`, `store`, `sanitize`, `stable-id`, plus the aggregator's own route module |
-| `src/utils` | `config` and its ValidSign and — new in v2026.10.1 — eDOCS counterparts, `env`, `logger`, `operaton-variables`, `slug`, `tls-bootstrap`, `altcha`, `errors`, `client-ip`, `dutch-datetime`, — new in v2026.09.11 — `build-info` and `cors-origin`, and — new in v2026.10.0 — **`problem`**: `sendProblem` writes `application/problem+json` with `type`, `status`, `title`, `detail` and `instance` (the request path, query string stripped) plus the `code` extension, never lets an extension replace an RFC member, and derives the title from the code |
+| `src/utils` | `config` and its ValidSign and — new in v2026.10.1 — eDOCS counterparts, `env`, `logger`, `operaton-variables`, `slug`, `tls-bootstrap`, `altcha`, `errors`, `client-ip`, `dutch-datetime`, — new in v2026.09.11 — `build-info` and `cors-origin`, and — new in v2026.10.0 — **`problem`**: `sendProblem` writes `application/problem+json` with `type`, `status`, `title`, `detail` and `instance` (the request path, query string stripped) plus the `code` extension, never lets an extension replace an RFC member, and derives the title from the code; and — new in v2026.12.1 — **`request-timing`**, the slow-request log that adds up a request's Operaton calls |
 | `src/mcp-servers` | The standalone stdio MCP servers (`lde`, `triplydb`, `edocs`) — each mocks the MCP SDK to capture and drive its `ListTools`/`CallTool` handlers directly. Since v2026.10.1 the `edocs` server acts as the person whose token arrives in the call's `_meta`, and never retries that person's refusal with its own token |
 | `src/middleware` | `tenant.middleware` and `audit.middleware`; — new in v2026.09.12 — `version.middleware`: every response carries an `API-Version` header with the CalVer release string, error responses and unrouted 404s included; and — new in v2026.10.0 — **`error.middleware`**, the 404, catch-all and rate-limit handlers that used to live untested in `index.ts`: `404 NOT_FOUND`, a malformed JSON body answering `400 MALFORMED_BODY` instead of 500, an oversized one `413 PAYLOAD_TOO_LARGE`, an arbitrary error unable to choose its own status, the message hidden in production, and `429 RATE_LIMIT_EXCEEDED` |
 | `src/auth` | `jwt.middleware` — token validation, role and assurance gates, since v2026.10.1 a bearer token kept out of anything that serialises or copies `req.auth`, and since v2026.11.5 the `bsn` claim carried onto the user — new in v2026.12.0, **`task-access`**, who may claim, complete or sign a task — new in v2026.11.5, **`brp-access`**, who may look up whom in the BRP: a `brp-raadpleger` from `substantieel`, anyone else only their own BSN at `hoog`; new in v2026.10.1, **`entra-token.service`**, which reads a person's stored Entra ID token from Keycloak so eDOCS can be reached as that person, refusing with `EDOCS_USER_TOKEN_UNAVAILABLE` or `EDOCS_REAUTH_REQUIRED`, and **`citizen-services`**, the services a citizen may start; and, new in v2026.09.12, **`tenant-access`**, the one module that decides tenant questions for process and task access (#218, #219, #229): an exact, case-sensitive tenant match with no match for a missing label; a staff start across tenants refused while a citizen's case is stamped with the deployed tenant and its origin recorded — since v2026.10.1 only for a cross-tenant service such as Zorgtoeslag, and never from an untenanted deployment; a token without a roles claim treated as staff; case reads admitted to the owning tenant or the applicant only; and the single `403 TENANT_MISMATCH` answer |

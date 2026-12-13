@@ -86,7 +86,7 @@ A caseworker or admin works in eDOCS as themselves, with their own Entra ID toke
 The script sets all five. Keycloak stores a person's tokens only at a login after the change, so **each person signs in once more** with the Flevoland account; until then eDOCS answers them with `EDOCS_USER_TOKEN_UNAVAILABLE`.
 
 !!! warning "Accepted risk"
-    Because `ronl-business-api`'s access tokens carry the `read-token` role, so does the token the browser holds. A stolen Keycloak access token can read its owner's stored Entra token from the broker endpoint and reach eDOCS as that person outside RBA's audit, for the ID token's remaining life (about an hour). The refresh token is of no use without the client secret. The risk is accepted pending a decision ([issue 325](https://github.com/sgort/ronl-business-api/issues/325)).
+    Because `ronl-business-api`'s access tokens carry the `read-token` role, so does the token the browser holds. A stolen Keycloak access token can read its owner's stored Entra token from the broker endpoint and reach eDOCS as that person outside RBA's audit, for the ID token's remaining life (about an hour). The refresh token is of no use without the client secret. The risk is accepted pending a decision ([issue 325](https://github.com/open-regels/ronl-business-api/issues/325)).
 
 ---
 
@@ -205,7 +205,7 @@ Flevoland IT grants access by adding a colleague to one or more of the five Entr
 |---|---|---|
 | `flv-role-iou-poc-admin` or `flv-role-iou-poc-user` only | None | Everything comes from Entra |
 | `Flv-role-IOU-infra-contributors` (Infra-board) | `GRANT_USER=<email> bash scripts/keycloak-add-rip-roles.sh`, then assign `infra-medewerker` | Without the `rip-*` roles the board shows no tasks; see [Infra-board users](#infra-board-users) |
-| The infra group, but **not** `flv-role-iou-poc-user` | None possible — ask Flevoland IT to add them to the user group too | Without `caseworker` the Infra-board assistant answers `403` ([ronl-business-api#251](https://github.com/sgort/ronl-business-api/issues/251)) |
+| The infra group, but **not** `flv-role-iou-poc-user` | None possible — ask Flevoland IT to add them to the user group too | Without `caseworker` the Infra-board assistant answers `403` ([ronl-business-api#251](https://github.com/open-regels/ronl-business-api/issues/251)) |
 | `Flv-role-IOU-WOO-contributors` (Woo board) | None | `woo-coordinatie` comes from `IOU_WOO` since v2026.11.6 |
 | PA-Cockpit authoring (Dossierbeheer) | Assign `pa-author`, `pa-editor` or `pa-admin` as needed | These are finer than `IOU_PA` |
 | Besluitvorming (Caseworker) | Assign the `besluit-*` role of their lane: `besluit-indiener`, `besluit-jurist`, `besluit-bestuursautoriteit`, `besluit-ondertekenaar` or `besluit-registratie` | No Entra app role exists for them; they also need `caseworker`, from `flv-role-iou-poc-user` |
@@ -228,7 +228,7 @@ For a discussion of proper user and application management, these are the steps 
 - **Roles without an Entra source:** `rip-*`, `besluit-*`, `infra-medewerker`, `pa-author`, `pa-editor`, `pa-admin`. The script grants all 34 `rip-*` roles at once; nothing models which RIP role a colleague actually holds.
 - **No deprovisioning:** removing someone from a group, or disabling their account, leaves their hand-assigned roles and their Keycloak user in place.
 - **No overview:** which colleague holds which hand-assigned role is only visible per user, per environment, in the admin console.
-- **Group composition:** an infra colleague needs two groups ([ronl-business-api#251](https://github.com/sgort/ronl-business-api/issues/251)); nothing checks that.
+- **Group composition:** an infra colleague needs two groups ([ronl-business-api#251](https://github.com/open-regels/ronl-business-api/issues/251)); nothing checks that.
 
 ---
 

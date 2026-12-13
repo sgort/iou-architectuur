@@ -5,9 +5,19 @@ component: RONL Business API
 # Public site suite
 
 `packages/public-site`, Vitest with jsdom. **35 files · 276 tests · all
-passing · 46.66s** without file parallelism.
+passing · 40.87s** without file parallelism.
 
-!!! success "Re-measured at v2026.11.5 plus hot fix #473: one new file, one new test, coverage held"
+!!! success "Re-measured at v2026.12.1: React Router 7, and every figure held"
+    Re-run on **13 December 2026** for v2026.12.1 (`main` at `a856500`),
+    serially with coverage on Node 24.22.3: **35 files · 276 tests · all
+    passing · `Duration 40.87s`**, coverage **96.68 / 97.41 / 95.09 / 97.23**
+    — every package figure as on 18 November. v2026.12.1 moved the site to
+    React Router 7: its components and pages, and their tests, import from
+    `react-router` instead of `react-router-dom`, and `pages/Home.test.tsx`
+    changed and kept its 8 tests. The Playwright suite below was not re-run,
+    so its figures were last measured before React Router 7.
+
+!!! note "History: re-measured at v2026.11.5 plus hot fix #473: one new file, one new test, coverage held"
     Re-run on **18 November 2026** at `be0a1f0`, a tree identical to `main` at
     `1784a72`, serially with coverage: **35 files · 276 tests · all passing ·
     `Duration 46.66s`**, coverage **96.68 / 97.41 / 95.09 / 97.23** and every

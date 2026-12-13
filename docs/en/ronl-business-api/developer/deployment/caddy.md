@@ -17,10 +17,10 @@ deployment/vm/caddy/
 ├── docker-compose.yml           # The Caddy container as it runs on the VM
 ├── README.md
 ├── Caddyfile.backup-*           # Two dated backups copied from the VM
-└── static/                      # security.txt per site, and the key it names
+└── static/                      # security.txt per site (and gpg.asc, which no file names any more)
 ```
 
-The directory is a copy of what the VM runs, taken from the VM in v2026.11.1 and kept in step by hand: nothing deploys it automatically ([#196](https://github.com/sgort/ronl-business-api/issues/196)). It is **not** committed with secrets: the one secret the Operaton rules need comes from `caddy.env`, which exists only on the VM.
+The directory is a copy of what the VM runs, taken from the VM in v2026.11.1 and kept in step by hand: nothing deploys it automatically ([#196](https://github.com/open-regels/ronl-business-api/issues/196)). It is **not** committed with secrets: the one secret the Operaton rules need comes from `caddy.env`, which exists only on the VM.
 
 ---
 
@@ -119,7 +119,7 @@ The image is pinned by tag and digest, `caddy:2.11.9-alpine@sha256:003a9780…`,
 
 ## Operaton
 
-Since v2026.11.1 Operaton's REST API requires a login ([#415](https://github.com/sgort/ronl-business-api/issues/415)), and `operaton-engine-rest.caddy`, imported into the engine's site block, keeps the rules public:
+Since v2026.11.1 Operaton's REST API requires a login ([#415](https://github.com/open-regels/ronl-business-api/issues/415)), and `operaton-engine-rest.caddy`, imported into the engine's site block, keeps the rules public:
 
 - A request **without credentials** that reads definitions, their XML, deployments or their resources, or that evaluates a decision, is forwarded with the read-only account's credentials, which the engine limits to exactly that. The proxy takes that account's header from `OPERATON_PUBLIC_READER_AUTH` in `caddy.env`.
 - **Every other request** is forwarded unchanged: without the caller's own credentials the engine answers `401`.
@@ -184,7 +184,7 @@ acc.keycloak.open-regels.nl {
 
 `keycloak.open-regels.nl` imports the same snippet in front of `keycloak-prod:8080`.
 
-**Keycloak's third-party-cookie check is the one exception to `SAMEORIGIN`** (since v2026.11.2). Before every silent `check-sso`, keycloak-js loads two pages under `/realms/<realm>/protocol/openid-connect/3p-cookies/` in a hidden frame on the application's origin. Keycloak serves them frameable on purpose — they have no UI and only test cookies — but the snippet's `SAMEORIGIN` blocked them, so the Linked Data Explorer and the ttl-editor could not pick up a session after the sign-in popup or on reload ([linked-data-explorer#163](https://github.com/sgort/linked-data-explorer/issues/163)). Caddy defers a header deletion until the response is written, so the `-X-Frame-Options` on that path wins over the line above it; the login pages keep their framing protection.
+**Keycloak's third-party-cookie check is the one exception to `SAMEORIGIN`** (since v2026.11.2). Before every silent `check-sso`, keycloak-js loads two pages under `/realms/<realm>/protocol/openid-connect/3p-cookies/` in a hidden frame on the application's origin. Keycloak serves them frameable on purpose — they have no UI and only test cookies — but the snippet's `SAMEORIGIN` blocked them, so the Linked Data Explorer and the ttl-editor could not pick up a session after the sign-in popup or on reload ([linked-data-explorer#163](https://github.com/open-regels/linked-data-explorer/issues/163)). Caddy defers a header deletion until the response is written, so the `-X-Frame-Options` on that path wins over the line above it; the login pages keep their framing protection.
 
 To check a site, request both paths with `GET` — Keycloak answers `HEAD` with `405`:
 
@@ -214,6 +214,23 @@ acc.keycloak.open-regels.nl {
 ```
 
 Note: Keycloak's built-in brute-force protection (5 failed attempts → lockout) is configured in the realm settings and operates independently of Caddy rate limiting.
+
+---
+
+## security.txt
+
+Each site the VM serves publishes a `security.txt` (RFC 9116) from `deployment/vm/caddy/static/<root>/.well-known/`, where `<root>` is the Caddy `root` for that host: `operaton`, `operaton-dev`, `operaton-doc`, `skosmos`, `keycloak/prod` and `keycloak/acc`. CPRMV and Nextcloud are no longer served from this VM, so their files are gone. The repository copies are the source; copy them to `~/caddy/static/` on the VM. Operaton's reads:
+
+```
+Contact: mailto:info@open-regels.nl
+Expires: 2027-12-01T00:00:00.000Z
+Canonical: https://operaton.open-regels.nl/.well-known/security.txt
+Preferred-Languages: nl, en
+```
+
+Since [#512](https://github.com/open-regels/ronl-business-api/issues/512) the files name the role address `info@open-regels.nl`, expire on 1 December 2027, and are not signed: a signature binds them to the person who holds the key, so they carry no `Encryption` field either. `Expires` must stay less than a year ahead. The files had expired on 21 March 2026, and by RFC 9116 an expired file is not valid.
+
+`.github/workflows/security-txt.yml` checks every copy, and the file each site serves, daily — see [CI/CD](../cicd.md#security-txt-daily). It opens an issue 45 days before `Expires`, or when the VM serves an older copy than the repository's.
 
 ---
 

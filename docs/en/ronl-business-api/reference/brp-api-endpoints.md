@@ -372,7 +372,7 @@ The endpoint has no limit of its own. It shares the API's global limiter: by def
 
 ### Logging
 
-- A lookup that is carried out writes the audit entry `brp.personen.fetch` as `success`, with `via` (`brp-raadpleger` or `own-record`). A refusal writes the same action as `failure`, with the code. Both record a BSN on purpose: the first one in the query's `burgerservicenummer`. The others in a list are not recorded, and a query by name or address records none ([#478](https://github.com/sgort/ronl-business-api/issues/478)). A transport or unexpected failure writes the action as `error`, with the message. A 4xx from the BRP API writes no entry of this action.
+- A lookup that is carried out writes the audit entry `brp.personen.fetch` as `success`, with `via` (`brp-raadpleger` or `own-record`). A refusal writes the same action as `failure`, with the code. Both record a BSN on purpose: the first one in the query's `burgerservicenummer`. The others in a list are not recorded, and a query by name or address records none ([#478](https://github.com/open-regels/ronl-business-api/issues/478)). A transport or unexpected failure writes the action as `error`, with the message. A 4xx from the BRP API writes no entry of this action.
 - The route's own log lines never carry the request body, the upstream body or a BSN: they record the user, the tenant, the query type and how many BSNs were asked for. Every audit entry is also written to the application log at `info` level, so the audited BSN does reach that log.
 
 ---
@@ -542,7 +542,7 @@ To add a new test persona:
 
 - **JWT Validation** - Backend validates signature, expiry, audience
 - **No BSN in the route's own log lines** - neither the request body nor the upstream body is logged; the audit entry, which also reaches the application log, carries one
-- **Audit Trail** - Every lookup is audited, with the first BSN of the query ([#478](https://github.com/sgort/ronl-business-api/issues/478)); nothing purges audit records
+- **Audit Trail** - Every lookup is audited, with the first BSN of the query ([#478](https://github.com/open-regels/ronl-business-api/issues/478)); nothing purges audit records
 - **Rate Limiting** - The API's global limiter applies
 
 ### Privacy (AVG/GDPR)
@@ -558,7 +558,7 @@ Before going to production with real DigiD:
 - [ ] Keycloak configured with real DigiD IdP
 - [ ] BSN attribute mapped from DigiD SAML assertion
 - [ ] Keycloak maps the DigiD subject to the `bsn` claim (today the mapper reads a user attribute)
-- [ ] The frontend no longer writes the decoded token to the browser console ([#477](https://github.com/sgort/ronl-business-api/issues/477))
+- [ ] The frontend no longer writes the decoded token to the browser console ([#477](https://github.com/open-regels/ronl-business-api/issues/477))
 - [ ] Backend validates BSN format (9 digits, valid check digit)
 - [ ] Rate limits configured per municipality
 - [ ] Audit logging enabled with 7-year retention

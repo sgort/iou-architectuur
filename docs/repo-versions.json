@@ -1,18 +1,18 @@
 {
-  "docs_built": "2026-12-12",
+  "docs_built": "2026-12-13",
   "last_patch": {
-    "date": "2026-12-12",
+    "date": "2026-12-13",
     "kind": "Component sync",
-    "summary": "CPSV Editor v2026.12.0 and Linked Data Explorer v2026.12.3, both in production and both now in the open-regels GitHub organisation: a publish nobody can confirm says so, ACC's engine keeps itself in step with the E2E fixtures, and the LDE backend's task worker is gone.",
+    "summary": "RONL Business API v2026.12.1, in production and now in the open-regels GitHub organisation: React Router 7 and cross-spawn 7.1.1 clear the production advisories, machine-to-machine completion checks a task's documents, the Infra-board lists its phases with one engine query, and security.txt is renewed and checked daily.",
     "previous": {
-      "date": "2026-12-08",
+      "date": "2026-12-12",
       "kind": "Component sync",
-      "summary": "Linked Data Explorer v2026.12.2, in production: DSO decision models downloaded from the Explorer now evaluate on Operaton, the public DSO map gives a contact address and its build is a required check, and dompurify 3.5.0 closes a high advisory. CPRMV v2026.12.0 with vocabulary 0.4.4, on acceptance: RuleMethods typed by SKOS concept and echelons as concepts, and a test foundation with a 90% branch-coverage floor per file and end-to-end and live tests."
+      "summary": "CPSV Editor v2026.12.0 and Linked Data Explorer v2026.12.3, both in production and both now in the open-regels GitHub organisation: a publish nobody can confirm says so, ACC's engine keeps itself in step with the E2E fixtures, and the LDE backend's task worker is gone."
     },
     "open_findings": [
       {
         "label": "ronl-business-api#516",
-        "url": "https://github.com/sgort/ronl-business-api/issues/516"
+        "url": "https://github.com/open-regels/ronl-business-api/issues/516"
       },
       {
         "label": "open-regels/cprmv#67",
@@ -32,17 +32,17 @@
     {
       "name": "RONL Business API",
       "icon": "⚙️",
-      "version": "v2026.12.0",
+      "version": "v2026.12.1",
       "environment": "prod",
-      "commit": "a84e936...",
-      "commit_date": "2026-12-02",
+      "commit": "a856500...",
+      "commit_date": "2026-12-13",
       "build": {
-        "sha": "a84e936",
-        "run": 21,
-        "run_url": "https://github.com/sgort/ronl-business-api/actions/runs/46883064772"
+        "sha": "a856500",
+        "run": 22,
+        "run_url": "https://github.com/open-regels/ronl-business-api/actions/runs/49043249587"
       },
-      "repo_url": "https://git.open-regels.nl/hosting/ronl-business-api/-/commit/a84e93666e3b713e1fa21f65a1e15eaf6f71c7af",
-      "ci_repo": "https://github.com/sgort/ronl-business-api"
+      "repo_url": "https://github.com/open-regels/ronl-business-api/commit/a856500b71661bf8aacb79a7e504fd58a829b1dc",
+      "ci_repo": "https://github.com/open-regels/ronl-business-api"
     },
     {
       "name": "Norm Editor",

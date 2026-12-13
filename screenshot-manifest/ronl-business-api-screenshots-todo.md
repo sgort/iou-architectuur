@@ -9,7 +9,22 @@
     to v2026.11.2 (12 November 2026) added none. The sync to v2026.11.5 and #473 (18 November 2026) requests none.
     The sync to v2026.11.6 (27 November 2026) requests three, rows 38–40, for the following week; rows 39 and 40
     wait until the RIP models that declare linked documents are deployed. The sync to v2026.12.0
-    (2 December 2026) requests none.
+    (2 December 2026) requests none. The sync to v2026.12.1 (13 December 2026) adds one optional REPLACE, row 41; the RIP phase
+    models are deployed, so rows 39 and 40 can be captured; the user walks through the manifests the week after.
+
+## Sync v2026.12.0 → v2026.12.1 — one optional REPLACE; rows 39 and 40 can be captured
+
+Reviewed on 13 December 2026 for **v2026.12.1**, in production (`origin/main` `a856500`). Nothing is captured this pass:
+the user walks through the manifests the week after.
+
+Rows 39 and 40 waited for the RIP models that declare linked documents. All RIP phase models are now deployed, on ACC
+and production (the user, 13 December 2026), so both views can be captured. Row 39's task block has a new state too: without a projectmap, an uploaded document now shows under the notice with
+its eDOCS name, number, version and date and *Geüpload naar eDOCS, niet in de projectmap* (2445cf0, #534); capture the
+usual state, with a projectmap, unless the page asks otherwise.
+
+| # | Status | File | Embedding page(s) | What it must show | Trigger |
+|---|---|---|---|---|---|
+| 41 | **REPLACE** (optional) | `ronl-business-api-rip-phase-swimlane.png` | `user-guide/infra-board.md` (the first figure, above § Starting a project on a phase) | The same framing, on a phase whose tasks link B/B+ documents, so the linked documents show marked apart from the generated ones | v2026.12.1, 0d1bcef (#531): swimlane nodes draw their linked documents; 159de92 (#541): an empty lane draws no row |
 
 ## Sync v2026.11.7 → v2026.12.0 — nothing to capture
 

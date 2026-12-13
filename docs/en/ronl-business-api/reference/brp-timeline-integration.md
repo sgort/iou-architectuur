@@ -465,7 +465,7 @@ export function getUserBSN(user: {
 
 1. **JWT Validation** - All `/v1/brp/personen` requests require valid JWT token
 2. **Who may look up whom** - `brp-raadpleger` (every caseworker) may look up anyone at `substantieel`; anyone else only their own record, at `hoog`, by the `bsn` claim. See [BRP API endpoints](brp-api-endpoints.md#authentication)
-3. **Audit Logging** - Each lookup is audited as `brp.personen.fetch`, with the first BSN of the query ([#478](https://github.com/sgort/ronl-business-api/issues/478)); the route's own log lines carry neither the request body nor the upstream body
+3. **Audit Logging** - Each lookup is audited as `brp.personen.fetch`, with the first BSN of the query ([#478](https://github.com/open-regels/ronl-business-api/issues/478)); the route's own log lines carry neither the request body nor the upstream body
 4. **Rate Limiting** - The Business API's global limiter applies
 
 ### Privacy

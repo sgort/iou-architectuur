@@ -140,13 +140,13 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 
 <div class="grid cards whats-new-cards" markdown>
 
--   **⚙️ RONL Business API — v2026.12.0** · *December 2026*
+-   **⚙️ RONL Business API — v2026.12.1** · *December 2026*
 
     ---
 
-    **Only the people a task names may work it, and a task's form waits for its documents**
+    **React Router 7 clears the production advisories, and machine-to-machine completion checks a task's documents**
 
-    A process names the roles for each task. The backend now lets only those people claim the task, complete it or request a signature on it, and refuses anyone else in the same organisation; a colleague with the same role can still finish a claimed task ([Tasks](ronl-business-api/features/tasks.md#claiming)). On the Infra-board and in the caseworker inbox, a task's form appears once its documents are read, so a submit can no longer get lost while they load, and a project without an eDOCS projectmap can upload the document a task asks for ([Infra-board](ronl-business-api/user-guide/infra-board.md#documents-at-a-task)). For someone working their own list, little changes on screen.
+    All four apps move to React Router 7, and cross-spawn 7.1.1 and dompurify 3.5.0 follow, so the daily audit reports no production advisory. A task completed machine-to-machine now passes the same document check as one completed by a person, and the Infra-board's roles reach the RIP document routes ([Tasks](ronl-business-api/features/tasks.md)). The Infra-board lists its phases with one engine query instead of one per phase, the swimlane marks linked documents, and slow requests are logged with the time they spent in Operaton. `security.txt` is renewed and checked daily, and the repository now lives at [open-regels/ronl-business-api](https://github.com/open-regels/ronl-business-api). The [suites](ronl-business-api/developer/testing/overview.md) stand at 5,766 tests in 361 files, all passing.
 
     [:octicons-arrow-right-24: Full changelog](ronl-business-api/developer/changelog-roadmap.md)
 

@@ -146,6 +146,45 @@ Read on `origin/acc`; production (`main` `17cfe59`) is unchanged. Most of carry-
    (backend 89 / 2,380, frontend 93 / 1,596, map site 8 / 62), plus the new `scripts/wait-for-fixtures.test.mjs` in
    `test:scripts`. Count the tests rows at the 13 December `acc` heads.
 
+### 13 December 2026 — RONL Business API v2026.12.0 → v2026.12.1 (`main` `a856500`)
+
+1. **The RONL Business API moved to `open-regels/ronl-business-api`** (a241e04; `gh repo view sgort/ronl-business-api`
+   answers with the new name). This sync set its `ci_repo` and `repo_url` to GitHub `open-regels` and moved the links
+   on its own pages, which ends the `stamp-staleness.py` failures noted in item 1 of 12 December. Still naming
+   `sgort/ronl-business-api`: `contributing/ictu-dependency-guideline.md` (2), `contributing/index.md` (1),
+   `contributing/method.md` (1), `docs/data/ictu-assessments.yml` (1), the PSA's `11-decisions-and-risks.md` (2 in
+   each language; regenerate the template zips), and CPRMV's `developer/vm-deployment.md` (1, for its next sync).
+   `check-previews.sh` now looks for the Static Web Apps by the new repository name.
+2. **The rulesets came across unchanged** (`gh api repos/open-regels/ronl-business-api/rulesets`, 13 December): `acc`
+   requires `audit`, `scan`, `build`, `Build and Deploy ACC Frontend`, `Build and Deploy ACC PA Demo`, `Build and
+   Deploy ACC Public Site` and `lockfile-review`; `main` requires `audit` and `scan`. Bears on `branch-protection.md`
+   and `process-control.yml`.
+3. **The production advisories are cleared** (4d176ed, 7a840da, 414d9a7, b73df66): React Router 7.18.7 replaces
+   react-router-dom 6 in all four apps and its four findings leave `SECURITY-PIPELINE.md`'s accepted-risk table
+   (#542); cross-spawn 7.1.1 clears the critical and two high advisories behind the failing daily audit (#543);
+   dompurify 3.5.0. `audit-tree.mjs` now reads `audit-accepted.json` (an advisory with a reason, an issue and an until
+   date is reported but does not fail the audit until then); it is empty again. #516 is still open. Bears on RBA's R10
+   cell, `supply-chain.md`, `dependency-scanning.md`.
+4. **Two new checks run on a schedule or a gate**: `security-txt.yml` checks every `security.txt` copy and the live
+   file daily and opens an issue 45 days before `Expires` (cbc4ec1, closes #512; tests in
+   `scripts/check-security-txt.test.mjs`, 9); and the install-script decisions ahead of npm 12 are recorded in the
+   root `package.json` (`allowScripts`: esbuild approved by exact version, msw and three telemetry packages denied;
+   7b0aac8, #500). Bears on `supply-chain.md`, `code-standards.md` (workflow count), `controls.md`.
+5. **CI**: a change under `packages/shared/styles/**` alone no longer builds or restarts the backend (2d4c08b, #474;
+   `promotion-targets.sh` takes an exclusion per target); the strict SBOM check drops `metadata.tools` and
+   `write-sbom.mjs` is the LDE's again, byte for byte (985a0ec, #481, #539), so all three applications now compare
+   content only; zizmor-action v0.9.2 (`1b4550e9`) is pinned and registered (05a3718, 7e046dc); `.npmrc` and
+   `SECURITY-PIPELINE.md` give the manual `--min-release-age=0` override (0b01511), completing the Renovate carry-over
+   in all three. Bears on `code-standards.md`, `supply-chain.md`.
+6. **The document gate covers machine-to-machine completion** (01d9a9f, #529): `POST /v1/m2m/task/{id}/complete`
+   drops `linkedDoc_*` variables and refuses with 422 `LINKED_DOCUMENT_MISSING` like the user route; the RIP document
+   routes admit the Infra-board roles, and linking follows `mayWorkTask`. A lead for AB-18 (the task check) in the
+   PSA. #498 is closed (bd1cac7).
+7. **Tests, measured 13 December at `a856500`** on Node 24.22.3, each workspace serially: 361 files, 5,766 tests
+   (backend 117 / 2,990, frontend 147 / 1,875, pa-cockpit 43 / 516, pa-demo 19 / 109, public site 35 / 276), plus 14
+   script self-tests (two new: `audit-tree` 7, `check-security-txt` 9). Count the tests row at the 13 December `acc`
+   head; the 20 end-to-end specs did not change.
+
 ## Drained
 
 | Pass | Entries drained | Where they landed |

@@ -147,9 +147,10 @@ Under **Acties**, an open task offers **Taak claimen**. Once claimed, the confir
 You can claim and complete only tasks meant for one of your roles, which are the tasks in your list. A colleague with the same role can finish a task you have claimed, for example when you are away.
 
 A task of an Infra-board process whose model declares a document kept in eDOCS shows **Documenten bij deze
-taak** above its form, as on the Infra-board. The form appears once the documents are read, and **Taak voltooien** waits until the block is complete — see
-[Infra-board — Documents at a task](infra-board.md#documents-at-a-task). The models that declare such
-documents are not yet deployed on the ACC or the production process engines, so no task shows the block yet.
+taak** above its form, as on the Infra-board. The form appears once the documents are read; a task of
+any other process shows its form at once, without reading documents. **Taak voltooien** waits until the block is complete — see
+[Infra-board — Documents at a task](infra-board.md#documents-at-a-task). The Infra-board's R2.1–R2.4 models
+declare such documents and are deployed on ACC and production.
 
 ### Ondertekenen
 

@@ -7,9 +7,9 @@ component: RONL Business API
 The caseworker portal is the oldest and largest board, and the one whose
 end-to-end journeys exercise the full Operaton stack.
 
-**Frontend: 60 files · 677 tests**, including the shared process view.
+**Frontend: 60 files · 681 tests**, including the shared process view.
 **E2E: 4 specs · 4 tests**, all passing on 14 November 2026; carried forward,
-not re-run on 18 or 27 November: no spec changed. *Proces starten*, new in v2026.11.3, has no E2E.
+not re-run on 18 or 27 November or 13 December, and last measured before React Router 7: no spec changed. *Proces starten*, new in v2026.11.3, has no E2E.
 
 ---
 
@@ -19,7 +19,18 @@ Measured on **27 November 2026** at `aa68931`, a tree identical to `main` at
 `7416c65` (v2026.11.6): the frontend package ran 147 files and 1862 tests, all
 passing, and the per-file and per-area counts below are read from Vitest's
 JSON report of that run, which sums to the runner's total — see
-[Overview](../overview.md) for how the frontend was measured.
+[Overview](../overview.md) for how the frontend was measured. The counts of
+the files v2026.12.1 changed are read from the JSON report of the
+**13 December 2026** serial run for v2026.12.1 (`main` at `a856500`): 147
+files and 1875 tests, all passing.
+
+**v2026.12.1 added four tests here and no file.**
+`CaseworkerDashboardV2/TakenInbox.test.tsx` went 34 → **36**: the inbox reads
+no RIP documents for a task of another process, and recognises a RIP task by
+its definition id when the task carries no key. In the shared process view,
+`process/PhaseSwimlane.test.tsx` went 48 → **49**, for linked documents drawn
+on a node and marked apart, and `process/laneSteps.test.ts` 23 → **24**, for
+a linked document standing in when a task generates none.
 
 **v2026.11.6 added nine tests here and no file**, for the Infra-board's linked
 documents, which the *Taken* inbox shows for a RIP task.
@@ -99,14 +110,14 @@ detail draws its phase stepper and swimlane with the same components.
 
     The same holds since v2026.11.6 for **`components/rip-documents/`**,
     whose `TaskCompletion` the inbox renders for a RIP task
-    (`TakenInbox.tsx:523`): its **3 files and 56 tests** are counted on the
+    (`TakenInbox.tsx`): its **3 files and 65 tests** are counted on the
     Infra-board page, not here.
 
 | Area | Files | Tests |
 |---|---:|---:|
 | `components/CaseworkerDashboard` (shared section library) | 26 | 239 |
-| `components/CaseworkerDashboardV2` (including `regelsimulatie/`) | 17 | 214 |
-| **`components/process`** (the process view, shared with the Infra-board) | 14 | 182 |
+| `components/CaseworkerDashboardV2` (including `regelsimulatie/`) | 17 | 216 |
+| **`components/process`** (the process view, shared with the Infra-board) | 14 | 184 |
 | `pages/caseworker-v2` (`modes.config`) | 1 | 27 |
 | `pages/CaseworkerDashboardV2.test.tsx` | 1 | 15 |
 
@@ -126,7 +137,7 @@ Largest files outside `components/process/`:
 
 | File | Tests | Covers |
 |---|---:|---|
-| `CaseworkerDashboardV2/TakenInbox.test.tsx` | 34 | The task list — filters, the phase hint, the *Procesgegevens* bar, the process view a selected task opens, and since v2026.10.0 the signing panel in place of the form for a task that must be signed, nothing while the signing spec is still loading, the fallback form when it cannot be fetched, and a refreshed list after a decline; since v2026.11.6 `TaskCompletion` and the linked-document block for a RIP task (28 on 30 September, 32 on 18 November) |
+| `CaseworkerDashboardV2/TakenInbox.test.tsx` | 36 | The task list — filters, the phase hint, the *Procesgegevens* bar, the process view a selected task opens, and since v2026.10.0 the signing panel in place of the form for a task that must be signed, nothing while the signing spec is still loading, the fallback form when it cannot be fetched, and a refreshed list after a decline; since v2026.11.6 `TaskCompletion` and the linked-document block for a RIP task, and since v2026.12.1 no document read for a task of another process (28 on 30 September, 32 on 18 November, 34 on 2 December) |
 | `CaseworkerDashboardV2/SectionRouter.test.tsx` | 32 | Section routing and the shell's state machine; since v2026.11.3 `proces-starten` too |
 | `pages/caseworker-v2/modes.config.test.ts` | 27 | Mode configuration, a pure data module, read against the real `tenants.json`; since v2026.11.3 where *Proces starten* sits and which tenant shows it |
 | `CaseworkerDashboardV2/regelsimulatie/simEngine.test.ts` | 22 | The deterministic budget-exhaustion simulator |
@@ -145,8 +156,8 @@ rendering every dashboard uses (ProcessView):
 
 | File | Tests | Covers |
 |---|---:|---|
-| `process/PhaseSwimlane.test.tsx` | 48 | The swimlane renderer, moved here from `InfraBoardDashboard/` (22 tests there): collision stacking, readable gateway labels (`edgeLabelText`), the roomier density, and since v2026.10.3 the gateway shapes, the task marks and slim empty lanes (38 on 9 October) |
-| `process/laneSteps.test.ts` | 23 | Pure step-list logic: lane metadata, which lanes are the user's, the trail, the hand-overs between lanes, and gateways named by kind (19 on 9 October) |
+| `process/PhaseSwimlane.test.tsx` | 49 | The swimlane renderer, moved here from `InfraBoardDashboard/` (22 tests there): collision stacking, readable gateway labels (`edgeLabelText`), the roomier density, since v2026.10.3 the gateway shapes, the task marks and slim empty lanes, and since v2026.12.1 linked documents marked apart (38 on 9 October, 48 on 2 December) |
+| `process/laneSteps.test.ts` | 24 | Pure step-list logic: lane metadata, which lanes are the user's, the trail, the hand-overs between lanes, gateways named by kind, and since v2026.12.1 a linked document as a step's document (19 on 9 October, 23 on 2 December) |
 | `process/processMarks.test.ts` | 21 | **New in v2026.10.3.** Task marks (mine, claimed, open), the viewer's lanes, the legend entries — only what the diagram shows — gateway kinds and bare-id labels |
 | `process/ProcessOverlay.test.tsx` | 17 | The whole-process overlay, since v2026.10.3 drawn through ProcessView (13 on 9 October) |
 | `process/ProcessLaneSteps.test.tsx` | 15 | *Processtappen per rol* — the steps grouped by role (13 on 9 October) |
