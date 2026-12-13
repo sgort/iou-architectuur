@@ -1,6 +1,7 @@
 # CPSV Editor — screenshots to capture
 
-*A running record across syncs, newest first. Last reviewed for v2026.11.3 on
+*A running record across syncs, newest first. Last reviewed for v2026.12.0 on
+12 December 2026 — one REPLACE (item 13), left open for the walk-through of the manifests the week after. Before that, v2026.11.3 on
 28 November 2026 — nothing new to capture. Before that, v2026.11.2 on 22 November 2026 — item 11 (the publish dialog, three steps) is open, item 12 optional. Before that, v2026.11.1 on
 12 November 2026 — sign-in and publishing through the backend. All six captures it
 asked for (items 5–10) were made on 13 November 2026. Item 8 records the progress
@@ -46,6 +47,18 @@ describes. Items 5–10, from v2026.11.1, are below and done.
 - No NL screenshots are needed — the NL CPSV Editor pages are placeholders and
   embed no images. Only `developer/due-diligence.md` is a full translation, and
   it carries no figures.
+
+## Sync v2026.11.3 → v2026.12.0 — one REPLACE, open
+
+Reviewed on 12 December 2026 for **v2026.12.0**, in production (`origin/main` `ae39d11`). The Vendor tab's logo hint now
+reads *PNG, JPG or SVG; stored as a PNG of at most 512 px*, where `cpsv-editor-vendor-tab.png` still shows *PNG, JPG,
+SVG (max 2MB)*. The user walks through the manifests the week after this sync, so the row stays open. An unreadable
+publish answer now ends in *Publish not confirmed*; that is described in prose, as the unreadable-answer warning was in
+v2026.11.3, and asks for no figure of its own. The publish dialog's other states did not change.
+
+| # | Status | File | Embedding page(s) | What it must show | Trigger |
+|---|---|---|---|---|---|
+| 13 | **REPLACE** | `cpsv-editor-vendor-tab.png` | `features/vendor-integration.md` | The Vendor tab in the current header, with the logo card's hint reading *PNG, JPG or SVG; stored as a PNG of at most 512 px* | v2026.12.0, 6cea44c (#282): the upload hint says what is kept |
 
 ## Sync v2026.11.2 → v2026.11.3 — none
 

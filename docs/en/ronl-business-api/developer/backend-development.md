@@ -78,13 +78,14 @@ Middleware is registered in this order in `src/index.ts`:
 3. `rateLimit()` — one global limiter, skipped for the ValidSign callback path, which has its own; its 429 is `rateLimitHandler` from `error.middleware.ts`
 4. `express.json({ limit: '1mb' })` — wrapped so the ValidSign callback path and the RIP linked-document upload (`/v1/rip/instances/:id/documents/:slug/upload`, `isLinkedUploadPath()`) skip it and parse their own body; the upload's limit follows `EDOCS_LINKED_UPLOAD_MAX_MB`
 5. `express.urlencoded({ limit: '1mb' })`
-6. Request logging — method, path, query, IP, user agent
-7. `API-Version` header — set by an inline handler and again by `versionMiddleware`; both write `package.json`'s version, so the duplicate is harmless
-8. `auditMiddleware` — writes an audit entry once the response is sent
-9. The root router at `/` — the service banner
-10. The route registry — `app.use(mount, router)` for each entry of `routes/registry.ts`, in array order
-11. `notFoundHandler` from `error.middleware.ts` — `404 NOT_FOUND`
-12. `errorHandler` from `error.middleware.ts` — a body the parser refused answers `400 MALFORMED_BODY` (does not parse), `413 PAYLOAD_TOO_LARGE` (over the limit) or `INVALID_BODY` (any other body-parser refusal, keeping its 4xx status); anything else is `500 INTERNAL_ERROR`, with the message hidden when `NODE_ENV` is `production`
+6. `requestTimingMiddleware` (`utils/request-timing.ts`) — logs a request that takes at least `SLOW_LOG_MS` (default 500) as *Slow request*, at `info`, with its Operaton calls: how many, their summed and longest duration, and how long the request ran before the first. `OperatonService` times every call and reports it through `recordOperatonCall()`; `AsyncLocalStorage` adds the calls up per request, so no route or service passes anything along. A single call that slow is also logged on its own, as *Slow Operaton call*
+7. Request logging — method, path, query, IP, user agent
+8. `API-Version` header — set by an inline handler and again by `versionMiddleware`; both write `package.json`'s version, so the duplicate is harmless
+9. `auditMiddleware` — writes an audit entry once the response is sent
+10. The root router at `/` — the service banner
+11. The route registry — `app.use(mount, router)` for each entry of `routes/registry.ts`, in array order
+12. `notFoundHandler` from `error.middleware.ts` — `404 NOT_FOUND`
+13. `errorHandler` from `error.middleware.ts` — a body the parser refused answers `400 MALFORMED_BODY` (does not parse), `413 PAYLOAD_TOO_LARGE` (over the limit) or `INVALID_BODY` (any other body-parser refusal, keeping its 4xx status); anything else is `500 INTERNAL_ERROR`, with the message hidden when `NODE_ENV` is `production`
 
 Every error the API sends, these included, is RFC 9457 problem details, written with `sendProblem` from `utils/problem.ts` (`buildProblem` gives the body alone). The one exception is the stub ValidSign ceremony's failed signing, an HTML page. See [API Design — Error handling](../features/api-design.md#error-handling).
 
@@ -170,7 +171,7 @@ addReference(documentId: string, workspaceId: string, workspaceName: string): Pr
 healthCheck(): Promise<{ status: 'up' | 'down' | 'stub'; reachable: boolean; authenticated: boolean; latency?: number; error?: string }>
 ```
 
-The workspace search behind `findWorkspace` and `ensureWorkspace` pages through `GET /workspaces` (200 per page, at most 50 pages) and matches the project number itself — an exact name first, otherwise the first name that starts with it followed by a space or a dash — because the DM server ignores `filter` ([#487](https://github.com/sgort/ronl-business-api/issues/487) tracks the cost of reading the whole list). `addReference` files an existing document into a workspace (`POST /documents/{id}/references`); the Infra-board's linked-document upload uses it after a standalone upload, since uploading straight into a workspace is still refused.
+The workspace search behind `findWorkspace` and `ensureWorkspace` pages through `GET /workspaces` (200 per page, at most 50 pages) and matches the project number itself — an exact name first, otherwise the first name that starts with it followed by a space or a dash — because the DM server ignores `filter` ([#487](https://github.com/open-regels/ronl-business-api/issues/487) tracks the cost of reading the whole list). `addReference` files an existing document into a workspace (`POST /documents/{id}/references`); the Infra-board's linked-document upload uses it after a standalone upload, since uploading straight into a workspace is still refused.
 
 When `EDOCS_STUB_MODE=true` (the default), all methods return realistic fake data and log what they would have done. The stub is transparent — callers cannot distinguish it from a live server.
 
@@ -179,7 +180,7 @@ When `EDOCS_STUB_MODE=true` (the default), all methods return realistic fake dat
 | Topic | Reads | Writes |
 |---|---|---|
 | `rip-edocs-workspace` | `projectNumber`, `projectName` | `edocsWorkspaceId`, `edocsWorkspaceName`, `edocsWorkspaceCreated` |
-| `rip-edocs-projectmap` (R2.1 *Aanmaken projectmap eDOCS*) | `projectNumber`, `projectName` | `edocsWorkspaceId` (`''` when there is none), `edocsWorkspaceName`, `edocsWorkspaceCreated`, and `edocsWorkspaceError` on failure — it never fails the task |
+| `rip-edocs-projectmap` (R2.1 *Aanmaken projectmap eDOCS*) | `projectNumber`, `projectName` | `edocsWorkspaceId` (`''` when there is none), `edocsWorkspaceName`, `edocsWorkspaceCreated`, and `edocsWorkspaceError` on failure, saying which way it failed: the search found nothing and eDOCS refused to create a workspace (`EdocsWorkspaceCreateError`, the usual case, since the DM server refuses every create), or the search itself failed — it never fails the task |
 | `rip-relatics-workspace` (simulated — no Relatics integration yet) | `projectNumber`, `projectName` | `relaticsWorkspaceId`, `relaticsWorkspaceName`, `relaticsWorkspaceCreated`, `relaticsWorkspaceSimulated` |
 | `rip-edocs-document` | `edocsWorkspaceId`, `edocsAuthor`, `edocsAuthorName`, `documentTemplateId`, `edocsDocumentVariableName`, + template variables | `<edocsDocumentVariableName>` (e.g. `edocsIntakeReportId`) and `<edocsDocumentVariableName>_docId` |
 

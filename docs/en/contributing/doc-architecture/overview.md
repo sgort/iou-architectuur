@@ -5,7 +5,7 @@ scope: cross-cutting
 # Documentation Architecture
 
 This site is a MkDocs build of this repository (`sgort/iou-architectuur`). Markdown under `docs/en/` and `docs/nl/`,
-two data files and three build hooks go in; Material for MkDocs renders them into a static site; Azure Static Web
+three data files and four build hooks go in; Material for MkDocs renders them into a static site; Azure Static Web
 Apps serves it, acceptance from `acc` and production from `main`. This page covers the stack, the layout of the
 source tree, the metadata header every page carries, how the site is built and deployed, and how its content is
 kept in step with the components.

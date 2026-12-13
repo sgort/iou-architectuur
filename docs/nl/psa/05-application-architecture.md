@@ -2,11 +2,11 @@
 title: "5. Applicatiearchitectuur"
 scope: cross-cutting
 verified:
-  date: 2026-12-06
+  date: 2026-12-13
   against:
-    CPSV Editor: "c3105f0"
-    Linked Data Explorer: "4f89f40"
-    RONL Business API: "a84e936"
+    CPSV Editor: "ae39d11"
+    Linked Data Explorer: "dee6649"
+    RONL Business API: "a856500"
     Norm Editor: "bc3dad4"
     CPRMV: "17cfe59"
 ---
@@ -98,8 +98,8 @@ flowchart LR
 | CPSV Editor | Kennisgraaf | Publiceren | HTTPS, via de backend van de Linked Data Explorer, als ingelogde auteur |
 | Norm Editor | Kennisgraaf | Interpretaties opslaan | HTTPS, via de API van TriplyDB |
 | Linked Data Explorer | Kennisgraaf | Beslismodellen vinden, regels afnemen | SPARQL 1.1 |
-| Linked Data Explorer | Procesengine | Procesbundels uitrollen; taken die het systeem zelf uitvoert | Camunda 7 REST-API |
-| RONL Business API | Procesengine | Zaken starten, taken afhandelen, beslissingen berekenen | Camunda 7 REST-API |
+| Linked Data Explorer | Procesengine | Procesbundels uitrollen; beslissingen berekenen | Camunda 7 REST-API |
+| RONL Business API | Procesengine | Zaken starten, taken afhandelen, beslissingen berekenen; taken die het systeem zelf uitvoert | Camunda 7 REST-API |
 | RONL Business API | Kennisgraaf | Regelcatalogus, procesbibliotheek | SPARQL 1.1, live gelezen |
 | RONL Business API | Linked Data Explorer | Gepubliceerde procesbundels | REST; daarnaast nog rechtstreeks uit de database (AB-25, risico R-09) |
 | RONL Business API | CPRMV API | Wettekst voor de assistent | Staat bewust uit zolang de uitgerolde versie van de CPRMV API de benodigde functie nog niet levert |

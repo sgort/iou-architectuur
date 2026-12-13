@@ -2,11 +2,11 @@
 title: "8. Security and privacy"
 scope: cross-cutting
 verified:
-  date: 2026-12-06
+  date: 2026-12-13
   against:
-    CPSV Editor: "c3105f0"
-    Linked Data Explorer: "4f89f40"
-    RONL Business API: "a84e936"
+    CPSV Editor: "ae39d11"
+    Linked Data Explorer: "dee6649"
+    RONL Business API: "a856500"
     Norm Editor: "bc3dad4"
     CPRMV: "17cfe59"
 ---
@@ -32,8 +32,8 @@ them.
 - **Authorisation per case, in the backend** (AB-18). A staff member sees only
   cases of their own organisation, a resident only their own cases. A resident
   starts only services meant for residents, and looks up only themselves in the
-  BRP. Only the people a process names for a task may claim, complete or sign
-  it. The server sets
+  BRP. Only the people a process names for a task may claim, complete, link
+  documents to or sign it. The server sets
   the organisation label itself; when in doubt, it refuses. The screen is not a
   security boundary.
 - **A level of assurance per action** (AB-19). Having a decision evaluated
@@ -77,15 +77,16 @@ them.
 
 - **Reproducible builds** (AB-28): everything a build fetches is pinned, every
   release has an SBOM, and updates wait a fixed period. This applies to the CPSV
-  Editor, the Linked Data Explorer, the RONL Business API and CPRMV, though CPRMV
-  is not yet measured weekly against the ICTU guideline; the Norm Editor does not
+  Editor, the Linked Data Explorer, the RONL Business API and CPRMV; the Norm Editor does not
   meet it yet (risk R-07). IOU does not sign its own releases. It does verify what
   it pulls in: by signature or by a recorded hash.
 
 ### What IOU does not arrange
 
-- No vulnerability reporting point: none of the components has a `SECURITY.md` or
-  a valid `security.txt`.
+- No vulnerability reporting point: none of the components has a `SECURITY.md`.
+  Only the shared services IOU runs itself, such as the OIDC issuer and the process
+  engine, publish a valid `security.txt` with a general contact address; it is
+  checked daily.
 - No penetration test and no threat analysis.
 - No mapping onto the BIO2 and no DPIA.
 - No key and secret management for your environment; that belongs to your

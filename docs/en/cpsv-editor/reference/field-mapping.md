@@ -31,7 +31,7 @@ The **SHACL constraint** column references the shape that validates each field d
 
 > ¹ `CostShape` validates `m8g:hasValue` (amount) and `m8g:currency` (currency) — the editor emits `schema:price` / `schema:priceCurrency` instead, so these fields pass SHACL structurally but the cost property names are not validated.
 >
-> ² The required service is a `cpsv:PublicService` described in its own graph, and the editor deliberately writes no stub for it, so the file-local check reports one advisory class error on `dct:requires` ([linked-data-explorer#315](https://github.com/sgort/linked-data-explorer/issues/315)). It does not block publishing.
+> ² The required service is a `cpsv:PublicService` described in its own graph, and the editor deliberately writes no stub for it, so the file-local check reports one advisory class error on `dct:requires` ([linked-data-explorer#315](https://github.com/open-regels/linked-data-explorer/issues/315)). It does not block publishing.
 
 ---
 

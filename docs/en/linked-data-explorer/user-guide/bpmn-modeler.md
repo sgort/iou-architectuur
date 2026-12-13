@@ -27,6 +27,8 @@ Each new process gets a process id of its own — the template's id plus a times
 !!! note "Importing a process whose id is already used"
     When you import a BPMN whose process id your organisation already uses, the Modeler asks what to do. **OK** replaces the existing process's content with the import, keeping that process's record, status and deploy stamp. **Cancel** asks for another process id for the import, with a fresh one filled in; leave it empty and nothing is imported. The same id in a different organisation is no conflict.
 
+    Renaming a process id in the properties panel to one your organisation already uses is not saved: the Modeler names the process that holds it, and the copy in your browser goes back to the version before that save.
+
 ---
 
 ## Building a diagram
@@ -103,11 +105,11 @@ The RONL Business API shows a caseworker a phase stepper for the process. You se
 3. Put the phases in order with the arrows, and remove one with the bin.
 4. Optionally change **Label**, the word before a phase's number in the stepper. It is `Fase` unless you change it.
 
-**On the nodes.** Select the node where a phase begins. Under **Start van fase**, pick that phase. Leave the nodes that follow on **(erft over)**: they inherit it, and the line under the select says which phase that is.
+**On the nodes.** Select the node where a phase begins. Under **Starts phase**, pick that phase. Leave the nodes that follow on **(inherits)**: they inherit it, and the line under the select says which phase that is, for example *Inherits Fase 2 (…)*.
 
 <figure markdown style="width:100%; margin:0;">
-  ![Screenshot: properties panel of a selected task under Start van fase, the select reading (erft over), and below it the line saying which phase the task inherits](../../assets/screenshots/linked-data-explorer-bpmn-phase-marker-picker.png)
-  <figcaption>Start van fase: pick the phase a node starts, or leave it on (erft over) to inherit</figcaption>
+  ![Screenshot: properties panel of a selected task under Starts phase, the select reading (inherits), and below it the line saying which phase the task inherits](../../assets/screenshots/linked-data-explorer-bpmn-phase-marker-picker.png)
+  <figcaption>Starts phase: pick the phase a node starts, or leave it on (inherits) to inherit</figcaption>
 </figure>
 
 The canvas shows the result as you go: a solid badge on a node that starts a phase, an outlined one on a node that inherits it. Undo takes back a whole phase edit in one step. The deploy modal checks the phases before you deploy; see [Phases](../features/bpmn-modeler.md#phases) for the details and [Phase findings](../features/bpmn-modeler.md#phase-findings) for what it reports.

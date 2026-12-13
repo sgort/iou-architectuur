@@ -127,7 +127,7 @@ realm's keys from it to verify a token. Without it the editor still works, signe
 ## Install and start the editor
 
 ```bash
-git clone https://github.com/sgort/ttl-editor.git
+git clone https://github.com/open-regels/ttl-editor.git
 cd ttl-editor
 npm ci
 npm start
@@ -236,7 +236,7 @@ docker exec -it ronl-postgres psql -U postgres -c "GRANT ALL PRIVILEGES ON DATAB
 **2. The `.env`.**
 
 ```bash
-git clone https://github.com/sgort/linked-data-explorer.git
+git clone https://github.com/open-regels/linked-data-explorer.git
 cd linked-data-explorer
 cp packages/backend/.env.example packages/backend/.env
 ```

@@ -17,9 +17,19 @@ and the only board with its own end-to-end suite.
 **Package: 43 files · 516 tests.** **Backend: 15 files · 551 tests** in
 `src/pa-monitoring` — since v2026.10.1 the third-largest area in the backend,
 after `src/routes` and `src/services`. **E2E: 2 specs · 7 tests**, still in
-the frontend package, carried forward from 14 November.
+the frontend package, carried forward from 14 November and not re-run for
+v2026.12.1, so last measured before React Router 7 became pa-cockpit's peer.
 
-Measured serially, with coverage and without file parallelism, on
+**Re-measured on 13 December 2026 for v2026.12.1** (`main` at `a856500`),
+serially with coverage on Node 24.22.3: **43 files · 516 tests · all
+passing**, `Duration 74.67s`. v2026.12.1 changed no count: React Router 7
+replaced `react-router-dom` 6 as the package's peer, and
+`pages/PADashboardV2.test.tsx` and `PADashboardV2.tsx` import from
+`react-router`. Coverage moved on two measures, statements 92.61 →
+**92.57** and functions 89.57 → **89.44**; branches and lines held at
+93.89 and 93.13. The per-area rows below were not re-derived.
+
+History: measured serially, with coverage and without file parallelism, on
 **18 November 2026** at `be0a1f0`, a tree identical to `main` at `1784a72`
 (v2026.11.5 plus hot fix #473): **516 of 516 passing**, `Duration 127.69s`.
 v2026.11.5 added one test, in `BronnenSection.test.tsx` (7 → **8**: a disabled

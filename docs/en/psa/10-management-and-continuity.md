@@ -2,11 +2,11 @@
 title: "10. Management and continuity"
 scope: cross-cutting
 verified:
-  date: 2026-12-06
+  date: 2026-12-13
   against:
-    CPSV Editor: "c3105f0"
-    Linked Data Explorer: "4f89f40"
-    RONL Business API: "a84e936"
+    CPSV Editor: "ae39d11"
+    Linked Data Explorer: "dee6649"
+    RONL Business API: "a856500"
     Norm Editor: "bc3dad4"
     CPRMV: "17cfe59"
 ---
@@ -55,8 +55,7 @@ It does not exist yet: all components deliver through the rapid-prototyping trac
 
 This applies in full to the CPSV Editor, the Linked Data Explorer and the RONL
 Business API. CPRMV is built and delivered the same way, on GitHub, but without a
-minimum test coverage per file and without the weekly measurement against the ICTU
-guideline. The Norm Editor is built on GitLab under a lighter regime of their own:
+minimum test coverage per file. The Norm Editor is built on GitLab under a lighter regime of their own:
 it tests before every build on its main branch, without a minimum test coverage,
 and has only a production branch.
 

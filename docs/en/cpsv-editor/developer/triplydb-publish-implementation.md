@@ -7,7 +7,7 @@ component: CPSV Editor
 Since v2026.11.1 the editor never writes to TriplyDB itself and never holds a TriplyDB
 token. It sends the signed-in author's token and the dataset name to the Linked Data
 Explorer backend, which holds the TriplyDB instance, account and token and does the
-writing ([ttl-editor#234](https://github.com/sgort/ttl-editor/issues/234)).
+writing ([ttl-editor#234](https://github.com/open-regels/ttl-editor/issues/234)).
 
 ---
 
@@ -28,7 +28,8 @@ handlePublish() in App.jsx:
     30%  — Generate TTL (ttlGenerator.js)
            Compute graph IRI (buildGraphIRI); collect logos as data URLs
     60%  — publishToTriplyDB(): one call to the backend
-   100%  — Show result (success, or a warning naming each part that failed: the service sync, a logo)
+   100%  — Show result (success; a warning naming each part that failed: the service sync, a logo;
+           or "Publish not confirmed" when the answer could not be read)
         ↓
 publishToTriplyDB() in triplydbHelper.js:
     POST {backendUrl}/v1/triplydb/publish
@@ -123,13 +124,20 @@ file name, non-empty Turtle, and logos with a plain file name and an image data 
 then uploads the Turtle into the graph, uploads each logo as an asset, and syncs the
 dataset's service. A failed logo is reported in `logos` with `ok: false` and does not fail
 the publish; a failed service sync is reported as `serviceUpdated: false` with
-`serviceError`. A 200 whose body is not JSON — a proxy's empty or HTML answer — is not an
-error either (v2026.11.3): the graph went up but the details are unknown, so
-`publishToTriplyDB` returns `{ graph, serviceUpdated: true, logos: [], answerUnreadable: true }`
-without a `url`. `handlePublish` turns each into a warning — *Service update failed:
-{serviceError}*, *Logo not uploaded: {fileName}* and, for an unreadable answer, *The
-backend's answer could not be read, so the service sync and logos are unconfirmed; check the
-dataset in TriplyDB* — and shows them together as *Published with warning*.
+`serviceError`. `handlePublish` turns each into a warning — *Service update failed:
+{serviceError}* and *Logo not uploaded: {fileName}* — and shows them together as
+*Published with warning*.
+
+A 200 whose body is not JSON is not thrown as an error: a proxy can answer a publish that
+worked with an empty or HTML body (#336 in linked-data-explorer). `publishToTriplyDB`
+returns `{ graph, serviceUpdated: true, logos: [], answerUnreadable: true }` without a
+`url`. Nor is it a success, because a host that is not the backend — a misconfigured
+`VITE_BACKEND_URL` serving an HTML page — answers the same, and nothing shows the graph
+went up. So `handlePublish` checks `answerUnreadable` first and reports *Publish not
+confirmed* (step status `warning`): *The backend's answer could not be read, so it is
+unknown whether the graph reached TriplyDB. Check the dataset in TriplyDB before publishing
+again*. It saves no dataset choice, closes the dialog after five seconds and clears the
+message under the page title after fifteen (ttl-editor#282).
 
 Errors thrown, for the dialog to show:
 
@@ -167,7 +175,7 @@ section.
 
 The key `triplydb_config` in `localStorage` holds `{ dataset }` and nothing else, defaulting to
 `DMN-discovery`. `saveTriplyDBConfig` writes only the dataset, and `App.jsx` saves it only after
-a publish succeeds. Versions before v2026.11.1 stored a base URL, an account and an API token
+a publish succeeds — not after a failed one, and not after one it cannot confirm. Versions before v2026.11.1 stored a base URL, an account and an API token
 under the same key: `loadTriplyDBConfig` reduces such a value to `{ dataset }` and writes it
 back, so the old token leaves the browser the first time the current version loads.
 

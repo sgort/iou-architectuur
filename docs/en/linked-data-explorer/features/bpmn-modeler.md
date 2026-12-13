@@ -19,7 +19,7 @@ The Modeler uses the same three-panel layout as the Chain Builder:
 
 - **Left panel** — Process list. Shows all saved processes with create, rename, and delete actions. An EXAMPLE badge marks protected processes that cannot be deleted.
 - **Centre panel** — Canvas. Interactive BPMN 2.0 canvas powered by bpmn-js, with drag-and-drop palette, zoom controls, and scroll-to-zoom.
-- **Right panel** — Properties. Shows element type, ID, name field, and — for `BusinessRuleTask` elements — the DMN/DRD decision reference section. Below the other sections it shows the [phase](#phases) controls: the process's phases when the process or a pool is selected, the **Start van fase** picker when a node is.
+- **Right panel** — Properties. Shows element type, ID, name field, and — for `BusinessRuleTask` elements — the DMN/DRD decision reference section. Below the other sections it shows the [phase](#phases) controls: the process's phases when the process or a pool is selected, the **Starts phase** picker when a node is.
 
 ---
 
@@ -64,7 +64,7 @@ Every `BpmnProcess` record carries three relationship fields:
 
 User-created and imported processes default to `standalone`. The BPMN `<process id="...">` value is extracted automatically from the XML on save.
 
-A process id is unique within an organisation: the backend refuses to store a second process with the same id in the same organisation. So **New process** gives every new process a fresh id — the template's id plus a timestamp — rather than the template's own. An imported BPMN whose process id the organisation already uses opens a dialog: **OK** replaces the existing process's content with the import, keeping that process's record, status and deploy stamp; **Cancel** asks for another process id for the import, suggesting a fresh one. Renaming a process id in the properties panel to one already in use is not saved, and the Modeler says which process holds it.
+A process id is unique within an organisation: the backend refuses to store a second process with the same id in the same organisation. So **New process** gives every new process a fresh id — the template's id plus a timestamp — rather than the template's own. An imported BPMN whose process id the organisation already uses opens a dialog: **OK** replaces the existing process's content with the import, keeping that process's record, status and deploy stamp; **Cancel** asks for another process id for the import, suggesting a fresh one. Renaming a process id in the properties panel to one already in use is not saved, and the Modeler says which process holds it; the browser's copy goes back to the version before the refused save.
 
 ### Example processes
 
@@ -178,7 +178,7 @@ Since v2026.11.4 four more attributes appear on user tasks in the RIP R2.1 to R2
 | `ronl:documentChecklist` | what a linked folder must contain — for `rip-verzamelmap-vg`, three V&G documents, separated by a vertical bar |
 | `ronl:kredietCheck` | `<variable>:<slug>` — the gateway variable the task answers, *binnen* or *buiten* the projectkrediet |
 
-Like `ronl:signatureRef`, they are written by hand. Unlike it, they are not registered, so the Modeler shows no badge and offers no control for them. It keeps them through a save, because an unregistered attribute round-trips in `$attrs`. A linked document is not a bundle resource, so the Deploy modal neither looks it up nor sends it. The RONL Business API reads the attributes from a deployed model and asks for the document when the task is completed. The syntax is defined in its [BPMN design criteria](../../ronl-business-api/reference/bpmn-design-criteria.md), and what a caseworker sees in [Infra-board → Documents at a task](../../ronl-business-api/user-guide/infra-board.md#documents-at-a-task). The models that carry them are in the repository; on 28 November 2026 they are not yet deployed on ACC or production.
+Like `ronl:signatureRef`, they are written by hand, and the Modeler shows no badge and offers no control for them. Like it, they are registered (since v2026.12.3), so the Modeler keeps them through a save, and a test opens and re-saves the four RIP models to check that every one of them survives. A linked document is not a bundle resource, so the Deploy modal neither looks it up nor sends it. The RONL Business API reads the attributes from a deployed model and asks for the document when the task is completed. The syntax is defined in its [BPMN design criteria](../../ronl-business-api/reference/bpmn-design-criteria.md), and what a caseworker sees in [Infra-board → Documents at a task](../../ronl-business-api/user-guide/infra-board.md#documents-at-a-task). The models that carry them are in the repository. R2.1 and R2.2 are among the E2E fixtures, so since v2026.12.3 the [e2e-fixtures sync](../developer/backend.md#the-e2e-fixtures-sync-acc) keeps them on ACC's engine; on 28 November 2026 none of the four was deployed on production.
 
 See [Document Composer](document-composer.md) for how to create and manage document templates.
 
@@ -207,13 +207,13 @@ The RONL Business API reads only the first process of a collaboration. Selecting
 
 ### Where a phase starts
 
-With a node selected, the panel shows **Start van fase**: a select with **(erft over)** and every phase of the process. Choosing a phase marks the node as its start; **(erft over)** removes the marker, so the node inherits. Without a marker of its own, a line under the select says which phase the node inherits, or that it lies before the first phase marker.
+With a node selected, the panel shows **Starts phase**: a select with **(inherits)** and every phase of the process. Choosing a phase marks the node as its start; **(inherits)** removes the marker, so the node inherits. Without a marker of its own, a line under the select says which phase the node inherits — *Inherits Fase 2 (…)* — or *No phase: before the first phase marker*. The panel is in English; phase labels such as *Fase 2* stay as the RONL Business API's stepper shows them.
 
-The picker follows the RONL Business API's own rules for which nodes count. A node inside an embedded subprocess, or of a kind the stepper does not count, gets a line explaining why instead of the select; so does a node in a pool other than the first. Until the process has phases, the picker asks for those first.
+The picker follows the RONL Business API's own rules for which nodes count. A node inside an embedded subprocess, or of a kind the stepper does not count, gets a line explaining why instead of the select; so does a node in a pool other than the first. Until the process has phases, the picker says *Declare phases on the process first*.
 
 <figure markdown style="width:100%; margin:0;">
-  ![Screenshot: properties panel of a selected task under Start van fase, the select reading (erft over), and below it the line saying which phase the task inherits](../../assets/screenshots/linked-data-explorer-bpmn-phase-marker-picker.png)
-  <figcaption>Start van fase on a node without a marker: the line below the select names the phase it inherits</figcaption>
+  ![Screenshot: properties panel of a selected task under Starts phase, the select reading (inherits), and below it the line saying which phase the task inherits](../../assets/screenshots/linked-data-explorer-bpmn-phase-marker-picker.png)
+  <figcaption>Starts phase on a node without a marker: the line below the select names the phase it inherits</figcaption>
 </figure>
 
 ### Phase badges on the canvas

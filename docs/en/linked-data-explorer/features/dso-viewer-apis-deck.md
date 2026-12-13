@@ -15,7 +15,7 @@ detail.
     [DSO Viewer APIs Deck (PDF, 184 KB)](../../assets/downloads/dso-viewer-apis-deck.pdf)
 
     The deck is designed from
-    [`docs/dso-viewer-apis.md`](https://github.com/sgort/linked-data-explorer/blob/acc/docs/dso-viewer-apis.md)
+    [`docs/dso-viewer-apis.md`](https://github.com/open-regels/linked-data-explorer/blob/acc/docs/dso-viewer-apis.md)
     in the `linked-data-explorer` repository and exported as slides; this copy reflects the
     deck as of **24 September 2026**, against LDE v2026.09.6. It is a dated review, not a
     live view — where the product has moved since, these pages are the current account.

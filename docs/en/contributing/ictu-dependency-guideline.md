@@ -1,12 +1,12 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-06
+  date: 2026-12-13
   against:
-    CPSV Editor: "4ec37df"
-    Linked Data Explorer: "365cd01"
-    RONL Business API: "d37be90"
-    CPRMV: "61817f0"
+    CPSV Editor: "217219c"
+    Linked Data Explorer: "b83fc59"
+    RONL Business API: "7f34c5c"
+    CPRMV: "ba31b3b"
 ---
 
 # ICTU Dependency Guideline
@@ -18,9 +18,9 @@ in [Controls at a Glance](controls.md).
 
 !!! info "Sources and scope"
     The guideline and the assessment of record live in the Linked Data Explorer repository, on `acc`:
-    [`ICTU-dependencies-guideline.md`](https://github.com/sgort/linked-data-explorer/blob/acc/docs/ICTU-dependencies-guideline.md)
+    [`ICTU-dependencies-guideline.md`](https://github.com/open-regels/linked-data-explorer/blob/acc/docs/ICTU-dependencies-guideline.md)
     and
-    [`ICTU-dependencies-assessment.md`](https://github.com/sgort/linked-data-explorer/blob/acc/docs/ICTU-dependencies-assessment.md),
+    [`ICTU-dependencies-assessment.md`](https://github.com/open-regels/linked-data-explorer/blob/acc/docs/ICTU-dependencies-assessment.md),
     which holds the rubric and the evidence each recommendation asks for. The weekly scores are kept in this
     repository, in `docs/data/ictu-assessments.yml`. CPRMV is scored from 6 December 2026, each recommendation read for its Python toolchain. The Norm Editor and this
     documentation site are not scored.
@@ -73,8 +73,8 @@ practice that leaves no trace (reading release notes, checking maintenance), onl
 
 ## Current scores
 
-The current scores are those of the assessment of 6 December 2026, read at `4ec37df` (CPSV Editor), `365cd01`
-(Linked Data Explorer), `05c4934` (RONL Business API) and `61817f0` (CPRMV), the first week CPRMV is scored. The
+The current scores are those of the assessment of 13 December 2026, read at `217219c` (CPSV Editor), `b83fc59`
+(Linked Data Explorer), `7f34c5c` (RONL Business API) and `ba31b3b` (CPRMV). The
 superscript in the table is the change since the previous week.
 
 <!-- ictu:scores -->
@@ -100,7 +100,7 @@ that Sunday, worth about ±1 per cell.
 
 ## Why each score
 
-One line per recommendation, as the 6 December assessment reads each component.
+One line per recommendation, as the 13 December assessment reads each component.
 
 ### CPSV Editor — 44 of 55
 
@@ -113,12 +113,12 @@ One line per recommendation, as the 6 December assessment reads each component.
 | R5 | 2 | `npm audit signatures` runs in the required `audit` job and `lockfile-review` fails on a foreign origin or a missing `integrity`; there is no internal registry or proxy. |
 | R6 | 5 | Renovate's `minimumReleaseAge` and `.npmrc`'s `min-release-age` are 14 days, and the required `lockfile-review` fails any lockfile version younger than that, logging only Renovate security updates and committed overrides. |
 | R7 | 5 | Renovate never proposes an npm `X.0.0`, majors wait for Dependency Dashboard approval, and deferred majors carry written reasons in `renovate.json`. |
-| R8 | 5 | Renovate updates merge in weekly batches, lock-file maintenance included; none merged in the week to 6 December, and the oldest of the five open was seven days old. |
+| R8 | 5 | Renovate updates merge in weekly batches, lock-file maintenance included: twelve merged in the week to 13 December. The lock-file refresh has been open since 30 November, so a stricter reading gives 4 until it merges. |
 | R9 | 4 | Every update is a pull request with no automerge, `Build and deploy ACC` and `lockfile-review` are required on `acc`; no ruleset requires an up-to-date branch or an approving review. |
-| R10 | 4 | `dependency-audit.yml` audits `acc` and `main` daily and every release commits an SBOM; one development `minimatch` medium is neither fixed nor dismissed. |
+| R10 | 4 | `dependency-audit.yml` audits `acc` and `main` daily, green all week, and every release commits an SBOM. Five development-only alerts are neither fixed nor dismissed: `cross-spawn` (one critical, two high, opened 7 December) and two `minimatch` mediums; a stricter reading gives 3. |
 | R11 | 4 | `dependency-review.yml` runs quarterly and opens an issue with an outcome per flagged package; it has run once, by hand, and its first scheduled run is 2 January 2027. |
 
-### Linked Data Explorer — 43 of 55
+### Linked Data Explorer — 44 of 55
 
 | | Score | Why |
 |---|:-:|---|
@@ -126,15 +126,15 @@ One line per recommendation, as the 6 December assessment reads each component.
 | R2 | 4 | Jobs on `ubuntu-24.04`, actions by digest, Node `24.22.3` in `.nvmrc`; the App Service runtime `NODE\|24-lts` names a major only, a recorded deviation. |
 | R3 | 3 | The backend deploys with `npm ci --omit=dev` and the frontends are built on the runner, so no install re-resolves a range; the manifests still hold caret ranges. |
 | R4 | 4 | Lockfile integrity hashes reach every deployable; Semgrep's `pip install` has no `--require-hashes`. |
-| R5 | 2 | Signature and provenance check in the required `audit` job and the `lockfile-review` origin check; the registry question is open in [linked-data-explorer#249](https://github.com/sgort/linked-data-explorer/issues/249). |
+| R5 | 2 | Signature and provenance check in the required `audit` job and the `lockfile-review` origin check; the registry question is open in [linked-data-explorer#249](https://github.com/open-regels/linked-data-explorer/issues/249). |
 | R6 | 5 | The same Renovate and `.npmrc` cooldowns, enforced at merge by the gate's 14-day check; `engines.npm` still admits an npm that ignores `.npmrc`. |
 | R7 | 5 | npm `X.0.0` excluded by `allowedVersions`, majors behind approval, deferrals with reasons. |
-| R8 | 5 | Renovate updates merge in weekly batches, and the lock-file refresh merged three times in a month, last on 4 December; one update, two days old, was open on the Sunday. |
-| R9 | 4 | The deploy and build checks and `lockfile-review` are required on `acc` and run on a lockfile-only change; the DSO map site's build is not required ([linked-data-explorer#398](https://github.com/sgort/linked-data-explorer/issues/398)), and there is no up-to-date or review requirement. |
-| R10 | 3 | The daily audit and release SBOMs are in place, but the audit has failed since 1 December on a `dompurify` high whose fix waits for its cooldown, and the alert is neither dismissed nor accepted in writing. |
+| R8 | 5 | Renovate updates merge in weekly batches: ten in the week to 13 December, and the lock-file refresh merged three times in a month, last on 4 December; none was open on the Sunday. |
+| R9 | 4 | The deploy and build checks and `lockfile-review` are required on `acc` and run on a lockfile-only change; the DSO map site's build among them; there is no up-to-date or review requirement. |
+| R10 | 4 | The daily audit and release SBOMs are in place; `dompurify` 3.5.0 fixed the high that had kept it red, and every scheduled run from 9 December passed. Two development-only alerts, `glob` and `minimatch`, are neither fixed nor dismissed. |
 | R11 | 4 | The quarterly review ran once, by hand, with an outcome for every flagged package; the schedule has not yet fired. |
 
-### RONL Business API — 41 of 55
+### RONL Business API — 42 of 55
 
 | | Score | Why |
 |---|:-:|---|
@@ -145,9 +145,9 @@ One line per recommendation, as the 6 December assessment reads each component.
 | R5 | 2 | The same signature, provenance and origin checks; no internal registry or proxy. |
 | R6 | 5 | Node `24.22.3`'s npm 11.19 honours the `.npmrc` cooldown, a daily proof shows it refusing a young version, and the gate fails any lockfile version younger than 14 days at merge. |
 | R7 | 4 | npm `X.0.0` excluded and Ubuntu majors deferred with a reason; fifteen majors wait for approval without a written assessment. |
-| R8 | 4 | Lock-file maintenance and ten Renovate updates merged on 28 November and none since; four are open, the lock-file refresh for six days, and the four workspace groups wait for Dashboard approval because each holds a `0.x` member. |
+| R8 | 4 | Six Renovate updates merged in the week to 13 December, but the lock-file refresh has been open since 30 November and the last one merged on 28 November; a `0.x` update waits for Dashboard approval. |
 | R9 | 4 | `build`, the three ACC deploy checks and `lockfile-review` are required on `acc` and run on a lockfile-only change; no up-to-date or review requirement. |
-| R10 | 3 | The daily audit has failed since 1 December: five alerts opened from 2 December, among them a critical `cross-spawn` (Windows only) and a high `react-router`. [ronl-business-api#516](https://github.com/sgort/ronl-business-api/issues/516) assesses each, but two `react-router` advisories are not fixed, dismissed or accepted in the register. |
+| R10 | 4 | React Router 7 replaced `react-router-dom` 6 in all four apps and `cross-spawn` 7.1.1 and `dompurify` 3.5.0 followed, so no production advisory is open; an audit run started by hand on 13 December passed and closed [ronl-business-api#516](https://github.com/open-regels/ronl-business-api/issues/516). Three development-only alerts are open. A stricter reading keeps 3 until a scheduled run passes. |
 | R11 | 4 | The quarterly review ran once, by hand, with an outcome for every flagged package; the schedule has not yet fired. |
 
 ### CPRMV — 38 of 55
@@ -164,29 +164,14 @@ Python, not JavaScript: a hash-locked `requirements.txt` compiled with `pip-comp
 | R5 | 2 | The review refuses a pin from anywhere but PyPI and reads PyPI attestations as evidence; there is no internal registry or proxy. |
 | R6 | 4 | Renovate waits 14 days and a recompile uses `PIP_UPLOADED_PRIOR_TO=P14D`; the gate blocks a younger pin on a person's pull request but only logs it on Renovate's, and the specification build's npm lockfile has no check at merge. |
 | R7 | 4 | Majors wait for Dashboard approval, a PyPI `X.0.0` is excluded, and the gate blocks a major past the assessed version; the exclusion does not cover npm or Docker, and FastAPI's `0.x` minors arrive as ordinary updates. |
-| R8 | 3 | Ten Renovate updates merged in the last 30 days, all during onboarding on 27 and 28 November, none since; the weekly lock-file refresh has never opened, held back by `prConcurrentLimit: 2`. |
-| R9 | 4 | `audit`, `scan`, `test`, `build` and `requirements-review` are required on `acc` and `main`, the review comments the transitive changes, and nothing automerges; no up-to-date or review requirement. |
-| R10 | 3 | `pip-audit` runs daily on `acc` and `main` and every release commits an SBOM, but the 30 open alerts on a development dependency are neither fixed nor accepted in writing, and the new npm audit of the specification build has not yet had a scheduled run. |
+| R8 | 3 | Eleven Renovate updates merged in the last 30 days, ten of them during onboarding and one in the week to 13 December; two are open, and the weekly lock-file refresh has never opened, held back by `prConcurrentLimit: 2`. |
+| R9 | 4 | `audit`, `scan`, `test`, `build` and `requirements-review` are required on `acc` and `main`, and `e2e` on `acc`, the review comments the transitive changes, and nothing automerges; no up-to-date or review requirement. |
+| R10 | 3 | `pip-audit` and an npm audit of the specification build run daily on `acc` and `main`, and every release commits an SBOM; no Dependabot alert is open, but the audit has failed every day from 9 December on high advisories in `main`'s specification toolchain, fixed on `acc` and not yet promoted ([open-regels/cprmv#65](https://github.com/open-regels/cprmv/issues/65)). |
 | R11 | 3 | `dependency-review.yml` is scheduled quarterly from 2 January 2027 and has never run on its schedule or by hand; the register's assessments of 28 November are the baseline it will start from. |
 
 <!-- Two-week window: the weekly pass adds the newest week and drops the oldest. -->
 
 ## What moved in the last two weeks
-
-### Week to 29 November: a dependency gate in all three
-
-Totals 44, 43 and 42, from 42, 40 and 40. The new-dependency checklist became a gate: the required `lockfile-review`
-now runs `scripts/dependency-gate.mjs`, which fails a pull request that adds a direct dependency without an entry in
-`dependency-register.json`, or with one the npm registry or GitHub evidence contradicts. It demonstrated this on a
-throwaway pull request ([linked-data-explorer#369](https://github.com/sgort/linked-data-explorer/pull/369)), and the
-dependencies that had arrived with no box ticked (`keycloak-js`, `tsx`, `stylelint` among them) are now assessed. R1
-moved from 3 to 4 in all three. It is not 5, because the gate cannot judge whether a reason is true and no ruleset
-requires an approval. The same check fails any lockfile version younger than 14 days. The RONL Business API moved to
-Node 24.22.3, whose npm honours the `.npmrc` cooldown, and a daily proof in its audit shows npm refusing a young
-version. R6 moved from 4 to 5 in all three. Lock-file maintenance merged in all three on 28 November, twelve days after
-it opened, together with every waiting Renovate pull request: twenty passed the new gate, and none was open on the
-Sunday. That gives the Linked Data Explorer's R8 its 5. The RONL Business API's R8 stays 4: its four workspace update
-groups wait for Dashboard approval.
 
 ### Week to 6 December: CPRMV scored, two audits red
 
@@ -195,11 +180,24 @@ three applications have, required on both branches and run over hash-locked requ
 younger: the cooldown only logs on Renovate's pull requests, the lock-file refresh has never opened, eight of its 15
 direct dependencies are marked in the register to be replaced, and the quarterly review has not yet run. The RONL
 Business API's R10 moved from 4 to 3: five alerts opened from 2 December, and the daily audit has failed since 1
-December. The assessment on [ronl-business-api#516](https://github.com/sgort/ronl-business-api/issues/516) explains
+December. The assessment on [ronl-business-api#516](https://github.com/open-regels/ronl-business-api/issues/516) explains
 each, but two `react-router` advisories are not yet fixed, dismissed or accepted in the register. The Linked Data
 Explorer's audit has been red for the same days, on a `dompurify` high whose fix waits for its cooldown; its R10 was
 already 3. The CPSV Editor and the RONL Business API merged no Renovate pull request in the week, and kept their R8:
 the oldest open one was seven days old on the Sunday.
+
+### Week to 13 December: two audits green again
+
+Totals 44, 44 and 42, and CPRMV 38. The three applications moved to the `open-regels` GitHub organisation on
+12 December with their rulesets unchanged. The Linked Data Explorer's R10 moved from 3 to 4: `dompurify` 3.5.0 fixed
+the high that had kept its daily audit red, and every scheduled run from 9 December passed. The RONL Business API's
+R10 moved from 3 to 4: React Router 7 replaced `react-router-dom` 6 in all four apps, `cross-spawn` 7.1.1 and
+`dompurify` 3.5.0 followed, and an audit run started by hand closed
+[ronl-business-api#516](https://github.com/open-regels/ronl-business-api/issues/516); a stricter reading waits for a
+scheduled run to pass. The CPSV Editor holds its 4 and 5 on R10 and R8, though four development-only alerts opened on
+7 December and its lock-file refresh has been open since 30 November. CPRMV's `acc` gained a per-file branch-coverage
+floor and an `e2e` check; its daily audit is still red on `main`'s specification toolchain, fixed on `acc` and waiting
+for the promotion.
 
 The reasons for every cell that moved in the last three passes:
 
@@ -210,9 +208,9 @@ The reasons for every cell that moved in the last three passes:
 The guideline scores how dependencies are managed, not whether the code works. Test work barely registers in the
 scores, so it is charted separately, from the `tests` series in the same data file. Each line counts the test files
 added since the component's first week: 16 August for the three applications, 6 December for CPRMV, whose first point
-is therefore +0. CPRMV has no coverage floor yet; its test foundation (unit tests against recorded responses, a 90%
-per-file branch floor, end-to-end tests on the built image) is a design under review in
-[open-regels/cprmv#29](https://github.com/open-regels/cprmv/pull/29).
+is therefore +0. CPRMV's `acc` carries the test foundation of
+[open-regels/cprmv#29](https://github.com/open-regels/cprmv/pull/29): unit tests against recorded responses, a 90%
+per-file branch floor with a ratchet, and end-to-end tests on the built image; its `main` does not yet.
 
 <!-- ictu:tests -->
 
@@ -229,8 +227,8 @@ percentages are on each application's testing page; the gates themselves are on
 
 | What | Where |
 |---|---|
-| The guideline | [`docs/ICTU-dependencies-guideline.md`](https://github.com/sgort/linked-data-explorer/blob/acc/docs/ICTU-dependencies-guideline.md), Linked Data Explorer `acc` |
-| The rubric and the assessment of record | [`docs/ICTU-dependencies-assessment.md`](https://github.com/sgort/linked-data-explorer/blob/acc/docs/ICTU-dependencies-assessment.md), Linked Data Explorer `acc` |
-| The criteria for R1 and R11 | [`docs/dependency-criteria.md`](https://github.com/sgort/linked-data-explorer/blob/acc/docs/dependency-criteria.md), Linked Data Explorer `acc` |
+| The guideline | [`docs/ICTU-dependencies-guideline.md`](https://github.com/open-regels/linked-data-explorer/blob/acc/docs/ICTU-dependencies-guideline.md), Linked Data Explorer `acc` |
+| The rubric and the assessment of record | [`docs/ICTU-dependencies-assessment.md`](https://github.com/open-regels/linked-data-explorer/blob/acc/docs/ICTU-dependencies-assessment.md), Linked Data Explorer `acc` |
+| The criteria for R1 and R11 | [`docs/dependency-criteria.md`](https://github.com/open-regels/linked-data-explorer/blob/acc/docs/dependency-criteria.md), Linked Data Explorer `acc` |
 | The weekly scores and test figures | `docs/data/ictu-assessments.yml`, this repository |
 | The renderer of every table and chart here | `hooks/kpi_charts.py`, this repository; chart colours in `docs/stylesheets/extra.css` |

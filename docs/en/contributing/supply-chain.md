@@ -1,11 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-06
+  date: 2026-12-13
   against:
-    CPSV Editor: "4ec37df"
-    Linked Data Explorer: "365cd01"
-    RONL Business API: "d37be90"
+    CPSV Editor: "217219c"
+    Linked Data Explorer: "b83fc59"
+    RONL Business API: "7f34c5c"
 ---
 
 # Pinning
@@ -62,7 +62,7 @@ flowchart LR
 |---|---|---|---|---|---|---|
 | CPSV Editor | 21 `uses:` in 8 workflows, all SHA | `ubuntu-24.04` | `.nvmrc` 24.22.3 | — | `package-lock.json`, integrity | none built |
 | Linked Data Explorer | 43 in 15 workflows, all SHA | `ubuntu-24.04` | `.nvmrc` 24.22.3; `engines.node` `>=24.22.1` | — | root `package-lock.json` (workspaces) | none built |
-| RONL Business API | 45 in 15 workflows, all SHA | `ubuntu-24.04` | `.nvmrc` 24.22.3; `engines` node `>=24.22.1`, npm `>=11.10.0` | — | root `package-lock.json` (workspaces) | `docker-compose.yml`: six images, tag and digest; `deployment/vm/`: see below |
+| RONL Business API | 47 in 16 workflows, all SHA | `ubuntu-24.04` | `.nvmrc` 24.22.3; `engines` node `>=24.22.1`, npm `>=11.10.0` | — | root `package-lock.json` (workspaces) | `docker-compose.yml`: six images, tag and digest; `deployment/vm/`: see below |
 | CPRMV | 26 in 6 workflows, all SHA; `bats-core` checked out at a SHA | `ubuntu-24.04` | `24.22.2` literal, for the Renovate validator only | CI `python-version: '3.14'`; image `python:3.14-bookworm@sha256:…` | `requirements*.txt` with hashes | API image, Caddy and the GitLab Pages `node:26-alpine`, all by digest |
 | Norm Editor | no GitHub Actions; GitLab CI jobs | GitLab CI images by tag (`docker:latest`, `node:24`, `python:3.14.6`) | Dockerfiles `node:24.13.0`, by tag | Dockerfiles `python:3.11-alpine`, `python:3.14`, by tag | `backend` `npm ci`; `gui` has `package-lock.json` and `yarn.lock` and installs with `npm install`; Python `requirements.txt` exact versions, no hashes | by tag, several `:latest`; no digests |
 
@@ -117,7 +117,10 @@ Linked Data Explorer and RONL Business API also name it in `baseBranchPatterns`)
   both PR limits (`prConcurrentLimit: 0`, `prHourlyLimit: 0` on its own rule); in CPRMV it has priority within the
   limit.
 - **Security lane.** `vulnerabilityAlerts` sets `minimumReleaseAge: null`, the label `security`, and no Dashboard
-  approval, so a fix for an advisory is proposed at once, majors included. It reads Dependabot alerts, which are
+  approval, so a fix for an advisory is proposed at once, majors included. In the three applications npm still
+  applies `.npmrc`'s `min-release-age` to that pull request: Renovate passes npm no cutoff of its own and does not
+  retry on `ETARGET`, so a fix younger than 14 days stops at npm, and the lockfile is updated on that branch by hand
+  with `--min-release-age=0` (below). It reads Dependabot alerts, which are
   enabled on all four repositories; Dependabot security updates are disabled, so nothing opens competing pull
   requests that ignore the cooldown.
 - **`engines`.** Linked Data Explorer and RONL Business API apply `rangeStrategy: widen` to `engines`, so Renovate

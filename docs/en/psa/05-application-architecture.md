@@ -2,11 +2,11 @@
 title: "5. Application architecture"
 scope: cross-cutting
 verified:
-  date: 2026-12-06
+  date: 2026-12-13
   against:
-    CPSV Editor: "c3105f0"
-    Linked Data Explorer: "4f89f40"
-    RONL Business API: "a84e936"
+    CPSV Editor: "ae39d11"
+    Linked Data Explorer: "dee6649"
+    RONL Business API: "a856500"
     Norm Editor: "bc3dad4"
     CPRMV: "17cfe59"
 ---
@@ -97,8 +97,8 @@ flowchart LR
 | CPSV Editor | Knowledge graph | Publishing | HTTPS, through the Linked Data Explorer's backend, as a signed-in author |
 | Norm Editor | Knowledge graph | Storing interpretations | HTTPS, through TriplyDB's API |
 | Linked Data Explorer | Knowledge graph | Finding decision models, consuming rules | SPARQL 1.1 |
-| Linked Data Explorer | Process engine | Deploying process bundles; tasks the system performs itself | Camunda 7 REST API |
-| RONL Business API | Process engine | Starting cases, completing tasks, evaluating decisions | Camunda 7 REST API |
+| Linked Data Explorer | Process engine | Deploying process bundles; evaluating decisions | Camunda 7 REST API |
+| RONL Business API | Process engine | Starting cases, completing tasks, evaluating decisions; tasks the system performs itself | Camunda 7 REST API |
 | RONL Business API | Knowledge graph | Rule catalogue, process library | SPARQL 1.1, read live |
 | RONL Business API | Linked Data Explorer | Published process bundles | REST; and still directly from the database as well (AB-25, risk R-09) |
 | RONL Business API | CPRMV API | Legal text for the assistant | Deliberately off as long as the deployed version of the CPRMV API does not yet deliver the function it needs |

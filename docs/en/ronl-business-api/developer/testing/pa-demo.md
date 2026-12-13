@@ -8,6 +8,15 @@ component: RONL Business API
 Vitest + jsdom, plus a Playwright suite that is the only one in this repository
 wired into CI.
 
+!!! success "Re-measured at v2026.12.1: the figures held"
+    Re-run on **13 December 2026** for v2026.12.1 (`main` at `a856500`),
+    serially with coverage on Node 24.22.3: **19 files · 109 tests · all
+    passing**, `Duration 23.93s`, coverage **93.75 / 96.15 / 85.00 / 93.10**
+    — every figure as on 18 November. v2026.12.1 moved the demo to React
+    Router 7 (`src/main.tsx` imports from `react-router`); no test changed.
+    The Playwright suite was not re-run, so its figures were last measured
+    before React Router 7.
+
 !!! info "Figures on this page are measured, not estimated"
     **19 files · 106 tests, all passing**, measured with
     `npm test --workspace=@ronl/pa-demo` on **24 September 2026** against `main`
@@ -96,9 +105,9 @@ wired into CI.
 | | |
 |---|---|
 | Runner | Vitest 4 + jsdom, coverage via v8 |
-| Files / tests | 19 / 109 (18 November 2026, as on 7, 12 and 14 November) |
-| Duration | 41.30 s serially on 18 November, 24.67 s on 14 November, 36.69 s on 12 November, 38.31 s on 7 November, 40.64 s on 9 October, 35.65 s on 3 October; 8.16 s to 19.62 s in parallel runs before that |
-| Playwright | 11 tests in `e2e/plato-demo.spec.ts`, **runs in CI** — 11 passed, 7.7s, on 14 November, carried forward and not re-run on 18 November (21.8s on 7 November, 8.7s on 9 October) |
+| Files / tests | 19 / 109 (13 December 2026, as on 7, 12, 14 and 18 November) |
+| Duration | 23.93 s serially on 13 December, 41.30 s on 18 November, 24.67 s on 14 November, 36.69 s on 12 November, 38.31 s on 7 November, 40.64 s on 9 October, 35.65 s on 3 October; 8.16 s to 19.62 s in parallel runs before that |
+| Playwright | 11 tests in `e2e/plato-demo.spec.ts`, **runs in CI** — 11 passed, 7.7s, on 14 November, carried forward and not re-run on 18 November or 13 December (21.8s on 7 November, 8.7s on 9 October) |
 
 ---
 

@@ -1,6 +1,7 @@
 # Linked Data Explorer — screenshots to capture
 
-*A running record across syncs, newest first. Last reviewed for **v2026.12.2** on
+*A running record across syncs, newest first. Last reviewed for **v2026.12.3** on
+12 December 2026 — one REPLACE, left open for the walk-through of the manifests the week after. Before that, **v2026.12.2** on
 8 December 2026 — nothing to capture; a stale map header was left as it is, by choice. Before that, **v2026.12.1** on
 4 December 2026 — three NEW captures of the DSO quality map, all delivered the same day. Before that, **v2026.11.4** on
 28 November 2026 — nothing to capture. Before that, **v2026.11.3** on 22 November 2026 — nothing to capture. Before that, **v2026.11.2** on
@@ -29,6 +30,19 @@ stale UI.
 **Nothing outstanding.** All three were re-shot on 19 August 2026 and are in
 `docs/assets/screenshots/`; a non-strict `mkdocs build` reports zero
 missing-image warnings.
+
+## Sync v2026.12.2 → v2026.12.3 — one REPLACE, open
+
+Reviewed on 12 December 2026 for **v2026.12.3**, in production (`origin/main` `dee6649`). The Modeler's properties panel
+is English throughout (#300): *Start van fase* is now **Starts phase**, *(erft over)* **(inherits)**, and the line below
+the select reads *Inherits Fase 2 (…)* or *No phase: before the first phase marker*. The captions on the pages use the
+English labels; the picture does not. The user walks through the manifests the week after this sync, so the row stays
+open. The form link's `binding: latest` in `linked-data-explorer-bpmn-form-link-dropdown.png` is still true, and no other
+captured view changed: the e2e-fixtures sync, the removed worker and the auth and test-deploy fixes have no screen.
+
+| # | Status | File | Embedding page(s) | What it must show | Trigger |
+|---|---|---|---|---|---|
+| 1 | **REPLACE** | `linked-data-explorer-bpmn-phase-marker-picker.png` | `features/bpmn-modeler.md`, `user-guide/bpmn-modeler.md` | The same framing: a selected task's properties panel under **Starts phase**, the select on **(inherits)** and the line below it naming the inherited phase | v2026.12.3, e00728a (#300): the panel's Dutch labels became English |
 
 ## Sync v2026.12.1 → v2026.12.2 — nothing to capture this pass
 

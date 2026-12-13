@@ -59,7 +59,7 @@ This guide sets up the Linked Data Explorer on a workstation: the frontend, the 
 ## Install
 
 ```bash
-git clone https://github.com/sgort/linked-data-explorer.git
+git clone https://github.com/open-regels/linked-data-explorer.git
 cd linked-data-explorer
 npm ci
 ```
@@ -93,6 +93,7 @@ The keys that matter locally:
 | `KEYCLOAK_URL` / `KEYCLOAK_REALM` | `http://localhost:8080` / `ronl` | The Keycloak whose tokens the write routes accept: the RONL Business API's local one. Its `scripts/keycloak-add-lde-clients.sh` creates the realm role `lde-author` and the clients `linked-data-explorer`, `ttl-editor` and `lde-e2e`, which the realm import does not carry. Give your user `lde-author` to save, deploy and publish |
 | `AUTH_CLIENTS` | `linked-data-explorer,ttl-editor,lde-e2e` | Clients whose tokens are accepted |
 | `TEST_DEPLOY_ENABLED` | `true` | A signed-out DMN deploy goes to tenant `TestOnly` instead of answering `401` |
+| `E2E_FIXTURES_SYNC` / `E2E_FIXTURES_ROOT` | commented out | The engine the backend keeps in step with `e2e-fixtures/`, and where it reads them. Set on ACC only; leave it empty locally, where `npm run e2e:deploy-fixtures` deploys the fixtures instead |
 | `TRIPLYDB_BASE_URL` / `TRIPLYDB_ACCOUNT` / `TRIPLYDB_API_TOKEN` | commented out | The publishing account. Without account and token, publishing answers `503` and everything else works |
 | `LOG_LEVEL` / `LOG_FORMAT` | `info` / `json` | `json` writes one JSON object per line, each with a `timestamp`. Any other value, such as `pretty`, writes coloured, timestamped lines. |
 | `EDOCS_STUB_MODE` | `true` | eDOCS calls are stubbed. Stub mode is also the default when the key is absent. |

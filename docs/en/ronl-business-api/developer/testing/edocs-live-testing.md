@@ -71,7 +71,7 @@ With `EDOCS_STUB_MODE=false` the backend **refuses to start** unless
 In stub mode (the default) every method on `EdocsService` returns realistic
 fake data; the switch to live is a config change only, transparent to routes,
 the BPMN worker, and the frontend — see
-[`edocs.service.ts`](https://github.com/sgort/ronl-business-api/blob/acc/packages/backend/src/services/edocs.service.ts).
+[`edocs.service.ts`](https://github.com/open-regels/ronl-business-api/blob/acc/packages/backend/src/services/edocs.service.ts).
 In stub mode a person's call is served by the stub service client as well
 (`actingAs: "service"`); nobody talks to eDOCS.
 
@@ -360,7 +360,7 @@ Since v2026.11.6 the client pages through the list (200 per page, at most
 wins, otherwise the first whose name starts with it followed by a space or a
 dash, so `P-1` never matches `P-10`. Reading the whole list on each lookup is
 the cost, tracked in
-[#487](https://github.com/sgort/ronl-business-api/issues/487).
+[#487](https://github.com/open-regels/ronl-business-api/issues/487).
 
 ---
 

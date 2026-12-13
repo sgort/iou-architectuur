@@ -1,13 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-02
+  date: 2026-12-13
   against:
-    CPSV Editor: "4ec37df"
-    Linked Data Explorer: "6ce7df8"
-    RONL Business API: "f267d7a"
-    CPRMV: "ad2fc91"
-    Norm Editor: "fed2de3"
+    CPSV Editor: "217219c"
+    Linked Data Explorer: "b83fc59"
+    RONL Business API: "7f34c5c"
 ---
 
 # Process Control — an Assessment
@@ -63,7 +61,7 @@ The method is **assembled, not derived from a single quality approach or from cl
 | Brainstorm → spec → plan → subagent-driven execution, test-driven development | The Superpowers skills for Claude Code | Third-party working method, adopted as is |
 | Dependency management | The ICTU dependency guideline, scored weekly on [its own page](ictu-dependency-guideline.md) | External norm |
 | Architecture decisions and risks for adopters | The [Project Start Architectuur](../psa/index.md) | External frame |
-| Sixteen working rules (git, servers, verification gates, attribution, Azure, subagents) | `~/.claude/CLAUDE.md`, described on [Working with Claude Code](development-workflow/working-with-claude-code.md) | House rules |
+| Seventeen working rules (language, git, servers, verification gates, attribution, Azure, subagents) | `~/.claude/CLAUDE.md`, described on [Working with Claude Code](development-workflow/working-with-claude-code.md) | House rules |
 
 The house rules grew from incidents: each closes a gap that had already caused a problem. That makes the method
 **reactive by construction**. What it does not have:
@@ -114,8 +112,9 @@ It works for **one product developer with an assistant**, and has not been teste
 - **The working rules are personal.** `~/.claude/CLAUDE.md` is user-scoped, and the assistant's memory lives on one
   machine. A second developer starts without them, possibly on other plugin versions.
 - **Harmonisation is by copying.** The dependency gate's script is "copied from linked-data-explorer" into the other
-  repositories, and copies drift: the three repositories' `.npmrc` comments contradict each other on how Renovate
-  applies the cooldown ([linked-data-explorer#373](https://github.com/sgort/linked-data-explorer/issues/373)).
+  repositories, and copies drift: the daily audit can accept an advisory with a reason and an end date only in the
+  RONL Business API, whose `audit-tree.mjs` reads `audit-accepted.json`; the CPSV Editor's and the Linked Data
+  Explorer's copies cannot.
 - **No review is required,** so a second developer would merge as freely as the first.
 - **What does scale** is everything inside the repositories: rulesets, workflows, the gate scripts, `/bump-release`
   and the documentation skill.

@@ -36,7 +36,7 @@ Five providers are registered. Each is independently enabled via its env var, an
 | `edocs`    | eDOCS               | stdio (→ own backend HTTP) | 4     | OpenText eDOCS document management: workspaces, documents, versions — via this backend's own `/v1/edocs/*` routes |
 | `operaton` | Process Engine      | stdio                       | 16    | Live Operaton data: process instances, tasks, deployments, decisions, incidents |
 | `triplydb` | Knowledge Graph     | stdio     | 11    | RONL knowledge graph via SPARQL: DMN metadata, public services, organisations, rules, concepts |
-| `cprmv`    | Legislation (CPRMV) | HTTP      | 3     | Dutch and EU legislation: BWB national law, CVDR municipal regulations, EU CELLAR |
+| `cprmv`    | Legislation (CPRMV) | HTTP      | 2     | Dutch and EU legislation: BWB national law, CVDR municipal regulations, EU CELLAR |
 | `lde`      | Process Library     | stdio     | 6     | LDE asset store: deployed BPMN bundles, form schemas, document templates |
 
 The `sources` array in the `POST /v1/mcp/chat` request body controls which providers are active for a given turn. An empty array activates all connected providers.
@@ -125,17 +125,17 @@ Requires `TRIPLYDB_ENDPOINT` and `TRIPLYDB_TOKEN`. If the connection fails at st
 
 ### Legislation tools (`cprmv`)
 
-The `CprmvMcpProvider` connects to the CPRMV HTTP MCP server at `acc.cprmv.open-regels.nl/mcp` using `StreamableHTTPClientTransport` — it is a remote HTTP endpoint, not a local subprocess. It exposes 3 tools:
+The `CprmvMcpProvider` connects to the CPRMV HTTP MCP server at `acc.cprmv.open-regels.nl/mcp/` using `StreamableHTTPClientTransport` — it is a remote HTTP endpoint, not a local subprocess. It exposes 2 tools:
 
 `rules_rules` — retrieves a specific rule or rule set from BWB (national law), CVDR (municipal regulations), or EU CELLAR (European publications); supports path navigation to individual articles
 
-`ref_ref_get` — resolves a rule reference by Juriconnect method (jci 1.3 / 1.31); supports `artikel`, `hoofdstuk`, `paragraaf`, `onderdeel`, `lid`
+`ref_ref_get` — resolves a reference to a rule: Juriconnect (jci 1.3 / 1.31, for `artikel`, `hoofdstuk`, `paragraaf`, `onderdeel`, `lid`), an ELI for an EU publication on CELLAR, or a wetten.overheid.nl URL
 
-`celex_cellar_by_celex` — finds EU CELLAR publications by CELEX id; returns ruleset IDs usable with `rules_rules`
+CPRMV 0.4.3 removed `celex_cellar_by_celex`, so it is no longer on the allow-list; `rules_raw`, new in 0.4.3, is left out because it passes a whole publication through. CPRMV answers a Juriconnect or ELI reference with a redirect that its MCP tools do not follow ([open-regels/cprmv#79](https://github.com/open-regels/cprmv/issues/79)), so `ref_ref_get` can fail with *307 Temporary Redirect*. The system prompt names only the two tools, tells the model to prefer `rules_rules` with a rule id path, and, when `ref_ref_get` fails that way, to rewrite the Juriconnect reference as a rule id path itself (`jci1.31:c:BWBR0015703&artikel=20&o=a` becomes `BWBR0015703, Artikel 20, onderdeel a.`) and call `rules_rules`.
 
-These are the names fastmcp 4 gives the CPRMV API's operations; earlier fastmcp versions generated longer ones (`rules_rules__rule_id_path__get` and the like). Because a fastmcp upgrade in CPRMV can rename them, the provider's `allowedTools()` filter — used on the normal and the session-reconnect path — logs a warning naming the missing and the listed tools whenever an allowed tool is absent, so a rename shows in the startup log instead of quietly emptying the source.
+These are the names fastmcp gives the CPRMV API's operations; earlier fastmcp versions generated longer ones (`rules_rules__rule_id_path__get` and the like). Because a fastmcp upgrade in CPRMV can rename them, the provider's `allowedTools()` filter — used on the normal and the session-reconnect path — logs a warning naming the missing and the listed tools whenever an allowed tool is absent, so a rename shows in the startup log instead of quietly emptying the source.
 
-Requires `CPRMV_MCP_ENABLED=true`. `CPRMV_URL` defaults to `https://acc.cprmv.open-regels.nl/mcp`.
+Requires `CPRMV_MCP_ENABLED=true`. `CPRMV_URL` defaults to `https://acc.cprmv.open-regels.nl/mcp/`. Since CPRMV 0.4.3 the MCP server answers on `/mcp/` only: `/mcp` redirects to plain http, which the MCP client refuses to follow. A `CPRMV_URL` without the trailing slash, as production's setting is, gets it from the config.
 
 ### Process Library tools (`lde`)
 
@@ -179,7 +179,7 @@ McpRegistry  — routes each tool call to the owning provider
   ├── EdocsMcpProvider      (stdio subprocess → edocs-mcp → this backend's own /v1/edocs/*)
   ├── OperatonMcpProvider   (stdio subprocess → operaton-mcp → engine-rest)
   ├── TriplyDbMcpProvider   (stdio subprocess → triplydb-mcp → SPARQL)
-  ├── CprmvMcpProvider      (HTTP → acc.cprmv.open-regels.nl/mcp)
+  ├── CprmvMcpProvider      (HTTP → acc.cprmv.open-regels.nl/mcp/)
   └── LdeMcpProvider        (stdio subprocess → lde-mcp → PostgreSQL)
 ```
 
@@ -246,7 +246,7 @@ Each `McpProvider` maintains its own `ALLOWED_TOOLS` set as a curation gate. Onl
 | `EdocsMcpProvider`    | `workspace_list`, `workspace_documents`, `document_profile`, `document_versions`                                          |
 | `OperatonMcpProvider` | `processDefinition_list/count/getByKey`, `processInstance_list/count/get`, `task_list/count/getById`, `decision_list/getByKey`, `deployment_list/count/getById`, `incident_list/count` |
 | `TriplyDbMcpProvider` | `dmn_list`, `dmn_get`, `dmn_chain_links`, `dmn_enhanced_chain_links`, `dmn_semantic_equivalences`, `organization_list`, `service_list`, `rule_list`, `concept_list`, `service_rules_metadata`, `sparql_query` |
-| `CprmvMcpProvider`    | `rules_rules`, `ref_ref_get`, `celex_cellar_by_celex` |
+| `CprmvMcpProvider`    | `rules_rules`, `ref_ref_get` |
 | `LdeMcpProvider`      | `bundle_list`, `bundle_get`, `form_list`, `form_get`, `document_list`, `document_get`                                     |
 
 To enable or disable a tool, add or remove its name from the provider's `ALLOWED_TOOLS` set. No other code changes are required.
@@ -318,7 +318,7 @@ for await (const event of businessApi.mcp.chatStream(message, history, sources, 
 | `TRIPLYDB_ENDPOINT`      | SPARQL endpoint URL for the RONL knowledge graph                               |
 | `TRIPLYDB_TOKEN`         | Bearer token for the TriplyDB endpoint; may be empty for public endpoints      |
 | `CPRMV_MCP_ENABLED`      | Set to `true` to register `CprmvMcpProvider`; defaults to `false`              |
-| `CPRMV_URL`              | CPRMV MCP endpoint; defaults to `https://acc.cprmv.open-regels.nl/mcp`         |
+| `CPRMV_URL`              | CPRMV MCP endpoint; defaults to `https://acc.cprmv.open-regels.nl/mcp/`; a trailing slash is added when missing |
 | `LDE_MCP_ENABLED`        | Set to `true` to register `LdeMcpProvider`; defaults to `false`                |
 | `LDE_DATABASE_URL`       | PostgreSQL connection string for the LDE `lde_assets` database                 |
 | Node.js 22 or newer      | `operaton-mcp` declares `engines.node >=22.0.0`; the repository runs Node 24, and both App Services `NODE|24-lts` |
@@ -354,7 +354,7 @@ TRIPLYDB_TOKEN=
 
 # Legislation (optional)
 CPRMV_MCP_ENABLED=true
-CPRMV_URL=https://acc.cprmv.open-regels.nl/mcp
+CPRMV_URL=https://acc.cprmv.open-regels.nl/mcp/
 
 # Process Library (optional)
 LDE_MCP_ENABLED=true

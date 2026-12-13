@@ -179,7 +179,7 @@ Plain TypeScript, [OpenLayers](https://openlayers.org/) 10.11 and Tailwind, buil
 
 A pull request preview has an `azurestaticapps.net` host, so it reads production.
 
-**The build line** at the top gives the host, the release from the root `package.json`, the commit and the run number, or *local build*. The package itself stays at version `0.0.0`.
+**The build line** at the top gives the host, the release from the root `package.json`, the commit and the run number, or *local build*. The package itself stays at version `0.0.0` and is never bumped: `vite.config.ts` reads the version from the root `package.json`, so the line shows the LDE release. Both of the site's deploy workflows include the root `package.json` in their path filters, so the release commit redeploys it on ACC and the promotion in production, and the line moves to the new release with them.
 
 **The social card** is chosen at build time with `DSO_SITE_ENV` (`prod` or `acc`), because crawlers run no JavaScript. Acceptance and every pull request preview into `acc` are `noindex`.
 

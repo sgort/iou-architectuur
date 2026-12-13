@@ -6,7 +6,7 @@ component: RONL Business API
 
 Keycloak runs in Docker on the VM (`open-regels.nl`). Two fully isolated instances run in parallel: ACC and PROD. Each has its own PostgreSQL database container (`postgres:16-alpine`, pinned by digest) and the custom RONL theme.
 
-The theme exists once in the repository, in `keycloak-themes/ronl/`: the local stack loads it from there, and the VM's `/opt/keycloak/themes` folder, which both compose files mount, is filled from it by hand. The older copy under `deployment/vm/keycloak/themes/` was mounted by nothing and has been removed. Automating the VM side is [#196](https://github.com/sgort/ronl-business-api/issues/196).
+The theme exists once in the repository, in `keycloak-themes/ronl/`: the local stack loads it from there, and the VM's `/opt/keycloak/themes` folder, which both compose files mount, is filled from it by hand. The older copy under `deployment/vm/keycloak/themes/` was mounted by nothing and has been removed. Automating the VM side is [#196](https://github.com/open-regels/ronl-business-api/issues/196).
 
 <figure markdown style="width:100%; margin:0;">
   ![Screenshot: Keycloak Custom Theme Login Page](../../../../assets/screenshots/ronl-keycloak-digid-login.png)
@@ -418,6 +418,7 @@ Changes reach those realms through the admin REST API instead, with the idempote
 | The `lde-author` role and the clients `linked-data-explorer` and `ttl-editor`, with which the Linked Data Explorer and the ttl-editor sign in; optionally the `lde-e2e` client and user, and the `test-author-flevoland` account (see [Keycloak realm](../../reference/keycloak-realm.md#clients-added-by-script-linked-data-explorer-and-ttl-editor)) | `keycloak-add-lde-clients.sh` |
 | The redirect URIs, web origins, post-logout URIs and PKCE requirement of `ronl-business-api` | `keycloak-restrict-rba-client.sh` |
 | The `brp-raadpleger` role, its place in the `caseworker` composite, the `bsn` protocol mapper and the test citizens' `bsn` attribute | `keycloak-add-brp-raadpleger.sh` |
+| The `lde-batch` realm role and the confidential `lde-batch` client, whose service account holds it, with which the Linked Data Explorer's nightly DSO map workflow signs in | `keycloak-add-dso-map-client.sh` |
 
 ```bash
 # From a checkout of ronl-business-api, in Git Bash. Creates the five besluit-* roles;
@@ -426,9 +427,11 @@ KEYCLOAK_URL=https://acc.keycloak.open-regels.nl ROLE_PREFIX=besluit- GRANT_USER
   bash scripts/keycloak-add-rip-roles.sh
 ```
 
-Each script prompts for the Keycloak admin password when `ADMIN_PASSWORD` is unset; `keycloak-add-rip-roles.sh`, `keycloak-add-entra-idp.sh`, `keycloak-add-lde-clients.sh`, `keycloak-restrict-rba-client.sh` and `keycloak-add-brp-raadpleger.sh` also accept `--dry-run`. `keycloak-add-lde-clients.sh` needs `LDE_ORIGIN` and `TTL_ORIGIN` as well, and refuses its two test-account options, `--with-e2e` and `--with-test-author`, against production. It recognises production by the host name in `KEYCLOAK_URL`, `keycloak.open-regels.nl`, whatever else the URL carries — scheme, credentials, port, path, query, a trailing dot or letter case — and refuses them too when it can read no host, so the guard fails closed; an IP address is not recognised, so never point the script at production by address. `scripts/keycloak-add-lde-clients.test.mjs` tests the guard, in CI's `audit` job. Test users and per-user roles are added in the admin console. See [Entra ID — Rolling out to an environment](entra-id.md#rolling-out-to-an-environment) for the order in which to run them.
+Each script prompts for the Keycloak admin password when `ADMIN_PASSWORD` is unset; `keycloak-add-rip-roles.sh`, `keycloak-add-entra-idp.sh`, `keycloak-add-lde-clients.sh`, `keycloak-restrict-rba-client.sh`, `keycloak-add-brp-raadpleger.sh` and `keycloak-add-dso-map-client.sh` also accept `--dry-run`. `keycloak-add-lde-clients.sh` needs `LDE_ORIGIN` and `TTL_ORIGIN` as well, and refuses its two test-account options, `--with-e2e` and `--with-test-author`, against production. It recognises production by the host name in `KEYCLOAK_URL`, `keycloak.open-regels.nl`, whatever else the URL carries — scheme, credentials, port, path, query, a trailing dot or letter case — and refuses them too when it can read no host, so the guard fails closed; an IP address is not recognised, so never point the script at production by address. `scripts/keycloak-add-lde-clients.test.mjs` tests the guard, in CI's `audit` job. Test users and per-user roles are added in the admin console. See [Entra ID — Rolling out to an environment](entra-id.md#rolling-out-to-an-environment) for the order in which to run them.
 
 `keycloak-restrict-rba-client.sh` needs `RBA_ORIGINS`, exact origins without a path or wildcard, and after each change asks the authorization endpoint whether those origins and a foreign one are accepted and whether PKCE is required; `--probe` does only that, without an admin password. Run it with `--enforce-pkce` only once a frontend that sends PKCE is deployed on the tier, because Keycloak then refuses every sign-in without it. Run `keycloak-add-brp-raadpleger.sh` on a tier before a backend that checks the `bsn` claim reaches it.
+
+`keycloak-add-dso-map-client.sh` creates no user and no password, so it is meant for every environment, production included. It updates whatever exists in place and keeps the client secret Keycloak generated on an earlier run. The client carries its own realm roles mapper, because the `ronl` realm defines its own client scopes and the built-in `roles` scope cannot be counted on. It ends by signing in as the client, checking the token for what the Linked Data Explorer backend requires, and printing the client secret — run it in a terminal of your own, since that output is the only place the secret appears.
 
 ---
 

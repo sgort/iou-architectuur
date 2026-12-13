@@ -22,6 +22,8 @@ The process definition key on a catalogue entry is **required**. While the ladde
 
 One failure mode is left, and it is a client error: a phase code the catalogue does not carry at all.
 
+The lists across every phase — the active instances of all twelve phases (`GET /v1/rip/phases/active`) and the completed ones (`GET /v1/rip/phases/completed`) — ask the engine once for every phase's history, and once for the four variables the rows show (project number, project name, eDOCS workspace and lead role), whatever the number of phases. The rows come grouped in catalogue order. A list succeeds or fails as a whole: when the engine query fails, the request answers `500` rather than leaving out a phase.
+
 ---
 
 ## Starting an instance
@@ -55,6 +57,8 @@ Together, lineage and activity history let a client walk from a task in a subpro
 - **Tenant-scoped lookup.** The key is resolved under the caller's tenant first, falling back to an untenanted deployment, so another tenant's deployment is never reached.
 - **Cached by definition id.** The parsed model is cached per deployed definition, so a redeploy is picked up on the next request.
 - **Validated key.** The key must be an XML NCName — a letter or underscore, then letters, digits, `_`, `.` or `-` — or the request is refused with `400 INVALID_PROCESS_KEY` before anything reaches the engine.
+
+A lane that holds no flow node has nothing to draw and gets no row; the model keeps the lane, and the rows are numbered without it. A user task's documents come in two lists: `docs`, the documents it generates (`ronl:documentRef`), and `linkedDocs`, the documents it links from eDOCS (`ronl:linkedDocumentRef`); the view draws both on the node, the linked ones marked apart.
 
 A key with no deployment answers `404 PROCESS_DEFINITION_NOT_FOUND`; a model that cannot be built, `500 SWIMLANE_MODEL_FAILED`. How to model a process so the view has lanes and phases to show is described in [BPMN Design Criteria](../reference/bpmn-design-criteria.md).
 

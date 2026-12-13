@@ -1,13 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-11-29
+  date: 2026-12-13
   against:
-    CPSV Editor: "4ec37df"
-    Linked Data Explorer: "6ce7df8"
-    RONL Business API: "f267d7a"
-    CPRMV: "ad2fc91"
-    Norm Editor: "fed2de3"
+    CPSV Editor: "217219c"
+    Linked Data Explorer: "b83fc59"
+    RONL Business API: "7f34c5c"
 ---
 
 # Working with Claude Code
@@ -46,7 +44,7 @@ All five plugins are installed at user scope, from two marketplaces. Installed i
 | `claude-mem` | `thedotmack` | 13.12.1 | user | yes | Memory across sessions: observations captured as work proceeds, searchable later; also planning and execution skills (`make-plan`, `do`) |
 | `superpowers` | `claude-plugins-official` | 7.0.2 | user | yes | Skills for the working method: brainstorming a spec, writing a plan, executing it task by task with subagents and review, test-driven development, systematic debugging |
 | `semgrep` | `claude-plugins-official` | 2.7.0 | user | yes | Semgrep Guardian: scans code the assistant writes for security findings (code, secrets, supply chain) and manages custom rules |
-| `github` | `claude-plugins-official` | `669039194fe2` | user | no | The GitHub MCP server; disabled, so GitHub work goes through the `gh` CLI |
+| `github` | `claude-plugins-official` | `c976f697a0dd` | user | no | The GitHub MCP server; disabled, so GitHub work goes through the `gh` CLI |
 | `typescript-lsp` | `claude-plugins-official` | 1.0.0 | user | no | TypeScript language server for navigation and diagnostics; disabled |
 
 No repository enables or disables a plugin in its own settings, so the user-level entries are the whole picture.
@@ -68,8 +66,14 @@ test and `deps:check` scripts.
 
 ## Working boundaries
 
-`~/.claude/CLAUDE.md` holds **16 rules** (its `## ` sections). They apply in every repository unless a repository's
+`~/.claude/CLAUDE.md` holds **17 rules** (its `## ` sections). They apply in every repository unless a repository's
 own `CLAUDE.md` adds to them. Grouped by theme:
+
+### Language
+
+- **Never use Dutch in conversation.** Replies, questions, summaries and subagent reports are written in English.
+  Dutch terms, interface copy and identifiers may be quoted; files are written in the language their project
+  requires.
 
 ### Git
 
@@ -78,7 +82,7 @@ own `CLAUDE.md` adds to them. Grouped by theme:
 - **Never merge or force-push a shared branch unasked.** Committing on a working branch is fine; integrating branches,
   or a push that fast-forwards or deploys a shared branch, needs an explicit go-ahead each time.
 - **`acc` and `main` change only through a pull request** in `ronl-business-api`, `linked-data-explorer`,
-  `ttl-editor`, `cprmv` and `lvg`. No local merge, rebase, cherry-pick or commit onto them, no direct push, no merging
+  `ttl-editor`, `cprmv`, `lvg` and `docs` (`open-regels/docs`). No local merge, rebase, cherry-pick or commit onto them, no direct push, no merging
   a pull request unless asked for that one. A skill's "merge back locally" option is left out.
 - **Housekeeping**, only after merged pull requests or on a fresh checkout: fetch and fast-forward `acc` and `main`,
   delete the merged branch, remove leftover worktrees and stashes, push the GitLab mirror only during a release

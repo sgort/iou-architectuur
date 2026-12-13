@@ -28,7 +28,7 @@ This page documents the three distinct ways to access Operaton within the RONL e
 The key insight: Patterns 1 and 2 talk **directly to Operaton**. Pattern 3 talks to the **RONL Business API**, which in turn proxies to Operaton — to the main engine (`OPERATON_BASE_URL`) the tenant-scoped routes use, not to `operaton-doc`. These are not interchangeable — the path structures, authentication mechanisms, and response shapes are all different.
 
 !!! info "The main engine requires a login (since v2026.11.1)"
-    The engine behind `OPERATON_BASE_URL` answers `401` to a request without credentials, except for reading the rules and evaluating a decision, which its reverse proxy keeps public through a read-only account ([#415](https://github.com/sgort/ronl-business-api/issues/415)). The RONL Business API calls it with basic auth as its own service account (`OPERATON_USERNAME` / `OPERATON_PASSWORD`), and so do its external-task worker and the assistant's Operaton tools. The engine's own permission checks are on. See [Operaton deployment](deployment/operaton.md).
+    The engine behind `OPERATON_BASE_URL` answers `401` to a request without credentials, except for reading the rules and evaluating a decision, which its reverse proxy keeps public through a read-only account ([#415](https://github.com/open-regels/ronl-business-api/issues/415)). The RONL Business API calls it with basic auth as its own service account (`OPERATON_USERNAME` / `OPERATON_PASSWORD`), and so do its external-task worker and the assistant's Operaton tools. The engine's own permission checks are on. See [Operaton deployment](deployment/operaton.md).
 
 ---
 
@@ -117,6 +117,8 @@ The RONL Business API exposes a curated subset of Operaton operations through it
 There is no `/v1/m2m/process-instance`, `/v1/m2m/process-definition`, or `/v1/m2m/history` — these `engine-rest` paths have no equivalent in the M2M layer. Because Pattern 3 reaches the main engine, it sees the same definitions and instances as the caseworker routes, across every organisation.
 
 The `M2M_ALLOWED_OPERATIONS` constant in `m2m.routes.ts` acts as a curation gate — any operation not in the list returns `403 OPERATION_NOT_PERMITTED` regardless of what Operaton supports. This is intentional: it gives platform operators control over what M2M callers can do without changing authentication or deployment configuration. It is the second of two gates: `M2M_ALLOWED_CLIENTS` decides who may call the surface at all, and `M2M_ALLOWED_OPERATIONS` what an admitted caller may do.
+
+The M2M routes keep the platform's own rules where they would otherwise be bypassed. A task completion, `POST /v1/m2m/task/:id/complete`, refuses the variables fixed at process start (`400 RESERVED_VARIABLE`) and makes the same document check as the caseworker completion: link variables it is sent are dropped, and a task whose linked documents are not all present is refused with `422 LINKED_DOCUMENT_MISSING`. Going to `engine-rest` directly (Pattern 2) skips both.
 
 Requests through the M2M routes are written to the `audit_logs` PostgreSQL table. Because the `operaton-mcp-client` token carries no `municipality` claim, `tenant_id` is populated with the Keycloak `azp` claim (`operaton-mcp-client`), making M2M activity queryable and distinguishable from human caseworker activity.
 

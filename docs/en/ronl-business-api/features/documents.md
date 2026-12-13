@@ -22,7 +22,7 @@ One integration pattern manages documents the way a records-management system do
 
 The document-management integration distinguishes two identities:
 
-- **A person** — a caseworker or admin who signed in with their organisation account — works in the document system **as themselves**: the platform opens a session with that person's own identity, so the document system enforces and records that person's rights. No shared password is involved.
+- **A person** — a caseworker or admin who signed in with their organisation account, or, on the routes for a case's linked documents, someone holding an Infra-board role — works in the document system **as themselves**: the platform opens a session with that person's own identity, so the document system enforces and records that person's rights. No shared password is involved.
 - **The service account** serves registered machine clients and background archiving, such as a process step that files a document or the archiving of a signed document.
 
 Every data response says which one acted (`actingAs: "user"` or `"service"`). A person is never silently turned into the service account: when the platform cannot act as them, the request is refused with a reason they can act on, such as signing in again.
@@ -38,9 +38,10 @@ workspace, lets a person link an item from it or upload a file into it, and cann
 everything it needs is linked. A link is written by the platform only after it has checked the case's
 organisation, that the task is open and that the person may perform it, and each link is audited. The
 person lists, links and uploads as themselves, as above; only the check made when the task is completed,
-of whether a linked folder holds its required documents, reads that folder as the service account. See
+of whether a linked folder holds its required documents, reads that folder as the service account. The
+largest file an upload accepts is set by the platform, and the task's document list reports it. See
 [Tasks — Completing](tasks.md#completing) and, for the Infra-board, where the first models to declare
-such documents are not yet deployed on the ACC or production engines,
+such documents are deployed on the ACC and production engines,
 [Documents at a task](../user-guide/infra-board.md#documents-at-a-task).
 
 ---

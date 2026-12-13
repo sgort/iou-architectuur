@@ -51,6 +51,10 @@ component: RONL Business API
 
 ---
 
+## security.txt
+
+---
+
 ## Verifying SSL certificates
 
 ---

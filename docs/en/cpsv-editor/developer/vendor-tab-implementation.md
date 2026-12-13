@@ -69,6 +69,17 @@ vendorService: {
 }
 ```
 
+`contact.logo` is set by `handleVendorLogoUpload` in `VendorTab.jsx`, which calls
+`readScaledImage(file)` from `src/utils/logoImage.js`. That reads the file, draws it on a
+canvas scaled by `fitWithin` to at most `VENDOR_LOGO_MAX_SIDE` (512) px on its longer side,
+proportions kept, and resolves with `canvas.toDataURL('image/png')`. No file size is checked;
+the hint under the button reads *PNG, JPG or SVG; stored as a PNG of at most 512 px*. It
+rejects a file that cannot be read or decoded, and an image that decodes with a width or
+height of 0 — as an SVG with only a `viewBox` can — with *The image has no size. For an SVG,
+add width and height attributes to its `<svg>` element*: drawn anyway, that was an empty
+canvas whose `"data:,"` was stored and published as the logo (ttl-editor#282). The tab shows
+a rejection as *Could not use this logo:* followed by the reason.
+
 ---
 
 ## TTL output

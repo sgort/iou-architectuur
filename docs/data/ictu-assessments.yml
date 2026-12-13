@@ -49,13 +49,13 @@ recommendations:
 components:
   - key: TTL
     name: CPSV Editor
-    repo: https://github.com/sgort/ttl-editor
+    repo: https://github.com/open-regels/ttl-editor
   - key: LDE
     name: Linked Data Explorer
-    repo: https://github.com/sgort/linked-data-explorer
+    repo: https://github.com/open-regels/linked-data-explorer
   - key: RBA
     name: RONL Business API
-    repo: https://github.com/sgort/ronl-business-api
+    repo: https://github.com/open-regels/ronl-business-api
   - key: CPRMV
     name: CPRMV
     repo: https://github.com/open-regels/cprmv
@@ -1070,6 +1070,49 @@ assessments:
           being fixed, dismissed or accepted in writing. A lenient reading
           keeps 4 for the written assessment.
 
+  - date: 2026-12-13
+    kind: measured
+    heads:
+      TTL: 217219c
+      LDE: b83fc59
+      RBA: 7f34c5c
+      CPRMV: ba31b3b
+    note: >-
+      The three applications moved to the open-regels GitHub organisation
+      with their rulesets unchanged. The Linked Data Explorer's daily audit
+      has been green since 9 December, and the RONL Business API cleared its
+      production advisories with React Router 7 and cross-spawn 7.1.1; a run
+      started by hand closed its tracking issue. CPRMV's acceptance branch
+      gained a per-file branch-coverage floor; its daily audit is still red on
+      production's specification toolchain.
+    scores:
+      TTL: [4, 4, 3, 4, 2, 5, 5, 5, 4, 4, 4]
+      LDE: [4, 4, 3, 4, 2, 5, 5, 5, 4, 4, 4]
+      RBA: [4, 4, 3, 4, 2, 5, 4, 4, 4, 4, 4]
+      CPRMV: [4, 4, 3, 4, 2, 4, 4, 3, 4, 3, 3]
+    changes:
+      - component: LDE
+        recommendation: R10
+        from: 3
+        to: 4
+        why: >-
+          `dompurify` 3.5.0 fixed the high that had kept the daily audit red
+          since 1 December (#378 closed), and every scheduled run from
+          9 December passed. Two development-only alerts are open, `glob` and
+          `minimatch`, neither fixed nor dismissed, as for the CPSV Editor's 4.
+      - component: RBA
+        recommendation: R10
+        from: 3
+        to: 4
+        why: >-
+          React Router 7.18.7 replaced `react-router-dom` 6 in all four apps
+          (#542), `cross-spawn` 7.1.1 and `dompurify` 3.5.0 cleared the other
+          production advisories, and the React Router rows left the
+          accepted-risk table. An audit run started by hand on 13 December
+          passed and closed #516; three development-only alerts are open. A
+          stricter reading keeps 3 until a scheduled run passes: the last one,
+          on 12 December, failed before the fixes merged.
+
 # The test work of the same period, which the guideline above barely scores.
 # Counted from the tree at each weekly commit: files whose name ends in
 # `.test.*` or `.spec.*`, end-to-end specs under an `e2e/` directory, the
@@ -1145,3 +1188,8 @@ tests:
     LDE: {files: 196, e2e: 0, ci: 10, workflows: 15, floor: true}
     RBA: {files: 393, e2e: 20, ci: 13, workflows: 15, floor: true}
     CPRMV: {files: 22, e2e: 0, ci: 4, workflows: 7, floor: false}
+  - date: 2026-12-13
+    TTL: {files: 84, e2e: 4, ci: 5, workflows: 8, floor: true}
+    LDE: {files: 199, e2e: 0, ci: 10, workflows: 15, floor: true}
+    RBA: {files: 396, e2e: 20, ci: 14, workflows: 16, floor: true}
+    CPRMV: {files: 46, e2e: 0, ci: 4, workflows: 7, floor: true}

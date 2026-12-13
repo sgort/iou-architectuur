@@ -25,15 +25,23 @@ on `:3001`, with the `bes` test users present; nothing was started or stopped
 for the run. The public site's six count as passed from its serial run; its
 default parallel run had two timeouts — see below.
 
-!!! warning "Not re-run for v2026.11.5, v2026.11.6, v2026.11.7 or v2026.12.0: every figure on this page is carried forward from 14 November"
-    For v2026.12.0, promotion [#520](https://github.com/sgort/ronl-business-api/pull/520) reports the owner's own runs against
+!!! warning "Not re-run for v2026.11.5, v2026.11.6, v2026.11.7, v2026.12.0 or v2026.12.1: every figure on this page is carried forward from 14 November"
+    For v2026.12.1 (`main` at `a856500`) the suites were not re-run, by the
+    owner's decision: no spec, helper or Playwright configuration changed
+    between `a84e936` and `a856500`, and the inventory is still 20 spec files.
+    The release replaced React Router 6 with React Router 7.18.7 in the
+    frontend, the public site and the PA-demo, so every figure on this page
+    was **last measured before React Router 7**; nothing here says E2E passed
+    against it.
+
+    For v2026.12.0, promotion [#520](https://github.com/open-regels/ronl-business-api/pull/520) reports the owner's own runs against
     ACC on 2 December, not repeated here. The full suite, before the corrected
     no-access spec: 62 of 67 passed, one skipped, four failed. Three of those
     are the accessibility scans of the Keycloak login form (#497); the fourth
     was the outdated `landing-access-denied.spec.ts`. With that spec corrected,
     the landing specs passed 22 of 22 on the release. `rip-r21-journey.spec.ts`
     passed against localhost with the new RIP models after
-    [#518](https://github.com/sgort/ronl-business-api/pull/518).
+    [#518](https://github.com/open-regels/ronl-business-api/pull/518).
     v2026.12.0 changed two specs and added none, so the count stays 67:
     `rip-r21-journey.spec.ts` links the document R2.1 asks for, and
     `landing-access-denied.spec.ts` expects the Woo card to offer the
@@ -50,19 +58,20 @@ default parallel run had two timeouts — see below.
     **nothing measured on this page says E2E passed against v2026.11.5,
     v2026.11.6, v2026.11.7 or v2026.12.0**.
 
-    For v2026.11.7, promotion [#510](https://github.com/sgort/ronl-business-api/pull/510)
+    For v2026.11.7, promotion [#510](https://github.com/open-regels/ronl-business-api/pull/510)
     reports the developer's own runs, not repeated here: against localhost
     with the new RIP models (linked-data-explorer `c318d27` and `4f04bc5`),
-    65 of 67 passed, with one known failure and [#508](https://github.com/sgort/ronl-business-api/issues/508);
+    65 of 67 passed, with one known failure and [#508](https://github.com/open-regels/ronl-business-api/issues/508);
     against ACC at `f267d7a`, all passed except the known accessibility
     failures on the Keycloak login pages (#497).
 
-    **[#508](https://github.com/sgort/ronl-business-api/issues/508), the stalled
+    **[#508](https://github.com/open-regels/ronl-business-api/issues/508), the stalled
     R2.1 journey, is resolved in v2026.12.0.** It was a defect in the form as
     well as a gap in the spec — see
     [Infra-board](dashboards/infra-board.md#e2e). The models that declare
-    linked documents are not yet deployed on ACC or production, so on ACC the
-    journey still meets the old R2.1 model.
+    linked documents are now deployed on ACC and production, so ACC runs the
+    R2.1 model with its linked document; the journey has not been re-run
+    against it.
 
 !!! success "Re-run on 14 November — six more tests, and the first run on axe-core 4.14.0 and Playwright 1.64.1"
     v2026.11.3 added no spec and changed one:
@@ -600,7 +609,7 @@ before that, on 30 August 2026 against `acc` at `15dfbf9`, 27 tests across
     deploy repeats it, which is also why `globalSetup` gained its separate
     decision check.
 
-!!! success "`rip-r21-journey.spec.ts` now starts R2.1 with a project identity — [issue #165](https://github.com/sgort/ronl-business-api/issues/165) is closed"
+!!! success "`rip-r21-journey.spec.ts` now starts R2.1 with a project identity — [issue #165](https://github.com/open-regels/ronl-business-api/issues/165) is closed"
     Fixed in `aadedfc` on 20 September 2026 and **closed as completed the same
     day**. Established by reading the spec and the component at `86af73e` on
     24 September, **not** by running either.

@@ -124,7 +124,7 @@ See [Authentication & IAM](../features/authentication-iam.md).
 
 ### Security Notes
 
-- `bsn` is personal data: keep it out of logs. The BRP route's own log lines carry none; its audit entry does, on purpose. The frontend still writes the decoded token, with this claim, to the browser console ([#477](https://github.com/sgort/ronl-business-api/issues/477))
+- `bsn` is personal data: keep it out of logs. The BRP route's own log lines carry none; its audit entry does, on purpose. The frontend still writes the decoded token, with this claim, to the browser console ([#477](https://github.com/open-regels/ronl-business-api/issues/477))
 - ✅ Token lifetime should be 15 minutes maximum
 - ✅ Tokens must be validated on every request
 

@@ -15,8 +15,8 @@ On opening the board you see projects grouped by phase, with their status and RI
 Since September 2026 the **Faseladder reads twelve of twelve deelprocessen inzetbaar** — every RIP phase from R2.1 through R6.1 is modelled and deployed, where previously only R2.1 was. Three things follow for you:
 
 - **Finishing a phase readies the project for the next one.** A completed instance moves its project into the following phase's *Starten* list automatically, so you no longer start each phase from a standing position.
-- **Every phase has a real diagram.** Opening a project shows the process drawn from the model actually deployed on the engine, not a hand-maintained sketch — including its rework loops, and coloured by what genuinely ran when you select a finished rung. It looks the same as the Caseworker's process overview: a legend that lists only what the diagram shows, the lanes you work in marked **jouw rol**, your own task marked **jouw taak** and a colleague's claimed task **geclaimd**, and a dashed outline on every task that is not yours. A decision is a diamond with a question mark and its question above it; a parallel split or join is a bar captioned *tegelijk* or *alles klaar*.
-- **A task shows every document it carries.** Where a process step produces more than one deliverable, the diagram gives it one badge per document rather than naming only the first. R2.2's *Opstellen concept VO* is the clearest case: it yields both an **Ontwerptoelichting** and an **Objectenboom**, and both are named on the node. A document that a task links from eDOCS rather than generates is not drawn on the node — it is in the task's **Documenten bij deze taak** and the phase's **Documenten** panel (see [Documents at a task](#documents-at-a-task)) — so once R2.2's model declares the Ontwerptoelichting as linked, that node will name only the Objectenboom.
+- **Every phase has a real diagram.** Opening a project shows the process drawn from the model actually deployed on the engine, not a hand-maintained sketch — including its rework loops, and coloured by what genuinely ran when you select a finished rung. It looks the same as the Caseworker's process overview: a legend that lists only what the diagram shows, the lanes you work in marked **jouw rol**, your own task marked **jouw taak** and a colleague's claimed task **geclaimd**, and a dashed outline on every task that is not yours. A decision is a diamond with a question mark and its question above it; a parallel split or join is a bar captioned *tegelijk* or *alles klaar*. A lane the model leaves without any step is not drawn as an empty row.
+- **A task shows every document it carries.** Where a process step produces more than one deliverable, the diagram gives it one badge per document rather than naming only the first. R2.2's *Opstellen concept VO* is the clearest case: it yields both an **Ontwerptoelichting** and an **Objectenboom**, and both are named on the node. A document that a task links from eDOCS rather than generates is named on the node too, after the generated ones and marked apart; hovering it says it is kept in eDOCS and linked. You link it in the task's **Documenten bij deze taak**, and the phase's **Documenten** panel lists it (see [Documents at a task](#documents-at-a-task)).
 
 <figure markdown style="width:100%; margin:0;">
   ![Screenshot: a RIP phase swimlane diagram derived from the deployed BPMN, showing lanes, task states and a rework loop](../../assets/screenshots/ronl-business-api-rip-phase-swimlane.png)
@@ -77,11 +77,11 @@ declares that a task links such a document, the task shows **Documenten bij deze
 form, and you cannot complete the task until the block is complete. While the documents are read, the task
 shows *Documenten laden…*; the form appears after that.
 
-!!! note "Not on the process engines yet"
-    The R2.1–R2.4 models that declare these linked documents
-    ([linked-data-explorer#362](https://github.com/sgort/linked-data-explorer/pull/362)) are not yet
-    deployed on the ACC or the production process engines. Until they are, no task shows this block
-    and the Documenten panel below has no B or B+ rows; both appear once those models are deployed.
+!!! note "Which models declare linked documents"
+    The R2.1–R2.4 models declare these linked documents
+    ([linked-data-explorer#362](https://github.com/open-regels/linked-data-explorer/pull/362)). They are
+    deployed on the ACC and the production process engines, so their tasks show this block and the
+    Documenten panel below has B or B+ rows for them.
 
 <figure markdown style="width:100%; margin:0;">
   ![Screenshot: the Documenten bij deze taak block of an Infra-board task, with a document linked from the eDOCS projectmap, its key figures, the kredietcheck with its voorstel, and Taak voltooien disabled](../../assets/screenshots/ronl-business-api-infra-board-taak-documenten.png)
@@ -111,10 +111,13 @@ folder must hold — *V&G-plan ontwerpfase*, *Risico-inventarisatie V&G*, *Aanst
 ontwerpfase* — each **Aanwezig** or **Ontbreekt in de map**; put a missing one in the folder in eDOCS.
 A linked document shows its eDOCS name.
 
-**Or upload it.** **Bestand uploaden naar projectmap…** sends a file of at most 20 MB to eDOCS, files it
-into the projectmap under the project number and links it. When the project has no projectmap yet, the
-button reads **Bestand uploaden naar eDOCS…** and the file lands in eDOCS outside the projectmap. The block
-then also says that the project has no projectmap; you can still complete the task with the upload.
+**Or upload it.** **Bestand uploaden naar projectmap…** sends a file to eDOCS, files it into the projectmap
+under the project number and links it. The platform sets the largest file it accepts, 20 MB unless it is
+configured otherwise; a larger file is refused before it is sent, with *Het bestand is groter dan … MB.*
+When the project has no projectmap yet, the button reads **Bestand uploaden naar eDOCS…** and the file
+lands in eDOCS outside the projectmap. The block then says that the project has no projectmap, and shows
+the uploaded document under that notice — its eDOCS name, number, version and date, marked *Geüpload naar
+eDOCS, niet in de projectmap* — so you can see the upload was linked; you can complete the task with it.
 A folder cannot be uploaded: make it in eDOCS and link it.
 
 **When the projectmap is empty** the block says so and what to do — upload a file, or put it in the
@@ -136,11 +139,12 @@ without its documents by any route through the board.
 
 You link and upload as yourself, with your Flevoland account: eDOCS records your name and applies your
 rights. Signed in with another account, the block says *eDOCS is alleen beschikbaar als u bent
-ingelogd met uw Flevoland-account.* Only someone who may do the task — who holds one of its roles — can
-link its documents, and only while the task is open.
+ingelogd met uw Flevoland-account.* Only someone who may do the task — who holds one of its roles, or to
+whom it is assigned — can link its documents, and only while the task is open.
 
-Reading a task's documents also needs the caseworker role — for a Flevoland account, the Entra ID app
-role `IOU_USERS`. Without it, a task panel shows *De documenten van deze taak konden niet worden
+Reading a task's documents needs the caseworker role — for a Flevoland account, the Entra ID app
+role `IOU_USERS` — or an Infra-board role: `infra-medewerker`, `infra-projectteam` or a RIP role. Without
+one of them, a task panel shows *De documenten van deze taak konden niet worden
 geladen.* above its form.
 
 ### The Documenten panel

@@ -85,8 +85,9 @@ src/
 │   └── dsoMap (runs) · dsoMap.public
 ├── services/             one per external system or domain: sparql, operaton,
 │                         orchestration, triplydb, dso, edocs, vendor, norms, template,
-│                         dmn-validation, shacl-validation, assets, ropa, externalTaskWorker,
-│                         dsoMap (the nightly batch, its store and its timer), mapCell
+│                         dmn-validation, shacl-validation, assets, ropa, processBundleDeploy,
+│                         dsoMap (the nightly batch, its store and its timer), mapCell,
+│                         e2eFixtures (ACC's engine kept in step with e2e-fixtures/)
 ├── db/                   pg pool, idempotent migrations, row mappers
 ├── openapi/              document.ts reads the built v1 and v2 descriptions; testing/ holds the
 │                         helpers that validate route responses against them
@@ -99,7 +100,7 @@ src/
     ├── outboundHttp.ts   the guarded axios client for caller-chosen hosts
     ├── problem.ts        builds problem-details responses
     ├── validation.ts     body validators for the asset and ROPA upserts
-    ├── publicPaths.ts    the four mounts served to any origin
+    ├── publicPaths.ts    the five mounts served to any origin
     ├── buildInfo.ts      reads deploy/build-info.json for /v1/health
     ├── config.ts         environment configuration
     └── logger.ts         Winston structured logging
@@ -145,6 +146,7 @@ See [Deployment](deployment.md) for the full list. Key variables:
 | `OPERATON_BASE_URL` | Operaton engine REST base URL |
 | `OPERATON_USERNAME` / `OPERATON_PASSWORD` | The engine login, sent as basic auth; required on ACC and production |
 | `KEYCLOAK_URL` | The Keycloak serving realm `ronl`, whose tokens the write routes accept; required on ACC and production |
+| `E2E_FIXTURES_SYNC` | ACC only: the engine kept in step with `e2e-fixtures/`; the sync runs only when it equals `OPERATON_BASE_URL` |
 | `CORS_ORIGIN` | Comma-separated list of allowed frontend origins |
 | `NODE_ENV` | `development`, `acceptance`, or `production` |
 | `PORT` | Backend listen port (default 3001 local, 8080 Azure) |

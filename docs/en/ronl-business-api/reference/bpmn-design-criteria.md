@@ -63,7 +63,7 @@ Each output is then a plain `String`, `Boolean` or `Integer` process variable, u
 
 ### Why not `singleResult` with a result variable
 
-`camunda:mapDecisionResult="singleResult"` with a `camunda:resultVariable` stores the whole matched rule as one variable: a Java-serialised `java.util.HashMap`. A REST read that deserialises the process variables can write that object back, so concurrent reads of the same instance collide with `ENGINE-03005`, Operaton's optimistic-locking failure ([sgort/linked-data-explorer#273](https://github.com/sgort/linked-data-explorer/issues/273)). The example processes were rewritten to output parameters for that reason (`f3117dd`). The map is also no use where a simple value is expected: a gateway has to reach into it by key, and a frontend that renders it with `String(value)` shows `[object Object]`.
+`camunda:mapDecisionResult="singleResult"` with a `camunda:resultVariable` stores the whole matched rule as one variable: a Java-serialised `java.util.HashMap`. A REST read that deserialises the process variables can write that object back, so concurrent reads of the same instance collide with `ENGINE-03005`, Operaton's optimistic-locking failure ([sgort/linked-data-explorer#273](https://github.com/open-regels/linked-data-explorer/issues/273)). The example processes were rewritten to output parameters for that reason (`f3117dd`). The map is also no use where a simple value is expected: a gateway has to reach into it by key, and a frontend that renders it with `String(value)` shows `[object Object]`.
 
 A script task that only copies entries out of the map into separate variables is unnecessary: the output parameters produce those variables directly, without the map ever being stored.
 
@@ -143,7 +143,7 @@ The stepper shows one of two phase schemes, and a process uses exactly one: the 
 ### Lanes
 
 - **Without a `laneSet`, there is no process view.** The task keeps the flat list of steps it had before.
-- **Put the user tasks in the lanes.** A lane's roles are derived from the `candidateGroups` of the user tasks drawn in it (its `flowNodeRef`s), never configured. A lane with no user task has no roles, so it cannot be recognised as the caseworker's.
+- **Put the user tasks in the lanes.** A lane's roles are derived from the `candidateGroups` of the user tasks drawn in it (its `flowNodeRef`s), never configured. A lane with no user task has no roles, so it cannot be recognised as the caseworker's. A lane with no flow node at all (no `flowNodeRef`) has nothing to draw and gets no row; the rows are numbered without it.
 - **`candidateGroups` must be literals.** Comma-separated group names are read; an expression (`${…}` or `#{…}`) names no group until runtime and is dropped. This is about drawing the lane; for access the engine's resolved candidates count, see below.
 - Lanes are ordered by the `y` of their shape in the diagram; node positions are recomputed, not read from the diagram.
 
@@ -225,7 +225,7 @@ A process that does not follow the Awb declares its phases on `<bpmn:process>` a
 | `callActivity` with `calledElement` | A subprocess step; the view can open the called process |
 | `camunda:formRef` | The form a step uses, per node |
 | `ronl:documentRef` | The documents a step produces; a comma-separated list for several |
-| `ronl:linkedDocumentRef` | Documents a step links rather than generates; carried as `linkedDocs` on the node, not drawn as badges (see below) |
+| `ronl:linkedDocumentRef` | Documents a step links rather than generates; carried as `linkedDocs` on the node and drawn as badges marked apart (see below) |
 
 Only the first `<bpmn:process>` in a file is read, and only these flow-node types become nodes: start, end and intermediate events, user, manual, receive, script, business-rule, service and send tasks, call activities, subprocesses, and exclusive, inclusive, event-based and parallel gateways.
 
@@ -254,21 +254,22 @@ For example, R2.4's *Opstellen Projectraming DO*:
 ```
 
 The Infra-board's R2.1–R2.4 models
-([linked-data-explorer#362](https://github.com/sgort/linked-data-explorer/pull/362)) are the first to
-carry these attributes; they are not yet deployed on the ACC or the production process engines.
+([linked-data-explorer#362](https://github.com/open-regels/linked-data-explorer/pull/362)) are the first to
+carry these attributes; they are deployed on the ACC and the production process engines.
 
 - **A malformed entry is dropped without a warning**, like an unknown phase marker: a slug must match
   `[a-z0-9][a-z0-9-]*`, a figure list needs `=`, and a `kredietCheck` variable must be a valid identifier.
-- **The completion is checked against these.** `POST /v1/task/{id}/complete` refuses with
-  `422 LINKED_DOCUMENT_MISSING` while a non-optional document, a figure, a checklist item, or the credit
+- **The completion is checked against these.** `POST /v1/task/{id}/complete`, and the
+  machine-to-machine `POST /v1/m2m/task/{id}/complete`, refuse with `422 LINKED_DOCUMENT_MISSING` while a non-optional document, a figure, a checklist item, or the credit
   check's answer (or its reason, when it deviates from the suggestion) is missing. See
   [Tasks — Completing](../features/tasks.md#completing).
-- **Who may link** is the task's `camunda:candidateGroups`: only a caller holding one of them, while the
-  task is open. A task with no candidate groups cannot have its documents linked by anyone.
+- **Who may link** is who may complete: a caller holding one of the task's `camunda:candidateGroups`, or
+  the person the task is assigned to, while the task is open. A task with no candidate groups and no
+  assignee cannot have its documents linked by anyone.
 - The link is stored as `linkedDoc_<slug>` (JSON) and `linkedDocNumber_<slug>` (the eDOCS number, for
   templates to bind); a completion cannot set either.
-- **Not drawn on the node.** The swimlane model carries these as `linkedDocs` beside `docs`, but the view
-  draws badges for `docs` only.
+- **Drawn on the node, marked apart.** The swimlane model carries these as `linkedDocs` beside `docs`, and
+  the view draws a badge for each after the generated ones, styled apart and titled as kept in eDOCS.
 
 ---
 

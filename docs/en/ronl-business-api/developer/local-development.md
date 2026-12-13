@@ -86,7 +86,7 @@ Two further root scripts are plain Node and need no shell:
 ## Clone and install
 
 ```bash
-git clone https://github.com/sgort/ronl-business-api.git
+git clone https://github.com/open-regels/ronl-business-api.git
 cd ronl-business-api
 nvm use            # nvm-sh reads .nvmrc; nvm-windows needs the version, see above
 npm ci
@@ -280,7 +280,7 @@ web apps are served on `http://localhost:8081`. **The REST API requires a
 login**, as on the VM. The backend's `.env.example` uses the `rbaBackend`
 service account; the engine's admin account, `demo`, still works for the web
 apps and for scripts. The local engine runs Operaton 2.1.5, the VM's 1.0.0
-([#423](https://github.com/sgort/ronl-business-api/issues/423)).
+([#423](https://github.com/open-regels/ronl-business-api/issues/423)).
 
 ### The engine starts empty
 
@@ -389,10 +389,11 @@ user's tenant.
 | flevoland | `test-hr-flevoland` | caseworker, hr-medewerker, board-secretary, board-director, hrm-unit, procurement-unit, planning-control-officer, financial-controller, hr-business-partner, personnel-controller |
 | flevoland | `test-mngr-flevoland` | caseworker, manager |
 | flevoland | `test-infra-flevoland` | caseworker, infra-projectteam, infra-medewerker, and the RIP project roles (`rip-*`) |
-| flevoland | `test-infra-pl-flevoland` | caseworker, infra-medewerker, infra-projectteam, rip-projectleider |
-| flevoland | `test-infra-po-flevoland` | caseworker, infra-medewerker, infra-projectteam, rip-projectondersteuner |
-| flevoland | `test-infra-ao-flevoland` | caseworker, infra-medewerker, infra-projectteam, rip-ao |
-| flevoland | `test-infra-aandrager-flevoland` | caseworker, infra-medewerker, infra-projectteam, rip-aandrager |
+| flevoland | `test-infra-pl-flevoland` | infra-medewerker, infra-projectteam, rip-projectleider |
+| flevoland | `test-infra-po-flevoland` | infra-medewerker, infra-projectteam, rip-projectondersteuner |
+| flevoland | `test-infra-ao-flevoland` | infra-medewerker, infra-projectteam, rip-ao |
+| flevoland | `test-infra-aandrager-flevoland` | infra-medewerker, infra-projectteam, rip-aandrager |
+| flevoland | `test-infra-ontwerper-flevoland` | infra-medewerker, infra-projectteam, rip-ontwerper, rip-team, rip-kostenadviseur, rip-kosten-contractdeskundige |
 | flevoland | `test-pa-flevoland` | public-affairs, pa-author, pa-editor, pa-admin |
 | flevoland | `test-woo-flevoland` | woo-coordinatie |
 | uwv | `test-citizen-uwv` | citizen |
@@ -414,14 +415,14 @@ stack](#the-docker-stack)). To sign in as them, reset the volumes
 database and the Operaton deployments) or add the two users in the admin
 console.
 
-The four `test-infra-*-flevoland` accounts with one RIP role each (`EMP-FLV-011` to `EMP-FLV-014`) were
-added in v2026.11.6 for the Infra-board's document flow, so a task can be worked as the role its lane
-names rather than as `test-infra-flevoland`, who holds all of them. Their roles cover only some of the
-document tasks: R2.1's PSU step and R2.4's ILS and V&G collection are the projectleider's, and R2.2's
-*Bespreken concept VO* is open to the aandrager; the other R2.2 and R2.3 document tasks need roles such as
-`rip-ontwerper`, `rip-team`, `rip-kostenadviseur` and `rip-kosten-contractdeskundige`, which of the test
-accounts only `test-infra-flevoland` holds. They are in the export only;
-the same applies — reset the volumes or add them by hand.
+The `test-infra-*-flevoland` role accounts are for the Infra-board's document flow, so a task can be
+worked as the role its lane names rather than as `test-infra-flevoland`, who holds all of them. R2.1's
+PSU step and R2.4's ILS and V&G collection are the projectleider's (`test-infra-pl-flevoland`), R2.2's
+*Bespreken concept VO* is the aandrager's (`test-infra-aandrager-flevoland`), and
+`test-infra-ontwerper-flevoland` (`EMP-FLV-015`) works the other R2.2 and R2.3 document tasks and R2.4's
+*Opstellen Projectraming DO*; the projectondersteuner and AO accounts have no document task in
+R2.1–R2.4. None of the role accounts holds `caseworker`, so each behaves as a RIP-only user does. They
+are in the export only; the same applies — reset the volumes or add them by hand.
 
 The Keycloak admin console is at `http://localhost:8080` with `admin`/`admin`.
 

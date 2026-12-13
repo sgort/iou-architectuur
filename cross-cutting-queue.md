@@ -28,81 +28,47 @@ So a sync records it here instead of acting on it.
 
 Each section below was queued by one run and waits for the next weekly pass, which verifies
 every entry against source before draining it. Everything queued on 24 and 26 September was
-drained by the pass of 27 September, everything queued from 27 September to 3 October by the pass of 4 October, everything queued from 4 to 11 October by the pass of 11 October, and everything queued from 12 October to 7 November — the three syncs of 7 November — by the pass of 8 November, and everything queued from 8 to 14 November — the syncs of 12 and 14 November — by the pass of 15 November, and everything queued from 16 to 22 November by the pass of 22 November, and everything queued from 23 to 28 November — the CPRMV syncs of 24, 26, 27 and 28 November, the RONL Business API sync of 27 November and the three-component sync of 28 November — by the pass of 29 November, and everything queued from 30 November to 5 December — the process-control phase 0 of 2 December, the RONL Business API and CPRMV syncs of 2 December and the Linked Data Explorer sync of 4 December — by the pass of 6 December, with four carry-overs (see the table at the end).
+drained by the pass of 27 September, everything queued from 27 September to 3 October by the pass of 4 October, everything queued from 4 to 11 October by the pass of 11 October, and everything queued from 12 October to 7 November — the three syncs of 7 November — by the pass of 8 November, and everything queued from 8 to 14 November — the syncs of 12 and 14 November — by the pass of 15 November, and everything queued from 16 to 22 November by the pass of 22 November, and everything queued from 23 to 28 November — the CPRMV syncs of 24, 26, 27 and 28 November, the RONL Business API sync of 27 November and the three-component sync of 28 November — by the pass of 29 November, and everything queued from 30 November to 5 December — the process-control phase 0 of 2 December, the RONL Business API and CPRMV syncs of 2 December and the Linked Data Explorer sync of 4 December — by the pass of 6 December, and everything queued from 7 to 13 December — the Linked Data Explorer and CPRMV syncs of 8 December, the CPSV Editor and Linked Data Explorer sync of 12 December and the RONL Business API sync of 13 December — by the pass of 13 December, with six carry-overs (see the table at the end).
 
-### 6 December 2026 — carried over from the weekly pass
+### 13 December 2026 — carried over from the weekly pass
 
 1. **The reasons recorded with the Linked Data Explorer's Semgrep Supply Chain accepted-risk entries** (`deepmerge`,
-   `@tiptap/core`). Its `SECURITY-PIPELINE.md` at `365cd01` still has no accepted-findings table or per-finding
-   reason, date and revisit condition, so iou-architectuur#132 stays open. (Was 29 November carry-over 1, and
-   22 November, 15 November, 8 November, 11 October and 4 October before it.)
+   `@tiptap/core`). Its `SECURITY-PIPELINE.md` at `b83fc59` still has no accepted-findings table or per-finding
+   reason, date and revisit condition, so iou-architectuur#132 stays open. (Was 6 December carry-over 1, and every pass
+   since 4 October before it.)
 2. **For the Norm Editor component sync (the user, 6 December): the Norm Editor runs GitHub Actions.** `main` at
    `bc3dad4` carries `.github/workflows/deploy-acceptance.yml`, `deploy-production.yml` and `renew-certificate.yml`
    (`b57c7ef`), which run in the public repository `open-regels/norm-editor` (same `main`). Every acceptance run tests
-   the four services, then fails at *Log in to Azure* (5 of 5 since 4 December); production is a manual promotion of an
-   image SHA; the repository has no rulesets and `main` is unprotected. `.gitlab-ci.yml` is still there. Pages that say
-   otherwise: `index.md` (GitLab CI), `supply-chain.md` (*no GitHub Actions*), `branch-protection.md` (deploy table, no
-   deploy job), `code-standards.md`, `coverage-floor.md`, `dependency-scanning.md`, `the-gitlab-mirror.md` (GitLab its
-   only remote), and the process-control record's `protection-gap` text, which names only GitLab. Settle `ci_repo` and
-   the clone's remotes in that sync first. The five contributing pages re-stamped on 6 December dropped the Norm Editor
-   from their stamps for this reason.
-3. **CPRMV `acc` (`61817f0`) is ahead of what the contributing pages describe** (they were last verified at `ad2fc91`),
-   with CI changes not yet on `main`: a specification build in a digest-pinned container (`html/build.Dockerfile`,
-   pandoc and PlantUML checked by `sha256sum`), `spec.yml` checking that the committed specification is what the sources
-   build (not a required check), and a daily audit of the specification's npm lockfile (`scripts/audit-npm-lock.sh`,
-   `fcb6d52`), whose pull-request runs failed on `basic-ftp` and `js-yaml`. Seven workflows, not six. Re-check
-   `supply-chain.md`, `dependency-scanning.md`, `controls.md` and `coverage-floor.md` once it is promoted; the five pages
-   re-stamped on 6 December dropped CPRMV from their stamps until then. open-regels/cprmv#54 is still open.
+   the four services, then fails at *Log in to Azure* (the last three on 4 December); *Renew SSL certificate* succeeded
+   on 7 December; production is a manual promotion of an image SHA; the repository has no rulesets and `main` is
+   unprotected. `.gitlab-ci.yml` is still there. Pages that say otherwise: `index.md` (GitLab CI), `supply-chain.md`
+   (*no GitHub Actions*), `branch-protection.md` (deploy table, no deploy job), `code-standards.md`,
+   `coverage-floor.md`, `dependency-scanning.md`, `the-gitlab-mirror.md` (GitLab its only remote), the
+   process-control record's `protection-gap` text, and the PSA's chapter 10 (*op GitLab gebouwd*). Settle `ci_repo`
+   and the clone's remotes in that sync first. The contributing pages re-stamped on 6 and 13 December leave the Norm
+   Editor out of their stamps for this reason.
+3. **CPRMV `acc` (`ba31b3b`, 64 commits ahead of `main` `17cfe59`) waits for its promotion.** The weekly pass of
+   13 December corrected what is already true on GitHub (the `e2e` check required on `acc`, the acceptance
+   environment's `acc`-only branch policy) and marked the coverage floor and `e2e` job as `acc` only. Still to describe
+   once promoted: seven workflows (`spec.yml` checks the committed specification against its sources, not a required
+   check) with 36 external `uses:` (26 on `main`), the specification built in a digest-pinned container
+   (`scripts/build-spec.sh`), the daily npm audit of `html/package-lock.json` and its red runs on `main`'s ReSpec
+   toolchain ([open-regels/cprmv#65](https://github.com/open-regels/cprmv/issues/65)), and the floor on `main`. Pages:
+   `supply-chain.md`, `dependency-scanning.md`, `code-standards.md`, `controls.md`, `coverage-floor.md`; the PSA's
+   chapter 10 (no per-file coverage floor) on `main`. CPRMV stays out of the contributing stamps until then. CPRMV
+   still pins zizmor-action v0.8.1 (`45d7276c`) on both branches, against v0.9.2 in the three applications.
 4. **The process-control record covers six repositories; two more exist.** `open-regels/lvg` has the same two rulesets
-   as the applications and is on the `~/.claude/CLAUDE.md` list of repositories changed only by pull request, and
-   `open-regels/norm-editor` (item 2) has none. Adding either moves the denominator (iou-architectuur#147). Also a
-   candidate guardrail: no ruleset requires an up-to-date branch.
-
-### 8 December 2026 — Linked Data Explorer v2026.12.1 → v2026.12.2 (`main` `b7c226f`)
-
-1. **LDE `acc` requires seven checks: `Build and Deploy DSO Map Site` joined the ruleset** (#405, closes #398; read with
-   `gh api repos/sgort/linked-data-explorer/rulesets` on 8 December: `audit`, `scan`, `deploy`, `Build and Deploy
-   Frontend`, `Build and Deploy ROPA Site`, `lockfile-review`, `Build and Deploy DSO Map Site`; `main` unchanged at
-   `audit`, `scan`). Bears on `branch-protection.md` (LDE's required checks), `supply-chain.md`, and the LDE cells of
-   `docs/data/process-control.yml`.
-2. **LDE pins zizmor-action v0.9.2 at `1b4550e9`**, recorded in `SECURITY-PIPELINE.md` (#401, #406); zizmor itself stays
-   at 1.29.0. Bears on `supply-chain.md` wherever it names the zizmor-action pin.
-3. **The Renovate cooldown was described wrongly in all three applications** (LDE #409, `1ca3912`; the changelog says
-   the same correction went to ttl-editor and ronl-business-api). With `min-release-age` in `.npmrc`, Renovate passes
-   npm no `--before` and leaves the 14 days to npm, for update pull requests and lock-file maintenance alike; there is
-   no "stricter of two cutoffs" and no retry on `ETARGET`. A security fix younger than 14 days stops at npm and needs a
-   hand-made lockfile update with `--min-release-age=0`. Bears on `dependency-scanning.md` and `supply-chain.md`. Not
-   for this queue but noticed: the RBA component page `ronl-business-api/developer/cicd.md` (around line 684) still
-   says pull requests retry without the cutoff on `ETARGET`, for the next RBA sync.
-4. **LDE #378 (dompurify GHSA-hrxw-jjj6-2g2j) and #388 (DMN 1.1 on Operaton) are closed**: dompurify 3.5.0 (#407),
-   and the DMN download names unnamed outputs (#404). `ictu-dependency-guideline.md` cites the red daily audit on the
-   `dompurify` high (R10 row and the 6 December narrative); re-read LDE's audit state at the next pass.
-
-### 8 December 2026 — CPRMV v2026.11.2 → v2026.12.0 on `acc` (`ba31b3b`, not yet on `main`)
-
-Read on `origin/acc`; production (`main` `17cfe59`) is unchanged. Most of carry-over 3 above lands here.
-
-1. **CPRMV's rulesets: `acc` requires six checks, `main` five.** `gh api repos/open-regels/cprmv/rulesets` on 8 December:
-   *acc supply-chain gate* `audit, scan, test, build, requirements-review, e2e` (`e2e` added by #71); *main promotion
-   gate* `audit, scan, test, build, requirements-review`. Bears on `branch-protection.md` and CPRMV's cells in
-   `docs/data/process-control.yml`.
-2. **CPRMV has a per-file branch-coverage floor of 90%, with a ratchet**, enforced in CI's `test` job
-   (`scripts/check-coverage.py serve_api/coverage.json serve_api/coverage-ratchet.json`; run 107: "every file reaches 90%
-   or its ratchet (0 listed)") — on `acc` only. Bears on `coverage-floor.md`, the CPRMV tests row in
-   `ictu-assessments.yml` (floor `false` → `true` once read at the pass's head) and process control's coverage guardrail.
-3. **CPRMV's tests row grows.** At `ba31b3b`: 21 unit test files in `serve_api/test/unit` (197 tests, 13 xfail), 2
-   specification test files in `html/test` (49), `serve_api/test/e2e` and `serve_api/test/live` (14 and 12 in run 107),
-   and 10 `*.bats` files (96). Count them at the 13 December head for the ICTU tests chart.
-4. **CPRMV runs seven workflows**: `spec.yml` (*Specification*, not a required check) checks the committed specification
-   against its sources; the specification is built in a digest-pinned container (`scripts/build-spec.sh`); and
-   `dependency-audit.yml` also audits `html/package-lock.json`. That daily audit has **failed on 6, 7 and 8 December**:
-   `main`'s ReSpec toolchain lockfile has high advisories (basic-ftp, extract-zip, ip-address, js-yaml, tar-fs, ws, zod),
-   and `filelock` 4.2.10 on `main` (fixed in 4.3.0 on `acc`, #62). Bears on `supply-chain.md`, `dependency-scanning.md`,
-   `controls.md`, `code-standards.md` and CPRMV's R10 cell. This supersedes carry-over 3 above for everything except the
-   promotion itself.
-5. **open-regels/cprmv#54 is closed** (#68) and #69 too (#73). Two defects are open and recorded as expected test
-   failures: #67 (the API answers errors with status 200) and #64 (an unknown format answers 200 `null`). Check whether
-   the PSA's API decisions or risks (AB-05, R-07) should name #67.
+   as the applications (`acc`: `audit`, `scan`, `Build and deploy ACC`, `lockfile-review`; `main`: `audit`, `scan`; no
+   approvals), and `open-regels/norm-editor` (item 2) has none. Adding either moves the denominator
+   (iou-architectuur#147). Also a candidate guardrail: no ruleset in any repository requires an up-to-date branch
+   (`strict_required_status_checks_policy` is false everywhere).
+5. **For the next Linked Data Explorer sync: two stale cooldown overrides.** `dependency-register.json` at `b83fc59`
+   holds `cooldownOverrides` for `tar` 8.0.2 and `cross-spawn` 7.1.2 that cite linked-data-explorer#378, closed on
+   8 December; the gate expects an override to name an open issue. Check whether the gate still reads them, and whether
+   they should go.
+6. **The interactive architecture diagram on the home page** (`docs/en/architecture-diagram.html`, last changed
+   14 March) does not match the components; filed as
+   [iou-architectuur#153](https://github.com/sgort/iou-architectuur/issues/153), not for a weekly pass.
 
 ## Drained
 
@@ -117,3 +83,4 @@ Read on `origin/acc`; production (`main` `17cfe59`) is unchanged. Most of carry-
 | 22 November 2026 | 15 November carry-over 1 halved (the RONL Business API's reasons are in git; the Linked Data Explorer's two stay above). Every entry of 18 November RBA (1–7) and 22 November CPSV Editor and LDE (1–7). 18 November #5 (the two live-realm scripts) landed on no page, since none lists how the realms change; 22 November #1 was wider than queued, since zizmor-action installs zizmor from hash-locked wheels for the RONL Business API's v0.8.0 too, while its v0.8.1 update (#461) has waited on its register row since 17 November. The PSA items were verified on `main`: no status changed; AB-18, AB-19, AB-23 and R-03 reworded; R-17 added for the browser-visible citizen service number and the incomplete lookup audit, generic and unlinked. Found in the same pass, not queued: the RONL Business API accepts an ID token as a bearer token (ronl-business-api#482), and two source comments still describe zizmor-action's digest table (RBA `SECURITY-PIPELINE.md:61-75`, ronl-business-api#483; ttl-editor `.github/workflows/zizmor.yml:84-86`, ttl-editor#270) | `supply-chain.md`, `code-standards.md`, `dependency-scanning.md`, `controls.md`, `branch-protection.md`, `coverage-floor.md`, `build-provenance.md`, `the-gitlab-mirror.md`, `ci-posture-deck.md` (and its Dutch translation), `index.md`, `ictu-dependency-guideline.md`, `development-workflow/*`, `doc-architecture/*`; `docs/{nl,en}/psa/**` and the template; source findings: ronl-business-api#482 and #483, ttl-editor#270 |
 | 29 November 2026 | 22 November carry-over 1 stays (the Linked Data Explorer's `SECURITY-PIPELINE.md` at `6ce7df8` records no reason per accepted Supply Chain finding). Every entry of 24 November CPRMV (1–4), 26 November `~/.claude/CLAUDE.md` and skill (1–3), 26 November CPRMV move (1–6, 8–10), 27 November CPRMV v2026.11.0 (1–5), 27 November RBA v2026.11.6 (1–5), 28 November CPSV Editor, LDE and RBA (1–11) and 28 November CPRMV v2026.11.1 (1–4). 26 November #7, 27 November #6 and 28 November CPRMV #5 (whether to score CPRMV) were settled by the user: CPRMV is scored from the pass of 6 December, carried over above as that pass's task. The ICTU assessment of 29 November is recorded: CPSV Editor 44, LDE 43, RBA 42 (R1 3 → 4 and R6 4 → 5 in all three, LDE R8 4 → 5). The contributing section had been rewritten to current state on 28 November, so most entries were already right on the new pages and landed as checks, not edits. CPRMV moved after the rewrite (`46a0eaa`: the register gate, the cooldown check and the quarterly review in Python, `requirements-review` required on `acc` and `main`; release v2026.11.2), which is most of the edits. Leads that did not hold: GitLab has no CPRMV `acc` at all (27 November #3 said "not kept current"), and the gate port 28 November #10 and CPRMV #5 called not started had landed. 28 November #2's remaining gap (the npm Renovate installs) and #8's register-only limit were on no page and were added. The PSA items were verified on `main` by the PSA re-check: chapters 3, 8, 9, 10 and 11 corrected, no status changed. Found in the same pass, not queued: CPRMV's `SECURITY-PIPELINE.md` still calls `requirements-review` "still to be added" though both rulesets require it; CPRMV's release commit is `chore: release v<version>`, not `chore: bump release to …`; the Triage sentence claimed a `SECURITY-PIPELINE.md` table in all repositories; the RONL Business API platform VM's seven `security.txt` files have expired | `controls.md`, `dependency-scanning.md`, `supply-chain.md`, `branch-protection.md`, `index.md`, `coverage-floor.md`, `the-gitlab-mirror.md`; stamps only on `code-standards.md`, `build-provenance.md`, `development-workflow/*`; `ictu-dependency-guideline.md` and `docs/data/ictu-assessments.yml`; `docs/{nl,en}/psa/**` and the template; source findings: open-regels/cprmv#54 (the `SECURITY-PIPELINE.md` ruleset text), ronl-business-api#512 (the expired `security.txt`); the TTL and LDE `.npmrc` Renovate comments are covered by linked-data-explorer#373 |
 | 6 December 2026 | 29 November carry-over 2 (CPRMV scored: 38, first entry; the Python reading of each recommendation is on the ICTU page); carry-over 1 stays (iou-architectuur#132). Every entry of 2 December process control (1–2), 2 December RBA (1–5), 2 December CPRMV (1–2) and 4 December LDE (1–7). Process control: no guardrail moved (7 of 18, 27 of 46). PSA: R-18 added (no second reviewer), AB-18 and AB-05 reworded, chapters 5, 7 and 8 corrected, no status changed. RBA #2: demand 5 of the R2.1 trace stays **Partly** (the candidate check is tested, but not against the R2.1 model's roles); RBA #3: the journey was repaired by #518 and passed against a local stack, still by hand. RBA #5 and LDE #5: both daily audits red since 1 December; the RONL Business API's R10 moved 4 → 3. LDE #3 settled by the user on 4 December and filed as linked-data-explorer#398, still open. LDE #7 belongs to the next LDE component sync: the backend-started nightly run works (the public API served data dated 6 December) and `DSO_MAP_NIGHTLY_ENABLED` is still `false`. Found in the same pass, not queued: the Norm Editor's GitHub workflows (carried over as item 2, for its component sync), CPRMV's `acc` CI changes (item 3), the two repositories outside the process-control record (item 4), the `github` plugin's version | `supply-chain.md`, `branch-protection.md`, `build-provenance.md`, `code-standards.md`, `coverage-floor.md`, `method.md`, `development-workflow/working-with-claude-code.md`, `ictu-dependency-guideline.md`, `docs/data/ictu-assessments.yml`, `docs/data/process-control.yml`, `hooks/kpi_charts.py` (the 16-week window, a component that joins later); `docs/{nl,en}/psa/**` and the template; no new source findings |
+| 13 December 2026 | 6 December carry-overs 1, 2 and 4 stay (iou-architectuur#132; the Norm Editor's GitHub workflows, deferred to its sync, now with the 7 December certificate run; lvg and norm-editor outside the record); carry-over 3 is merged with 8 December CPRMV 4 into the new carry-over 3, which waits for CPRMV's promotion. Every entry of 8 December LDE (1–4), 8 December CPRMV (1–3 and 5; 5 went to the PSA as AB-05's cprmv#67), 12 December CPSV Editor and LDE (1–7: links moved on the contributing, PSA and deck pages and in the ICTU data; 5 went to the PSA's chapter 5) and 13 December RBA (1–7; 3 recorded #516 closed, 6 went to the PSA's AB-18). New: carry-over 5 (LDE's stale cooldown overrides) and 6 (iou-architectuur#153) | `branch-protection.md`, `index.md`, `controls.md`, `coverage-floor.md`, `supply-chain.md`, `dependency-scanning.md`, `build-provenance.md`, `code-standards.md`, `process-control.md`, `method.md`, `working-with-claude-code.md`, `doc-architecture/overview.md`, `ci-posture-deck.md` (EN, NL), `ictu-dependency-guideline.md`, the PSA (chapters 3, 5, 8, 10, 11 and the index), the home page, `ictu-assessments.yml`, `process-control.yml` |

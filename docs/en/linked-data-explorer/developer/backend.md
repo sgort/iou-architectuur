@@ -70,6 +70,8 @@ Returns service health: TriplyDB and Operaton latency checks, the SHACL shape la
 
 The deploy workflows wait until `build.sha` equals the commit they deployed and `shacl.complete` is `true` before they pass; see [Post-deployment verification](deployment.md#post-deployment-verification).
 
+Since v2026.12.3 the response also carries `e2eFixtures` (schema `E2eFixturesStatus`): whether ACC's engine holds every bundle in `e2e-fixtures/` ([#414](https://github.com/open-regels/linked-data-explorer/pull/414)). It has four fields: `state`, one of `off`, `checking`, `in-sync` or `failed`; `checkedAt`, when the last check finished, `null` before the first; `deployed`, the process keys and decision files the last check deployed; and `problems`, one line per unit that failed. It is `off` everywhere except ACC, and it is reported only: it never changes `status` or the HTTP code. See [The e2e-fixtures sync](#the-e2e-fixtures-sync-acc).
+
 ### DMN deploy and evaluate (v2026.08.2)
 
 ```
@@ -99,7 +101,8 @@ Since v2026.11.2, `deploy` behaves according to who calls it. With a token carry
 
 A test deploy goes to the Operaton tenant `TestOnly`:
 
-- at most 10 per hour from one client address, taken from the last `X-Forwarded-For` entry, the one Azure's front end appends (`429 TEST_DEPLOY_RATE_LIMITED`). A slot is spent only by a test deploy that goes ahead: a DMN with no decision (`400`) or with a key already in use (`409`) spends none. The key lookup that decides the `409` runs before the slot, one engine read per decision in the model, and is not rate-limited ([#358](https://github.com/sgort/linked-data-explorer/issues/358));
+- at most 10 per hour from one client address, taken from the last `X-Forwarded-For` entry, the one Azure's front end appends (`429 TEST_DEPLOY_RATE_LIMITED`). A slot is spent only by a test deploy that goes ahead: a DMN with no decision (`400`) or with a key already in use (`409`) spends none. The key lookup that decides the `409` runs before the slot, one engine read per decision key, each key looked up once;
+- a model with more than 25 decisions (`MAX_TEST_DEPLOY_DECISIONS`) is refused with `400 INVALID_INPUT` before any engine call, which bounds that lookup; the largest example model has 7 (since v2026.12.3, [#358](https://github.com/open-regels/linked-data-explorer/issues/358));
 - a decision key that already exists outside `TestOnly` is refused with `409 TEST_DEPLOY_KEY_EXISTS`; one that exists only under `TestOnly` gets a new version;
 - the resource name is reduced to its stem plus `.dmn`, so an anonymous caller can only ever deploy a decision model, never a process;
 - the answer adds `tenantId` and `expiresAt`, and an hourly sweep (`startTestDeployCleanup()` in `services/testDeploy.service.ts`) removes every `TestOnly` deployment 48 hours after its deploy time.
@@ -199,7 +202,7 @@ Assembles deployed DMNs into a single DRD and deploys it to Operaton. Requires `
 GET  /v1/edocs/status
 ```
 
-Reports whether the OpenText eDOCS document management system is reachable. The RIP Phase 1 process filed its documents through the [external task worker](#external-task-worker), which calls the eDOCS service directly; no model in the repository uses its two topics any more, and R2.1's eDOCS step (`rip-edocs-projectmap`, since v2026.11.4) is handled by the RONL Business API's worker. The three write routes that also existed — `POST /workspaces/ensure`, `POST /documents` and `GET /workspaces/:workspaceId/documents` — had no client, and v2026.11.2 removed them. In stub mode (`EDOCS_STUB_MODE=true`, default) all methods return realistic fake responses so the process runs end-to-end before a live eDOCS server is available.
+Reports whether the OpenText eDOCS document management system is reachable. It is the only eDOCS route left: the eDOCS writes belong to the RONL Business API, whose external task worker handles the RIP models' eDOCS steps, among them R2.1's *Aanmaken projectmap eDOCS* (`rip-edocs-projectmap`). The LDE backend had a worker of its own, subscribed to `rip-edocs-workspace` and `rip-edocs-document`; no model used those topics any more and RBA's worker subscribes to the same ones, so v2026.12.3 removed it ([#372](https://github.com/open-regels/linked-data-explorer/issues/372)). The three write routes that also existed — `POST /workspaces/ensure`, `POST /documents` and `GET /workspaces/:workspaceId/documents` — had no client, and v2026.11.2 removed them. The answer says whether stub mode is on (`EDOCS_STUB_MODE=true`, the default), in which the eDOCS service answers with fake data instead of calling eDOCS.
 
 See [eDOCS Integration](edocs-integration.md), and the [API Specification](../reference/api-specification.md) for request and response details.
 
@@ -591,7 +594,7 @@ Request payload maps to Operaton's variable format:
 
 For DRD execution, the same endpoint is used with the DRD entry-point identifier. Operaton handles internal decision dependency evaluation.
 
-**Authentication.** Operaton's REST API requires a login (since v2026.11.1). `utils/operaton-auth.ts` builds basic-auth credentials from `OPERATON_USERNAME` and `OPERATON_PASSWORD`, and the shared axios client sends them on every call; the external task worker and the health probe use the same helper. When either value is missing nothing is sent, which local development and the tests rely on. On ACC and production `validateConfig` refuses to start without both.
+**Authentication.** Operaton's REST API requires a login (since v2026.11.1). `utils/operaton-auth.ts` builds basic-auth credentials from `OPERATON_USERNAME` and `OPERATON_PASSWORD`, and the shared axios client sends them on every call; the health probe uses the same helper. When either value is missing nothing is sent, which local development and the tests rely on. On ACC and production `validateConfig` refuses to start without both.
 
 **Path values are encoded.** Every value placed in an engine URL path — the decision key of both evaluate calls, and the key and definition id behind `fetchDmnXml` — goes through `utils/engine-segment.ts`. `engineSegment()` percent-encodes the value, leaves `:` readable for definition ids (`key:version:uuid`), and throws on an empty value, `.` or `..`. Express decodes route parameters before a handler sees them, so without this a request could reach a different engine endpoint under the backend's credentials.
 
@@ -612,20 +615,25 @@ When `EDOCS_STUB_MODE=true`, all methods return realistic fake data and log what
 
 ---
 
-## External task worker
+## The e2e-fixtures sync (ACC)
 
-`externalTaskWorker.service.ts` polls Operaton's external task API (`POST /external-task/fetchAndLock`) using long-polling (`asyncResponseTimeout: 20 000 ms`). It handles two topics:
+Since v2026.12.3 the ACC backend keeps ACC's Operaton engine in step with the repository's `e2e-fixtures/`, the bundles the RONL Business API's E2E suite runs against ([#414](https://github.com/open-regels/linked-data-explorer/pull/414)). Three modules do it:
 
-| Topic                 | Reads                                                                                       | Writes                                                            |
-| --------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `rip-edocs-workspace` | `projectNumber`, `projectName`                                                              | `edocsWorkspaceId`, `edocsWorkspaceName`, `edocsWorkspaceCreated` |
-| `rip-edocs-document`  | `edocsWorkspaceId`, `documentTemplateId`, `edocsDocumentVariableName`, + template variables | `<edocsDocumentVariableName>` (e.g. `edocsIntakeReportId`)        |
+- `services/e2eFixtures.units.ts` — `loadFixtureUnits()` reads `e2e-fixtures/manifest.json` into **decision units** (the files under `sharedDecisions.files`), **process units** (one per process entry of each tenant, carrying the payload the Modeler sends: BPMN, sub-processes, and the forms and documents the BPMNs reference) and the **external decision keys** (`sharedDecisions.external`). Each unit's deployment name is `e2e-fixtures:<unit>:<sha12>`, the first 12 characters of a SHA-256 over its files with line endings normalised, the sync version and, for a process, the board owner derived from its candidate groups. An entry that cannot be built comes back with a problem instead of stopping the others.
+- `services/processBundleDeploy.ts` — `deployProcessBundle()` deploys a process bundle to Operaton and records it in the asset store. `POST /v1/dmns/process/deploy` and the sync both call it, so both deploy alike; validation, the target check and the response stay in the route.
+- `services/e2eFixtures.sync.ts` — `startFixtureSync()` runs the check, using three engine reads in `operaton.service.ts`: `latestProcessDeploymentName`, `hasDeploymentNamed` and `missingUntenantedDecisions`.
 
-`documentTemplateId` and `edocsDocumentVariableName` are injected per ServiceTask via `camunda:inputParameter` in the BPMN, making the single topic handler reusable across all three document upload steps in the RIP Phase 1 process.
+The check deploys the decision units first, because the processes call them, then the process units, one unit at a time:
 
-Its calls to Operaton — `fetchAndLock`, `complete` and `failure` — send the same basic-auth credentials as the shared client (since v2026.11.1).
+- a **decision unit** is in step when a deployment with its name exists and every key it holds has an untenanted definition; otherwise it is deployed untenanted, as a signed-in author's DRD deploy is. A newer version deployed by someone else is left alone;
+- an **external decision** (the zorgtoeslag decision, which the CPSV Editor publishes) is never deployed, only checked: a missing key is a problem;
+- a **process unit** is in step when the latest version of its key under its tenant comes from a deployment with exactly its name; otherwise it is deployed through `deployProcessBundle()`.
 
-The worker starts inside the `app.listen()` callback and stops in both `SIGTERM` and `SIGINT` handlers.
+A unit that fails is reported and tried again at the next check. Its problem line names the unit and the engine's error, cut to 300 characters.
+
+**When it runs.** Only where `E2E_FIXTURES_SYNC` is set, which is ACC alone. Its value must be the engine in `OPERATON_BASE_URL` (a trailing slash aside), so a setting copied to another tier cannot deploy into another engine: on a mismatch nothing is deployed and the state is `failed`. When it matches, the backend checks once at start-up, inside the `app.listen()` callback without blocking it, and then every 15 minutes. A check that is still running when the next is due is not started twice. The fixtures are read from `E2E_FIXTURES_ROOT` when set, otherwise from `<package root>/e2e-fixtures`, where the ACC deploy package carries them, or else the repository's `e2e-fixtures/` in a checkout.
+
+**What it reports.** The state is on [`/v1/health`](#health) as `e2eFixtures`: `checking` while a check runs (the previous results stay visible until it finishes), then `in-sync` or `failed`. The ACC deploy workflow waits for `in-sync`; see [Deployment](deployment.md#post-deployment-verification).
 
 ---
 
@@ -715,9 +723,9 @@ cannot permanently block a retry.
 
 **CORS** — only origins listed in `CORS_ORIGIN` are permitted. In production this is restricted to `https://linkeddata.open-regels.nl` and `https://cpsv.open-regels.nl`; acceptance also admits both tiers of the IOU architecture documentation site. Any other origin gets an ordinary response with no `Access-Control-Allow-Origin` header, which the browser then refuses — **except on the five public read-only mounts**, `/v1/ropa/public`, `/v1/bundles/public`, `/v1/dso/map/public` (since v2026.12.0), `/v1/openapi.json` and `/v2/openapi.json`, which answer any origin for `GET` and `OPTIONS` by design. `isPublicPath` matches those mounts or a path below them, never a sibling route that shares the prefix; see [RoPA Records — the public routes](ropa-records.md#public-route-v1ropapublic).
 
-<a id="sign-in"></a>**Sign-in** — since v2026.11.2 ([#163](https://github.com/sgort/linked-data-explorer/issues/163)), the routes that change shared state require an access token from the Keycloak realm `ronl`, sent as `Authorization: Bearer`. `middleware/auth.middleware.ts` checks it with `jsonwebtoken` and `jwks-rsa` against the realm's published keys. The token must be an access token (`typ` `Bearer`; an ID token carries the realm roles too, and is refused), signed RS256 by the realm, issued to a client listed in `AUTH_CLIENTS`, and carry the realm role `lde-author`. The default for `AUTH_CLIENTS` is `linked-data-explorer,ttl-editor,lde-e2e`, and `linked-data-explorer,ttl-editor` on production, which has no `lde-e2e` client.
+<a id="sign-in"></a>**Sign-in** — since v2026.11.2 ([#163](https://github.com/open-regels/linked-data-explorer/issues/163)), the routes that change shared state require an access token from the Keycloak realm `ronl`, sent as `Authorization: Bearer`. `middleware/auth.middleware.ts` checks it with `jsonwebtoken` and `jwks-rsa` against the realm's published keys. The token must be an access token (`typ` `Bearer`; an ID token carries the realm roles too, and is refused), signed RS256 by the realm, issued to a client listed in `AUTH_CLIENTS`, and carry the realm role `lde-author`. The default for `AUTH_CLIENTS` is `linked-data-explorer,ttl-editor,lde-e2e`, and `linked-data-explorer,ttl-editor` on production, which has no `lde-e2e` client.
 
-- `requireAuthor` answers `401 UNAUTHENTICATED` when the token is missing, invalid or expired, and `403 FORBIDDEN` when the role is missing. When the realm's signing keys cannot be fetched (Keycloak down or unreachable, or the key-fetch limit of 10 per minute spent), it answers `503 AUTH_UNAVAILABLE` and logs an error, because signing in again cannot help. A token naming a key the realm does not have is a `401`, but its lookup spends one of those 10 fetches, so a burst of tokens with unknown key IDs also ends in this `503` ([#358](https://github.com/sgort/linked-data-explorer/issues/358)).
+- `requireAuthor` answers `401 UNAUTHENTICATED` when the token is missing, invalid or expired, and `403 FORBIDDEN` when the role is missing. When the realm's signing keys cannot be fetched (Keycloak down or unreachable), it answers `503 AUTH_UNAVAILABLE` and logs an error, because signing in again cannot help. A token naming a key the realm does not have (`SigningKeyNotFoundError`) is a `401`. jwks-rsa allows ten key fetches a minute, and only unknown key IDs spend them; once they are spent (`JwksRateLimitError`), the token is refused with `401` too, not reported as an outage, so tokens with made-up key IDs cannot fake one (since v2026.12.3, [#358](https://github.com/open-regels/linked-data-explorer/issues/358)). Both refusals are logged at warn level with the token's `kid`; only a failed fetch logs an error.
 - `requireBatch`, used only by the two [DSO map](dso-quality-map.md#the-api) routes under `/v1/dso/map/runs`, makes the same check with another role and client, both `lde-batch` by default (since v2026.12.0). An `lde-author` token does not open these routes, and the batch's token opens no other.
 - `optionalAuthor`, used only by `POST /v1/dmns/deploy`, lets a request without an `Authorization` header through anonymously, but checks a header that is present exactly as `requireAuthor` does.
 
@@ -725,7 +733,7 @@ The closed routes are the deploys (`/dmns/drd/deploy` and `/dmns/process/deploy`
 
 **Input validation** — request inputs are checked before any service call, and a failure answers `400 INVALID_INPUT` naming the fields at fault rather than surfacing as a 500 from a downstream system. Request body size is limited to 10 MB.
 
-<a id="outbound-guard"></a>**Outbound guard** — the backend never requests a host a caller named without checking it (v2026.09.5, [#142](https://github.com/sgort/linked-data-explorer/issues/142)). There are two layers:
+<a id="outbound-guard"></a>**Outbound guard** — the backend never requests a host a caller named without checking it (v2026.09.5, [#142](https://github.com/open-regels/linked-data-explorer/issues/142)). There are two layers:
 
 - **At the route**, `utils/outboundUrl.ts` checks every caller-supplied SPARQL endpoint — on `GET /norms`, the DMN reads, chain execution, the vendor reads, merged SHACL validation and `POST /triplydb/query` — and refuses it with `400 INVALID_INPUT` when it is not `https:`, carries credentials, or points to an internal address. Internal addresses are recognised in every textual IPv4 and IPv6 form, including IPv6 forms that embed an IPv4 address.
 - **At connect time**, `utils/outboundHttp.ts` provides the axios client every caller-chosen request uses. Its agents refuse a name that *resolves* to an internal address, redirects are re-checked, and it pins `proxy: false`, because axios otherwise honours `HTTP(S)_PROXY` with a tunnelling agent that skips the lookup.
@@ -736,7 +744,7 @@ The connect-time layer was finished in v2026.09.6: the client now pins the http 
 
 **CSP reports** — `POST /v1/csp-reports` receives the frontend's Content-Security-Policy violation reports in both formats (`application/csp-report` and `application/reports+json`, up to 64 KB) and logs one warning line per violation. It stores nothing.
 
-**Environment variables** — all sensitive configuration (TriplyDB endpoint URLs, Operaton API URLs, CORS origins, eDOCS credentials) is stored in environment variables and never hardcoded. The Operaton login: `OPERATON_USERNAME` and `OPERATON_PASSWORD`, required on ACC and production. The sign-in: `KEYCLOAK_URL`, required on ACC and production, with `KEYCLOAK_REALM` and `AUTH_CLIENTS`; `TEST_DEPLOY_ENABLED` turns on anonymous test deploys. The TriplyDB publishing account: `TRIPLYDB_BASE_URL`, `TRIPLYDB_ACCOUNT` and `TRIPLYDB_API_TOKEN`, whose token never leaves the backend. eDOCS-specific variables: `EDOCS_BASE_URL`, `EDOCS_LIBRARY`, `EDOCS_USER_ID`, `EDOCS_PASSWORD`, `EDOCS_STUB_MODE`.
+**Environment variables** — all sensitive configuration (TriplyDB endpoint URLs, Operaton API URLs, CORS origins, eDOCS credentials) is stored in environment variables and never hardcoded. The Operaton login: `OPERATON_USERNAME` and `OPERATON_PASSWORD`, required on ACC and production. The sign-in: `KEYCLOAK_URL`, required on ACC and production, with `KEYCLOAK_REALM` and `AUTH_CLIENTS`; `TEST_DEPLOY_ENABLED` turns on anonymous test deploys. `E2E_FIXTURES_SYNC`, set on ACC only, turns on [the e2e-fixtures sync](#the-e2e-fixtures-sync-acc), and `E2E_FIXTURES_ROOT` overrides where it reads the fixtures. The TriplyDB publishing account: `TRIPLYDB_BASE_URL`, `TRIPLYDB_ACCOUNT` and `TRIPLYDB_API_TOKEN`, whose token never leaves the backend. eDOCS-specific variables: `EDOCS_BASE_URL`, `EDOCS_LIBRARY`, `EDOCS_USER_ID`, `EDOCS_PASSWORD`, `EDOCS_STUB_MODE`.
 
 **Error responses** — the central error handler scrubs stack traces and internal context before returning responses to clients, ensuring no implementation details are exposed.
 

@@ -4,24 +4,26 @@ component: RONL Business API
 
 # CI/CD
 
-RONL Business API runs **fifteen GitHub Actions workflows**: an
+RONL Business API runs **sixteen GitHub Actions workflows**: an
 acceptance/production pair for each of four packages; two scanning workflows —
 the supply-chain `audit` gate and a Semgrep `scan`; three that watch dependencies
 rather than a commit — the daily `dependency-audit`, the quarterly
-`dependency-review` and the release SBOM; one that watches an upstream's TLS
-certificate, the daily `upstream-certs`; and the
-**promotion workflow** that orchestrates the four production deploys. They hold
-**twenty-eight jobs**. Twenty-four of them choose a runner, and every one of those
-names `ubuntu-24.04`, never `ubuntu-latest`; the other four are the promotion's
-calls into the production workflows, whose own jobs are among the twenty-four. That
+`dependency-review` and the release SBOM; two that watch what the platform
+publishes beyond its own code — the daily `upstream-certs`, for an upstream's TLS
+certificate, and the daily `security-txt`, for the platform VM's `security.txt`
+files; and the **promotion workflow** that orchestrates the four production
+deploys. They hold **twenty-nine jobs**. Twenty-five of them choose a runner, and
+every one of those names `ubuntu-24.04`, never `ubuntu-latest`; the other four are
+the promotion's calls into the production workflows, whose own jobs are among the
+twenty-five. That
 label is one GitHub moves to a new Ubuntu release on its own schedule, so
 pinning it means a change of OS release arrives as a diff here rather than
 silently. The label pins the *release*, not the image — GitHub
 rebuilds the image about weekly, and a hosted runner cannot pin it by digest.
 
-!!! info "`acc` and `main` carry the same fifteen files, and deliberately different shapes"
-    Re-verified on 14 November 2026 (v2026.11.3): `origin/acc` at `6f86b10`
-    and `origin/main` at `f54e4f0` carry an identical tree, `.github/workflows/`
+!!! info "`acc` and `main` carry the same sixteen files, and deliberately different shapes"
+    Re-verified on 13 December 2026 (v2026.12.1): `origin/acc` at `7f34c5c`
+    and `origin/main` at `a856500` carry an identical tree, `.github/workflows/`
     included.
     `main` was once four workflows behind and carried none of the pinning or
     gating described below — closing that gap was a CI-alignment programme that
@@ -46,6 +48,7 @@ rebuilds the image about weekly, and a hosted runner cannot pin it by digest.
 | `dependency-review.yml` | schedule (06:23 UTC on day 2 of each quarter), `workflow_dispatch`, PR touching the workflow, `dependency-review.mjs`, `lockfile-diff.mjs`, `dependency-gate.mjs` or `dependency-register.json` | — | No — the `dependency-review` job |
 | `sbom.yml` | push to `main`, `workflow_dispatch`, PR touching the SBOM tooling | — | No — the `release-sbom` job |
 | `upstream-certs.yml` | schedule (05:41 UTC daily), `workflow_dispatch`, PR touching the workflow, `check-upstream-certs.mjs` or its test | — | No — the `upstream-certs` job |
+| `security-txt.yml` | schedule (05:53 UTC daily), `workflow_dispatch`, PR touching the workflow, `check-security-txt.mjs`, its test or a `security.txt` under `deployment/vm/caddy/static/` | — | No — the `security-txt` job |
 | `promote-to-production.yml` | push to `main` (**no paths filter**), `workflow_dispatch` | — | No — it *calls* the four below |
 | `azure-backend-acc.yml` | push + PR to `acc` | `acc.api.open-regels.nl` | **Yes** — except on a pull request |
 | `azure-backend-prod.yml` | `workflow_call`, `workflow_dispatch` | `api.open-regels.nl` | **Yes** |
@@ -60,9 +63,9 @@ All eight Azure workflows support `workflow_dispatch`, and for the four
 production ones that is now the **only** manual route into Azure — and the
 escape hatch if the promotion workflow itself is broken. Neither scanning
 workflow supports it: both are meant to run from the events themselves and
-nothing else. `dependency-audit.yml`, `dependency-review.yml`, `sbom.yml` and
-`upstream-certs.yml` do, so an audit, a dependency review, an SBOM or a
-certificate check can be produced on demand.
+nothing else. `dependency-audit.yml`, `dependency-review.yml`, `sbom.yml`,
+`upstream-certs.yml` and `security-txt.yml` do, so an audit, a dependency review,
+an SBOM, a certificate check or a `security.txt` check can be produced on demand.
 
 !!! note "The four production workflows no longer trigger on a push"
     They carry `workflow_call:` and `workflow_dispatch:` and nothing more. A
@@ -162,19 +165,19 @@ unsatisfiable `needs` graph — it simply deploys nothing.
 
 ## Scanning, audit and SBOM workflows
 
-None of the six deploys anything. The two scanners carry no `paths:` filter:
-both must reach every pull request regardless of what it touched. The other four
+None of the seven deploys anything. The two scanners carry no `paths:` filter:
+both must reach every pull request regardless of what it touched. The other five
 run on a pull request only when it touches their own tooling.
 
 ### `audit` — the required check
 
-`zizmor.yml` has three jobs: `audit`, and the two [`lockfile-review`](#lockfile-review-what-a-lockfile-change-contains) jobs. `audit` runs **fourteen steps, all of them blocking**:
+`zizmor.yml` has three jobs: `audit`, and the two [`lockfile-review`](#lockfile-review-what-a-lockfile-change-contains) jobs. `audit` runs **sixteen steps, all of them blocking**:
 
 | # | Step | What it does |
 |---|---|---|
 | 1 | Checkout | `persist-credentials: false` |
 | 2 | Set up Node `24.22.3` | For the config validator only — see [Node runtime](#node-runtime) |
-| 3 | Run zizmor | Workflow static analysis, with zizmor itself pinned to `1.29.0` — maintained by Renovate, which maps the action to the image `ghcr.io/zizmorcore/zizmor`, not bumped by hand |
+| 3 | Run zizmor | Workflow static analysis through `zizmorcore/zizmor-action` v0.9.2 (`1b4550e9`), which installs zizmor from the pip lock file it ships for that version, every wheel pinned by sha256; zizmor itself is pinned to `1.29.0` — maintained by Renovate, which maps the action to the image `ghcr.io/zizmorcore/zizmor`, not bumped by hand |
 | 4 | Validate `renovate.json` | `renovate-config-validator --strict` |
 | 5 | Lockfile matches `package.json` | `npm ci --dry-run --ignore-scripts` — resolves and validates without writing `node_modules` |
 | 6 | `npm ci` | So the ten steps below run *this* repository's tooling, and check its installed tree, rather than a version named in the workflow |
@@ -273,7 +276,7 @@ install script, and a downgrade. A lockfile or configuration the script cannot
 use exits 2, which never reads as clean.
 
 **A new direct dependency needs a register entry, and the gate blocks without
-one** (since v2026.11.7, [#503](https://github.com/sgort/ronl-business-api/pull/503),
+one** (since v2026.11.7, [#503](https://github.com/open-regels/ronl-business-api/pull/503),
 ported from linked-data-explorer's #368). "New" means new to *that manifest*,
 under any field, `peerDependencies` included. A package already direct in
 another workspace still counts when it spreads to a new one; under the old rule,
@@ -285,7 +288,7 @@ single `package.json`.
 
 Each such dependency needs an entry in `dependency-register.json` at the
 repository root: a verdict and a reason for each of the
-[dependency criteria](https://github.com/sgort/linked-data-explorer/blob/acc/docs/dependency-criteria.md)
+[dependency criteria](https://github.com/open-regels/linked-data-explorer/blob/acc/docs/dependency-criteria.md)
 — maintained, maintainers, licence, release policy, footprint, needed — the
 version assessed, and an outcome. `scripts/dependency-gate.mjs` fails the check
 when an entry is missing or malformed, or when it contradicts the evidence the
@@ -344,6 +347,9 @@ then `// nosemgrep: <full rule id>` above the line. Supply Chain findings have
 no such mechanism, and Semgrep's API does not return a triage comment, so
 `SECURITY-PIPELINE.md` keeps the record: one row per accepted package and
 advisory, with the finding ids, the decision, the reason and when to look again.
+A finding fixed rather than accepted leaves the table: the four React Router 6
+rows went in v2026.12.1, when React Router 7.18.7 fixed all four
+([#542](https://github.com/open-regels/ronl-business-api/pull/542)).
 
 `scan` **is** a required status check on `acc`, promoted once its baseline had
 been triaged — a workflow that runs but cannot block is advice, not a gate.
@@ -363,7 +369,8 @@ seen by nothing, and Dependabot watches `acc`, not the `main` production deploys
 from. `dependency-audit.yml` runs at 05:17 UTC daily — off the hour, because
 GitHub queues scheduled runs and the top of the hour is busiest — and on
 `workflow_dispatch`. It also runs on a pull request that touches the workflow,
-`scripts/audit-tree.mjs`, `scripts/cooldown-proof.mjs` or its test, so a change to the audit is exercised before it merges;
+`scripts/audit-tree.mjs` or its test, `audit-accepted.json`,
+`scripts/cooldown-proof.mjs` or its test, so a change to the audit is exercised before it merges;
 the issue step is skipped there.
 
 - **Both branches, from their lockfiles.** The job fetches `acc` and `main`,
@@ -379,6 +386,20 @@ the issue step is skipped there.
   release) a production advisory through `tailwindcss`, `chokidar` and
   `micromatch`. The plugin is therefore a `devDependency`, like `tailwindcss`
   itself; declare any build-only package the same way.
+- **An accepted advisory is reported, and fails again after a date.** A
+  production high or critical advisory listed in `audit-accepted.json` — its GHSA
+  id, the package, a reason, the issue that tracks the fix and an `until` date —
+  is printed under its own heading with that reason and does not fail the audit
+  up to and including `until`. Each entry repeats a row of the accepted-risk
+  register in `SECURITY-PIPELINE.md`. The file is read from the branch being
+  audited, so an acceptance counts on `main` only once it has been promoted. A
+  malformed file is "could not run" (exit 2), and an entry whose advisory is no
+  longer reported is named so it can be removed. `scripts/audit-tree.test.mjs`
+  runs before the audit, in its own step. The first entry, the `react-router` 6
+  ReDoS, was added on 8 December 2026 and left again with React Router 7
+  ([#542](https://github.com/open-regels/ronl-business-api/pull/542)); the list is
+  empty now, and the audit reports no production advisory since `cross-spawn`
+  7.1.1 ([#543](https://github.com/open-regels/ronl-business-api/pull/543)).
 - **Findings are grouped by advisory, not by package.** `npm audit` reports one
   entry per affected package, so one advisory on a widely used package reads as
   dozens of findings; `audit-tree.mjs` collapses them.
@@ -457,7 +478,7 @@ The script flags what fails a criterion or needs a judgement; a person ticks
 *keep*, *replace* or *accept* for each package and gives the reason, and a
 replacement gets an issue of its own. The criteria are the ones in
 `linked-data-explorer`'s
-[`docs/dependency-criteria.md`](https://github.com/sgort/linked-data-explorer/blob/acc/docs/dependency-criteria.md) —
+[`docs/dependency-criteria.md`](https://github.com/open-regels/linked-data-explorer/blob/acc/docs/dependency-criteria.md) —
 maintained, maintainers, licence (the allow-list in `lockfile-review.json`),
 release policy, footprint, and needed — shared by `linked-data-explorer`,
 `ttl-editor` and this repository: ICTU recommendation 1 applies them before a
@@ -502,6 +523,35 @@ The job is called `upstream-certs`, not `audit`, for the reason given under
 [`dependency-audit`](#dependency-audit-daily-on-acc-and-main). Add a host to
 `HOSTS` for any other upstream served from outside Azure.
 
+### `security-txt` — daily
+
+The platform VM's `security.txt` files expired on 21 March 2026 and nothing
+noticed until 29 November
+([#512](https://github.com/open-regels/ronl-business-api/issues/512)); by RFC 9116
+an expired file is not valid, so for eight months the sites published no usable
+security contact. `security-txt.yml` runs at 05:53 UTC daily, on
+`workflow_dispatch`, and on a pull request that touches the workflow,
+`scripts/check-security-txt.mjs`, its test or a `security.txt` under
+`deployment/vm/caddy/static/`. It is not a required check. Its one job,
+`security-txt`, runs on Node `'24.22.3'`:
+
+1. **Test the check script** — `node scripts/check-security-txt.test.mjs`.
+2. **Check the files.** `check-security-txt.mjs` reads every copy under
+   `deployment/vm/caddy/static/` and the file its `Canonical` URL serves. It
+   fails when a copy lacks `Contact`, `Expires` or `Canonical`, when `Expires`
+   is not a date or is more than a year away, when `Expires`, in the repository
+   or live, is less than 45 days away, and when the live file cannot be fetched
+   or carries another `Expires` than the repository's — the VM still serving an
+   older copy. Exit 0 is clean and 1 a finding; anything higher is "could not
+   run", which is not clean either.
+3. **Open, update or close one tracking issue**, titled *security.txt expiring,
+   invalid or not deployed* and labelled `bug`; a clean run closes an open one.
+   The step is skipped on a pull request.
+4. **Fail the job** on any status but 0.
+
+What the files say, and where they are served, is in
+[Caddy](deployment/caddy.md#securitytxt).
+
 ### `release-sbom` — an SBOM for every release
 
 A promotion to `main` is the release here: there are no tags and no GitHub
@@ -519,10 +569,13 @@ version. This copy answers a question about a version that shipped a year ago.
 
 The script has four modes: writing; `--check`, strict — the file must exist and
 match the lockfile, exit 1 otherwise; `--verify-release` — a missing file fails,
-drift only warns; and `--print-path`. Both comparisons ignore `serialNumber` and
-`metadata.timestamp`, which change on every run, and compare everything else —
-the npm version recorded in `metadata.tools` included. `npm run sbom:check` runs
-the strict check locally.
+drift only warns; and `--print-path`. Both comparisons ignore `serialNumber`,
+`metadata.timestamp` and `metadata.tools` — a fresh UUID, the moment of
+generation and the npm that generated the document, all of which change when the
+content does not — and compare everything else, so a different component list or
+dependency graph still fails. The file keeps all three fields. `npm run
+sbom:check` runs the strict check locally. `write-sbom.mjs` and its test are
+`linked-data-explorer`'s, byte for byte.
 
 `sbom.yml` runs one job, `release-sbom`, on Node `'24.22.3'` — the same literal
 as the daily audit, for the same reason:
@@ -553,17 +606,18 @@ on a promotion, what is deployed.
     `scheduler` among them — because `npm sbom --omit=dev` drops them; the
     lockfile filter above replaced it (#368).
 
-!!! warning "An SBOM is comparable only with one generated by the same npm"
-    The committed SBOM records the npm that wrote it in `metadata.tools`, and
-    `--check` compares that field too. `ronl-business-api-2026.11.7.cdx.json`
-    lists 470 components and records npm 11.19.1 — the npm Node 24.22.3
-    bundles, the Node `sbom.yml` pins and, since v2026.11.7, the one `.nvmrc`
-    names. npm 10 also resolves the tree differently: under Node 22.23.4's
-    npm 10.9.9, a local `npm run sbom:check` exited 1 against the v2026.11.1
-    SBOM (measured on 7 November 2026: 505 components generated, 487
-    committed). Run the strict check with the npm CI uses. Since v2026.10.4,
-    `/bump-release` generates the release SBOM under the Node `sbom.yml` pins,
-    and so with its npm.
+!!! note "The strict check compares content, not the npm that made it"
+    Until v2026.12.1 `--check` compared `metadata.tools` too, so a release SBOM
+    written with another npm than CI's failed `release-sbom` with identical
+    components ([#481](https://github.com/open-regels/ronl-business-api/issues/481),
+    [#539](https://github.com/open-regels/ronl-business-api/pull/539)), and
+    `/bump-release` generated it with CI's exact npm to avoid that. It now drops
+    the field before comparing, and `/bump-release` runs `npm run sbom` and
+    `npm run sbom:check`. An npm that resolves the tree differently still fails
+    the check on content: under Node 22.23.4's npm 10.9.9, a local
+    `npm run sbom:check` exited 1 against the v2026.11.1 SBOM (measured on
+    7 November 2026: 505 components generated, 487 committed). `.nvmrc` names
+    Node 24.22.3, whose npm 11.19.1 is the one `sbom.yml` runs.
 
 ---
 
@@ -576,7 +630,7 @@ not run.
 
 - The **eight deploy workflows** read `node-version-file: .nvmrc`.
 - `.nvmrc` carries an exact `24.22.3`, which bundles npm 11.19.1. Node 24 came
-  in v2026.11.7 ([#501](https://github.com/sgort/ronl-business-api/pull/501),
+  in v2026.11.7 ([#501](https://github.com/open-regels/ronl-business-api/pull/501),
   then 24.22.3 in #502) so that npm enforces the `.npmrc` cooldown; Node
   22.23.4's npm 10.9.9 ignored it (see
   [The package-manager cooldown](#the-package-manager-cooldown)).
@@ -627,7 +681,7 @@ Until v2026.11.7 a second such rule held Node 24, while both App Services ran
 `NODE|22-lts`. It
 ended in v2026.11.7 as it said it would: the App Services moved first, and the
 rule went in the change that bumped `.nvmrc`
-([#501](https://github.com/sgort/ronl-business-api/pull/501)). App Service
+([#501](https://github.com/open-regels/ronl-business-api/pull/501)). App Service
 offers the runtime at the major only — see
 [Backend deployment](deployment/backend.md#azure-app-service-configuration).
 
@@ -675,7 +729,7 @@ v2026.11.7:
 | `npm install` / `npm update` on a workstation, npm **11.19.1** (Node 24.22.3, `.nvmrc`) | Honours it. `scripts/check-deps.sh` **fails** below npm 11.10, at every dev-server start and push, and names `nvm use` |
 | npm **10.9.9** (Node 22.23.4, `.nvmrc` until v2026.11.7) | Ignored it *without a warning*: until v2026.11.7 the setting did nothing on a workstation that followed `.nvmrc` |
 | Renovate's update pull requests and lock-file maintenance | Renovate passes no `--before` when `.npmrc` sets `min-release-age`, and leaves the cutoff to npm. The hosted app installs its npm from `engines.npm` (`>=11.10.0`), so that floor is the cooldown's |
-| Renovate's security pull requests | Pass no minimum release age, by Renovate's design |
+| Renovate's security pull requests | Pass no minimum release age, by Renovate's design. npm still applies `.npmrc` to them, so a fix younger than 14 days fails with `ETARGET`, and Renovate does not retry; update that lockfile by hand (below) |
 | `npm ci` | **Ignores it on purpose** and installs the lockfile as it is (npm/cli#9281). Covered at pull-request time instead: the [register gate](#lockfile-review-what-a-lockfile-change-contains) fails any lockfile version younger than 14 days |
 | The backend deploy | `npm ci --omit=dev --workspace=@ronl/backend` from the root lockfile, in CI only since v2026.11.6, so the `npm ci` row applies |
 
@@ -693,10 +747,22 @@ with `node scripts/cooldown-proof.mjs`; pass
 `--npm "npx -y -p npm@12.2.2 npm"` to test another npm.
 
 An urgent security fix may skip the cooldown, as the guideline allows — set the
-flag to zero on that one command line, never in the file, and say why in the
+flag to zero on that one command line, never in the file,
+`npm install <package>@<version> --min-release-age=0`, and say why in the
 pull request. The lockfile it writes then needs a `cooldownOverrides` entry,
 citing an open issue, to pass the gate, unless it is a Renovate security pull
 request.
+
+**Install scripts, ahead of npm 12.** npm 12 runs a dependency's install
+script only when the root `package.json`'s `allowScripts` approves it; npm 11
+warns and runs it. The decisions are recorded already
+([#500](https://github.com/open-regels/ronl-business-api/issues/500)): `esbuild`
+0.28.2 and 0.25.12 approved, because their install script validates and links
+the platform binary; `msw` denied, because its postinstall only copies the
+service worker when `msw.workerDirectory` is set, and it is not; and
+`@carbon/grid`, `@carbon/layout` and `@scarf/scarf` denied, as telemetry. The
+`esbuild` approvals name exact versions, so an `esbuild` update needs approving
+again before npm 12 runs its script.
 
 ---
 
@@ -866,7 +932,7 @@ no longer sit on a trigger at all — they moved into a script.
 
 | Acceptance workflow | Paths |
 |---|---|
-| `azure-backend-acc.yml` | `packages/backend/**`, `packages/shared/**`, `package-lock.json`, `package.json`, `.nvmrc`, own file |
+| `azure-backend-acc.yml` | `packages/backend/**`, `packages/shared/**` except `packages/shared/styles/**`, `package-lock.json`, `package.json`, `.nvmrc`, own file |
 | `azure-frontend-acc.yml` | `packages/frontend/**`, `packages/shared/**`, `packages/pa-cockpit/**`, `keycloak-themes/**` (since v2026.11.0: the login theme's guard tests run in this suite), `package-lock.json`, `package.json`, `.nvmrc`, own file |
 | `azure-pa-demo-acc.yml` | `packages/pa-demo/**`, `packages/shared/**`, `packages/pa-cockpit/**`, `package-lock.json`, `package.json`, `.nvmrc`, own file |
 | `azure-publicsite-acc.yml` | `packages/public-site/**`, `package-lock.json`, `package.json`, `.nvmrc`, own file |
@@ -889,7 +955,7 @@ directly as its `outputs:` source.
 
 | Target | Matches (anchored at the repository root) |
 |---|---|
-| `backend` | `packages/backend/`, `packages/shared/`, `azure-backend-prod.yml`, `package-lock.json`, `package.json`, `.nvmrc` |
+| `backend` | `packages/backend/`, `packages/shared/` except `packages/shared/styles/`, `azure-backend-prod.yml`, `package-lock.json`, `package.json`, `.nvmrc` |
 | `frontend` | `packages/frontend/`, `packages/shared/`, `packages/pa-cockpit/`, `keycloak-themes/`, `azure-frontend-prod.yml`, `package-lock.json`, `package.json`, `.nvmrc` |
 | `pa_demo` | `packages/pa-demo/`, `packages/shared/`, `packages/pa-cockpit/`, `azure-pa-demo-prod.yml`, `package-lock.json`, `package.json`, `.nvmrc` |
 | `public_site` | `packages/public-site/`, `azure-publicsite-prod.yml`, `package-lock.json`, `package.json`, `.nvmrc` |
@@ -904,6 +970,17 @@ have to be kept in step by hand. The frontend pattern includes
 `keycloak-themes/`, although the frontend deploy does not ship the theme, because
 the theme's guard tests run in the frontend suite: a theme-only promotion runs
 that suite on `main` as it did on `acc`, and redeploys the frontend.
+
+A target can also carry an exclusion, in the script's `EXCLUDE` table: paths it
+ignores although its pattern matches them. The backend's is
+`packages/shared/styles/`. `packages/shared/` holds both `@ronl/shared`, which
+the backend depends on, and `styles/`, which only the frontend and the PA-demo
+load, so a stylesheet change alone used to redeploy the backend and restart its
+App Service ([#474](https://github.com/open-regels/ronl-business-api/issues/474)).
+The ACC workflow's push filter (`'!packages/shared/styles/**'`, a negation that
+applies after the pattern it narrows) and its `changes` job leave out the same
+directory. Three cases in `promotion-targets.test.mjs` cover it: styles only,
+styles with a source change, and any other shared file.
 
 Three details in it are load-bearing:
 
@@ -956,7 +1033,8 @@ So each of the four ACC deploy workflows now:
 2. runs a small `changes` job first, which asks the GitHub API for the pull
    request's files and matches them against **one regular expression mirroring
    the push filter** (renames counted under both names, as GitHub's own filter
-   does);
+   does; the backend's job first drops `packages/shared/styles/`, as its push
+   filter does);
 3. gates the build and close jobs on that job's `relevant` output.
 
 Since v2026.09.10 the same job also emits a second, independent output,
@@ -973,13 +1051,10 @@ filter — nothing is required on a push, so none of this applies there.
     job id. Renaming one of those jobs silently detaches the requirement, so the
     rename and the ruleset change belong in the same pull request.
 
-The root lockfile and manifest are in the **backend** filters only. Every
-workspace resolves through them, so a hoisted dependency can move under any of
-them and a lockfile-only change would otherwise be built and tested by nothing.
-Widening the other three filters the same way is a decision of its own: each of
-those claims a Static Web Apps staging environment on every pull request that
-matches, and widening them would make every lockfile-only pull request claim
-three previews.
+The root lockfile and manifest are in all four filters, as the table above
+shows. A lockfile-only pull request therefore builds and tests every app; it
+claims no Static Web Apps staging environment, because the preview decision
+ignores those two files.
 
 !!! note "The plan ceiling is not what it was when this rule was written"
     The frontend app was on the **Free** plan, three staging environments, when
@@ -1113,11 +1188,11 @@ compare them does not read it as drift.
 
 !!! note "The rulesets are the only layer"
     Neither branch carries classic branch protection any more:
-    `GET /repos/sgort/ronl-business-api/branches/{acc,main}/protection` answers
+    `GET /repos/open-regels/ronl-business-api/branches/{acc,main}/protection` answers
     `404 Branch not protected`. The vestigial classic layer, which reported
     `allow_force_pushes: true` while the ruleset's `non_fast_forward` rule
     refused the push, was deleted on both branches. To read the rules, read the
-    rulesets (`GET /repos/sgort/ronl-business-api/rulesets`), not the
+    rulesets (`GET /repos/open-regels/ronl-business-api/rulesets`), not the
     protection endpoint.
 
 ---

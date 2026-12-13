@@ -1,4 +1,4 @@
-# # IOU Architectuur Documentatie
+# IOU Architectuur Documentatie
 
 !!! info "Documentatie in ontwikkeling"
     De Nederlandse vertaling van deze pagina is nog niet beschikbaar.
@@ -16,36 +16,46 @@
 
 ---
 
-## What is IOU Architecture?
+## What is this?
+
+### What is IOU Architecture?
+
+### Architecture Overview
+
+### Ecosystem Components
+
+#### ⚙️ RONL Business API
+
+#### 🖍️ Norm Editor
+
+#### ✏️ CPSV Editor
+
+#### 🔍 Linked Data Explorer
+
+#### 📜 CPRMV API
+
+### Technology Stack
+
+### Standards Compliance
 
 ---
 
-## Architecture Overview
+## What is the state of it?
+
+### Documentation Status
+
+### 🆕 What's New
+
+### 🧭 Project Start Architecture
+
+### 🎞️ Slide decks
 
 ---
 
-## Ecosystem Components
+## How do I work on it?
 
-### ⚙️ RONL Business API
+### Development Workflow
 
-### 🖍️ Norm Editor
+### Contributing
 
-### ✏️ CPSV Editor
-
-### 🔍 Linked Data Explorer
-
----
-
-## Quick Links
-
----
-
-## Technology Stack
-
----
-
-## Standards Compliance
-
----
-
-## Contributing
+### Quick Links

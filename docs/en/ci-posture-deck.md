@@ -53,7 +53,7 @@ which is a different question and the one a decision needs answered.
       are the 12 September heads. The current `acc` heads are `3ba847f` and `fe841f9`. The
       Linked Data Explorer's `main`, `4e80c74`, carries the same tree as its `acc`; the CPSV
       Editor's, `5d6345c`, is behind it by one fix,
-      [ttl-editor#268](https://github.com/sgort/ttl-editor/pull/268) — the vendor logo's scaling,
+      [ttl-editor#268](https://github.com/open-regels/ttl-editor/pull/268) — the vendor logo's scaling,
       and a publish answer that is not JSON.
     - **How production deploys.** In the Linked Data Explorer a push to `main` now
       starts one ordered *Promote to Production* workflow, which deploys the backend
@@ -215,7 +215,7 @@ trust, and re-read against the current `acc` heads on **22 November 2026**:
     The build checks and the RONL Business API's `scan` were added on 19 September, to
     `acc` only. The RONL Business API's `main` gained `scan` on 29 September; on
     30 September the CPSV Editor's `main`, until then a pull request only by decision
-    ([#131](https://github.com/sgort/ttl-editor/issues/131)), gained a ruleset requiring
+    ([#131](https://github.com/open-regels/ttl-editor/issues/131)), gained a ruleset requiring
     `audit` and `scan`, and its `acc` ruleset gained the deletion and non-fast-forward
     rules. On 6 October 2026 all three `acc` rulesets added `lockfile-review`.
 

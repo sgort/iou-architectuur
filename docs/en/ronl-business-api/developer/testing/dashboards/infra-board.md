@@ -4,8 +4,8 @@ component: RONL Business API
 
 # Infra-board — tests
 
-**Frontend: 22 files · 342 tests**, including the shared signing panel and the shared linked-documents components.
-**E2E: 2 specs · 8 tests** — 7 passed and 1 skipped on 14 November 2026, as on 3 and 9 October and 7 November; carried forward, not re-run on 18 or 27 November: no spec changed.
+**Frontend: 22 files · 351 tests**, including the shared signing panel and the shared linked-documents components.
+**E2E: 2 specs · 8 tests** — 7 passed and 1 skipped on 14 November 2026, as on 3 and 9 October and 7 November; carried forward, not re-run on 18 or 27 November or 13 December, and last measured before React Router 7: no spec changed.
 
 The infra-board is well covered at the unit level — `src/pages/infra-board` is
 at **100%** statements, functions and lines and 98.75% branches, the
@@ -21,6 +21,13 @@ Measured on **27 November 2026** at `aa68931`, a tree identical to `main` at
 `7416c65` (v2026.11.6): the frontend package ran 147 files and 1862 tests, all
 passing, and the counts below are read from Vitest's JSON report of that run
 — see [Overview](../overview.md) for how the frontend was measured.
+
+**v2026.12.1 added six tests to this board and no file** (measured
+13 December, from the JSON report of that day's serial run of 147 files and
+1875 tests): `rip-documents/TaskCompletion.test.tsx` went 26 → **30**, for
+the upload limit the server reports and the document an upload linked
+without a projectmap, shown by its eDOCS name and number, and
+`rip-documents/model.test.ts` 23 → **25**, for `isRipTask`.
 
 **v2026.12.0 added three tests to this board and no file** (measured
 2 December): `rip-documents/TaskCompletion.test.tsx` went 23 → **26**, for the
@@ -65,14 +72,14 @@ instances of every phase (`infra-board.data.test.ts` 34 → **45**,
     v2026.11.6 put the linked-documents components in a shared
     `components/rip-documents/`: the Infra-board's project page and phase
     detail use them, and so does the caseworker's *Taken* inbox, which renders
-    `TaskCompletion` for a RIP task (`TakenInbox.tsx:523`). As with the
+    `TaskCompletion` for a RIP task (`TakenInbox.tsx`). As with the
     signing panel, the directory's tests are counted **once, on this page**,
     and not on the [Caseworker](caseworker.md) page as well:
 
     | File | Tests | Covers |
     |---|---:|---|
-    | `rip-documents/TaskCompletion.test.tsx` | 26 (23 until v2026.12.0) | No form until the documents are read, and an upload for a project without a projectmap (v2026.12.0). Completing a task with a B document, with B+ figures and the kredietcheck, with optional and map documents, and a task without linked documents |
-    | `rip-documents/model.test.ts` | 23 | **New.** Amounts and figures, a task's linked documents and its completion state, the kredietcheck, the work-in-progress summary, dates, and the error texts |
+    | `rip-documents/TaskCompletion.test.tsx` | 30 (23 until v2026.12.0, 26 until v2026.12.1) | The server's upload limit, and the linked document shown without a projectmap (v2026.12.1). No form until the documents are read, and an upload for a project without a projectmap (v2026.12.0). Completing a task with a B document, with B+ figures and the kredietcheck, with optional and map documents, and a task without linked documents |
+    | `rip-documents/model.test.ts` | 25 (23 until v2026.12.1) | **New.** `isRipTask` (v2026.12.1). Amounts and figures, a task's linked documents and its completion state, the kredietcheck, the work-in-progress summary, dates, and the error texts |
     | `rip-documents/DocumentsPanel.test.tsx` | 10 | **New.** The project's *Documenten* panel and the *Beslispunt* |
 
     Coverage on 27 November: `components/rip-documents`
@@ -109,7 +116,7 @@ instances of every phase (`infra-board.data.test.ts` 34 → **45**,
     v2026.09.14, with 22 tests on 28 September. The caseworker's process view
     needed the same swimlane and the same phase stepper, so both components
     and their tests moved to the shared `components/process/` directory, where
-    `PhaseSwimlane.test.tsx` now holds 48 and `PhaseStepper.test.tsx` 7. Since
+    `PhaseSwimlane.test.tsx` now holds 49 and `PhaseStepper.test.tsx` 7. Since
     v2026.10.3 this board draws its process through `ProcessView`, which wraps
     both, and `process-view-guard.test.ts` keeps any board from importing the
     swimlane directly. The directory is counted once, on the
@@ -215,7 +222,7 @@ run against a target in stub mode.
     Against localhost with the RIP models that declare linked documents,
     `rip-r21-journey.spec.ts` clicked submit and waited 30 s for a
     `POST …/task/{id}/complete` that never came
-    ([#508](https://github.com/sgort/ronl-business-api/issues/508)).
+    ([#508](https://github.com/open-regels/ronl-business-api/issues/508)).
     This page first gave *Uitvoeren PSU* as the place, because that task waits
     for a PSU-presentatie the spec did not link. The backend log showed
     otherwise: the run stopped at the fifth task, *Accorderen Projectplan 2*,
@@ -225,16 +232,16 @@ run against a target in stub mode.
     still loading, a submit in that moment was refused, and the notice was gone
     as soon as the documents arrived. A component test reproduces this; that it
     is what stopped the earlier runs is inferred from the backend log and the
-    timing. Since [#518](https://github.com/sgort/ronl-business-api/pull/518)
+    timing. Since [#518](https://github.com/open-regels/ronl-business-api/pull/518)
     the form appears only after the documents are read.
 
     **The missing document would have stopped the run next.** The spec now
     links the PSU-presentatie: it picks one from the projectmap when that lists
     any, and otherwise uploads a small text file. #518 also lets a project
     without a projectmap upload at all. After it, the owner's run of the
-    journey against localhost passed. It was not run for these pages, and the
-    models that declare linked documents are not yet deployed on ACC or
-    production.
+    journey against localhost passed. It was not run for these pages. The
+    models that declare linked documents are deployed on the ACC and the
+    production engines.
 
 !!! warning "This page said *none* for six days"
     Both specs landed on **24 August 2026**. This page, its at-a-glance line and

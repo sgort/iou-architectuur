@@ -35,7 +35,7 @@ guardrails:
     where: GitHub rulesets, CI
   - id: coverage
     per_repo: Coverage floor
-    name: Per-file 80% branch-coverage floor (the three applications)
+    name: Per-file branch-coverage floor (80% in the three applications, 90% in CPRMV)
     where: Test-runner configuration, in the build job
   - id: register
     per_repo: Dependency register
@@ -159,5 +159,37 @@ measurements:
       LDE:   YYYYYYYN
       RBA:   YYYYYYYN
       CPRMV: YYYNYYYN
+      NE:    N-NNNNNN
+      DOCS:  NNN-NNNN
+
+  - date: 2026-12-13
+    # acc for the three applications and CPRMV, main for the Norm Editor
+    heads: {TTL: "217219c", LDE: "b83fc59", RBA: "7f34c5c", CPRMV: "ba31b3b", NE: "bc3dad4", DOCS: "9ff7be1"}
+    note: CPRMV's acceptance branch gained a per-file 90% branch-coverage floor in its required test job; every other kind and cell re-read against source, unchanged.
+    kinds:
+      pr-only: gate
+      checks-acc: gate
+      checks-main: gate
+      coverage: gate
+      register: gate
+      cooldown: gate
+      pinning: gate
+      daily-audit: monitoring
+      weekly-pass: monitoring
+      docs-recheck: monitoring
+      guardian: local
+      permission-prompt: local
+      git-hooks: skippable
+      working-rules: instruction
+      working-method: instruction
+      human-approval: human
+      review: absent
+      protection-gap: absent
+    repositories:
+      #      PR, acc, main, coverage, register, cooldown, pinning, reviewer
+      TTL:   YYYYYYYN
+      LDE:   YYYYYYYN
+      RBA:   YYYYYYYN
+      CPRMV: YYYYYYYN
       NE:    N-NNNNNN
       DOCS:  NNN-NNNN

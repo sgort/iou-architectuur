@@ -13,19 +13,36 @@ jsdom. All five run with coverage by default.
 
 !!! info "Figures on this page are measured, not estimated"
     Every unit-test count and percentage below was measured. For
-    **v2026.12.0** (`main` at `a84e936`) the backend and the frontend, the two
-    packages with changed code, were re-run on **2 December 2026** with both
-    fixes in, on Node 24.22.3, each on its own and serially: the backend
-    116 files and 2954 tests in `Time: 32.062 s`, the frontend 147 files and
-    1865 tests in `Duration 255.97s`, all passing. Release pull request
-    [#519](https://github.com/sgort/ronl-business-api/pull/519) gives the same
-    counts for the release itself. pa-cockpit, pa-demo and the public site
-    were not re-run, because nothing in them changed.
+    **v2026.12.1** (`main` at `a856500`, a tree identical to `acc` at
+    `7f34c5c`) all five workspaces were re-run on **13 December 2026**, on
+    Node 24.22.3 — the version `.nvmrc` pins — and npm 11.19.1, each on its
+    own, one after another, serially with coverage: the backend as
+    `npx jest --coverage --runInBand` followed by
+    `node scripts/check-conformance-coverage.cjs`, which is its
+    `test:serial`, and each Vitest workspace as
+    `vitest run --coverage --no-file-parallelism`, which is its
+    `test:serial`. All passed: the backend 117 files and 2990 tests in
+    `Time: 79.294 s`, ending with *"✓ all 141 documented operations were
+    checked against a real response"*; the frontend 147 files and 1875 tests
+    in `Duration 241.47s`; pa-cockpit 43 and 516 in 74.67s; pa-demo 19 and
+    109 in 23.93s; the public site 35 and 276 in 40.87s.
 
-    **v2026.12.0 added one test file and 25 tests: 360 files and 5720 tests,
-    from 359 and 5695.** The backend gained one file and 22 tests for the check
-    on who may work a task, the frontend 3 tests for the form that waits for
-    its documents.
+    **v2026.12.1 added one test file and 46 tests: 361 files and 5766 tests,
+    from 360 and 5720.** The backend gained one file and 36 tests — the new
+    `utils/request-timing.test.ts`, the document check on machine-to-machine
+    completion, the Infra-board roles on the RIP document routes, the
+    one-query phase lists and the swimlane's empty lane — and the frontend 10,
+    for linked documents on the swimlane, the server's upload limit and the
+    inbox that reads documents only for a RIP task. pa-cockpit, pa-demo and
+    the public site kept their counts; React Router 7 changed imports in
+    their tests, not what they test.
+
+    **History.** For **v2026.12.0** (`main` at `a84e936`) the backend and the
+    frontend were re-run on 2 December 2026 on Node 24.22.3: 116 files and
+    2954 tests in `Time: 32.062 s`, and 147 files and 1865 tests in
+    `Duration 255.97s`, all passing; pa-cockpit, pa-demo and the public site
+    stood as measured on 27 November. v2026.12.0 added one file and 25 tests
+    to the 359 and 5695 of v2026.11.7.
 
     Before that, for **v2026.11.7** (`main` at `9e8d9ec`) the backend was re-run on
     **28 November 2026**, at `f267d7a`, whose tree is identical to `9e8d9ec`:
@@ -68,17 +85,19 @@ jsdom. All five run with coverage by default.
     **147 files and 1862 tests**, with one timing failure in that same file
     (*"Unable to find role="dialog""*); run on its own, the file passed
     15 of 15. CI's frontend job at the same tree,
-    [Deploy Frontend to ACC #1081](https://github.com/sgort/ronl-business-api/actions/runs/46003889371),
+    [Deploy Frontend to ACC #1081](https://github.com/open-regels/ronl-business-api/actions/runs/46003889371),
     ran the 147 files green with the floor. A parallel-run failure is not a
     finding until it fails in isolation, and this one did not: the frontend
     was 147 files and 1862 tests, all passing, with no defect, and the floor
     held when every file ran. Its 27 November coverage on
     [Coverage](coverage.md) is the parallel run's; its row below is the serial
-    run of 2 December, in which every file ran. The same file is now
-    [#504](https://github.com/sgort/ronl-business-api/issues/504): in the
+    run of 2 December, in which every file ran. The same file became
+    [#504](https://github.com/open-regels/ronl-business-api/issues/504): in the
     developer's full parallel run on 28 November it timed out at 60 s, and run
-    alone it passed 15 of 15 in 19.9 s. It renders every release in
-    `changelog-data.ts`, which grows with each one.
+    alone it passed 15 of 15 in 19.9 s. v2026.12.1 closed it: the test that
+    checks a card for every release reads the version toggles once instead of
+    querying the accessibility tree once per release, 1.0 s instead of 4.7 s
+    on its own, and the file still holds 15 tests.
 
     **The method is that of the passes since 3 October.** The counts do not
     depend on it. The durations do, heavily — see the footnote under the
@@ -87,30 +106,34 @@ jsdom. All five run with coverage by default.
     against an earlier release it names the date that figure was taken,
     because not every figure here has been re-measured on every pass.
 
-    **The runtime:** the 2 December runs used Node 24.22.3, the version
-    `.nvmrc` names. Those of 27 and 28 November used Node 24.22.2; `.nvmrc` names Node 24.22.3
+    **The runtime:** the 13 December and 2 December runs used Node 24.22.3,
+    the version `.nvmrc` names, with npm 11.19.1. Those of 27 and 28 November used Node 24.22.2; `.nvmrc` names Node 24.22.3
     since v2026.11.7 (22.23.4 until then), so that Node was one patch
     behind the pinned one, on the same major and the same npm 11.19.1. The
     SBOM check below was run on 18 November with npm 11.19.1.
 
-    For v2026.12.0, promotion [#520](https://github.com/sgort/ronl-business-api/pull/520) reports the owner's own runs against
+    For v2026.12.0, promotion [#520](https://github.com/open-regels/ronl-business-api/pull/520) reports the owner's own runs against
     ACC on 2 December, not repeated here. The full suite, before the corrected
     no-access spec: 62 of 67 passed, one skipped, four failed. Three of those
     are the accessibility scans of the Keycloak login form (#497); the fourth
     was the outdated `landing-access-denied.spec.ts`. With that spec corrected,
     the landing specs passed 22 of 22 on the release. `rip-r21-journey.spec.ts`
     passed against localhost with the new RIP models after
-    [#518](https://github.com/sgort/ronl-business-api/pull/518).
+    [#518](https://github.com/open-regels/ronl-business-api/pull/518).
 
-    **The Playwright suites were not re-run for this page on 18, 27 or
-    28 November, or on 2 December.** Their figures are **carried forward from the run of
-    14 November** for v2026.11.3: no spec, helper or Playwright configuration
+    **The Playwright suites were not re-run for v2026.12.1**, by the owner's
+    decision: no spec, helper or Playwright configuration changed between
+    `a84e936` and `a856500`, and the inventory is still twenty specs. Their
+    figures were therefore **last measured before React Router 7** replaced
+    React Router 6 in the four apps they drive. Nor were they re-run for this
+    page on 18, 27 or 28 November, or on 2 December. Their figures are
+    **carried forward from the run of 14 November** for v2026.11.3: no spec, helper or Playwright configuration
     changed between `67bac28` and `9e8d9ec`, but the application under them
     did, and Playwright itself moved to 1.65.1 in v2026.11.7. For v2026.11.7,
-    promotion [#510](https://github.com/sgort/ronl-business-api/pull/510)
+    promotion [#510](https://github.com/open-regels/ronl-business-api/pull/510)
     reports the developer's own runs, not repeated here: against localhost
     with the new RIP models, 65 of 67 passed, with one known failure and
-    [#508](https://github.com/sgort/ronl-business-api/issues/508); against ACC
+    [#508](https://github.com/open-regels/ronl-business-api/issues/508); against ACC
     at `f267d7a`, all passed except the known accessibility failures on the
     Keycloak login pages (#497). The stalled R2.1 journey (#508) is resolved
     in v2026.12.0 — see
@@ -126,28 +149,32 @@ jsdom. All five run with coverage by default.
     `public-site/e2e/publiek`. The live-smoke shell scripts remain described
     from their configuration only.
 
-    **`npm run test:perf` was not re-run on 27 November; on 18 November it
-    was 1 file · 1 test · passing, 1.28s.**
+    **`npm run test:perf` was not re-run on 27 November or 13 December; on
+    18 November it was 1 file · 1 test · passing, 1.28s.**
     Because `vite.config.ts` excludes `src/**/*.perf.test.ts`, that one test is
-    **not** part of the 147 frontend files or the repository-wide 360 / 5720
+    **not** part of the 147 frontend files or the repository-wide 361 / 5766
     below. Wherever this page states a repository-wide file count, that count
     excludes the performance spec — and the self-contained script tests under
-    `scripts/`, which no workspace runner collects. **All twelve ran on
-    28 November and passed.** v2026.11.7 added two and extended two:
-    `cooldown-proof.test.mjs` (25 checks) and `dependency-gate.test.mjs`
-    (130) are new, `dependency-review.test.mjs` went from 24 to 49 and
-    `lockfile-diff.test.mjs` from 77 to 84. The other eight are unchanged:
-    `write-sbom.test.mjs` (7), `check-upstream-certs.test.mjs` (22), the two
-    stylelint rule tests under `scripts/stylelint/` through
-    `npm run test:stylelint` — `selector-root-class.test.mjs` (18) and
-    `summary.test.mjs` (12) — `keycloak-add-lde-clients.test.mjs` (24),
-    `promotion-targets.test.mjs` (8), `keycloak-restrict-rba-client.test.mjs`
-    (22) and `keycloak-add-brp-raadpleger.test.mjs` (12); see [CI](#ci).
+    `scripts/`, which no workspace runner collects. **All fourteen ran on
+    13 December, each alone with `node`, and passed.** v2026.12.1 added two
+    and extended two: `audit-tree.test.mjs` (7 tests) and
+    `check-security-txt.test.mjs` (9) are new, `write-sbom.test.mjs` went
+    from 7 checks to 12 and `promotion-targets.test.mjs` from 8 to 11. The
+    other ten are unchanged: `lockfile-diff.test.mjs` (84),
+    `dependency-gate.test.mjs` (130), `dependency-review.test.mjs` (49),
+    `cooldown-proof.test.mjs` (25), `check-upstream-certs.test.mjs` (22), the
+    two stylelint rule tests under `scripts/stylelint/` —
+    `selector-root-class.test.mjs` (18) and `summary.test.mjs` (12) —
+    `keycloak-add-lde-clients.test.mjs` (24),
+    `keycloak-restrict-rba-client.test.mjs` (22) and
+    `keycloak-add-brp-raadpleger.test.mjs` (12); see [CI](#ci).
     `cooldown-proof.mjs` itself, which installs from the npm registry, is not
     a unit test and was not run for this page.
 
-    **The root gates were last run on 18 November, for v2026.11.5, and all
-    exited 0; they were not re-run on 27 or 28 November.**
+    **On 13 December `npm run lint`, `npm run lint:css` and
+    `npm run check-format` were clean.** The other root gates were last run
+    on 18 November, for v2026.11.5, and all exited 0; they were not re-run
+    on 27 or 28 November or on 13 December.
     `type-check`, `lint`, `check-format`, `check-shared` (13 files),
     `check-supply-chain` (45 pinned references), `check-swimlane-fixtures`
     (14 fixtures match) and `audit:signatures` (1452 registry signatures and
@@ -166,15 +193,15 @@ jsdom. All five run with coverage by default.
 
 | Package | Runner | Files | Tests | Result | Duration¹ | Statements | Branches | Functions | Lines |
 |---|---|---:|---:|---|---:|---:|---:|---:|---:|
-| `packages/backend` | Jest + ts-jest | 116 | 2954² | all passing | 32.06s | 98.81% | 94.85% | 97.81% | 99.22% |
-| `packages/frontend` | Vitest + RTL | 147 | 1865 | all passing³ | 255.97s³ | 95.63% | 93.37% | 92.18% | 96.07% |
-| `packages/pa-cockpit` | Vitest + RTL | 43 | 516 | all passing | 117.40s | 92.61% | 93.89% | 89.57% | 93.13% |
-| `packages/pa-demo` | Vitest + jsdom | 19 | 109 | all passing | 93.32s | 93.75% | 96.15% | 85.00% | 93.10% |
-| `packages/public-site` | Vitest + jsdom | 35 | 276 | all passing | 112.53s | 96.68% | 97.41% | 95.09% | 97.23% |
+| `packages/backend` | Jest + ts-jest | 117 | 2990² | all passing | 79.29s | 98.92% | 94.84% | 98.17% | 99.31% |
+| `packages/frontend` | Vitest + RTL | 147 | 1875 | all passing³ | 241.47s³ | 95.57% | 93.44% | 92.09% | 96.00% |
+| `packages/pa-cockpit` | Vitest + RTL | 43 | 516 | all passing | 74.67s | 92.57% | 93.89% | 89.44% | 93.13% |
+| `packages/pa-demo` | Vitest + jsdom | 19 | 109 | all passing | 23.93s | 93.75% | 96.15% | 85.00% | 93.10% |
+| `packages/public-site` | Vitest + jsdom | 35 | 276 | all passing | 40.87s | 96.68% | 97.41% | 95.09% | 97.23% |
 
-**360 files · 5720 tests**, all passing, **nothing skipped**. The backend's
-and the frontend's rows are serial runs of 2 December, the other three those
-of 27 November. On 27 November the serial runs
+**361 files · 5766 tests**, all passing, **nothing skipped**. Every row is a
+serial run of 13 December, which took 460.23s of runner-reported time in all.
+On 2 December the backend took 32.06s and the frontend 255.97s. On 27 November the serial runs
 took 306.30s, 117.40s, 93.32s and 112.53s of runner-reported time for the
 backend, pa-cockpit, pa-demo and the public site; the frontend took 707.29s
 serially, on the 146 files that run collected, and 211.92s in its parallel
@@ -185,11 +212,37 @@ pass on 14 November 628.66s and 11 minutes 41 seconds, and the v2026.11.3
 pass that morning 804.8s and 15 minutes 23 seconds: the spread is the
 machine, not the suite.
 One performance spec runs separately and is excluded from both the 147 and
-the 360 — 5721 in total. See [Coverage](coverage.md) for what those
+the 361 — 5767 in total. See [Coverage](coverage.md) for what those
 percentages mean and where the remaining gaps are.
 
-**Against v2026.11.7: +1 file and +25 tests** — the backend +1 file and
-+22 tests, the frontend +3 tests. By file:
+**Against v2026.12.0: +1 file and +46 tests** — the backend +1 file and
++36 tests, the frontend +10 tests. By file, the counts read from the
+runners' own JSON reports of the 13 December runs:
+
+| File | Tests | What changed |
+|---|---:|---|
+| backend `utils/request-timing.test.ts` | **5** (new) | The slow-request log: a request over `SLOW_LOG_MS` logged with its Operaton calls, their total and longest duration and the time before the first; a faster one not logged |
+| backend `routes/edocs.access.test.ts` | 23 → **31** | The RIP document routes admit a caseworker, an admin or an Infra-board role; `/v1/edocs` stays caseworker or admin |
+| backend `services/operaton.service.test.ts` | 230 → **236** | `getRipPhaseLists`: one history query for every phase and one variable query; the timing of every Operaton call |
+| backend `routes/m2m.routes.test.ts` | 93 → **97** | `POST /v1/m2m/task/{id}/complete` checks the task's documents as the service account, drops `linkedDoc_*`, refuses with `422 LINKED_DOCUMENT_MISSING`, and completes with the variables the gate sets |
+| backend `routes/rip.routes.test.ts` | 77 → **80** | The phase lists asked once for every phase, ordered by phase, and a 500 when Operaton fails; `uploadMaxBytes` in the documents list; the list with `?edocs=false` needs no eDOCS access |
+| backend `services/rip-documents/rip-documents.service.test.ts` | 45 → **48** | Linking follows `mayWorkTask`: the assignee of the open task may link outside its candidate groups |
+| backend `rip-swimlane/bpmn-swimlane.test.ts` | 204 → **206** | A lane without `flowNodeRef` gets no row; R2.1 draws *Uitvoeren PSU* in the Projectleider row |
+| backend `services/externalTaskWorker.service.test.ts` | 42 → **44** | `edocsWorkspaceError` says whether the search found nothing and eDOCS refused the create, or the search failed |
+| backend `services/edocs.service.test.ts` | 96 → **98** | `EdocsWorkspaceCreateError` for a refused create, not for a failed search |
+| backend `utils/config.test.ts` | 42 → **43** | `CPRMV_URL` ends in a slash, and one that has it is left alone |
+| backend `services/mcp/CprmvMcpProvider.test.ts` | **17** (changed, same count) | Two legislation tools out of what CPRMV 0.4.3 lists, `rules_raw` left out, and no prompt naming `celex_cellar_by_celex` |
+| frontend `rip-documents/TaskCompletion.test.tsx` | 26 → **30** | The upload limit the server reports, above and below 20 MB, and the document an upload linked, shown by its eDOCS name and number |
+| frontend `CaseworkerDashboardV2/TakenInbox.test.tsx` | 34 → **36** | Documents read only for a task of a RIP phase |
+| frontend `rip-documents/model.test.ts` | 23 → **25** | `isRipTask`, by definition key or definition id |
+| frontend `process/PhaseSwimlane.test.tsx` | 48 → **49** | Linked documents drawn on the node, marked apart |
+| frontend `process/laneSteps.test.ts` | 23 → **24** | A linked document as a step's document when the task makes none |
+| frontend `pages/ChangelogPanel.test.tsx` | **15** (changed, same count) | Every version toggle read in one pass (#504) |
+| frontend `pages/PaCockpitRoute.test.tsx` | **5** (changed, same count) | React Router 7 |
+| public site `pages/Home.test.tsx` | **8** (changed, same count) | React Router 7 |
+
+**History, 2 December: against v2026.11.7, +1 file and +25 tests** — the
+backend +1 file and +22 tests, the frontend +3 tests:
 
 | File | Tests | What changed |
 |---|---:|---|
@@ -207,14 +260,14 @@ v2026.11.4 (14 November): +8 files and +261 tests.** Against the 11 October
 measurement of v2026.10.2 — nine releases ago — that is **+28 files and
 +621 tests**. Written out:
 
-| | 30 Sep · v2026.09.15 | 3 Oct · v2026.10.0 | 9 Oct · v2026.10.1 | 11 Oct · v2026.10.2 | 7 Nov · v2026.11.1 and 12 Nov · v2026.11.2 | 14 Nov · v2026.11.3 | 14 Nov · v2026.11.4 | 18 Nov · v2026.11.5 + #473 | 27 Nov · v2026.11.6 | 2 Dec · v2026.12.0 | Δ since v2026.11.6 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `packages/backend` | 97 files · 2370 | 100 · 2457 | 105 · 2633 | 105 · 2638 | 109 · 2681 | 111 · 2737 | 111 · 2753 | 111 · 2754 | 115 · 2932 | **116 · 2954** | +1 · +22 |
-| `packages/frontend` | 120 files · 1318 | 124 · 1378 | 130 · 1540 | 130 · 1540 | 143 · 1738 | 144 · 1781 | 144 · 1782 | 144 · 1787 | 147 · 1862 | **147 · 1865** | +3 tests |
-| `packages/pa-cockpit` | 43 files · 515 | 43 · 515 | 43 · 515 | 43 · 515 | 43 · 515 | 43 · 515 | 43 · 515 | 43 · 516 | 43 · 516 | **43 · 516** | — |
-| `packages/pa-demo` | 19 files · 106 | 19 · 106 | 19 · 106 | 19 · 106 | 19 · 109 | 19 · 109 | 19 · 109 | 19 · 109 | 19 · 109 | **19 · 109** | — |
-| `packages/public-site` | 33 files · 265 | 34 · 275 | 34 · 275 | 34 · 275 | 34 · 275 | 34 · 275 | 34 · 275 | 35 · 276 | 35 · 276 | **35 · 276** | — |
-| **Total** | **312 · 4574** | **320 · 4731** | **331 · 5069** | **331 · 5074** | **348 · 5318** | **351 · 5417** | **351 · 5434** | **352 · 5442** | **359 · 5695** | **360 · 5720** | **+1 · +25** |
+| | 30 Sep · v2026.09.15 | 3 Oct · v2026.10.0 | 9 Oct · v2026.10.1 | 11 Oct · v2026.10.2 | 7 Nov · v2026.11.1 and 12 Nov · v2026.11.2 | 14 Nov · v2026.11.3 | 14 Nov · v2026.11.4 | 18 Nov · v2026.11.5 + #473 | 27 Nov · v2026.11.6 | 2 Dec · v2026.12.0 | 13 Dec · v2026.12.1 | Δ since v2026.12.0 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `packages/backend` | 97 files · 2370 | 100 · 2457 | 105 · 2633 | 105 · 2638 | 109 · 2681 | 111 · 2737 | 111 · 2753 | 111 · 2754 | 115 · 2932 | 116 · 2954 | **117 · 2990** | +1 · +36 |
+| `packages/frontend` | 120 files · 1318 | 124 · 1378 | 130 · 1540 | 130 · 1540 | 143 · 1738 | 144 · 1781 | 144 · 1782 | 144 · 1787 | 147 · 1862 | 147 · 1865 | **147 · 1875** | +10 tests |
+| `packages/pa-cockpit` | 43 files · 515 | 43 · 515 | 43 · 515 | 43 · 515 | 43 · 515 | 43 · 515 | 43 · 515 | 43 · 516 | 43 · 516 | 43 · 516 | **43 · 516** | — |
+| `packages/pa-demo` | 19 files · 106 | 19 · 106 | 19 · 106 | 19 · 106 | 19 · 109 | 19 · 109 | 19 · 109 | 19 · 109 | 19 · 109 | 19 · 109 | **19 · 109** | — |
+| `packages/public-site` | 33 files · 265 | 34 · 275 | 34 · 275 | 34 · 275 | 34 · 275 | 34 · 275 | 34 · 275 | 35 · 276 | 35 · 276 | 35 · 276 | **35 · 276** | — |
+| **Total** | **312 · 4574** | **320 · 4731** | **331 · 5069** | **331 · 5074** | **348 · 5318** | **351 · 5417** | **351 · 5434** | **352 · 5442** | **359 · 5695** | **360 · 5720** | **361 · 5766** | **+1 · +46** |
 
 **History, 27 November: what v2026.11.6 changed**, by workspace — per-file counts from the runners' own
 JSON reports of the measured runs (Jest's `--json`, Vitest's `json`
@@ -500,10 +553,13 @@ branch-margin commits (see [Coverage](coverage.md)): `391b1a8` added four to
 
 ² The backend reported **2011** for several releases, of which 2008 ran and
 three were permanently skipped; those three went with the unreachable
-`PHASE_NOT_MODELLED` branch they guarded (issue #85). The 2954 measured here is
+`PHASE_NOT_MODELLED` branch they guarded (issue #85). The 2990 measured here is
 growth on top of that 2008 — **2011 → 2008 → 2028 → 2072 → 2198 → 2202 →
-2370 → 2457 → 2633 → 2638 → 2681 → 2737 → 2753 → 2754 → 2932 → 2954** — and **no workspace
-skips anything**. The 2 December run checked the same 141 operations. The 27 November run ended with *"✓ all 141 documented
+2370 → 2457 → 2633 → 2638 → 2681 → 2737 → 2753 → 2754 → 2932 → 2954 → 2990** — and **no workspace
+skips anything**. The 13 December run ended with *"✓ all 141 documented
+operations were checked against a real response"*: v2026.12.1 documented no
+new operation; it rewrote the descriptions of the phase lists and of the
+422 responses. The 2 December run checked the same 141 operations. The 27 November run ended with *"✓ all 141 documented
 operations were checked against a real response"*: three more than on
 18 November, for `GET /v1/rip/instances/{instanceId}/workspace` and the
 link and upload of a RIP document, which v2026.11.6 added and documented.
@@ -521,8 +577,9 @@ it was the same number for two opposite reasons: v2026.10.1 documented
 `GET /v1/process/available` and removed the deprecated `GET` spelling of
 `/v1/m2m/process/history`. See [Backend suite](backend.md).
 
-³ The frontend's row is its **serial run** of 2 December, 255.97s, in which all
-147 files ran and passed. On 27 November the figures were those of its
+³ The frontend's row is its **serial run** of 13 December, 241.47s, in which all
+147 files ran and passed, `pages/ChangelogPanel.test.tsx` included. On
+2 December its serial run took 255.97s. On 27 November the figures were those of its
 **default parallel run**, 211.92s: the 147 files and 1862 tests, with one timing failure in
 `pages/ChangelogPanel.test.tsx` that passed 15 of 15 run on its own, and CI
 green on the same tree. Its serial run that day (707.29s) could not start a
@@ -534,7 +591,7 @@ public site green beside it — the first parallel frontend run measured since
 30 September, when it was 1318/1318 green. The file that failed under
 load in four of the five passes before that, `ChangelogPanel.variants.test.tsx`,
 was fixed at its own boundary in `afc2001`, which closed
-[issue #199](https://github.com/sgort/ronl-business-api/issues/199) on
+[issue #199](https://github.com/open-regels/ronl-business-api/issues/199) on
 28 September — see
 [A parallel failure is not a finding](#a-parallel-failure-is-not-a-finding).
 
@@ -635,9 +692,10 @@ on 11 October against 228.05s on 9 October, on five more tests, is the same
 lesson; on 7 November it took 137.58s, on 12 November 198.03s on the
 same 2681 tests, on 14 November 102.29s on 2737 for v2026.11.3 and
 127.35s on 2753 for v2026.11.4, on 18 November 131.91s on 2754, and on
-27 November 306.30s on 2932 and on 2 December 32.06s on 2954. The durations
-in the table are all serial: the backend's and the frontend's of 2 December,
-the other three of 27 November.
+27 November 306.30s on 2932, on 2 December 32.06s on 2954, and on
+13 December 79.29s on 2990; the frontend took 255.97s on 1865 on
+2 December and 241.47s on 1875 on 13 December. The durations in the table
+are all serial, of 13 December.
 
 They are machine-dependent to a degree worth keeping in mind even within one
 mode: the same parallel backend suite was measured at **118.06s** (24 Sep),
@@ -672,7 +730,7 @@ is why nothing on this page is compared on time alone.
 | Page | Covers |
 |---|---|
 | [Coverage](coverage.md) | Headline and per-area coverage for all five packages, and why the last two decimals are noise |
-| [Backend suite](backend.md) | The 116 files and 2954 tests in `packages/backend`, by area |
+| [Backend suite](backend.md) | The 117 files and 2990 tests in `packages/backend`, by area |
 | [Public site suite](public-site.md) | The 35 files and 276 tests in `packages/public-site`, plus its own Playwright suite |
 | [PA-demo suite](pa-demo.md) | The 19 files and 109 tests in `packages/pa-demo`, and the one Playwright suite that runs in CI |
 | [Caseworker](dashboards/caseworker.md) · [PA cockpit](dashboards/pa-cockpit.md) · [Infra-board](dashboards/infra-board.md) · [Woo-dashboard](dashboards/woo-dashboard.md) | The frontend and cockpit suites, split the way the product is — one page per board |
@@ -681,14 +739,17 @@ is why nothing on this page is compared on time alone.
 
 !!! note "The four board pages do not add up to the frontend total, by design"
     Re-derived on **27 November 2026** from Vitest's JSON report of the
-    measured run, and raised by the 3 tests of v2026.12.0, they account for
-    **1099 of the 1865** frontend tests:
-    Caseworker 495, the shared process view in `components/process/` 182
+    measured run, and raised by the 3 tests of v2026.12.0 and the 10 of
+    v2026.12.1, they account for **1109 of the 1875** frontend tests:
+    Caseworker 497, the shared process view in `components/process/` 184
     (listed on the Caseworker page), Infra-board 260, the shared signing panel
     in `components/signing/` 26 and the shared linked documents in
-    `components/rip-documents/` 59 (both listed on the Infra-board page) and
-    Woo-dashboard 77. The PA cockpit's 516 live in their own package and are
-    not part of the 1865. The other **766** are not board-specific — among
+    `components/rip-documents/` 65 (both listed on the Infra-board page) and
+    Woo-dashboard 77. v2026.12.1 moved Caseworker 495 → 497 (`TakenInbox` +2),
+    `components/process/` 182 → 184 (`PhaseSwimlane` +1, `laneSteps` +1) and
+    `components/rip-documents/` 59 → 65 (`TaskCompletion` +4, `model` +2).
+    The PA cockpit's 516 live in their own package and are
+    not part of the 1875. The other **766** are not board-specific — among
     them v2026.11.0's colour guards at the package root (`css-colour`,
     `css-move`, `css-tokens`, `tailwind-palette`, `inline-colours`,
     `keycloak-theme`, `css-hex`: 108 tests) and the tenant and API services.
@@ -763,13 +824,13 @@ be installed in every workspace).
 
 | Command | Scope | Files | Tests |
 |---|---|---:|---:|
-| `npm test` | Every workspace with a `test` script (see below) | 360 | 5720 |
-| `npm run test:serial` | The same, without file parallelism — what the figures above were measured with, one workspace at a time | 360 | 5720 |
-| `npm test --workspace=@ronl/backend` | Backend only (Jest, coverage on by default), then the conformance-coverage check | 116 | 2954 |
-| `npm run test:contract --workspace=@ronl/backend` | `src/openapi` and `src/routes` — the OpenAPI gates plus every route suite, coverage off | 25 | 838 |
+| `npm test` | Every workspace with a `test` script (see below) | 361 | 5766 |
+| `npm run test:serial` | The same, without file parallelism — what the figures above were measured with, one workspace at a time | 361 | 5766 |
+| `npm test --workspace=@ronl/backend` | Backend only (Jest, coverage on by default), then the conformance-coverage check | 117 | 2990 |
+| `npm run test:contract --workspace=@ronl/backend` | `src/openapi` and `src/routes` — the OpenAPI gates plus every route suite, coverage off | 25 | 853 |
 | `npm run test:openapi-coverage --workspace=@ronl/backend` | `src/openapi` only — the coverage gate, the conformance helper and their helpers, coverage off | 4 | 43 |
 | `npm run lint:openapi --workspace=@ronl/backend` | Builds `openapi/openapi.json` and lints it with Spectral against the NL API Design Rules 2.2.1 ruleset, failing on `error` | — | — |
-| `npm test --workspace=@ronl/frontend` | Frontend only (Vitest, coverage on by default) | 147 | 1865 |
+| `npm test --workspace=@ronl/frontend` | Frontend only (Vitest, coverage on by default) | 147 | 1875 |
 | `npm test --workspace=@ronl/pa-cockpit` | The cockpit package | 43 | 516 |
 | `npm test --workspace=@ronl/pa-demo` | The public demo | 19 | 109 |
 | `npm test --workspace=@ronl/public-site` | Public site only (Vitest, coverage on by default) | 35 | 276 |
@@ -859,7 +920,7 @@ was the one to go red under load in four of five passes — **one test on
 merely noting. **On 30 September, at v2026.09.15, the frontend's default
 parallel run was 1318/1318 green**, the first measured pass since the file was
 fixed at its own boundary in `afc2001`, which closed
-[issue #199](https://github.com/sgort/ronl-business-api/issues/199) on
+[issue #199](https://github.com/open-regels/ronl-business-api/issues/199) on
 28 September. One green run does not prove a fix; what the fix changed, and why
 it removes the cause rather than widening a timeout, is set out
 [below](#why-this-file-and-why-the-count-moves). The 3 and 9 October passes
@@ -917,7 +978,7 @@ The accounts that follow are history, kept as they were measured.
     less on it. A contention failure needs contention.
 
     That run did not close
-    [issue #199](https://github.com/sgort/ronl-business-api/issues/199), and
+    [issue #199](https://github.com/open-regels/ronl-business-api/issues/199), and
     was not meant to. The fix landed the same evening, in `afc2001` — see
     [Why this file](#why-this-file-and-why-the-count-moves).
 
@@ -942,7 +1003,7 @@ green both ways.
 
 #### Why this file, and why the count moves
 
-!!! success "Closed — [issue #199](https://github.com/sgort/ronl-business-api/issues/199), fixed in `afc2001`"
+!!! success "Closed — [issue #199](https://github.com/open-regels/ronl-business-api/issues/199), fixed in `afc2001`"
     Opened 24 September 2026 on the evidence below and **closed on
     28 September** by `afc2001`, *"stop the changelog variants test loading the
     real history"*, which reached production with v2026.09.14. The diagnosis
@@ -1101,8 +1162,8 @@ So the budget moved rather than moved up:
   11 October: 1.98s; 9 October: 5.80s, 4.02s of it setup;
   3 October: 1.18s in all; 12 September: 1.04s). Because `vite.config.ts`
   excludes `src/**/*.perf.test.ts`, the
-  frontend's 147 files and 1865 tests above do **not** include it, and
-  neither does the repository-wide **360 files / 5720 tests** — it is the one
+  frontend's 147 files and 1875 tests above do **not** include it, and
+  neither does the repository-wide **361 files / 5766 tests** — it is the one
   frontend test that has to be counted separately.
 
 `ChangelogPanel.test.tsx` was the other casualty of the same contention: its
@@ -1128,7 +1189,7 @@ parallel load on 20 September, five times over on 24 September, not at all on
 but a different timeout. What it needed was **not** `testTimeout`, which is
 what was raised for this file, and it did not get a bigger budget of any kind:
 `afc2001` stopped it loading the real history at all, closing
-[issue #199](https://github.com/sgort/ronl-business-api/issues/199). See
+[issue #199](https://github.com/open-regels/ronl-business-api/issues/199). See
 [Why this file, and why the count moves](#why-this-file-and-why-the-count-moves).
 
 ---
@@ -1285,7 +1346,30 @@ of the check.
 
 ### CI
 
-**Fifteen** workflows under `.github/workflows/`. **v2026.11.7 added none
+**Sixteen** workflows under `.github/workflows/`. **v2026.12.1 added one and
+edited eleven** — `git diff --name-status a84e936 a856500 -- .github/` — and
+changed no unit-test step of the five workspaces. What changed around the
+suites:
+
+- **`security-txt.yml` is new**: a daily check of the platform VM's
+  `security.txt` files, at 05:53 UTC, on `workflow_dispatch`, and on a pull
+  request that touches the workflow, `scripts/check-security-txt.mjs`, its
+  test or a `security.txt` under `deployment/vm/caddy/static/`. Its first
+  step runs the script's own test, `scripts/check-security-txt.test.mjs`;
+  see [CI/CD](../cicd.md#security-txt-daily).
+- `dependency-audit.yml` gained *Test the audit script*,
+  `node scripts/audit-tree.test.mjs`, before the audit, which now reads
+  `audit-accepted.json`; its pull-request paths gained both files.
+- `azure-backend-acc.yml` leaves out `packages/shared/styles/**`, in its push
+  filter and in its `changes` job, and `scripts/promotion-targets.sh` does
+  the same for the backend's production deploy; `promotion-targets.test.mjs`
+  gained three cases.
+- `zizmorcore/zizmor-action` went to v0.9.1, then v0.9.2; zizmor stays at
+  1.29.0. The six static-site deploy workflows' comments now name Node 24,
+  and `semgrep.yml`, `dependency-review.yml` and `zizmor.yml` changed
+  comments.
+
+**History, 28 November: v2026.11.7 added none
 and edited seven** — `git diff --name-status 7416c65 9e8d9ec -- .github/`
 lists only modifications — and changed no unit-test step of the five
 workspaces. What changed around the suites:
@@ -1396,29 +1480,32 @@ suites:
   generating the file, so they compare the committed SBOM and can fail; see
   the warning under the gates table above.
 
-That makes **twelve self-contained script tests** since v2026.11.7 outside
+That makes **fourteen self-contained script tests** since v2026.12.1 outside
 the five workspaces' runners — no test runner, a pass count, exit 1 on any
-failure — none of them part of the 360 files. All twelve run in a workflow:
-six in the workflow that uses their script (`lockfile-diff` and
+failure — none of them part of the 361 files. All fourteen run in a workflow:
+eight in the workflow that uses their script (`lockfile-diff` and
 `dependency-gate` in `lockfile-review`, `dependency-review`, `write-sbom`,
-`check-upstream-certs` and `cooldown-proof`), and six in `zizmor.yml`'s
+`check-upstream-certs`, `cooldown-proof`, `audit-tree` and
+`check-security-txt`), and six in `zizmor.yml`'s
 required `audit` job — the two stylelint ones, new in v2026.10.3 and run by
 nothing but `npm run test:stylelint` by hand until v2026.11.4, the two added
-in v2026.11.4 and the two added in v2026.11.5. All twelve ran and passed on
-28 November:
+in v2026.11.4 and the two added in v2026.11.5. All fourteen ran and passed on
+13 December, each alone with `node`:
 
-| Script test | Result, 28 Nov | Runs in |
+| Script test | Result, 13 Dec | Runs in |
 |---|---|---|
+| `scripts/audit-tree.test.mjs` | *PASS: 7 tests* | `dependency-audit.yml`, *Test the audit script*, before the audit (new in v2026.12.1) |
+| `scripts/check-security-txt.test.mjs` | *PASS: 9 tests* | `security-txt.yml`, before the check (new in v2026.12.1) |
 | `scripts/lockfile-diff.test.mjs` | *PASS: 84 checks* (77 on 18 Nov) | `zizmor.yml`, job `lockfile-review`, before it compares `package-lock.json` with the base (since v2026.10.1) |
 | `scripts/dependency-gate.test.mjs` | *PASS: 130 checks* | `zizmor.yml`, job `lockfile-review`, before `--check-register` and the comparison (new in v2026.11.7) |
 | `scripts/dependency-review.test.mjs` | *PASS: 49 checks* (24 on 18 Nov) | `dependency-review.yml`, before the review (new in v2026.10.2) |
 | `scripts/cooldown-proof.test.mjs` | *PASS: 25 checks* | `dependency-audit.yml`, the *Cooldown proof* step, before `cooldown-proof.mjs` (new in v2026.11.7) |
-| `scripts/write-sbom.test.mjs` | *PASS: 7 checks* | `sbom.yml`, before the two checks (new in v2026.10.2) |
+| `scripts/write-sbom.test.mjs` | *PASS: 12 checks* (7 until v2026.12.1) | `sbom.yml`, before the two checks (new in v2026.10.2) |
 | `scripts/check-upstream-certs.test.mjs` | *PASS 22* | `upstream-certs.yml`, before the certificate check (new in v2026.11.3) |
 | `scripts/stylelint/selector-root-class.test.mjs` | *18 PASS, 0 FAIL* | `zizmor.yml`, job `audit`, through `npm run test:stylelint` since v2026.11.4 (new in v2026.10.3; no workflow or hook ran it before) |
 | `scripts/stylelint/summary.test.mjs` | *12 PASS, 0 FAIL* | `zizmor.yml`, job `audit`, through `npm run test:stylelint` since v2026.11.4 (new in v2026.10.3; no workflow or hook ran it before) |
 | `scripts/keycloak-add-lde-clients.test.mjs` | *24 PASS, 0 FAIL* | `zizmor.yml`, job `audit` (new in v2026.11.4) |
-| `scripts/promotion-targets.test.mjs` | *8 PASS, 0 FAIL* (7 on 14 Nov) | `zizmor.yml`, job `audit` (new in v2026.11.4) |
+| `scripts/promotion-targets.test.mjs` | *11 PASS, 0 FAIL* (8 until v2026.12.1, 7 on 14 Nov) | `zizmor.yml`, job `audit` (new in v2026.11.4) |
 | `scripts/keycloak-restrict-rba-client.test.mjs` | *22 PASS, 0 FAIL* | `zizmor.yml`, job `audit` (new in v2026.11.5) |
 | `scripts/keycloak-add-brp-raadpleger.test.mjs` | *12 PASS, 0 FAIL* | `zizmor.yml`, job `audit` (new in v2026.11.5) |
 
@@ -1449,12 +1536,12 @@ changed**. What did change then is a
 link-preview tags inside the build step of the four frontend and public-site
 deploy workflows, and Node 24.22.1 in `dependency-audit.yml` and `sbom.yml`.
 
-The fifteen are an acc/prod pair per deployable package, the supply-chain
+The sixteen are an acc/prod pair per deployable package, the supply-chain
 `audit` gate, the Semgrep `scan` job added in v2026.09.7, the promotion
 orchestrator added since v2026.09.9, two added in v2026.09.12 — a daily
 dependency audit and a release SBOM — the quarterly dependency review
-added in v2026.10.2 and the daily upstream-certificate check added in
-v2026.11.3:
+added in v2026.10.2, the daily upstream-certificate check added in
+v2026.11.3 and the daily `security.txt` check added in v2026.12.1:
 
 | Workflow | Lint | Type-check | **Tests** | E2E | Perf budget | Build | Deploys? |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|---|
@@ -1465,14 +1552,16 @@ v2026.11.3:
 | `promote-to-production.yml` | – | – | – | – | – | – | Orchestrates the four `-prod` workflows in order |
 | `zizmor.yml` | – | – | – | – | – | – | No — the required `audit` gate, which since v2026.09.12 also checks that the lockfile matches `package.json` and since v2026.10.2 verifies registry signatures, and which runs the stylelint and promotion-targets script tests and the three Keycloak script tests (`keycloak-add-lde-clients`, `keycloak-restrict-rba-client`, `keycloak-add-brp-raadpleger`); and `lockfile-review`, required on `acc`, which runs `lockfile-diff.test.mjs`, `dependency-gate.test.mjs` and the register check first |
 | `semgrep.yml` | – | – | – | – | – | – | No — `scan`, required on `acc` and, since the end of September, on `main` |
-| `dependency-audit.yml` | – | – | – | – | – | – | No — a daily scheduled audit of the dependency tree; with `dependency-review` and `upstream-certs`, one of the three checks here that run on a clock rather than a commit; runs `cooldown-proof.test.mjs` and the npm cooldown proof first (since v2026.11.7) |
+| `dependency-audit.yml` | – | – | – | – | – | – | No — a daily scheduled audit of the dependency tree; with `dependency-review`, `upstream-certs` and `security-txt`, one of the four checks here that run on a clock rather than a commit; runs `cooldown-proof.test.mjs` and the npm cooldown proof first (since v2026.11.7), then `audit-tree.test.mjs` (since v2026.12.1) |
 | `dependency-review.yml` | – | – | – | – | – | – | No — the quarterly maintenance review of every direct dependency, which opens an issue; runs `dependency-review.test.mjs` first. New in v2026.10.2 |
 | `sbom.yml` | – | – | – | – | – | – | No — tests the generator (`write-sbom.test.mjs`), checks the **committed** release SBOM, then generates and uploads it on a push to `main` |
 | `upstream-certs.yml` | – | – | – | – | – | – | No — the daily check of each upstream's TLS certificate, which opens, updates or closes a tracking issue; runs `check-upstream-certs.test.mjs` first. New in v2026.11.3 |
+| `security-txt.yml` | – | – | – | – | – | – | No — the daily check of the platform VM's `security.txt` files, which opens, updates or closes a tracking issue; runs `check-security-txt.test.mjs` first. New in v2026.12.1 |
 
-None of the four workflows added since v2026.09.12 — `dependency-audit`,
-`sbom`, `dependency-review` and `upstream-certs` — is a required check: the
-first three in the rules as read on 11 October, and `upstream-certs` is not
+None of the five workflows added since v2026.09.12 — `dependency-audit`,
+`sbom`, `dependency-review`, `upstream-certs` and `security-txt` — is a
+required check: the first three in the rules as read on 11 October, and
+neither `upstream-certs` nor `security-txt` is
 among the checks the `acc` ruleset requires (see
 [What actually gates a merge](#what-actually-gates-a-merge)).
 

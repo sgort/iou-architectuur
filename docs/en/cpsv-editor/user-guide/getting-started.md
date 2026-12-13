@@ -40,7 +40,7 @@ Deploying to Operaton and publishing to TriplyDB need the `lde-author` role, the
 ## Local installation
 
 ```bash
-git clone https://github.com/sgort/ttl-editor.git
+git clone https://github.com/open-regels/ttl-editor.git
 cd ttl-editor
 npm ci
 npm start

@@ -86,7 +86,7 @@ Zone keys are `signOff` and `contactInformation`, camelCase, from the start — 
 
 ### Linked documents
 
-The other three are kept in eDOCS. Since v2026.11.4 the task that produces each one links it with `ronl:linkedDocumentRef`, as `<slug>:<eDOCS format number>`. Until then each was a template of its own. A linked document is not part of the bundle. The model declares the link, and the RONL Business API asks for the document when the task is completed, once the model is deployed ([Infra-board → Documents at a task](../../ronl-business-api/user-guide/infra-board.md#documents-at-a-task)). This release puts the models in the repository and deploys nothing to Operaton; on 28 November 2026 the changed models are not yet deployed on ACC or production.
+The other three are kept in eDOCS. Since v2026.11.4 the task that produces each one links it with `ronl:linkedDocumentRef`, as `<slug>:<eDOCS format number>`. Until then each was a template of its own. A linked document is not part of the bundle. The model declares the link, and the RONL Business API asks for the document when the task is completed, once the model is deployed ([Infra-board → Documents at a task](../../ronl-business-api/user-guide/infra-board.md#documents-at-a-task)). `RipR22Process` is among the E2E fixtures, so since v2026.12.3 the [e2e-fixtures sync](../developer/backend.md#the-e2e-fixtures-sync-acc) keeps it on ACC's engine; on 28 November 2026 it was not deployed on production.
 
 | Linked document | eDOCS format | Task |
 |---|--:|---|

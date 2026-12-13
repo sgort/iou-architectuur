@@ -66,10 +66,12 @@ absent, each as `{ slug, what, label }` with `what` one of `document`, `figure`,
 or `reason`. Nothing is completed. The links themselves are written only by the routes that link or
 upload a document, which check the document and the caller, so link variables sent with a completion
 (`linkedDoc_*`, `linkedDocNumber_*`) are dropped rather than stored; figures are stored as whole numbers,
-and the credit check's suggestion is recomputed by the platform rather than taken from the request. This
-check is made on `POST /v1/task/{id}/complete`; the machine-to-machine completion does not make it.
-The Infra-board's R2.1–R2.4 models are the first to declare such documents; they are not yet deployed on
-the ACC or the production process engines.
+and the credit check's suggestion is recomputed by the platform rather than taken from the request. Both
+completions make this check: `POST /v1/task/{id}/complete` and the machine-to-machine
+`POST /v1/m2m/task/{id}/complete`. A linked folder's checklist is read as the eDOCS service account, and
+a listing that fails counts every item as missing, so the completion is refused rather than let through.
+The Infra-board's R2.1–R2.4 models are the first to declare such documents; they are deployed on the ACC
+and the production process engines.
 
 A completed task leaves a record: it can be retrieved afterwards as part of the tenant's history of finished work — filtered on the same `municipality` variable — separate from the list of currently open tasks.
 

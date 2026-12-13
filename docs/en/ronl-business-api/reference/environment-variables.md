@@ -89,7 +89,7 @@ component: RONL Business API
 | `TRIPLYDB_ENDPOINT` | Conditional | — | SPARQL endpoint URL. Required when `TRIPLYDB_MCP_ENABLED=true`. Use `https://api.open-regels.triply.cc/datasets/stevengort/RONL/services/RONL/sparql` for the canonical RONL graph. |
 | `TRIPLYDB_TOKEN` | No | — | TriplyDB API token. May be empty for public datasets. |
 | `CPRMV_MCP_ENABLED` | No | `false` | Enables the CPRMV legislation provider (Dutch and EU law via HTTP MCP). |
-| `CPRMV_URL` | No | `https://acc.cprmv.open-regels.nl/mcp` | CPRMV MCP server URL. Override for PROD deployment. |
+| `CPRMV_URL` | No | `https://acc.cprmv.open-regels.nl/mcp/` | CPRMV MCP server URL. Override for PROD deployment. A value without a trailing slash gets one: since CPRMV 0.4.3 `/mcp` redirects to plain http, which the MCP client does not follow. |
 | `LDE_MCP_ENABLED` | No | `false` | Enables the LDE Process Library provider. Exposes deployed BPMN bundles, form schemas, and document templates to the AI Assistant. |
 | `LDE_DATABASE_URL` | Conditional | — | PostgreSQL connection string for the `lde_assets` database. Required when `LDE_MCP_ENABLED=true`. On Azure: use a separate Flexible Server and append `?sslmode=require`. Locally: reuse the existing `ronl-postgres` container. |
 
@@ -125,7 +125,7 @@ With `EDOCS_STUB_MODE=false` the backend refuses to start unless `EDOCS_USER_ID`
 | `EDOCS_ALLOWED_CLIENTS` | No | `edocs-mcp-client,copilot-studio-edocs,operaton-mcp-client` | Comma-separated Keycloak client ids (token `azp`) allowed on `/v1/edocs`; they act as the service account. Any other machine client is refused with `403 EDOCS_CLIENT_NOT_ALLOWED` |
 | `EDOCS_WORKSPACE_UPLOAD_ENABLED` | No | `false` | How the Infra-board's linked-document uploads reach the project's workspace. `false`: the file goes to eDOCS on its own and is then filed into the workspace as a reference (`POST /documents/{id}/references`), the path that works on the DM server today. `true`: the upload names the workspace directly, which the DM server still refuses; set it once that works |
 | `EDOCS_LINKED_UPLOAD_FORM` | No | empty | The eDOCS profile form for those uploads. Empty: a standalone upload uses `D_INTERN_NIEUW`, and an upload straight into the workspace sends no form. Which document type the archive expects is still to be agreed |
-| `EDOCS_LINKED_UPLOAD_MAX_MB` | No | `20` | The largest file those uploads accept, in MB, before base64. The upload route parses its own JSON body up to this size (base64 included), past the 1 MB limit of every other route; a larger file is refused with `413 FILE_TOO_LARGE`. A value that is not a positive number falls back to 20. The Infra-board itself refuses a file over 20 MB before sending it, whatever this is set to |
+| `EDOCS_LINKED_UPLOAD_MAX_MB` | No | `20` | The largest file those uploads accept, in MB, before base64. The upload route parses its own JSON body up to this size (base64 included), past the 1 MB limit of every other route; a larger file is refused with `413 FILE_TOO_LARGE`. A value that is not a positive number falls back to 20. `GET /v1/rip/instances/{id}/documents` returns the limit as `uploadMaxBytes`, and the Infra-board refuses a larger file by it before sending; until that answer is in, it uses 20 MB |
 | `EDOCS_MCP_ENABLED` | No | `false` | Enables the AI assistant's eDOCS tools (`.env.example` sets `true`) |
 | `EDOCS_MCP_CLIENT_ID` | No | `edocs-mcp-client` | The Keycloak client the eDOCS MCP subprocess authenticates as when a call carries no person |
 | `EDOCS_MCP_CLIENT_SECRET` | Conditional | — | Its client secret; needed when `EDOCS_MCP_ENABLED=true` |
@@ -183,6 +183,7 @@ With `EDOCS_STUB_MODE=false` the backend refuses to start unless `EDOCS_USER_ID`
 | `LOG_FILE_PATH` | No | `./logs` | Log file directory |
 | `LOG_FILE_MAX_SIZE` | No | `10m` | Max log file size before rotation |
 | `LOG_FILE_MAX_FILES` | No | `7` | Number of rotated log files to keep |
+| `SLOW_LOG_MS` | No | `500` | A request that takes at least this many milliseconds is logged as *Slow request*, with its method, path, status and duration, how many Operaton calls it made, their summed and longest duration, and how long it ran before the first; a single Operaton call that slow is logged as *Slow Operaton call*. Both at `info`. Faster requests log nothing |
 
 ### Audit logging
 
