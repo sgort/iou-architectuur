@@ -135,7 +135,7 @@ CPRMV 0.4.3 removed `celex_cellar_by_celex`, so it is no longer on the allow-lis
 
 These are the names fastmcp gives the CPRMV API's operations; earlier fastmcp versions generated longer ones (`rules_rules__rule_id_path__get` and the like). Because a fastmcp upgrade in CPRMV can rename them, the provider's `allowedTools()` filter — used on the normal and the session-reconnect path — logs a warning naming the missing and the listed tools whenever an allowed tool is absent, so a rename shows in the startup log instead of quietly emptying the source.
 
-Requires `CPRMV_MCP_ENABLED=true`. `CPRMV_URL` defaults to `https://acc.cprmv.open-regels.nl/mcp/`. Since CPRMV 0.4.3 the MCP server answers on `/mcp/` only: `/mcp` redirects to plain http, which the MCP client refuses to follow. A `CPRMV_URL` without the trailing slash, as production's setting is, gets it from the config.
+Requires `CPRMV_MCP_ENABLED=true`. `CPRMV_URL` has **no default** since v2026.12.2 (it was the ACC CPRMV): while `MCP_ENABLED` and `CPRMV_MCP_ENABLED` are both `true`, the backend refuses to start without it and names the setting. ACC sets `https://acc.cprmv.open-regels.nl/mcp/`. Since CPRMV 0.4.3 the MCP server answers on `/mcp/` only: `/mcp` redirects to plain http, which the MCP client refuses to follow. A `CPRMV_URL` without the trailing slash, as production's setting is, gets it from the config.
 
 ### Process Library tools (`lde`)
 
@@ -318,7 +318,7 @@ for await (const event of businessApi.mcp.chatStream(message, history, sources, 
 | `TRIPLYDB_ENDPOINT`      | SPARQL endpoint URL for the RONL knowledge graph                               |
 | `TRIPLYDB_TOKEN`         | Bearer token for the TriplyDB endpoint; may be empty for public endpoints      |
 | `CPRMV_MCP_ENABLED`      | Set to `true` to register `CprmvMcpProvider`; defaults to `false`              |
-| `CPRMV_URL`              | CPRMV MCP endpoint; defaults to `https://acc.cprmv.open-regels.nl/mcp/`; a trailing slash is added when missing |
+| `CPRMV_URL`              | CPRMV MCP endpoint; no default, and required while `MCP_ENABLED` and `CPRMV_MCP_ENABLED` are both `true`; a trailing slash is added when missing |
 | `LDE_MCP_ENABLED`        | Set to `true` to register `LdeMcpProvider`; defaults to `false`                |
 | `LDE_DATABASE_URL`       | PostgreSQL connection string for the LDE `lde_assets` database                 |
 | Node.js 22 or newer      | `operaton-mcp` declares `engines.node >=22.0.0`; the repository runs Node 24, and both App Services `NODE|24-lts` |
@@ -352,7 +352,7 @@ TRIPLYDB_MCP_ENABLED=true
 TRIPLYDB_ENDPOINT=https://api.open-regels.triply.cc/datasets/stevengort/RONL/services/RONL/sparql
 TRIPLYDB_TOKEN=
 
-# Legislation (optional)
+# Legislation (optional; CPRMV_URL is required while this is true)
 CPRMV_MCP_ENABLED=true
 CPRMV_URL=https://acc.cprmv.open-regels.nl/mcp/
 

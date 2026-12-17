@@ -4,26 +4,27 @@ component: RONL Business API
 
 # CI/CD
 
-RONL Business API runs **sixteen GitHub Actions workflows**: an
-acceptance/production pair for each of four packages; two scanning workflows —
+RONL Business API runs **eighteen GitHub Actions workflows**: an
+acceptance/production pair for each of four packages; the `E2E` gate and the
+container images (`images.yml`); two scanning workflows —
 the supply-chain `audit` gate and a Semgrep `scan`; three that watch dependencies
 rather than a commit — the daily `dependency-audit`, the quarterly
 `dependency-review` and the release SBOM; two that watch what the platform
 publishes beyond its own code — the daily `upstream-certs`, for an upstream's TLS
 certificate, and the daily `security-txt`, for the platform VM's `security.txt`
 files; and the **promotion workflow** that orchestrates the four production
-deploys. They hold **twenty-nine jobs**. Twenty-five of them choose a runner, and
+deploys. They hold **thirty-two jobs**. Twenty-eight of them choose a runner, and
 every one of those names `ubuntu-24.04`, never `ubuntu-latest`; the other four are
 the promotion's calls into the production workflows, whose own jobs are among the
-twenty-five. That
+twenty-eight. That
 label is one GitHub moves to a new Ubuntu release on its own schedule, so
 pinning it means a change of OS release arrives as a diff here rather than
 silently. The label pins the *release*, not the image — GitHub
 rebuilds the image about weekly, and a hosted runner cannot pin it by digest.
 
-!!! info "`acc` and `main` carry the same sixteen files, and deliberately different shapes"
-    Re-verified on 13 December 2026 (v2026.12.1): `origin/acc` at `7f34c5c`
-    and `origin/main` at `a856500` carry an identical tree, `.github/workflows/`
+!!! info "`acc` and `main` carry the same eighteen files, and deliberately different shapes"
+    Re-verified on 17 December 2026 (v2026.12.2): `origin/acc` at `ff45711`
+    and `origin/main` at `488f184` carry an identical tree, `.github/workflows/`
     included.
     `main` was once four workflows behind and carried none of the pinning or
     gating described below — closing that gap was a CI-alignment programme that
@@ -49,6 +50,8 @@ rebuilds the image about weekly, and a hosted runner cannot pin it by digest.
 | `sbom.yml` | push to `main`, `workflow_dispatch`, PR touching the SBOM tooling | — | No — the `release-sbom` job |
 | `upstream-certs.yml` | schedule (05:41 UTC daily), `workflow_dispatch`, PR touching the workflow, `check-upstream-certs.mjs` or its test | — | No — the `upstream-certs` job |
 | `security-txt.yml` | schedule (05:53 UTC daily), `workflow_dispatch`, PR touching the workflow, `check-security-txt.mjs`, its test or a `security.txt` under `deployment/vm/caddy/static/` | — | No — the `security-txt` job |
+| `e2e.yml` | PR to `acc` (**no paths filter**) | — | No — the `E2E` job, on a stack started on the runner; see [`E2E`](#e2e-the-frontend-suite-on-every-pull-request-into-acc) |
+| `images.yml` | PR and push to `acc`/`main` | `ghcr.io/open-regels` | Publishes container images on a push, not to a tier; see [Container images](#container-images-imagesyml) |
 | `promote-to-production.yml` | push to `main` (**no paths filter**), `workflow_dispatch` | — | No — it *calls* the four below |
 | `azure-backend-acc.yml` | push + PR to `acc` | `acc.api.open-regels.nl` | **Yes** — except on a pull request |
 | `azure-backend-prod.yml` | `workflow_call`, `workflow_dispatch` | `api.open-regels.nl` | **Yes** |
@@ -176,7 +179,7 @@ run on a pull request only when it touches their own tooling.
 | # | Step | What it does |
 |---|---|---|
 | 1 | Checkout | `persist-credentials: false` |
-| 2 | Set up Node `24.22.3` | For the config validator only — see [Node runtime](#node-runtime) |
+| 2 | Set up Node `24.23.0` | For the config validator only — see [Node runtime](#node-runtime) |
 | 3 | Run zizmor | Workflow static analysis through `zizmorcore/zizmor-action` v0.9.2 (`1b4550e9`), which installs zizmor from the pip lock file it ships for that version, every wheel pinned by sha256; zizmor itself is pinned to `1.29.0` — maintained by Renovate, which maps the action to the image `ghcr.io/zizmorcore/zizmor`, not bumped by hand |
 | 4 | Validate `renovate.json` | `renovate-config-validator --strict` |
 | 5 | Lockfile matches `package.json` | `npm ci --dry-run --ignore-scripts` — resolves and validates without writing `node_modules` |
@@ -190,7 +193,7 @@ run on a pull request only when it touches their own tooling.
 | 13 | `npm run audit:signatures` | The registry signature of every installed package, and the provenance attestation of those that have one — see below |
 | 14 | `npm run check-swimlane-fixtures` | The swimlane parser fixtures against the fingerprints `linked-data-explorer` commits identically — see [Local development](local-development.md) |
 | 15 | `npm run check-shared` | [`@ronl/shared` holds declarations, not logic](shared-package.md#kept-declarations-only) |
-| 16 | `npm run check-supply-chain` | Every digest resolved against the GitHub API, and the register in `SECURITY-PIPELINE.md` compared against the workflows |
+| 16 | `npm run check-supply-chain` | Its own 13 tests first, then every digest resolved against the GitHub API, a pin by a commit on another repository's branch verified as being in that branch's history, and the register in `SECURITY-PIPELINE.md` compared against the workflows |
 
 Steps 4 through 16 carry `if: always()`. That makes them run *after* an earlier
 failure, so one run reports on every half of the policy instead of stopping at
@@ -274,6 +277,17 @@ prompt** in the comment, never a failure: a licence change, a new package whose 
 is not on the allow-list in `lockfile-review.json` at the repository root, a new
 install script, and a downgrade. A lockfile or configuration the script cannot
 use exits 2, which never reads as clean.
+
+**An incomplete lockfile is refused** (since v2026.12.2,
+[#550](https://github.com/open-regels/ronl-business-api/pull/550)). npm can
+write a lockfile that lacks a dependency and still call it up to date —
+`npm install --package-lock-only`, which Renovate runs, can drop a nested entry
+— and neither `npm ls` nor `npm ci` notices; linked-data-explorer lost
+`node_modules/tar` that way (its #427). `scripts/check-lockfile-complete.mjs`,
+ported unchanged from linked-data-explorer with its fingerprint, runs in
+`lockfile-review` after the lockfile report (its 34 tests run first), and also in
+`npm run deps:check` and the pre-push hook. Fix an incomplete lockfile with
+`npm update <name> --package-lock-only`.
 
 **A new direct dependency needs a register entry, and the gate blocks without
 one** (since v2026.11.7, [#503](https://github.com/open-regels/ronl-business-api/pull/503),
@@ -427,7 +441,7 @@ the issue step is skipped there.
   section in the issue. It runs before the audit step, which checks out other
   branches and replaces the tree. Measured on 27 November 2026: npm 10.9.9 did
   not refuse, npm 11.19.1 and 12.2.2 did.
-- **Node is an exact literal**, `'24.22.3'`, not `.nvmrc`: the job reads both
+- **Node is an exact literal**, `'24.23.0'`, not `.nvmrc`: the job reads both
   branches, which need not share an `.nvmrc`, and the tool reading a lockfile
   should not change with the tree it reads. Renovate maintains it.
 
@@ -447,7 +461,7 @@ quarter (`23 6 2 1,4,7,10 *`), off the hour like the daily audit — and on
 `scripts/dependency-review.mjs`, `scripts/lockfile-diff.mjs` (whose lockfile
 reading it shares), `scripts/dependency-gate.mjs` or `dependency-register.json`,
 so a change to the review is exercised before it merges. Its one job,
-`dependency-review`, runs on Node `'24.22.3'`:
+`dependency-review`, runs on Node `'24.23.0'`:
 
 1. **Test the review script** — `node scripts/dependency-review.test.mjs`.
 2. **Gather the evidence.** `scripts/dependency-review.mjs` takes every direct
@@ -502,7 +516,7 @@ It runs at 05:41 UTC daily — off the hour, like the daily audit — and on
 `workflow_dispatch`, and on a pull request that touches the workflow,
 `scripts/check-upstream-certs.mjs` or its test. Like every scheduled workflow it
 runs from the default branch, `acc`. It is not a required check on either branch.
-Its one job, `upstream-certs`, runs on Node `'24.22.3'`:
+Its one job, `upstream-certs`, runs on Node `'24.23.0'`:
 
 1. **Test the check script** — `node scripts/check-upstream-certs.test.mjs`.
 2. **Check the certificates.** `check-upstream-certs.mjs` opens a TLS connection
@@ -533,7 +547,7 @@ security contact. `security-txt.yml` runs at 05:53 UTC daily, on
 `workflow_dispatch`, and on a pull request that touches the workflow,
 `scripts/check-security-txt.mjs`, its test or a `security.txt` under
 `deployment/vm/caddy/static/`. It is not a required check. Its one job,
-`security-txt`, runs on Node `'24.22.3'`:
+`security-txt`, runs on Node `'24.23.0'`:
 
 1. **Test the check script** — `node scripts/check-security-txt.test.mjs`.
 2. **Check the files.** `check-security-txt.mjs` reads every copy under
@@ -577,13 +591,13 @@ dependency graph still fails. The file keeps all three fields. `npm run
 sbom:check` runs the strict check locally. `write-sbom.mjs` and its test are
 `linked-data-explorer`'s, byte for byte.
 
-`sbom.yml` runs one job, `release-sbom`, on Node `'24.22.3'` — the same literal
+`sbom.yml` runs one job, `release-sbom`, on Node `'24.23.0'` — the same literal
 as the daily audit, for the same reason:
 
 | # | Step | When |
 |---|---|---|
 | 1 | Checkout | Always |
-| 2 | Set up Node `24.22.3` | Always |
+| 2 | Set up Node `24.23.0` | Always |
 | 3 | Test the SBOM generator — `node scripts/write-sbom.test.mjs` | Always |
 | 4 | `--verify-release` | A push to `main` |
 | 5 | `--check`, when the pull request changes the version's SBOM file (a release bump); skipped otherwise | A pull request touching the SBOM tooling — the workflow, `write-sbom.mjs`, its test, or `docs/sbom/**` |
@@ -617,7 +631,70 @@ on a promotion, what is deployed.
     the check on content: under Node 22.23.4's npm 10.9.9, a local
     `npm run sbom:check` exited 1 against the v2026.11.1 SBOM (measured on
     7 November 2026: 505 components generated, 487 committed). `.nvmrc` names
-    Node 24.22.3, whose npm 11.19.1 is the one `sbom.yml` runs.
+    Node 24.23.0, whose npm 11.21.3 is the one `sbom.yml` runs; the v2026.12.2
+    SBOM records npm 11.21.3 and 470 components.
+
+---
+
+## `E2E` — the frontend suite on every pull request into `acc`
+
+Since v2026.12.2 ([#265](https://github.com/open-regels/ronl-business-api/issues/265))
+`e2e.yml` runs the frontend's Playwright suite on **every pull request into
+`acc`**, against a stack the job starts on the runner itself. It never touches
+ACC or any other shared tier, and it needs no secrets. Its one job, `E2E`, runs
+on `ubuntu-24.04` with `timeout-minutes: 45`, and is a **required check on
+`acc`** since its first green run — see [Required checks and branch
+rules](#required-checks-and-branch-rules). The workflow has no paths filter, so
+the check reports on every pull request; a pull request that changes nothing
+the suite tests passes at once, starting nothing.
+
+| # | Step | What it does |
+|---|---|---|
+| 1 | What to build | Runs the tests of `e2e-plan.mjs`, `e2e-stack.sh` and `e2e-gitlab-stub.mjs`, then `scripts/e2e-plan.mjs` on the files the pull request changed. The side that changed — backend or frontend — is built from the pull request; the other is its `acc` image. Both are built when shared code, the lockfile or the gate itself changes |
+| 2 | Build the backend / the frontend | The changed side's image, from the same Dockerfiles `images.yml` publishes from. The build reads `images.yml`'s cache and never writes it, so a pull request cannot poison what `acc` builds from |
+| 3 | The images under test | The unchanged side is pulled as `ghcr.io/open-regels/rba-<side>:acc` and **pinned by digest**; both references go to the job summary. There is no fallback: a missing `acc` image fails the job |
+| 4 | Checkout linked-data-explorer and the TTL editor | Each pinned to one commit, which Renovate does not move: the LDE checkout and the stack action move together, by hand |
+| 5 | Start the LDE stack | linked-data-explorer's `lde-stack` action, pinned to a commit on LDE's `acc`: Keycloak with RBA's realm (`config/keycloak/ronl-realm.json`) and its login themes (`keycloak-themes`), Operaton, Postgres and the LDE backend |
+| 6 | Start RBA | `scripts/e2e-stack.sh` starts RBA's Postgres, Redis, backend and frontend on the host network, at the addresses the suite uses locally, with every external integration stubbed or pointed at an `.invalid` host. `scripts/e2e-gitlab-stub.mjs` stands in for GitLab's issues endpoint, so the Infra-board's use-case lists run their own request and mapping without reaching the real GitLab |
+| 7 | Deploy the process bundle | `npm run e2e:deploy-fixtures`, through the LDE backend, as the realm's throwaway `lde-e2e` user |
+| 8 | The E2E suite | `npm run test:e2e --workspace=@ronl/frontend` in Chromium |
+| 9 | On failure | The stack's container logs are collected, and the HTML report, the test results and the logs are uploaded as `e2e-report`, kept for **7 days** |
+
+The realm export the gate imports selects RBA's login theme (`loginTheme: ronl`)
+and Dutch as its only and default language, as ACC has, so the three Keycloak
+accessibility specs scan RBA's own login pages. That reaches only a Keycloak
+that imports the realm new — the gate, or a fresh local setup; existing
+Keycloaks keep their settings. `e2e-plan.mjs` counts a change to
+`keycloak-themes/` or `config/postgres/init-databases.sql` as one the suite
+tests, so such a pull request runs it too.
+
+Because LDE creates no tags, the stack action is pinned by a commit on LDE's
+`acc`. `check-supply-chain` verifies such a pin as being in that branch's
+history — ttl-editor's ancestor-of-branch exception, ported in the same
+release.
+
+The release pull request for v2026.12.2 ran it on 17 December 2026 (run
+50135731959): 67 tests, 61 passed and 6 skipped, in 1.4 minutes. See
+[E2E tests](testing/e2e.md).
+
+---
+
+## Container images — `images.yml`
+
+`images.yml` (since v2026.12.2, [#553](https://github.com/open-regels/ronl-business-api/issues/553))
+builds the `rba-backend` and `rba-frontend` images and smoke-tests each with
+`scripts/smoke-backend.sh` and `scripts/smoke-frontend.sh`, on every pull request
+into `acc` and `main`, pushing nothing. On every push to `acc` or `main` its
+`publish` job pushes them to `ghcr.io/open-regels` with a BuildKit SBOM and a
+signed build-provenance attestation, then pulls each back by digest and
+smoke-tests it again. Only `publish` holds `packages: write`, `id-token: write`
+and `attestations: write`. Both jobs run on `ubuntu-24.04`. There is no paths
+filter on push, so the `acc` and `stable` tags always name the branch head, and
+no `workflow_dispatch`: an image comes from a commit on `acc` or `main` only.
+
+The images are not what ACC and production deploy. See [Container
+images](deployment/container-images.md) for the tags, verification and
+settings.
 
 ---
 
@@ -628,9 +705,12 @@ v2026.11.7; `NODE|22-lts` before — and until v2026.09.7 eight workflows asked
 for `node-version: '20'`, building the deployed artifact on a major the host did
 not run.
 
-- The **eight deploy workflows** read `node-version-file: .nvmrc`.
-- `.nvmrc` carries an exact `24.22.3`, which bundles npm 11.19.1. Node 24 came
-  in v2026.11.7 ([#501](https://github.com/open-regels/ronl-business-api/pull/501),
+- The **eight deploy workflows**, `e2e.yml` and `images.yml` read
+  `node-version-file: .nvmrc`. The images' base, `node:24.23.0-slim`, is pinned
+  by digest in both Dockerfiles.
+- `.nvmrc` carries an exact `24.23.0`, which bundles npm 11.21.3 (since
+  v2026.12.2, [#546](https://github.com/open-regels/ronl-business-api/pull/546)).
+  Node 24 came in v2026.11.7 ([#501](https://github.com/open-regels/ronl-business-api/pull/501),
   then 24.22.3 in #502) so that npm enforces the `.npmrc` cooldown; Node
   22.23.4's npm 10.9.9 ignored it (see
   [The package-manager cooldown](#the-package-manager-cooldown)).
@@ -639,10 +719,11 @@ not run.
   npm that enforces `min-release-age`, and the hosted Renovate app installs its
   npm from `engines.npm`.
 - `dependency-audit.yml`, `dependency-review.yml` and `sbom.yml` name an exact
-  `'24.22.3'`: they read lockfiles — both branches', in the audit's case — and
-  should not change Node with the tree they read. `upstream-certs.yml` names the
-  same literal, so Renovate moves all of them together.
-- `zizmor.yml` names the same exact `'24.22.3'` in both of its jobs. Its
+  `'24.23.0'`: they read lockfiles — both branches', in the audit's case — and
+  should not change Node with the tree they read. `upstream-certs.yml` and
+  `security-txt.yml` name the same literal, so Renovate moves all of them
+  together.
+- `zizmor.yml` names the same exact `'24.23.0'` in both of its jobs. Its
   `renovate-config-validator` step needs Node 24, because `renovate` declares
   `engines.node ^24.11.0`, and npm accepts a mismatch with an `EBADENGINE`
   warning rather than refusing, which is how the validator once ran unsupported
@@ -726,7 +807,7 @@ v2026.11.7:
 
 | Context | Behaviour |
 |---|---|
-| `npm install` / `npm update` on a workstation, npm **11.19.1** (Node 24.22.3, `.nvmrc`) | Honours it. `scripts/check-deps.sh` **fails** below npm 11.10, at every dev-server start and push, and names `nvm use` |
+| `npm install` / `npm update` on a workstation, npm **11.21.3** (Node 24.23.0, `.nvmrc`) | Honours it. `scripts/check-deps.sh` **fails** below npm 11.10, at every dev-server start and push, and names `nvm use` |
 | npm **10.9.9** (Node 22.23.4, `.nvmrc` until v2026.11.7) | Ignored it *without a warning*: until v2026.11.7 the setting did nothing on a workstation that followed `.nvmrc` |
 | Renovate's update pull requests and lock-file maintenance | Renovate passes no `--before` when `.npmrc` sets `min-release-age`, and leaves the cutoff to npm. The hosted app installs its npm from `engines.npm` (`>=11.10.0`), so that floor is the cooldown's |
 | Renovate's security pull requests | Pass no minimum release age, by Renovate's design. npm still applies `.npmrc` to them, so a fix younger than 14 days fails with `ETARGET`, and Renovate does not retry; update that lockfile by hand (below) |
@@ -774,7 +855,7 @@ and a failing test blocks the deploy.
 | Workflow | Lint | Type-check | Tests | Extra gates |
 |---|:---:|:---:|:---:|---|
 | `azure-backend-*` | ✅ | – | ✅ | Lints the OpenAPI document; verifies `dist/index.js` exists, packages from the lockfile, then deploys and verifies the deploy took effect |
-| `azure-frontend-*` | ✅ | – | ✅ | `@ronl/pa-cockpit`'s 515 tests, then a performance budget, each its own step; `check-og.mjs` on the built `index.html` and every tenant page |
+| `azure-frontend-*` | ✅ | – | ✅ | `@ronl/pa-cockpit`'s 522 tests, then a performance budget, each its own step; `check-og.mjs` on the built `index.html` and every tenant page; **Shipped configuration**: `runtime-config.mjs --check-dist` on `dist/config.js` and the bundle |
 | `azure-publicsite-*` | ✅ | ✅ | ✅ | Prerender + bundle-cleanliness gate, inside the build; `check-og.mjs` on every built page and `robots.txt` |
 | `azure-pa-demo-*` | ✅ | ✅ | ✅ | **Playwright E2E** (acceptance only), then the bundle gate inside the build |
 
@@ -784,9 +865,11 @@ even though a change to it already triggered the frontend build through that
 workflow's path filter. Both frontend workflows now run them, ahead of the
 frontend's own suite: a break there explains a break here.
 
-`azure-pa-demo-acc.yml` is the only workflow in the repository that runs an
-end-to-end suite. It installs a Chromium browser first, since no other workflow
-here needs Playwright, and runs it **before** the build. The install step has
+`azure-pa-demo-acc.yml` is the only **deploy** workflow that runs an
+end-to-end suite; the frontend's suite runs in its own workflow, the
+[`E2E` gate](#e2e-the-frontend-suite-on-every-pull-request-into-acc). The demo's
+workflow installs a Chromium browser first and runs the suite **before** the
+build. The install step has
 `timeout-minutes: 10`: `--with-deps` runs `apt-get` against the runner's Ubuntu
 mirror, and a mirror that stops answering would otherwise hang the job until
 GitHub's six-hour limit; a healthy install takes about twenty seconds. The demo needs no
@@ -807,6 +890,8 @@ Lint → Type-check → Unit tests → [E2E, pa-demo only]
 Build for the target environment
     ↓
 [frontend and public site] check-og.mjs <acceptance|production>
+    ↓
+[frontend only] runtime-config.mjs --check-dist   (the shipped config.js)
     ↓
 Azure/static-web-apps-deploy   (skip_app_build: true)
     ↓
@@ -1149,7 +1234,7 @@ Releases therefore land through a pull request rather than a local fast-forward.
 | | `acc` | `main` |
 |---|---|---|
 | Ruleset | `acc supply-chain gate` | `main promotion gate` |
-| Required status checks | `audit`, `scan`, the four build checks, and `lockfile-review` | `audit`, `scan` |
+| Required status checks | `audit`, `scan`, the four build checks, `lockfile-review` and `E2E` | `audit`, `scan` |
 | Pull request | Required, 0 approvals, merge method `merge` only | Required, 0 approvals, merge method `merge` only |
 | `deletion` | Blocked | Blocked |
 | `non_fast_forward` | Blocked | Blocked |
@@ -1159,6 +1244,11 @@ Frontend**, **Build and Deploy ACC PA Demo** and **Build and Deploy ACC Public
 Site**. They were promoted together with `scan` once each of their workflows
 could report on every pull request — see [Why the `pull_request` filter moved
 into a job](#why-the-pull_request-filter-moved-into-a-job).
+
+`E2E` is required on `acc` since v2026.12.2 (read from the ruleset on
+17 December 2026). Its workflow runs only on pull requests into `acc`, so it
+never reports on a promotion and `main` cannot require it — see
+[`E2E`](#e2e-the-frontend-suite-on-every-pull-request-into-acc).
 
 `lockfile-review` is required on `acc` and not on `main`. It runs on a
 promotion pull request to `main` as well, since its workflow has no branch
@@ -1384,5 +1474,8 @@ Static Web App → Environments → select a previous deployment → *Promote*.
 
 - [Supply-chain gate](../../contributing/supply-chain.md) — pinning, least privilege,
   and the `audit` gate
+- [Container images](deployment/container-images.md) — the images `images.yml`
+  publishes
+- [E2E tests](testing/e2e.md) — the suite the `E2E` gate runs
 - [Testing — Overview](testing/overview.md) — what the suites the pipelines run
   actually cover

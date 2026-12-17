@@ -30,8 +30,10 @@ component: RONL Business API
     nothing rather than to an error, as on the LDE page.
 
   - Scalar version, layout and the Acceptance-only servers override are the
-    same as the LDE page. The document itself lists Production first; the
-    override keeps Test Request off production.
+    same as the LDE page. Since v2026.12.2 the document lists only the
+    instance that serves it (PUBLIC_URL, or the request's own host), so the
+    acceptance document names acceptance alone; the override still pins Test
+    Request to acceptance.
 
   How this arrangement works, and what it depends on at run time:
   docs/en/contributing/doc-architecture/openapi-rendering.md

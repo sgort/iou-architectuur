@@ -4,7 +4,7 @@ component: Linked Data Explorer
 
 # Deployment
 
-The Linked Data Explorer has fifteen GitHub Actions workflows. Eight deploy — one per deployable package per environment. The four ACC deploys start when a pull request is merged into `acc`; the four production deploys are called, in order, by a ninth, `promote-to-production.yml`, when a promotion is merged into `main`. No deploy waits for a human approval: the gates are the pull request rulesets and the checks each workflow runs. The remaining six deploy nothing — Semgrep and zizmor scan the code and the workflows themselves, `sbom.yml` records the SBOM of each release, `dependency-audit.yml` audits both branches daily, `dependency-review.yml` gathers the evidence for the quarterly review of every direct dependency, and `dso-map-nightly.yml` checks the DSO map's nightly run.
+The Linked Data Explorer has seventeen GitHub Actions workflows. Eight deploy — one per deployable package per environment. The four ACC deploys start when a pull request is merged into `acc`; the four production deploys are called, in order, by a ninth, `promote-to-production.yml`, when a promotion is merged into `main`. No deploy waits for a human approval: the gates are the pull request rulesets and the checks each workflow runs. The remaining eight deploy nothing to our tiers — Semgrep and zizmor scan the code and the workflows themselves, `e2e.yml` runs the browser journeys on every pull request into `acc`, `images.yml` builds the container images and publishes them to GHCR, `sbom.yml` records the SBOM of each release, `dependency-audit.yml` audits both branches daily, `dependency-review.yml` gathers the evidence for the quarterly review of every direct dependency, and `dso-map-nightly.yml` checks the DSO map's nightly run.
 
 ---
 
@@ -23,6 +23,8 @@ The Linked Data Explorer has fifteen GitHub Actions workflows. Eight deploy — 
 | `azure-dso-map-site-prod.yml` | called by the promotion; pull requests into `main` (production preview) | Azure Static Web Apps — public DSO quality map (production) |
 | `semgrep.yml` | every pull request; push to `acc` and `main` | — (Semgrep Code and Supply Chain, job `scan`) |
 | `zizmor.yml` | every pull request; push to `acc` and `main` | — (supply-chain audit: jobs `audit`, and on pull requests `lockfile-review` and `lockfile-review-comment`) |
+| `e2e.yml` | every pull request into `acc`, no path filter | — (the [browser journeys](testing.md#end-to-end-journeys), job `E2E`, and the stack action's own check, job `Stack action (backend)`) |
+| `images.yml` | every pull request and push to `acc` and `main` | GHCR — the [container images](#container-images-ghcr), published on a push only |
 | `sbom.yml` | push to `main`; manual; pull requests touching the SBOM tooling or `docs/sbom/**` (the release pull request) | — (release SBOM) |
 | `dependency-audit.yml` | daily at 05:17 UTC; manual; pull requests touching the audit | — (audits `acc` and `main`) |
 | `dependency-review.yml` | quarterly, at 06:23 UTC on 2 January, April, July and October; manual; pull requests touching the review | — (opens the quarter's dependency review issue) |
@@ -34,24 +36,27 @@ The production backend job declares `environment: production`. Its only protecti
 
 ## Frontend deployment
 
-The frontend builds to a static site on the Node version pinned in `.nvmrc` (24.22.3), which the workflows read with `node-version-file`:
+The frontend builds to a static site on the Node version pinned in `.nvmrc` (24.23.0), which the workflows read with `node-version-file`:
 
 ```
 merge into acc (ACC)   /   called by the promotion (production)
   npm ci
   lint, typecheck, unit tests
   npm run build:acc   (ACC)   /   npm run build:prod   (production)
+  Shipped configuration   (runtime-config.mjs --check-dist)
   Azure Static Web Apps deployment action, uploading that build (skip_app_build)
 ```
 
-The two build commands differ because they inject different `VITE_API_BASE_URL` values through `.env.acceptance` and `.env.production`.
+The two build commands differ only in the `config.js` they write: `build:acc` takes the backend, Keycloak and CPSV Editor addresses from `.env.acceptance`, `build:prod` from `.env.production`. Since v2026.12.5 the bundle itself names no tier; the app reads the addresses from `config.js` when it starts (see [Frontend — runtime configuration](frontend.md#runtime-configuration-configjs)).
+
+**The *Shipped configuration* step checks what is about to ship** (since v2026.12.5). Between the build and the deploy, it runs the shared generator's `--check-dist` on `dist/` and fails the job, so nothing is deployed, when `dist/config.js` does not name this tier's backend, Keycloak and CPSV Editor — a build made from the other tier's `.env` file, for example — or when `dist/assets/` contains any of the six tier hostnames of the backend, Keycloak or the CPSV Editor. The production workflow, which the promotion calls, runs the same step with production's addresses. Because the Changelog tab bundles `changelog.json` into `dist/assets/`, a changelog entry that names a tier hostname fails this step too, so release notes name the tier instead.
 
 **ACC:** `https://acc.linkeddata.open-regels.nl`
 **Production:** `https://linkeddata.open-regels.nl`
 
 ### `staticwebapp.config.json` is generated, not committed
 
-The frontend's Static Web Apps configuration is written **at build time** by a Vite plugin, `packages/frontend/vite/cspPlugin.ts`, into the build output — where Azure Static Web Apps reads it. It carries a `Content-Security-Policy-Report-Only` header built from the same `VITE_API_BASE_URL` the application uses, so ACC's policy names the ACC backend in `connect-src` and production's names production's, together with `Reporting-Endpoints`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`. A missing or invalid API URL **fails the build** rather than producing a policy that points nowhere. Since v2026.11.2 the plugin also takes `VITE_KEYCLOAK_URL`: its origin joins `connect-src`, and the policy admits the silent session-check frame with `frame-src 'self'` plus that Keycloak, and `frame-ancestors 'self'` instead of `'none'`. An invalid Keycloak URL fails the build too.
+The frontend's Static Web Apps configuration is written **at build time** by a Vite plugin, `packages/frontend/vite/cspPlugin.ts`, into the build output — where Azure Static Web Apps reads it. It carries a `Content-Security-Policy-Report-Only` header built from the build mode's `VITE_BACKEND_URL`, the backend `config.js` names, so ACC's policy names the ACC backend in `connect-src` and production's names production's, together with `Reporting-Endpoints`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`. A missing or invalid API URL **fails the build** rather than producing a policy that points nowhere. Since v2026.11.2 the plugin also takes `VITE_KEYCLOAK_URL`: its origin joins `connect-src`, and the policy admits the silent session-check frame with `frame-src 'self'` plus that Keycloak, and `frame-ancestors 'self'` instead of `'none'`. An invalid Keycloak URL fails the build too.
 
 Violations are reported to `POST /v1/csp-reports` on the same backend, which logs one line per violation — look for `[CSP] violation` in `az webapp log tail` — and stores nothing. The policy is report-only until those reports justify switching it to enforcing.
 
@@ -61,7 +66,7 @@ The two public sites do commit theirs: `packages/ropa-site/staticwebapp.config.j
 
 ## Backend deployment
 
-The backend builds TypeScript and runs on Azure App Service (Linux, `NODE|24-lts`), building and testing on the Node version pinned in `.nvmrc` (24.22.3). Both backend workflows run the same steps:
+The backend builds TypeScript and runs on Azure App Service (Linux, `NODE|24-lts`), building and testing on the Node version pinned in `.nvmrc` (24.23.0). Both backend workflows run the same steps:
 
 ```
 merge into acc (ACC)   /   called by the promotion (production)
@@ -74,6 +79,7 @@ merge into acc (ACC)   /   called by the promotion (production)
   Azure Web Apps deploy
   health check                         (HTTP 200 from /api/health, for up to ten minutes)
   verify v1 endpoints                  (build, shape layers, OpenAPI versions, native binding — see below)
+  warn about TriplyDB endpoints        (scripts/triplydb-health-warnings.mjs; never fails the run)
   E2E fixtures in step                 (ACC only: scripts/wait-for-fixtures.mjs, at most five minutes)
 ```
 
@@ -155,9 +161,11 @@ Production leaves `TEST_DEPLOY_ENABLED` unset, so it has no anonymous test deplo
 | `KEYCLOAK_REALM` | `ronl` | The realm. |
 | `AUTH_CLIENTS` | `linked-data-explorer,ttl-editor,lde-e2e`; `linked-data-explorer,ttl-editor` when the tier is PROD | Clients whose tokens are accepted, matched against the token's `azp`. Production has no `lde-e2e` client, so its default leaves it out (since v2026.11.3); the variable can stay unset there. |
 | `TEST_DEPLOY_ENABLED` | off | Anonymous test deploys to tenant `TestOnly`. Enabled only by the exact value `true`; meant for localhost and ACC, and left unset on production. |
-| `TRIPLYDB_BASE_URL` | `https://api.open-regels.triply.cc` | Where the editors publish (since v2026.11.2). Must be `https:` on a host in `TRIPLYDB_ALLOWED_HOSTS`; a trailing slash is dropped. With account and token set, a refused value is named at startup in the warning *Publishing is off: TRIPLYDB_BASE_URL is refused*, and publishing answers `503`. |
-| `TRIPLYDB_ACCOUNT` / `TRIPLYDB_API_TOKEN` | unset | The publishing account and its token, held only by the backend. Without both, the backend still starts and the publishing routes answer `503`. |
+| `TRIPLYDB_ENDPOINT` | the DMN-discovery endpoint of `TRIPLYDB_BASE_URL` and `TRIPLYDB_ACCOUNT` | The default SPARQL endpoint. **Optional** since v2026.12.5: the backend refuses to start only when neither it nor `TRIPLYDB_ACCOUNT` is set. ACC and production set both. |
+| `TRIPLYDB_BASE_URL` | `https://api.open-regels.triply.cc` | The TriplyDB the editors publish to (since v2026.11.2) and, since v2026.12.5, read from: the [read target](backend.md#read-target-v2026125), the asset lookups and the logo lookups use it. Must be `https:` on a host in `TRIPLYDB_ALLOWED_HOSTS`; a trailing slash is dropped. With account and token set, a refused value is named at startup in the warning *Publishing is off: TRIPLYDB_BASE_URL is refused*, and publishing answers `503`. |
+| `TRIPLYDB_ACCOUNT` / `TRIPLYDB_API_TOKEN` | unset | The account, for reading and publishing, and the token, for publishing only and held only by the backend. Without both, the backend still starts and the publishing routes answer `503`; without the account, `GET /v1/triplydb/read-target` answers `503` too, and the explorer offers no TriplyDB presets. Set `TRIPLYDB_BASE_URL` and `TRIPLYDB_ACCOUNT` together with `TRIPLYDB_ALLOWED_HOSTS`. |
 | `TRIPLYDB_ALLOWED_HOSTS` | `api.open-regels.triply.cc` | Hosts `TRIPLYDB_BASE_URL` may name; the URL must also be `https:`. |
+| `PUBLIC_URL` | unset | Where the backend is reached from outside, for the `servers` of `/v1/openapi.json` and `/v2/openapi.json` (since v2026.12.6). Unset, each document names the request's own `Host` and `X-Forwarded-Proto`, which is what ACC and production use. An `http` or `https` origin without path, query or fragment; any other value stops the backend at start-up. |
 | `E2E_FIXTURES_SYNC` | empty, which is off | The engine the backend keeps in step with `e2e-fixtures/` (since v2026.12.3). **Set on ACC only**, to the value of `OPERATON_BASE_URL`: the sync runs only when the two name the same engine, and on a mismatch it deploys nothing and `/v1/health` reports `e2eFixtures.state` `failed`. With it unset the ACC deploy fails at *E2E fixtures in step*. |
 | `E2E_FIXTURES_ROOT` | `<package root>/e2e-fixtures`, else the repository's `e2e-fixtures/` | Where the sync reads the fixtures. Not needed on ACC, whose package carries them. |
 | `DSO_MAP_NIGHTLY_UTC` | empty, which is off | When the backend starts the DSO map's nightly run, `HH:MM` in UTC (since v2026.12.1). `01:17` on production; **leave it empty on ACC**. Needs *Always On*. The other `DSO_MAP_*` settings are on [DSO Quality Map](dso-quality-map.md#settings). |
@@ -174,6 +182,39 @@ Production leaves `TEST_DEPLOY_ENABLED` unset, so it has no anonymous test deplo
     ```
 
     The two tiers deliberately allow different origins. Probed on 19 September 2026, production allows its own two frontends — `linkeddata.open-regels.nl` and `cpsv.open-regels.nl` — and nothing else. Acceptance allows `acc.linkeddata.open-regels.nl`, `acc.cpsv.open-regels.nl` and both documentation tiers, `iou-architectuur.open-regels.nl` and `acc.iou-architectuur.open-regels.nl`, which is what lets the [API Specification](../reference/api-specification.md) page send test requests to acceptance and never to production. A disallowed origin gets an ordinary response with no `Access-Control-Allow-Origin` header, which the browser then refuses.
+
+---
+
+## Container images (GHCR)
+
+Since v2026.12.6 every push to `acc` and `main` also publishes two container images, built by `.github/workflows/images.yml` ([#452](https://github.com/open-regels/linked-data-explorer/pull/452)):
+
+- `ghcr.io/open-regels/lde-backend` — the backend API, carrying what the Azure deployment package carries: the compiled backend, the SHACL shapes, `config/`, both OpenAPI documents and the build info. Its health check calls [`GET /v1/health/ready`](backend.md#health).
+- `ghcr.io/open-regels/lde-frontend` — the explorer, served by a small Node server, `scripts/serve.mjs`, which writes `config.js` at start-up from `BACKEND_URL`, `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID` and `CPSV_EDITOR_URL` and sends the [Content-Security-Policy](frontend.md#content-security-policy) with those origins. A missing or malformed setting stops the container and names the setting.
+
+Both run as a non-root user and listen on port 8080. Neither holds a secret or one of our tier hostnames: every setting arrives through the environment at start-up, and the backend's build fails on any tier hostname in what it ships.
+
+**They are for organisations that run the Linked Data Explorer themselves.** Our own tiers still deploy to Azure, through the workflows above; the images change nothing there.
+
+**When they are built and published.** The workflow builds both images on every pull request and every push to `acc` or `main`, runs the server's and the tag rules' tests, and smoke-tests each image: the backend is started with a Postgres beside it and checked for readiness, build and version, DMN validation and the OpenAPI servers. Only a push to `acc` or `main` publishes. The tags are the same for both images:
+
+| Tag | When |
+|---|---|
+| `sha-<commit>` | each published commit; with quick successive pushes an intermediate commit may be skipped |
+| `acc` | a push to `acc`; always ends on the branch head |
+| `stable` | a push to `main`; always ends on the branch head |
+| `<version>` | a push to `main`, the root `package.json` version, only when that tag does not exist yet; a version tag never moves |
+
+**Each image carries an SBOM and a signed build-provenance attestation**, and the packages are public, so they can be pulled without credentials. Verify an image by its digest:
+
+```bash
+gh attestation verify oci://ghcr.io/open-regels/lde-backend@sha256:<digest> --owner open-regels
+gh attestation verify oci://ghcr.io/open-regels/lde-frontend@sha256:<digest> --owner open-regels
+```
+
+If a publish on `main` fails after the version tag was pushed, a re-run does not move or re-attest that tag: publish a new version instead.
+
+**Running them.** The repository's compose stack, [`deploy/compose/`](https://github.com/open-regels/linked-data-explorer/tree/main/deploy/compose), runs the Linked Data Explorer and the CPSV Editor from these images behind Caddy, and [`docs/organisation-guide.md`](https://github.com/open-regels/linked-data-explorer/blob/main/docs/organisation-guide.md) explains the settings, sign-in, HTTPS on a server and upgrading ([#453](https://github.com/open-regels/linked-data-explorer/pull/453)). On this site, [Run IOU Yourself](../../run-iou-yourself/index.md) is the guide for organisations.
 
 ---
 
@@ -229,12 +270,14 @@ The site jobs are named **Build and Deploy Production Frontend**, **Build and De
 
 | Ruleset | Branch | Pull request | Required checks |
 |---|---|---|---|
-| `acc supply-chain gate` | `acc` | required, 0 approvals, merge commits only | `audit`, `scan`, `deploy`, `Build and Deploy Frontend`, `Build and Deploy ROPA Site`, `lockfile-review`, `Build and Deploy DSO Map Site` |
+| `acc supply-chain gate` | `acc` | required, 0 approvals, merge commits only | `audit`, `scan`, `deploy`, `Build and Deploy Frontend`, `Build and Deploy ROPA Site`, `lockfile-review`, `Build and Deploy DSO Map Site`, `E2E` |
 | `main promotion gate` | `main` | required, 0 approvals, merge commits only | `audit`, `scan` |
 
 Both also block deleting the branch and non-fast-forward pushes.
 
 The map site's ACC build, `Build and Deploy DSO Map Site`, is required (read on 8 December 2026), so a pull request that breaks the map site's lint, types, tests or build cannot be merged into `acc`. A pull request that does not touch the map reports the check as skipped, which passes.
+
+`E2E`, the browser journeys of `e2e.yml`, was added on 14 December 2026, as `E2E (signed out)`, and renamed `E2E` on 15 December when the journeys began to sign in; `SECURITY-PIPELINE.md` records both. It runs on every pull request into `acc` with no path filter, so it cannot go missing there. The workflow's second job, `Stack action (backend)`, is not required. `acc` now requires eight checks.
 
 ### Supporting workflows
 
@@ -271,6 +314,8 @@ The backend workflows do not stop at a health check, because the health check pa
 
 The *Health check* step before it, which waits for an HTTP `200` from `/api/health`, has the same ten minutes; it passes against either build.
 
+**A TriplyDB outage no longer fails a deploy** (since v2026.12.6). `/v1/health` answers `200` with `status: degraded` when only TriplyDB is down, and `503` only when Operaton is (see [Backend — Health](backend.md#health)). So the health check passes when TriplyDB is down and still fails when Operaton is. After *Verify v1 endpoints*, a step *Warn about TriplyDB endpoints that are down* runs `scripts/triplydb-health-warnings.mjs` against the tier's `/v1/health` and raises a warning, with a line in the job summary, for each endpoint it reports down, naming its dataset and URL. It runs with `continue-on-error`, so it never fails the run.
+
 Each failed attempt logs the values it read. **Every assertion runs.** Since v2026.09.7 a failed check sets `checks_failed` and the step fails at the end, naming each failure, instead of exiting at the first one — on the v2026.09.6 promotion the version comparison failed first, and the native-binding check below it never ran.
 
 ### E2E fixtures in step (ACC)
@@ -289,6 +334,8 @@ At each release, once both environments are deployed, run these against ACC and 
 |---|---|---|
 | Backend health | `GET /v1/health` | `status: healthy`, the release `version`, and a `build` label naming the deployed commit |
 | E2E fixtures | `GET /v1/health` | `e2eFixtures.state` is `in-sync` on ACC and `off` on production |
+| TriplyDB endpoints | `GET /v1/health` | every entry in `services.triplydb.endpoints` is `up` |
+| Read target | `GET /v1/triplydb/read-target` | `200`, with the base URL, the account and the `dmnDiscovery`, `ronl` and `facts` endpoints |
 | OpenAPI description | `GET /v1/openapi.json` | `info.version` is the release; the path count matches the release notes |
 | v2 OpenAPI description | `GET /v2/openapi.json` | `info.version` is the release |
 | v1 norms deprecation | `GET /v1/norms` | `Deprecation: @1793491200`, `Sunset: Wed, 01 Nov 2028 00:00:00 GMT` and `Link: </v2/norms>; rel="successor-version"` headers |

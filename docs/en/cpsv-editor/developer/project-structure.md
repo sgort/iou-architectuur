@@ -4,7 +4,7 @@ component: CPSV Editor
 
 # Project Structure
 
-**Version:** CalVer, `YYYY.MM.N` (2026.10.0 at the time of writing)  
+**Version:** CalVer, `YYYY.MM.N` (2026.12.4 at the time of writing)  
 **Framework:** React 19, built with Vite and tested with Vitest
 
 ---
@@ -20,7 +20,10 @@ ttl-editor/
 ├── index.html                      # Vite entry page (at the root, not in public/)
 ├── vite.config.mjs                 # Build and Vitest configuration; output to dist/
 ├── eslint.config.mjs               # ESLint flat config
-├── playwright.config.js            # End-to-end journeys
+├── playwright.config.js            # End-to-end journeys; the stack-free project for CI
+├── runtime-config.json             # The settings config.js carries: global __TTL_CONFIG__, names, variables, defaults
+├── Dockerfile                      # The container image: build with placeholders, run serve.mjs as node on :8080
+├── .dockerignore
 ├── tailwind.config.js
 ├── postcss.config.js
 ├── package.json
@@ -29,10 +32,10 @@ ttl-editor/
 ├── dependency-register.json        # One assessment per direct dependency, read by the dependency gate
 ├── renovate.json                   # Dependency update policy
 ├── SECURITY-PIPELINE.md            # Pins, required checks, accepted risks
-├── .nvmrc                          # Exact Node version (24.22.3); CI reads it
+├── .nvmrc                          # Exact Node version (24.23.0); CI reads it
 ├── .npmrc                          # min-release-age=14 — npm's 14-day cooldown
-├── .env.development                # Local: backend :3001, Operaton :8081, Keycloak :8080
-├── .env.production                 # Loaded by every `vite build`
+├── .env.development                # Local: backend :3001, Operaton :8081, Keycloak :8080 — served as /config.js
+├── .env.production                 # Loaded by every `vite build`, written into dist/config.js
 ├── .env.acceptance                 # Loaded by nothing unless --mode acceptance
 ├── .env.example
 ├── .husky/
@@ -52,10 +55,12 @@ ttl-editor/
 ├── src/
 │   ├── App.jsx                     # Main orchestrator: layout, navigation, import
 │   ├── App.css
-│   ├── index.jsx                   # React entry point
+│   ├── index.jsx                   # Entry point: calls startApp
+│   ├── startApp.jsx                # Starts the editor, or shows "The editor is not configured" without config.js
+│   ├── config.js                   # getConfig(): the one reader of window.__TTL_CONFIG__
 │   ├── index.css                   # Global styles, Tailwind imports
 │   ├── parseTTL.enhanced.js        # TTL parser with DMN preservation
-│   ├── setupTests.js               # Vitest setup; every test runs as an author
+│   ├── setupTests.js               # Vitest setup; sets __TTL_CONFIG__, every test runs as an author
 │   ├── logo.svg
 │   │
 │   ├── components/
@@ -98,7 +103,7 @@ ttl-editor/
 │   │   ├── shaclHelper.js          # Pre-publish SHACL validation
 │   │   ├── dmnHelpers.js           # DMN-specific utilities
 │   │   ├── validators.js           # Form validation
-│   │   ├── triplydbHelper.js       # Publishing through the LDE backend, buildGraphIRI
+│   │   ├── triplydbHelper.js       # Publishing through the LDE backend, buildGraphIRI, the read and publish targets
 │   │   ├── ronlHelper.js           # RONL vocabulary SPARQL queries
 │   │   ├── serviceCatalogHelper.js # Published services in the dataset, for dct:requires
 │   │   ├── iknowParser.js          # iKnow XML parser
@@ -118,14 +123,21 @@ ttl-editor/
 │       ├── vocabularies.config.js  # RDF vocabulary mappings for parser
 │       └── iknow-mappings/         # iKnow default field mapping templates
 │
-├── e2e/                            # Playwright journeys, the stack preflight, the lde-e2e sign-in
+├── e2e/                            # Playwright journeys, the stack preflight, the lde-e2e sign-in,
+│                                   # and localGuard.mjs, which refuses a non-local service in CI
 ├── e2e-fixtures/                   # Journey fixtures, with a provenance manifest
 ├── examples/                       # Reference TTL/DMN exports; round-trip test fixtures
 │   ├── organizations/              # Per-organisation examples and test cases
 │   └── lab/                        # Lab concepts, starting with DMN-bulk (one DMN over many cases)
 │
 ├── scripts/
-│   ├── check-deps.sh               # npm run deps:check — install vs lockfile; warns on npm < 11.10
+│   ├── runtime-config.mjs          # Writes and checks config.js; runtimeConfigPlugin for Vite (shared with LDE)
+│   ├── serve.mjs                   # The image's static server: writes config.js, then serves dist/ (shared with LDE)
+│   ├── image-tags.mjs              # The image's tags: sha-<commit>, acc or stable, the version (shared with LDE)
+│   ├── smoke-image.sh              # Smoke test of a built image
+│   ├── *.fingerprint.json          # SHA-256 of each file shared with LDE as a byte copy
+│   ├── check-lockfile-complete.mjs # npm run deps:lockfile — refuses a lockfile that lacks a dependency (shared with LDE)
+│   ├── check-deps.sh               # npm run deps:check — install vs lockfile, complete lockfile; warns on npm < 11.10
 │   ├── write-deps-marker.mjs       # postinstall — snapshots the lockfile deps:check compares with
 │   ├── check-supply-chain.mjs      # npm run check-supply-chain — pin truth and register agreement
 │   ├── audit-tree.mjs              # Daily dependency audit, grouped by advisory
@@ -150,6 +162,7 @@ ttl-editor/
         ├── close-preview-environments.yml
         ├── dependency-audit.yml
         ├── dependency-review.yml
+        ├── images.yml                                        # Container image → GHCR
         ├── sbom.yml
         ├── semgrep.yml
         └── zizmor.yml                                        # Supply-chain audit

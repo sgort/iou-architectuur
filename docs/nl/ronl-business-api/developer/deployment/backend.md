@@ -35,4 +35,8 @@ component: RONL Business API
 
 ---
 
+## Container images
+
+---
+
 ## Manual deployment

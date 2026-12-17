@@ -138,13 +138,13 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 
 <div class="grid cards whats-new-cards" markdown>
 
--   **⚙️ RONL Business API — v2026.12.1** · *December 2026*
+-   **⚙️ RONL Business API — v2026.12.2** · *December 2026*
 
     ---
 
-    **React Router 7 clears the production advisories, and machine-to-machine completion checks a task's documents**
+    **Container images, addresses read at start-up, and pull requests gated on the E2E suite**
 
-    All four apps move to React Router 7, and cross-spawn 7.1.1 and dompurify 3.5.0 follow, so the daily audit reports no production advisory. A task completed machine-to-machine now passes the same document check as one completed by a person, and the Infra-board's roles reach the RIP document routes ([Tasks](ronl-business-api/features/tasks.md)). The Infra-board lists its phases with one engine query instead of one per phase, the swimlane marks linked documents, and slow requests are logged with the time they spent in Operaton. `security.txt` is renewed and checked daily, and the repository now lives at [open-regels/ronl-business-api](https://github.com/open-regels/ronl-business-api). The [suites](ronl-business-api/developer/testing/overview.md) stand at 5,766 tests in 361 files, all passing.
+    The backend and frontend are now published to GHCR as `rba-backend` and `rba-frontend`, each with an SBOM and a signed build-provenance attestation; the Azure tiers keep their own builds. The frontend no longer builds its backend, Keycloak and Linked Data Explorer addresses into the JavaScript: it reads them from `config.js` at start-up, so one build serves any environment ([frontend deployment](ronl-business-api/developer/deployment/frontend.md)). The backend names no tier host by default: `LDE_API_URL`, and `CPRMV_URL` when the CPRMV assistant is on, must be set, and `/v1/openapi.json` lists only its own server. Every pull request into `acc` now runs the frontend's Playwright suite on a stack started on the runner, as a required check ([E2E](ronl-business-api/developer/testing/e2e.md)). The release also adds `OB_SRU_BASE`, refuses incomplete lockfiles and moves to Node 24.23.0. The [suites](ronl-business-api/developer/testing/overview.md) stand at 5,810 tests in 364 files, all passing.
 
     [:octicons-arrow-right-24: Full changelog](ronl-business-api/developer/changelog-roadmap.md)
 
@@ -158,23 +158,23 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 
     [:octicons-arrow-right-24: Full changelog](norm-editor/developer/changelog-roadmap.md)
     
--   **✏️ CPSV Editor — v2026.12.0** · *December 2026*
+-   **✏️ CPSV Editor — v2026.12.4** · *December 2026*
 
     ---
 
-    **A publish nobody can confirm says so, and a logo without a size is refused**
+    **One build for every environment, published as a container image**
 
-    When the backend answers a publish with nothing the editor can read, the dialog now ends in *Publish not confirmed* and asks you to check the dataset in TriplyDB before publishing again, instead of reporting success; no dataset choice is kept ([publishing](cpsv-editor/user-guide/publishing-to-triplydb.md)). An SVG logo without a width and height is refused rather than stored empty, and the upload hint says what is kept: a PNG of at most 512 px ([vendor integration](cpsv-editor/user-guide/vendor-integration.md)). The strict SBOM check compares content only, and the repository now lives at [open-regels/ttl-editor](https://github.com/open-regels/ttl-editor). The [suites](cpsv-editor/developer/testing.md) stand at 906 tests in 76 files, all passing.
+    The editor no longer has its backend, Keycloak and Operaton addresses built in: it reads them at start-up from `config.js`, and refuses to start, naming what is missing, when one is absent. It loads the RONL concepts from whichever TriplyDB the backend is configured for. A container image, `ghcr.io/open-regels/ttl-editor`, is now published with an SBOM and signed provenance, so an organisation can run the editor itself alongside the Linked Data Explorer ([deployment](cpsv-editor/developer/deployment.md), [Run IOU Yourself](run-iou-yourself/index.md)). Before every deploy the end-to-end journeys run against the build about to ship and against a throwaway LDE stack, and with the preview open the header stays usable below 1600 px. The [suites](cpsv-editor/developer/testing.md) stand at 933 tests in 78 files, all passing.
 
     [:octicons-arrow-right-24: Full changelog](cpsv-editor/developer/changelog-roadmap.md)
 
--   **🔍 Linked Data Explorer — v2026.12.3** · *December 2026*
+-   **🔍 Linked Data Explorer — v2026.12.6** · *December 2026*
 
     ---
 
-    **ACC's engine keeps itself in step with the E2E fixtures**
+    **Run the Linked Data Explorer yourself, from published container images**
 
-    On acceptance the backend now checks `e2e-fixtures/` against Operaton at start-up and every 15 minutes and deploys what is out of step; `/v1/health` reports the sync, and an ACC deploy waits until it is in step ([deployment](linked-data-explorer/developer/deployment.md)). The backend's own eDOCS task worker is gone, since the RONL Business API does that work; a test deploy looks up at most 25 decisions, and running out of key lookups refuses the token instead of reporting an outage. The Modeler's properties panel is English throughout, and a refused save no longer stays in the local cache ([BPMN Modeler](linked-data-explorer/features/bpmn-modeler.md)). The repository now lives at [open-regels/linked-data-explorer](https://github.com/open-regels/linked-data-explorer). The [suites](linked-data-explorer/developer/testing.md) stand at 4,038 tests in 190 files, all passing.
+    The backend and frontend are now container images on GHCR, each with an SBOM and build provenance, and a compose stack with an organisation guide lets an organisation run the explorer and the CPSV Editor itself, with its own or our Keycloak, Operaton and PostgreSQL ([Run IOU Yourself](run-iou-yourself/index.md)). The frontend reads its settings from a runtime `config.js` (`VITE_API_BASE_URL` is now `VITE_BACKEND_URL`) and takes its TriplyDB presets from the new public `GET /v1/triplydb/read-target`. Each backend's OpenAPI document lists only its own server; `/v1/health` checks every TriplyDB endpoint, and a TriplyDB outage no longer stops a deploy ([backend](linked-data-explorer/developer/backend.md)). A Playwright suite with its own Keycloak, Operaton and database is now a required check on `acc`. The [suites](linked-data-explorer/developer/testing.md) stand at 4,220 unit tests in 200 files and 20 end-to-end journeys, all passing.
 
     [:octicons-arrow-right-24: Full changelog](linked-data-explorer/developer/changelog-roadmap.md)
 
@@ -197,6 +197,16 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 Writing a Project Start Architecture for your own IOU implementation? The
 [PSA guide](psa/index.md) sets out, chapter by chapter, what IOU has decided, how
 binding each decision is, how far IOU itself meets it, and what you fill in.
+
+---
+
+### 🏗️ Run IOU Yourself
+
+Want to run IOU in your own organisation instead of using the hosted environments?
+[Run IOU Yourself](run-iou-yourself/index.md) describes the published container images and
+the compose stack that runs the Linked Data Explorer and the CPSV Editor, with your own or
+our Keycloak, Operaton and PostgreSQL. Adding the RONL Business API is planned in
+[linked-data-explorer#473](https://github.com/open-regels/linked-data-explorer/issues/473).
 
 ---
 

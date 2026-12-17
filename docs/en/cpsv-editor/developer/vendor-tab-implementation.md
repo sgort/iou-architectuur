@@ -16,6 +16,7 @@ VendorTab.jsx
         e.g. BlueriqVendorForm (inline in VendorTab for now)
 
 src/utils/
+  ├── triplydbHelper.js    # fetchReadTarget() — where the backend reads from
   ├── ronlHelper.js        # fetchAllRonlConcepts() — loads vendor dropdown
   ├── iknowParser.js       # iKnow XML parser
   └── ttlGenerator.js      # generateVendorServiceSection()
@@ -25,17 +26,33 @@ src/utils/
 
 ## Vendor list source
 
-Vendors are loaded from TriplyDB via SPARQL:
+Vendors are the RONL method concepts, loaded from TriplyDB via SPARQL when the editor
+mounts (`useEditorState.js`) and shared with the Legal tab, which shows the analysis
+concepts from the same load. `fetchRonlConcepts()` sends this query, once for
+`ronl:AnalysisConcept` and once for `ronl:MethodConcept`:
 
 ```sparql
 PREFIX ronl: <https://regels.overheid.nl/termen/>
-SELECT ?vendor ?label WHERE {
-  ?vendor a ronl:MethodConcept ;
-          skos:prefLabel ?label .
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?narrower ?prefLabel
+WHERE {
+  ronl:MethodConcept skos:narrower ?narrower .
+  ?narrower skos:prefLabel ?prefLabel .
+  FILTER(LANG(?prefLabel) = "nl" || LANG(?prefLabel) = "")
 }
+ORDER BY ?prefLabel
 ```
 
-Endpoint: `https://api.open-regels.triply.cc/datasets/stevengort/ronl/services/ronl/sparql`
+Endpoint: none is written into the editor (since v2026.12.2). It first asks the backend
+for its read target, `GET /v1/triplydb/read-target`, and sends the query, through the
+backend's `POST /v1/triplydb/query` proxy, to the RONL endpoint that answer names
+(`endpoints.ronl`). The vendors therefore come from whichever TriplyDB the backend is
+configured for, the same instance the editor publishes to. When the backend has no
+TriplyDB configured, does not answer within 5 seconds or gives an incomplete answer, no
+query is made and the tab says *The backend has no TriplyDB configured, so vendors cannot
+be loaded.* A failing query shows *Failed to load vendors from TriplyDB. Please check your
+connection.*
 
 Vendor URIs follow the pattern `https://regels.overheid.nl/termen/{VendorName}`.
 

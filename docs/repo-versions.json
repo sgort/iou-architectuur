@@ -1,13 +1,31 @@
 {
-  "docs_built": "2026-12-13",
+  "docs_built": "2026-12-17",
   "last_patch": {
-    "date": "2026-12-13",
-    "kind": "Component sync and weekly pass",
-    "summary": "RONL Business API v2026.12.1, in production and now in the open-regels GitHub organisation, and the weekly pass: ICTU scores 44, 44, 42 and 38 with the Linked Data Explorer's and the RONL Business API's daily audits green again, CPRMV's coverage floor counted in process control, the contributing and PSA pages re-checked, and the home page's architecture overview corrected against source.",
+    "date": "2026-12-17",
+    "kind": "Component sync",
+    "summary": "CPSV Editor v2026.12.4, Linked Data Explorer v2026.12.6 and RONL Business API v2026.12.2, all in production: container images on GHCR with SBOMs and signed provenance, addresses read at start-up from config.js, end-to-end suites run in CI on their own stacks, and a new Run IOU Yourself section for organisations that run the Linked Data Explorer and the CPSV Editor themselves.",
     "previous": {
-      "date": "2026-12-12",
-      "kind": "Component sync",
-      "summary": "CPSV Editor v2026.12.0 and Linked Data Explorer v2026.12.3, both in production and both now in the open-regels GitHub organisation: a publish nobody can confirm says so, ACC's engine keeps itself in step with the E2E fixtures, and the LDE backend's task worker is gone."
+      "date": "2026-12-13",
+      "kind": "Component sync and weekly pass",
+      "summary": "RONL Business API v2026.12.1, in production and now in the open-regels GitHub organisation, and the weekly pass: ICTU scores 44, 44, 42 and 38 with the Linked Data Explorer's and the RONL Business API's daily audits green again, CPRMV's coverage floor counted in process control, the contributing and PSA pages re-checked, and the home page's architecture overview corrected against source.",
+      "open_findings": [
+        {
+          "label": "open-regels/cprmv#67",
+          "url": "https://github.com/open-regels/cprmv/issues/67"
+        },
+        {
+          "label": "open-regels/cprmv#64",
+          "url": "https://github.com/open-regels/cprmv/issues/64"
+        },
+        {
+          "label": "open-regels/cprmv#75",
+          "url": "https://github.com/open-regels/cprmv/issues/75"
+        },
+        {
+          "label": "iou-architectuur#153",
+          "url": "https://github.com/sgort/iou-architectuur/issues/153"
+        }
+      ]
     },
     "open_findings": [
       {
@@ -25,6 +43,10 @@
       {
         "label": "iou-architectuur#153",
         "url": "https://github.com/sgort/iou-architectuur/issues/153"
+      },
+      {
+        "label": "iou-architectuur#155",
+        "url": "https://github.com/sgort/iou-architectuur/issues/155"
       }
     ]
   },
@@ -32,16 +54,16 @@
     {
       "name": "RONL Business API",
       "icon": "⚙️",
-      "version": "v2026.12.1",
+      "version": "v2026.12.2",
       "environment": "prod",
-      "commit": "a856500...",
-      "commit_date": "2026-12-13",
+      "commit": "488f184...",
+      "commit_date": "2026-12-17",
       "build": {
-        "sha": "a856500",
-        "run": 22,
-        "run_url": "https://github.com/open-regels/ronl-business-api/actions/runs/49043249587"
+        "sha": "488f184",
+        "run": 23,
+        "run_url": "https://github.com/open-regels/ronl-business-api/actions/runs/50139873761"
       },
-      "repo_url": "https://github.com/open-regels/ronl-business-api/commit/a856500b71661bf8aacb79a7e504fd58a829b1dc",
+      "repo_url": "https://github.com/open-regels/ronl-business-api/commit/488f184dfa6fc326ae8cc1b642f0c7a4e53a48a6",
       "ci_repo": "https://github.com/open-regels/ronl-business-api"
     },
     {
@@ -57,31 +79,31 @@
     {
       "name": "CPSV Editor",
       "icon": "✏️",
-      "version": "v2026.12.0",
+      "version": "v2026.12.4",
       "environment": "prod",
-      "commit": "ae39d11...",
-      "commit_date": "2026-12-12",
+      "commit": "e8eeda2...",
+      "commit_date": "2026-12-17",
       "build": {
-        "sha": "ae39d11",
-        "run": 120,
-        "run_url": "https://github.com/open-regels/ttl-editor/actions/runs/49021988255"
+        "sha": "e8eeda2",
+        "run": 128,
+        "run_url": "https://github.com/open-regels/ttl-editor/actions/runs/50004367460"
       },
-      "repo_url": "https://github.com/open-regels/ttl-editor/commit/ae39d11de14c26696ae2b363c6678c7fc75153b6",
+      "repo_url": "https://github.com/open-regels/ttl-editor/commit/e8eeda290ffb3a58abaa540e70d834d2678a052f",
       "ci_repo": "https://github.com/open-regels/ttl-editor"
     },
     {
       "name": "Linked Data Explorer",
       "icon": "🔍",
-      "version": "v2026.12.3",
+      "version": "v2026.12.6",
       "environment": "prod",
-      "commit": "dee6649...",
-      "commit_date": "2026-12-12",
+      "commit": "99aa4fa...",
+      "commit_date": "2026-12-16",
       "build": {
-        "sha": "dee6649",
-        "run": 18,
-        "run_url": "https://github.com/open-regels/linked-data-explorer/actions/runs/49028321401"
+        "sha": "99aa4fa",
+        "run": 21,
+        "run_url": "https://github.com/open-regels/linked-data-explorer/actions/runs/49883615630"
       },
-      "repo_url": "https://github.com/open-regels/linked-data-explorer/commit/dee6649af5e02659e835733e5dafc009672d602f",
+      "repo_url": "https://github.com/open-regels/linked-data-explorer/commit/99aa4fa7c022b33769bffa84cc6fdc099dca5653",
       "ci_repo": "https://github.com/open-regels/linked-data-explorer"
     },
     {

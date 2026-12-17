@@ -43,9 +43,12 @@ touch the infrastructure:
 | Knowledge graph (TriplyDB) | Supplier's service | Not applicable |
 
 What this means for you: CPRMV, the Norm Editor, the engine and Keycloak can run
-anywhere as containers. For the Linked Data Explorer and the RONL Business API
-there are no container definitions or infrastructure as code; running them
-outside Azure takes work of your own (risk R-13).
+anywhere as containers. The CPSV Editor, the Linked Data Explorer and the RONL
+Business API are published as container images too. With the Linked Data
+Explorer's compose stack you run the first two yourself
+([Run IOU Yourself](../run-iou-yourself/index.md)); no such stack exists yet for the
+RONL Business API. Running outside the reference still takes work of your own
+(risk R-13).
 
 ### Environments (OTAP)
 
@@ -107,3 +110,5 @@ for the engine or the Linked Data Explorer's database (risk R-12).
 - [CPSV Editor deployment](../cpsv-editor/developer/deployment.md)
 - [CPRMV API deployment](../cprmv-api/developer/deployment.md)
 - [Norm Editor deployment](../norm-editor/developer/deployment.md)
+- [Run IOU Yourself](../run-iou-yourself/index.md): the container images and the
+  compose stack for the Linked Data Explorer and the CPSV Editor

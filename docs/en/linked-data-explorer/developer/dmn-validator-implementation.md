@@ -220,5 +220,5 @@ Code numbering convention: `BASE-NNN`, `BIZ-NNN`, `EXEC-NNN`, `INT-NNN`, `CON-NN
 
 | Variable | Component | Default |
 |---|---|---|
-| `VITE_API_BASE_URL` | Linked Data Explorer frontend | `http://localhost:3001` |
+| `VITE_BACKEND_URL` | Linked Data Explorer frontend, written into `config.js` at start-up (`backendUrl`); renamed from `VITE_API_BASE_URL` in v2026.12.5 | `http://localhost:3001` |
 | `REACT_APP_BACKEND_URL` | CPSV Editor frontend | `http://localhost:3001` |

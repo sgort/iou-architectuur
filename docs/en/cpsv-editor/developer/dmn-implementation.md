@@ -72,8 +72,9 @@ holding all sixteen fields. All three places that clear DMN data spread it: the
 **Clear** button on an uploaded file (`handleClearFile`), the **Clear Imported DMN
 Data** button on a TTL that arrived carrying a DMN block (both in `DMNTab.jsx`), and
 **Clear All** (`clearAllData` in `src/hooks/useEditorState.js`), which overrides
-`apiEndpoint` with `https://operaton.open-regels.nl/engine-rest` to return the tab to
-its first-run default rather than to blank. All three also empty the Concepts tab,
+`apiEndpoint` with `` `${getConfig().operatonUrl}/engine-rest` `` — the `operatonUrl`
+setting from `config.js` — to return the tab to its first-run default rather than to
+blank. All three also empty the Concepts tab,
 since its concepts were generated from the DMN being cleared.
 
 **Clear All** also remounts the DMN tab. The tab stays mounted while hidden and keeps an
@@ -102,7 +103,7 @@ const runBackendValidation = async (content) => {
   setIsValidating(true);
   try {
     const response = await fetch(
-      `${import.meta.env.VITE_BACKEND_URL}/v1/dmns/validate`,
+      `${getConfig().backendUrl}/v1/dmns/validate`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -383,7 +384,7 @@ hand a toepasbare-regel DMN straight into the editor via a deep-link:
 
 On mount (guarded by a `consumedRef` against StrictMode double-invoke) the hook:
 
-1. fetches the standalone DMN XML — `GET VITE_BACKEND_URL/v1/dso/toepasbare-regels/{dmnId}/dmn` (`?env=prod` only when `env=prod`);
+1. fetches the standalone DMN XML — `GET {backendUrl}/v1/dso/toepasbare-regels/{dmnId}/dmn` (`?env=prod` only when `env=prod`);
 2. prefills `dmnData` with `fileName: decision-{dmnId}.dmn`, the fetched XML, and the primary decision key — keeping the tab **interactive** (`isImported: false`, *not* the preserved mode);
 3. prefills the Service tab (title/identifier/description from the DSO activity) and Organization tab (from the resolved authority);
 4. strips the import params via `history.replaceState` so a refresh can't re-import;
@@ -414,7 +415,7 @@ server-to-server.**
 **Deploy** — `handleDeployDMN` posts to:
 
 ```
-POST {VITE_BACKEND_URL}/v1/dmns/deploy
+POST {backendUrl}/v1/dmns/deploy
 ```
 
 **Evaluate** — Evaluate Decision, *Run intermediate tests* and *Run test
@@ -422,7 +423,7 @@ cases* all go through one shared helper, `evaluateViaBackend(decisionKey,
 bodyStr)`, forwarding the request body unchanged:
 
 ```
-POST {VITE_BACKEND_URL}/v1/dmns/evaluate/{decisionKey}
+POST {backendUrl}/v1/dmns/evaluate/{decisionKey}
 Content-Type: application/json
 Body: { "variables": { ... } }
 ```
@@ -438,8 +439,12 @@ why the tab can read the response directly. Consequences in the tab:
 - The **Evaluation URL** preview in the API Configuration panel shows the
   backend URL actually called, not an Operaton URL.
 - `apiConfig.deploymentEndpoint` is removed — it no longer has a caller.
-- `apiConfig.baseUrl` reads `VITE_OPERATON_URL`, falling back to
-  `https://operaton.open-regels.nl`. It no longer chooses where anything is
+- `apiConfig.baseUrl` is `getConfig().operatonUrl`, the `operatonUrl` setting
+  from `config.js`, with no hostname fallback: since v2026.12.2 a missing setting
+  stops the editor from starting rather than falling back to a host. The same
+  setting gives the default `apiEndpoint` in `useEditorState.js` and
+  `importHandler.js`. `{backendUrl}` above is `getConfig().backendUrl`, read when
+  the call is made. `apiConfig.baseUrl` no longer chooses where anything is
   deployed or evaluated — the backend does, from its own configuration. What it
   still decides is the evaluate URL stored as `dmnData.apiEndpoint`, which the TTL
   generator publishes as `cprmv:implementedBy`. Evaluate, like deploy, goes

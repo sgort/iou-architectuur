@@ -60,11 +60,14 @@ packages/frontend/src/
 │   ├── exportFormats.ts           export format definitions
 │   ├── bpmnTemplates.ts           default BPMN XML templates
 │   ├── ronlAttributes.ts          ronl:* process attributes — escaped on write, decoded on read
-│   └── constants.ts               sample queries, preset endpoints
+│   └── constants.ts               sample queries; the preset endpoints, built from the read target
 ├── types/
 │   ├── index.ts                   core TypeScript interfaces
 │   ├── chainBuilder.types.ts      chain builder specific types
 │   └── export.types.ts            export types
+├── config.ts                      the one reader of window.__LDE_CONFIG__ (config.js)
+├── readTarget.ts                  the backend's TriplyDB read target, loaded once at start-up
+├── startApp.tsx                   the start-up gate: configuration, read target, sign-in, render
 └── changelog.json                 version history data (JSON)
 ```
 
@@ -151,7 +154,11 @@ The Chain Composer uses `@dnd-kit/core` for drag detection and `@dnd-kit/sortabl
 
 `sparqlService.ts` sends **every** query through the backend, `POST /v1/triplydb/query`, whatever endpoint the user chose. Until v2026.09.5 it fetched the typed endpoint straight from the browser and fell back to the third-party `api.allorigins.win` proxy when CORS refused; both paths are gone, so no query passes through a third party, the backend's [outbound guard](backend.md#outbound-guard) applies to every one, and the Content-Security-Policy's `connect-src` can name a single origin. When the backend refuses an endpoint, its problem-details `detail` is shown to the user; a non-JSON error page, such as a proxy's HTML 502, shows as `Query failed (502).` rather than a JSON parse error. Result parsing handles both standard `application/sparql-results+json` and variations in binding formats.
 
-The connection badge always reads *Proxied via Backend*. The **Local Jena** endpoint preset is offered only in development builds, the only place the backend admits local endpoints, and the default endpoint is chosen by URL rather than by list position, so it stays DMN Discovery in every build.
+The connection badge always reads *Proxied via Backend*.
+
+**The preset endpoints come from the backend** (since v2026.12.5, [#335](https://github.com/open-regels/linked-data-explorer/issues/335)). `src/readTarget.ts` fetches [`GET /v1/triplydb/read-target`](backend.md#read-target-v2026125) once at start-up, after the configuration check and before sign-in and the first render, with a five-second limit. From it, `presetEndpoints()` in `utils/constants.ts` offers **DMN Discovery** and **RONL**, and the explorer takes the endpoint selected on load (DMN Discovery, chosen by URL rather than list position), the endpoint the example test cases are seeded under, and the endpoint the ROPA editor's services list queries. **Reset Defaults** restores the same presets, and nothing a user chose is rewritten. The **Local Jena** preset is added only in development builds, the only place the backend admits local endpoints. No TriplyDB host or account is written into the frontend any more.
+
+When the backend has no read target — not configured, an error, an invalid answer, or no answer within five seconds — the explorer still starts: it offers no TriplyDB presets, the endpoint picker and the ROPA services list say that the backend has no TriplyDB configured, and the example test cases are not seeded. After a cold start slower than five seconds the presets appear on the next reload. The logo resolver recognises TriplyDB asset URLs by their path rather than the `triply.cc` domain.
 
 ---
 
@@ -165,7 +172,9 @@ The inline `<style>` block that used to sit in `index.html` lives in `src/index.
 
 ## Content-Security-Policy
 
-`vite/cspPlugin.ts` writes `staticwebapp.config.json` into the build output during `build:acc` and `build:prod`, where Azure Static Web Apps reads it. The policy is served as `Content-Security-Policy-Report-Only`, built from the same `VITE_API_BASE_URL` the app uses, so each environment's `connect-src` names that environment's backend. Every allowed source is there because something in the built app needs it: Google Fonts for the Inter typeface, TriplyDB's assets API for organisation logos in `img-src`, and `data:` for the BPMN icon font and diagram images. Since v2026.11.2 the Keycloak origin from `VITE_KEYCLOAK_URL` joins `connect-src`, and the policy adds `frame-src 'self'` with that Keycloak and relaxes `frame-ancestors` from `'none'` to `'self'`, because the silent session check frames Keycloak, which redirects the frame back to the app. Without a Keycloak URL nothing is framed. Violations are reported to the backend's `POST /v1/csp-reports`. See [Deployment](deployment.md#staticwebappconfigjson-is-generated-not-committed) for how it is shipped.
+`vite/cspPlugin.ts` writes `staticwebapp.config.json` into the build output during `build:acc` and `build:prod`, where Azure Static Web Apps reads it. The policy is served as `Content-Security-Policy-Report-Only`, built from the build mode's `VITE_BACKEND_URL`, the same backend `config.js` names, so each environment's `connect-src` names that environment's backend. Every allowed source is there because something in the built app needs it: Google Fonts for the Inter typeface, TriplyDB's assets API for organisation logos in `img-src`, and `data:` for the BPMN icon font and diagram images. Since v2026.11.2 the Keycloak origin from `VITE_KEYCLOAK_URL` joins `connect-src`, and the policy adds `frame-src 'self'` with that Keycloak and relaxes `frame-ancestors` from `'none'` to `'self'`, because the silent session check frames Keycloak, which redirects the frame back to the app. Without a Keycloak URL nothing is framed. Violations are reported to the backend's `POST /v1/csp-reports`. See [Deployment](deployment.md#staticwebappconfigjson-is-generated-not-committed) for how it is shipped.
+
+**One source for both ways of serving it** (since v2026.12.6). The policy itself is built in `vite/cspPolicy.mjs`, which `cspPlugin.ts` uses for Azure and `serve-headers.mjs` uses for the container image. The image's static server, `scripts/serve.mjs`, calls it once at start-up with the `BACKEND_URL` and `KEYCLOAK_URL` the container was given and sends the same headers with every response. What Azure serves does not change.
 
 ---
 
@@ -195,17 +204,29 @@ Sign-in and sign-out open Keycloak in a popup centred on the browser window. The
 
 ---
 
-## Environment variables (Vite)
+## Runtime configuration (`config.js`)
 
-All environment variables are prefixed `VITE_` and read at build time:
+Since v2026.12.5 the explorer reads its addresses when it starts, not when it is built ([#439](https://github.com/open-regels/linked-data-explorer/pull/439)). The built bundle carries no tier hostname, so the same build can serve any environment, as the [container image](deployment.md#container-images-ghcr) needs.
 
-| Variable | Default (development) | Description |
-|---|---|---|
-| `VITE_API_BASE_URL` | `http://localhost:3001` | Backend API base URL |
-| `VITE_KEYCLOAK_URL` | `http://localhost:8080` | The Keycloak serving realm `ronl`, for sign-in. ACC uses `https://acc.keycloak.open-regels.nl`, production `https://keycloak.open-regels.nl` |
-| `VITE_CPSV_EDITOR_URL` | `http://localhost:3002` | The CPSV Editor the DSO → DMN publish handoff deep-links to. Run it on a non-3000 port locally, since LDE's dev server also uses 3000 |
+**`config.js` sets one global.** The page loads `/config.js` before the bundle (the Vite plugin injects the script tag at the top of `<head>`), and it sets `window.__LDE_CONFIG__`. Its settings are listed in `packages/frontend/runtime-config.json`, which names the global and, per setting, its key, its environment variable, its type and any default:
 
-Build targets: `npm run build:prod` (production), `npm run build:acc` (acceptance), `npm run dev` (development). The deploy workflows use `build:acc` and `build:prod`; each mode reads its own `.env.<mode>` file.
+| Key | Variable | Default | What it is |
+|---|---|---|---|
+| `backendUrl` | `BACKEND_URL` | none | The backend every reader calls |
+| `keycloakUrl` | `KEYCLOAK_URL` | none | The Keycloak the sign-in uses |
+| `keycloakRealm` | `KEYCLOAK_REALM` | `ronl` | The realm |
+| `keycloakClientId` | `KEYCLOAK_CLIENT_ID` | `linked-data-explorer` | The client |
+| `cpsvEditorUrl` | `CPSV_EDITOR_URL` | none | The CPSV Editor the DSO → DMN publish handoff opens |
+
+**Where `config.js` comes from.** The generator, `packages/frontend/scripts/runtime-config.mjs`, writes it from the environment. In development and in a build it reads the same settings with the `VITE_` prefix, from Vite's resolved environment, so `.env.<mode>.local` and the shell win as they do for the app: `npm run dev` serves `/config.js` from `.env.development` (`VITE_BACKEND_URL=http://localhost:3001`, `VITE_KEYCLOAK_URL=http://localhost:8080`, `VITE_CPSV_EDITOR_URL=http://localhost:3002`), and `build:acc` and `build:prod` write `dist/config.js` from `.env.acceptance` and `.env.production`. A missing setting is logged in the dev server's terminal, with no silent default, and a build without the settings fails. The container image runs the same generator at start-up, without the prefix. The generator is a byte copy of the CPSV Editor's; `runtime-config.fingerprint.json` holds its SHA-256 over LF-normalised bytes, and `npm test` fails when the copy and the fingerprint differ, so a change goes into both repositories.
+
+**One reader.** `src/config.ts` is the only module that touches the global. `getConfig()` reads it on every call and returns the five settings; a setting that is missing, empty or not a string throws a `ConfigMissingError` naming it. There are no `localhost` fallbacks, and no module reads a setting when it is imported: the backend readers, the sign-in, which creates its Keycloak instance on first use, and the *Publish via CPSV Editor* link in the DSO Explorer each ask `getConfig()` at the moment they need an address. `config.readers.test.ts` imports every reader with no configuration present and checks that every caller of `getConfig()` is on its list.
+
+**The start-up gate.** `main.tsx` starts the explorer through `src/startApp.tsx`, which calls `getConfig()` before anything else. When `config.js` did not load, the page shows *The explorer is not configured: config.js was not loaded. Check that it is served next to index.html.*; when a setting is missing, *The explorer is not configured: … missing. Set them where the explorer is deployed.* Either way it does not start sign-in. Otherwise it loads the [read target](#sparql-service), starts the sign-in check and renders the app. This follows the CPSV Editor's own configuration gate.
+
+**`VITE_API_BASE_URL` is gone.** The backend setting was renamed `VITE_BACKEND_URL`, the name the CPSV Editor uses for the same backend, with no alias. `vite/renamedSettings.ts` makes every Vite command, Vitest included, refuse to start when `VITE_API_BASE_URL` is set in the `.env` files that command's mode loads or in the shell, with a message to rename it, and never echoes the value. Rename it in any `.env.*.local`, or `npm run dev` does not start.
+
+Build targets: `npm run build:prod` (production), `npm run build:acc` (acceptance), `npm run dev` (development). The deploy workflows use `build:acc` and `build:prod`, then check the result before they deploy it; see [Deployment](deployment.md#frontend-deployment).
 
 !!! note "`VITE_OPERATON_BASE_URL` was removed in v2026.09.6"
     It named, display-only, the Operaton the BPMN deploy modal deploys to and the Cockpit

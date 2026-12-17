@@ -1,3 +1,7 @@
+---
+component: RONL Business API
+---
+
 # Frontend (Azure Static Web Apps)
 
 !!! info "Documentatie in ontwikkeling"
@@ -16,6 +20,10 @@
 ---
 
 ## Build and deployment steps
+
+---
+
+## Runtime configuration (`config.js`)
 
 ---
 

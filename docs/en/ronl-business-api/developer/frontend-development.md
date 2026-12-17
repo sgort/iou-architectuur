@@ -23,7 +23,9 @@ The frontend is `packages/frontend` (`@ronl/frontend`) — a React 18 + TypeScri
 ```
 packages/frontend/src/
 ├── App.tsx                        # React Router routes
-├── main.tsx                       # React entry point, StrictMode
+├── main.tsx                       # React entry point: hands over to startApp
+├── startApp.tsx                   # Checks the settings, then imports the app or shows why it cannot start
+├── config.ts                      # The only reader of config.js (window.__RBA_CONFIG__): getConfig()
 ├── index.css                      # Global CSS (Tailwind base + custom properties)
 ├── vite-env.d.ts
 ├── pages/
@@ -325,10 +327,12 @@ export const changelog: Changelog = {
 
 ```typescript
 // services/keycloak.ts
+const { keycloakUrl, keycloakRealm, keycloakClientId } = getConfig(); // from config.js
+
 const keycloak = new Keycloak({
-  url: KEYCLOAK_URL, // resolved from hostname
-  realm: "ronl",
-  clientId: "ronl-business-api",
+  url: keycloakUrl,
+  realm: keycloakRealm,
+  clientId: keycloakClientId,
 });
 
 export default keycloak;
@@ -383,7 +387,7 @@ All Tailwind utility classes and component styles reference these custom propert
 
 ```typescript
 const api = axios.create({
-  baseURL: API_BASE_URL, // import.meta.env.VITE_API_URL
+  baseURL: API_BASE_URL, // getConfig().apiUrl, from config.js
 });
 
 api.interceptors.request.use(async (config) => {
@@ -426,17 +430,51 @@ The problem's own members are kept beside `success: false` and `error`, so an ex
 
 ---
 
-## Environment variables
+## Runtime configuration
 
-The frontend reads its settings from committed per-mode files in
-`packages/frontend/`. Vite picks the file from the mode, so there is no `.env`
-to create for local development:
+The frontend's addresses are **not built into its JavaScript** (since
+v2026.12.2, [#552](https://github.com/open-regels/ronl-business-api/issues/552)).
+`index.html` loads `config.js` before the app, and `config.js` sets
+`window.__RBA_CONFIG__`. **`src/config.ts` is the only module that reads it**:
+every other module calls `getConfig()`, which returns the five settings or
+throws `ConfigMissingError` naming the ones that are absent.
+
+| Setting (`getConfig()`) | Container variable | Build and dev (`.env.<mode>`) | Default |
+|---|---|---|---|
+| `apiUrl` | `API_URL` | `VITE_API_URL` | none: required |
+| `keycloakUrl` | `KEYCLOAK_URL` | `VITE_KEYCLOAK_URL` | none: required |
+| `keycloakRealm` | `KEYCLOAK_REALM` | `VITE_KEYCLOAK_REALM` | `ronl` |
+| `keycloakClientId` | `KEYCLOAK_CLIENT_ID` | `VITE_KEYCLOAK_CLIENT_ID` | `ronl-business-api` |
+| `ldeApiUrl` (Procesbibliotheek) | `LDE_API_URL` | `VITE_LDE_API_URL` | none: required |
+
+The settings, their order and their defaults are declared in
+`packages/frontend/runtime-config.json`, which the generator
+`scripts/runtime-config.mjs` reads too, so the app and the generator cannot
+disagree. The dev server serves `/config.js` from `.env.development`;
+`build:acc` and `build:prod` write `dist/config.js` from `.env.acceptance` and
+`.env.production`; the container image writes it at start-up from its
+environment — see [Frontend deployment → Runtime
+configuration](deployment/frontend.md#runtime-configuration-configjs).
+
+`main.tsx` hands over to `startApp.tsx`, which calls `getConfig()` before it
+imports the app. When the settings are not there, the page renders one Dutch
+sentence — *De werkomgeving is niet ingesteld: … ontbreekt.* — and does not
+start sign-in. `services/api.ts` and `services/keycloak.ts` read the settings
+when they load, which is safe because nothing imports them before that check.
+
+**An ESLint error forbids reading the addresses from `import.meta.env`.**
+`.eslintrc.cjs` refuses `import.meta.env.VITE_API_URL`,
+`VITE_KEYCLOAK_URL` and `VITE_LDE_API_URL` with *Read the address from
+config.js at start-up (#552), not from import.meta.env.* An address inlined
+into the bundle would pin the build to one environment, and both Azure
+frontend workflows also check that no tier hostname appears in `dist/assets/`.
+
+The other settings are still read at build time from the committed per-mode
+files in `packages/frontend/`. Vite picks the file from the mode, so there is no
+`.env` to create for local development:
 
 | Variable | `.env.development` (`vite`, local) | `.env.acceptance` (`build:acc`) | `.env.production` (`build`, `build:prod`) |
 |---|---|---|---|
-| `VITE_KEYCLOAK_URL` | `http://localhost:8080` | `https://acc.keycloak.open-regels.nl` | `https://keycloak.open-regels.nl` |
-| `VITE_API_URL` | `http://localhost:3002/v1` | `https://acc.api.open-regels.nl/v1` | `https://api.open-regels.nl/v1` |
-| `VITE_LDE_API_URL` (Procesbibliotheek) | `http://localhost:3001/v1` | `https://acc.backend.linkeddata.open-regels.nl/v1` | `https://backend.linkeddata.open-regels.nl/v1` |
 | `VITE_PA_SIGNALS_MOCK`, `VITE_PA_DOSSIERS_MOCK`, `VITE_PA_AGENDA_MOCK` | `false` | `false` | `false` |
 | `VITE_SITE_URL` | `http://localhost:5173` | `https://acc.mijn.open-regels.nl` | `https://mijn.open-regels.nl` |
 | `VITE_OG_IMAGE` | `og-image-acc.png` | `og-image-acc.png` | `og-image-prod.png` |
@@ -453,23 +491,6 @@ shape](cicd.md#static-site-deploy-shape).
 
 To override a value on your own machine, use `.env.development.local`, which is
 gitignored. See [Local Development Setup](local-development.md#front-end-configuration).
-
-**Environment detection:**
-
-The application automatically detects the environment based on hostname:
-
-```typescript
-const hostname = window.location.hostname;
-
-let env: "local" | "acc" | "prod" = "local";
-if (hostname.includes("acc.mijn.open-regels.nl")) {
-  env = "acc";
-} else if (hostname === "mijn.open-regels.nl") {
-  env = "prod";
-}
-```
-
-This is used in the Architecture footer to show environment-specific URLs.
 
 ---
 

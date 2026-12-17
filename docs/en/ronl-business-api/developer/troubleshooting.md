@@ -23,6 +23,34 @@ Start by identifying which layer the error comes from:
 
 ## Authentication errors
 
+### The page says "De werkomgeving is niet ingesteld"
+
+**Symptom:** Instead of the landing page, the frontend shows one sentence and
+does not start sign-in:
+
+- *De werkomgeving is niet ingesteld: config.js is niet geladen. Controleer of
+  het naast index.html wordt aangeboden.*
+- *De werkomgeving is niet ingesteld: `<setting>` ontbreekt. Stel dit in waar de
+  werkomgeving draait.*
+
+**Cause:** Since v2026.12.2 the frontend reads its addresses at start-up from
+`config.js`, which sets `window.__RBA_CONFIG__` (see [Frontend development →
+Runtime configuration](frontend-development.md#runtime-configuration)). The first
+sentence means `/config.js` was not served; the second names a required setting
+— `apiUrl`, `keycloakUrl` or `ldeApiUrl` — that is absent or empty.
+
+**Fix:**
+
+- **Local dev server:** `npm run dev` serves `/config.js` from
+  `packages/frontend/.env.development` (and `.env.development.local`). Check that
+  `VITE_API_URL`, `VITE_KEYCLOAK_URL` and `VITE_LDE_API_URL` are set there.
+- **Container image:** set `API_URL`, `KEYCLOAK_URL` and `LDE_API_URL` on the
+  container; it refuses to start without them, naming the variable — see
+  [Container images](deployment/container-images.md).
+- **ACC or production:** open `/config.js` on the site. The deploy's *Shipped
+  configuration* step should have refused a build without it — see [Frontend
+  deployment](deployment/frontend.md#the-shipped-configuration-is-checked).
+
 ### JWT audience invalid
 
 ```
@@ -115,7 +143,7 @@ If the error persists, verify `CORS_ORIGIN` in `packages/backend/.env` matches `
 
 **Symptom:** The Procesbibliotheek section is empty and the browser console shows a CORS policy error for a request to `https://backend.linkeddata.open-regels.nl/v1/bundles/public` from origin `https://mijn.open-regels.nl`.
 
-**Cause:** Procesbibliotheek calls the standalone LDE backend directly from the browser (`VITE_LDE_API_URL/bundles/public`), not via the business API. The LDE backend is a separate deployment with its own ACC/PROD environment split and its own CORS allowlist. A new frontend origin is not automatically allowed.
+**Cause:** Procesbibliotheek calls the standalone LDE backend directly from the browser (`<ldeApiUrl>/bundles/public`, `ldeApiUrl` from `config.js`), not via the business API. The LDE backend is a separate deployment with its own ACC/PROD environment split and its own CORS allowlist. A new frontend origin is not automatically allowed.
 
 **Fix:** Add the frontend origin (e.g. `https://mijn.open-regels.nl`) to the LDE backend's CORS allowlist — wherever that backend configures it (env var or its own `cors()` config) — then restart it. Confirm with:
 
@@ -130,6 +158,20 @@ The response must include `Access-Control-Allow-Origin: https://mijn.open-regels
 ---
 
 ## Backend API errors
+
+### The backend refuses to start: `LDE_API_URL is required`
+
+**Cause:** Since v2026.12.2 the backend names no tier host of its own.
+`LDE_API_URL` has no default and is required in every environment; `CPRMV_URL`
+has none either and is required while `MCP_ENABLED` and `CPRMV_MCP_ENABLED` are
+both `true` (*CPRMV_URL is required when MCP_ENABLED and CPRMV_MCP_ENABLED are
+true*). `.env.example` ships both empty.
+
+**Fix:** set `LDE_API_URL=http://localhost:3001/v1` locally, and either a
+`CPRMV_URL` (ACC's is `https://acc.cprmv.open-regels.nl/mcp/`) or
+`CPRMV_MCP_ENABLED=false` — see [Local development → Settings to
+check](local-development.md#settings-to-check) and [Environment
+variables](../reference/environment-variables.md#linked-data-explorer).
 
 ### Health check returns unhealthy dependencies
 
@@ -228,7 +270,8 @@ PORT=3003
 ```
 
 And point `VITE_API_URL` at it in `packages/frontend/.env.development.local`
-(gitignored; it overrides the committed `.env.development`). Add
+(gitignored; it overrides the committed `.env.development`), which the dev
+server serves to the app as `apiUrl` in `/config.js`. Add
 `http://localhost:<port>` origins to `CORS_ORIGIN` if you move a front end.
 
 ---

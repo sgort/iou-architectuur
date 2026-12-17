@@ -6,74 +6,67 @@ component: RONL Business API
 
 Three Playwright suites and four gated shell scripts, plus a wrapper that
 runs two of them as a signed-in person. None of them runs as part of
-`npm test`, and **one of the three suites runs in CI**.
+`npm test`, and **two of the three suites run in CI**: since v2026.12.2 the
+frontend suite is the required `E2E` check on every pull request into `acc`,
+on a stack the job starts on the runner, and the PA-demo suite runs in its
+acceptance deploy.
 
 | Suite | Where | Specs | Tests | In CI? | Last measured |
 |---|---|---:|---:|---|---|
-| Frontend Playwright | `packages/frontend/e2e/` | **18** | **67** | No | **14 Nov — 60 passed, 7 skipped, 3.9m** |
-| Public-site Playwright | `packages/public-site/e2e/` | 1 | **6** | No | **14 Nov — 6 passed with one worker, 6.3s; 2 timeouts in the parallel run** |
-| **PA-demo Playwright** | `packages/pa-demo/e2e/` | 1 | **11** | **Yes** — `azure-pa-demo-acc.yml` | **14 Nov — 11 passed, 7.7s** |
+| **Frontend Playwright** | `packages/frontend/e2e/` | **18** | **67** | **Yes** — `e2e.yml`, required on `acc` | **17 Dec, in CI — 61 passed, 6 skipped, 1.4m** |
+| Public-site Playwright | `packages/public-site/e2e/` | 1 | **6** | No | 14 Nov — 6 passed with one worker, 6.3s; 2 timeouts in the parallel run (not re-run) |
+| PA-demo Playwright | `packages/pa-demo/e2e/` | 1 | **11** | **Yes** — `azure-pa-demo-acc.yml` | 14 Nov — 11 passed, 7.7s (not re-run) |
 | Live smoke scripts | `scripts/*.sh` | 4 scripts and a wrapper | — | No | never run for these pages |
 
-**84 end-to-end tests, all three suites green — 77 passed, and seven tests in
-the frontend suite skipping themselves by design.** Measured on
-**14 November 2026** for v2026.11.3 (`main` at `f54e4f0`), from the working
-checkout at `6f86b10`, a tree identical to `f54e4f0`, against the full local
-stack the developer already had running — the frontend on `:5173`, the
-backend on `:3002`, Keycloak on `:8080` and the Linked Data Explorer backend
-on `:3001`, with the `bes` test users present; nothing was started or stopped
-for the run. The public site's six count as passed from its serial run; its
-default parallel run had two timeouts — see below.
+**84 end-to-end tests in 20 spec files.** The frontend suite was measured in
+CI on **17 December 2026** for v2026.12.2: the `E2E` run on the release pull
+request (run 50135731959, head `6e8e228`, a tree identical to `main` at
+`488f184`) collected **67 tests across 18 specs — 61 passed and 6 skipped**, the
+six link-preview tests of `landing-single-board.spec.ts`, which skip on a
+local target. Nothing failed. It ran on a stack of its own: linked-data-explorer's
+stack action for Keycloak with RBA's realm, Operaton and the LDE backend, and
+`scripts/e2e-stack.sh` for RBA's Postgres, Redis, backend and frontend — see
+[CI/CD → `E2E`](../cicd.md#e2e-the-frontend-suite-on-every-pull-request-into-acc).
 
-!!! warning "Not re-run for v2026.11.5, v2026.11.6, v2026.11.7, v2026.12.0 or v2026.12.1: every figure on this page is carried forward from 14 November"
-    For v2026.12.1 (`main` at `a856500`) the suites were not re-run, by the
-    owner's decision: no spec, helper or Playwright configuration changed
-    between `a84e936` and `a856500`, and the inventory is still 20 spec files.
-    The release replaced React Router 6 with React Router 7.18.7 in the
-    frontend, the public site and the PA-demo, so every figure on this page
-    was **last measured before React Router 7**; nothing here says E2E passed
-    against it.
+!!! warning "The PA-demo and public-site figures are carried forward from 14 November"
+    Neither suite was re-run for v2026.12.2, and neither is in the `E2E` run.
+    Their figures were measured on 14 November 2026 for v2026.11.3, against
+    the developer's local stack, before v2026.12.1 replaced React Router 6
+    with React Router 7.18.7 in the PA-demo and the public site; nothing on
+    this page says those two suites pass against React Router 7. The frontend
+    figures above are the first E2E figures measured against it.
 
-    For v2026.12.0, promotion [#520](https://github.com/open-regels/ronl-business-api/pull/520) reports the owner's own runs against
-    ACC on 2 December, not repeated here. The full suite, before the corrected
-    no-access spec: 62 of 67 passed, one skipped, four failed. Three of those
-    are the accessibility scans of the Keycloak login form (#497); the fourth
-    was the outdated `landing-access-denied.spec.ts`. With that spec corrected,
-    the landing specs passed 22 of 22 on the release. `rip-r21-journey.spec.ts`
-    passed against localhost with the new RIP models after
-    [#518](https://github.com/open-regels/ronl-business-api/pull/518).
-    v2026.12.0 changed two specs and added none, so the count stays 67:
-    `rip-r21-journey.spec.ts` links the document R2.1 asks for, and
-    `landing-access-denied.spec.ts` expects the Woo card to offer the
-    Flevoland account.
+!!! success "Run in CI on 17 December — the frontend suite on a stack of its own"
+    The first frontend figures this page takes from CI rather than from a
+    developer's machine, and the first in which every spec ran: the stack is
+    started fresh for each run, so nothing a long-lived tier holds can make a
+    spec skip itself.
 
-    The suites were not run for this page on 18 November, when the unit tests
-    were measured for v2026.11.5 plus hot fix #473 (`main` at `1784a72`), on
-    27 November, for v2026.11.6 (`main` at `7416c65`), or on 28 November, for
-    v2026.11.7 (`main` at `9e8d9ec`). No spec, helper or Playwright
-    configuration changed between `67bac28` and `9e8d9ec` (v2026.11.7), and the inventory
-    is still 20 spec files, so the counts stand; Playwright itself moved from
-    1.64.1 to 1.65.1 in v2026.11.7's lock-file maintenance. The results do not
-    extend to the new releases: the application under the specs changed, and
-    **nothing measured on this page says E2E passed against v2026.11.5,
-    v2026.11.6, v2026.11.7 or v2026.12.0**.
+    - **`rip-r21-journey`** passed (12.9s): it starts, works every task and
+      completes the phase. On a fresh engine there is no foreign R2.1
+      instance for its guard to find.
+    - **`process-view`** (3 tests) passed. Since v2026.12.2
+      ([#560](https://github.com/open-regels/ronl-business-api/issues/560)) the
+      specs start their own data — an `AwbShellProcess` at the caseworker
+      notify task, and a `RipR22Process` project opened from *Mijn dag* — and
+      delete their instances afterwards, so they no longer skip on an empty
+      tier. They run with `test.slow()`.
+    - **`assistant`** passed on the stub model.
+    - **`accessibility`** (10 tests) passed: the realm the gate imports selects
+      RBA's login theme and Dutch as its language, as ACC has, so the three
+      Keycloak scans see RBA's own login pages.
+    - **`landing-single-board`**: 13 passed, 6 skipped — the two link-preview
+      tests per tenant, for `/amsterdam`, `/heusden` and `/bes`.
 
-    For v2026.11.7, promotion [#510](https://github.com/open-regels/ronl-business-api/pull/510)
-    reports the developer's own runs, not repeated here: against localhost
-    with the new RIP models (linked-data-explorer `c318d27` and `4f04bc5`),
-    65 of 67 passed, with one known failure and [#508](https://github.com/open-regels/ronl-business-api/issues/508);
-    against ACC at `f267d7a`, all passed except the known accessibility
-    failures on the Keycloak login pages (#497).
+    `RipR22Process` and `RipR24Process` are now **required** by the global
+    setup: a run without them fails before the first test instead of
+    skipping. `RipR24Process` comes from
+    [linked-data-explorer#472](https://github.com/open-regels/linked-data-explorer/issues/472),
+    so a local stack needs `npm run e2e:deploy-fixtures` once more, from
+    linked-data-explorer's `acc`; on ACC both processes must be deployed for
+    `flevoland`.
 
-    **[#508](https://github.com/open-regels/ronl-business-api/issues/508), the stalled
-    R2.1 journey, is resolved in v2026.12.0.** It was a defect in the form as
-    well as a gap in the spec — see
-    [Infra-board](dashboards/infra-board.md#e2e). The models that declare
-    linked documents are now deployed on ACC and production, so ACC runs the
-    R2.1 model with its linked document; the journey has not been re-run
-    against it.
-
-!!! success "Re-run on 14 November — six more tests, and the first run on axe-core 4.14.0 and Playwright 1.64.1"
+!!! note "History: re-run on 14 November — six more tests, and the first run on axe-core 4.14.0 and Playwright 1.64.1"
     v2026.11.3 added no spec and changed one:
     **`landing-single-board.spec.ts`** takes the new organisation **`bes`**
     (Caribisch Nederland) as a third entry in its `TENANTS` loop — five tests
@@ -209,8 +202,8 @@ default parallel run had two timeouts — see below.
     `packages/frontend/e2e/`, plus `packages/pa-demo/e2e/plato-demo.spec.ts`
     and `packages/public-site/e2e/publiek.spec.ts`. No `playwright.config.ts`
     changed, and the workflow wiring is unchanged: the pa-demo spec runs in
-    `azure-pa-demo-acc.yml` and only there, and no workflow runs the other
-    two.
+    `azure-pa-demo-acc.yml` and only there, and, until the `E2E` gate of
+    v2026.12.2, no workflow ran the other two.
 
     The fifteen: `caseworker-journey`, `citizen-services`,
     `heusdenpas-journey`, `infra-board-journey`, `landing-access-denied`,
@@ -303,8 +296,8 @@ Four things follow from that table:
   the LDE backend `/v1/health`; then calls `verifyRequiredProcesses()` and,
   separately, `verifyRequiredDecisions()` against the engine. Each failure
   throws naming what is missing and how to fix it, rather than surfacing later
-  as a confusing connection error. It starts nothing itself, which is exactly
-  why it is not in CI.
+  as a confusing connection error. It starts nothing itself: in CI the
+  `E2E` workflow starts the stack before the suite runs.
 - **The decision check is a separate gate for a reason.** Decisions deploy
   *without* an Organization so a tenant-scoped process can reach them, so a
   missing or tenant-pinned DMN does not show up as a missing process — it
@@ -312,8 +305,8 @@ Four things follow from that table:
   *"probeer het opnieuw"*, neither of which mentions a decision.
 - **"Starts its own server" is not the same as "self-contained."** public-site
   declares a `webServer` and still needs the backend; pa-demo declares one and
-  needs nothing. Only pa-demo is genuinely cold-startable, which is why it is
-  the suite that runs in CI.
+  needs nothing. Only pa-demo is genuinely cold-startable; the frontend suite
+  runs in CI only because the `E2E` workflow starts its whole stack first.
 - **Both conditional configs skip the server entirely when `E2E_BASE_URL` is
   set**, pointing `baseURL` at a deployed site instead — the post-deploy
   verification path against ACC. `reuseExistingServer` is on outside CI, so a
@@ -383,17 +376,18 @@ Four things follow from that table:
 The PA-demo suite is covered on its own page — see
 [PA-demo suite](pa-demo.md#the-playwright-suite). It is in CI because it needs
 no backend, database or Keycloak: Playwright starts its own dev server and that
-is the whole environment. The other two need a running stack, which is the whole
-of why they are not there yet — though the gap is narrower than it looks: the
-public-site suite needs **one** service, not five, and starts its own dev server
-already.
+is the whole environment. The frontend suite needs a running stack, which the
+`E2E` workflow starts on the runner. The public-site suite is the one not in
+CI, though the gap is narrow: it needs **one** service, the backend, and starts
+its own dev server already.
 
 ### Deploying the E2E fixtures
 
 !!! warning "Since v2026.10.1 the gate also needs the Heusden bundle, which this command does not deploy"
-    `e2e/helpers/required-processes.ts` now lists **nine** process definitions
-    — `HeusdenpasAanvraagProcess` and `HeusdenpasBeoordelingSubProcess` under
-    tenant `heusden` beside the seven before — and three more untenanted
+    `e2e/helpers/required-processes.ts` now lists **eleven** process
+    definitions — `HeusdenpasAanvraagProcess` and
+    `HeusdenpasBeoordelingSubProcess` under tenant `heusden`, and since
+    v2026.12.2 `RipR22Process` and `RipR24Process`, beside the seven before — and three more untenanted
     decisions, `SVB_LeeftijdsInformatie`, `SZW_BijstandsnormInformatie` and
     `RONL_HeusdenpasEindresultaat`. Its own comment says why they are
     different: there is no E2E fixture variant of that bundle. They are
@@ -494,9 +488,8 @@ What the real deployer does, and what it needs:
     deploy lives in linked-data-explorer, and its engine probe was written
     before the login; whether it still passes against a freshly started local
     engine was not checked in this pass. Only then does `npm run test:e2e --workspace=@ronl/frontend`
-    get past its own preconditions. That list is the whole reason this suite
-    is not in CI, and the reason its figures went unmeasured from 30 August
-    until a pass on 3 October found the stack already up.
+    get past its own preconditions. In CI the `E2E` workflow does all of
+    this on the runner — see [CI/CD → `E2E`](../cicd.md#e2e-the-frontend-suite-on-every-pull-request-into-acc).
 
 ---
 
@@ -509,36 +502,37 @@ The single worker is deliberate: two specs race to claim an identically-named
 task for the same caseworker against the shared local Operaton engine, so the
 suite trades parallelism for correctness.
 
-**Measured 14 November 2026: 67 tests across 18 specs — 60 passed, 7 skipped,
-3.9m** (234.4s by the runner's own report), one worker, against the
-developer's already-running local stack. Nothing failed and nothing was
-retried. The previous runs: 7 November 2026, 61 tests across the same
+**Measured in CI on 17 December 2026: 67 tests across 18 specs — 61 passed,
+6 skipped, 1.4m**, one worker, in the `E2E` run on the v2026.12.2 release pull
+request (run 50135731959). Nothing failed. The previous runs, all against the
+developer's already-running local stack: 14 November 2026, 67 tests across the
+same 18 specs, 60 passed, 7 skipped, 3.9m; 7 November 2026, 61 tests across the same
 18 specs, 56 passed, 5 skipped, 6.4m; 9 October 2026,
 47 tests across the 15 specs there were then: 42 passed, 5 skipped, 2.6m;
 on 3 October 2026, 28 tests across 11 specs: 27 passed, 1 skipped, 2.8m;
 before that, on 30 August 2026 against `acc` at `15dfbf9`, 27 tests across
 10 specs, 27 passed, 1.9m.
 
-| Spec | Tests | 14 November | Covers |
+| Spec | Tests | 17 December, in CI | Covers |
 |---|---:|---|---|
 | **`landing-single-board.spec.ts`** | **19** | **13 passed, 6 skipped** — the link-preview tests, on a local target | **New in v2026.10.1.** The organisation landing pages `/amsterdam`, `/heusden` and, since v2026.11.3, **`/bes`**: the single-board layout, the caseworker login in the tenant's colours, the DigiD link with the tenant's test citizen, the per-tenant link preview, `/bes`'s citizen section, and the redirects from `/?tenant=` and to the grid |
-| **`accessibility.spec.ts`** | **10** | **10 passed**, 39.1s in all (80.6s on 7 November) | **New in v2026.11.0.** One axe-core scan per page type — landing, sign-in screen, three Keycloak forms, four Flevoland dashboards, Caseworker V2 for Heusden — against `e2e/a11y-baseline.ts` |
-| `infra-board-journey.spec.ts` | 7 | 7 passed, 38.2s in all | The Infra-board, including a full sweep asserting no failed request and no console error |
+| **`accessibility.spec.ts`** | **10** | **10 passed** | **New in v2026.11.0.** One axe-core scan per page type — landing, sign-in screen, three Keycloak forms, four Flevoland dashboards, Caseworker V2 for Heusden — against `e2e/a11y-baseline.ts` |
+| `infra-board-journey.spec.ts` | 7 | 7 passed | The Infra-board, including a full sweep asserting no failed request and no console error |
 | `pa-mock-journey.spec.ts` | 5 | 5 passed | PA cockpit mock mode against the real store |
 | `login-redirect.spec.ts` | 5 | 5 passed | Role-based landing, parameterised per role |
 | **`citizen-services.spec.ts`** | **3** | **3 passed** | **New in v2026.10.1.** The service cards each organisation's test citizen sees, parameterised per citizen (#344) |
 | `protected-route.spec.ts` | 3 | 3 passed | Route guards |
-| **`process-view.spec.ts`** | **3** | **3 passed**, 9.8s in all | **New in v2026.10.3.** The shared ProcessView rules on the Caseworker overlay and the Infra-board project page, and the task marks and parallel bars on a controlled R2.4 instance |
+| **`process-view.spec.ts`** | **3** | **3 passed** | **New in v2026.10.3.** The shared ProcessView rules on the Caseworker overlay and the Infra-board project page, and the task marks and parallel bars on a controlled R2.4 instance; since v2026.12.2 each test starts, and afterwards deletes, its own instance |
 | `pa-live-authoring.spec.ts` | 2 | 2 passed | Authoring against the live backend and a real database |
 | **`landing-access-denied.spec.ts`** | **2** | **2 passed** | **New in v2026.10.1.** The no-access dialog on the landing page, and the Flevoland-account button on the boards with an Entra role |
-| `rip-r21-journey.spec.ts` | 1 | **skipped** — an R2.1 instance already running on the engine | **The R2.1 phase, all twelve tasks, ending in the signing panel** |
-| **`assistant.spec.ts`** | **1** | **passed, 3.6s** — eDOCS and Legislation (CPRMV) reported offline | **New in v2026.10.4.** The assistant dock chatting through every connected source on the stub model |
-| `caseworker-journey.spec.ts` | 1 | passed, 9.3s | The caseworker journey end to end — since v2026.10.1 through the Dutch Kapvergunning forms |
-| **`heusdenpas-journey.spec.ts`** | **1** | **passed, 11.5s** | **New in v2026.10.1.** A fourth deep two-persona journey: a Heusden citizen applies for a Heusdenpas, three untenanted decisions grant it, and the Heusden caseworker decides and informs |
-| `thuisbatterij-journey.spec.ts` | 1 | passed, 6.5s | A citizen applies for a Thuisbatterij subsidy, the six-decision `RechtEnHoogteSubsidieThuisbatterij` DRD evaluates, and the caseworker reviews the resulting task |
-| `tenant-isolation.spec.ts` | 1 | passed, 7.7s | Tenant scoping |
-| `zorgtoeslag-journey.spec.ts` | 1 | passed, 5.4s | The zorgtoeslag journey |
-| `smoke.spec.ts` | 1 | passed, 0.8s | Boot and render |
+| `rip-r21-journey.spec.ts` | 1 | passed, 12.9s | **The R2.1 phase, all twelve tasks, ending in the signing panel** |
+| **`assistant.spec.ts`** | **1** | **passed** | **New in v2026.10.4.** The assistant dock chatting through every connected source on the stub model |
+| `caseworker-journey.spec.ts` | 1 | passed | The caseworker journey end to end — since v2026.10.1 through the Dutch Kapvergunning forms |
+| **`heusdenpas-journey.spec.ts`** | **1** | **passed** | **New in v2026.10.1.** A fourth deep two-persona journey: a Heusden citizen applies for a Heusdenpas, three untenanted decisions grant it, and the Heusden caseworker decides and informs |
+| `thuisbatterij-journey.spec.ts` | 1 | passed | A citizen applies for a Thuisbatterij subsidy, the six-decision `RechtEnHoogteSubsidieThuisbatterij` DRD evaluates, and the caseworker reviews the resulting task |
+| `tenant-isolation.spec.ts` | 1 | passed | Tenant scoping |
+| `zorgtoeslag-journey.spec.ts` | 1 | passed | The zorgtoeslag journey |
+| `smoke.spec.ts` | 1 | passed | Boot and render |
 
 !!! note "What the Heusdenpas journey guards beyond its own service"
     Read from the spec at `ebec288`. Every step of it submits a form with a
@@ -797,16 +791,16 @@ journeys are not read-only — they start real process instances and complete re
 tasks, which against production is real case data in the audit log.
 
 **It does not start anything itself**, and `playwright.config.ts` declares no
-`webServer`, which is why *this* suite is not wired into CI: there is no human
-to start the stack on a runner. The PA-demo suite has no such dependency and
-does run in CI — the difference is the stack, not the tooling. See
-[Overview → Roadmap](overview.md#roadmap) for what closing that would take.
+`webServer`. In CI the `E2E` workflow starts the stack on the runner first —
+linked-data-explorer's stack action, then `scripts/e2e-stack.sh` — and deploys
+the fixtures, at the addresses `e2e/helpers/target.ts` defaults to, so the
+suite runs there unchanged. See [CI/CD →
+`E2E`](../cicd.md#e2e-the-frontend-suite-on-every-pull-request-into-acc).
 
 The probe deliberately builds its own `AbortController` rather than using
 `AbortSignal.timeout()`: the latter did not always clean up its internal timer
 before the fetch settled, crashing Node on Windows with a libuv
-`UV_HANDLE_CLOSING` assertion during process exit. That crash used to be listed
-as a blocker for putting this suite in CI and no longer is.
+`UV_HANDLE_CLOSING` assertion during process exit.
 
 ### Getting JSON output
 

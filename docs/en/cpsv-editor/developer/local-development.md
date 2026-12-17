@@ -18,7 +18,7 @@ export happen in the browser and work without it. These features call the backen
 
 | Feature | Backend route | Source |
 |---|---|---|
-| RONL analysis and method concepts, loaded **on mount** | `POST /v1/triplydb/query` | `src/utils/ronlHelper.js`, `src/hooks/useEditorState.js` |
+| Where the backend reads from, then the RONL analysis and method concepts from the RONL endpoint it names, loaded **on mount** | `GET /v1/triplydb/read-target`, then `POST /v1/triplydb/query` | `src/utils/triplydbHelper.js`, `src/utils/ronlHelper.js`, `src/hooks/useEditorState.js` |
 | SHACL validation | `POST /v1/shacl/validate` | `src/utils/shaclHelper.js` |
 | Where publishing goes, for the required-services picker, loaded **on mount** | `GET /v1/triplydb/publish-target` | `src/utils/triplydbHelper.js`, `src/hooks/useEditorState.js` |
 | TriplyDB publishing and its connection test, as the signed-in author | `POST /v1/triplydb/publish`, `/v1/triplydb/test-connection` | `src/utils/triplydbHelper.js` |
@@ -26,12 +26,18 @@ export happen in the browser and work without it. These features call the backen
 | DSO handoff from the LDE (`?dsoImport=dmn`) | `GET /v1/dso/toepasbare-regels/{id}/dmn` | `src/hooks/useDsoImport.js` |
 
 Because the RONL concepts load as soon as the editor opens, starting the editor without a
-backend is not silent: the Legal tab reports "Failed to load concepts from TriplyDB" and
-the Vendor tab "Failed to load vendors from TriplyDB". Locally, the usual cause is not
-TriplyDB but a backend that is not running.
+backend is not silent. The editor first asks the backend for its read target, and a
+backend that does not answer within 5 seconds, or has no TriplyDB configured, gets no
+concepts request: the Legal tab then says "The backend has no TriplyDB configured, so
+RONL concepts cannot be loaded." and the Vendor tab "The backend has no TriplyDB
+configured, so vendors cannot be loaded." Locally, the usual cause is not TriplyDB but
+a backend that is not running. When the read target answers and the concepts query
+itself fails, the tabs report "Failed to load concepts from TriplyDB" and "Failed to load
+vendors from TriplyDB".
 
 Signing in does not go through this backend: the browser talks to Keycloak directly, at
-`VITE_KEYCLOAK_URL` (see [the local stack](#the-local-stack)). The backend verifies the
+the `keycloakUrl` in `config.js`, locally `VITE_KEYCLOAK_URL` (see
+[the local stack](#the-local-stack)). The backend verifies the
 token the editor then sends with a deploy or a publish.
 
 The same backend serves the Linked Data Explorer. Changing it for the editor can break
@@ -85,8 +91,8 @@ realm's keys from it to verify a token. Without it the editor still works, signe
 
 | Tool | Version | Why |
 |---|---|---|
-| Node.js | 24.22.3 | `.nvmrc`. CI installs exactly this version (`node-version-file: .nvmrc`). The LDE repository pins its own version in its own `.nvmrc`, currently the same version. |
-| npm | 11.10 or newer | `.npmrc` sets a 14-day cooldown (`min-release-age=14`) that older npm ignores without a warning. Node 24.22.3 bundles npm 11.19. npm 10 also crashes on anything that re-resolves the tree (`npm install <package>`, `npm update`) — see below. |
+| Node.js | 24.23.0 | `.nvmrc`. CI installs exactly this version (`node-version-file: .nvmrc`). The LDE repository pins its own version in its own `.nvmrc`, currently the same version. |
+| npm | 11.10 or newer | `.npmrc` sets a 14-day cooldown (`min-release-age=14`) that older npm ignores without a warning. Node 24.23.0 bundles npm 11.19. npm 10 also crashes on anything that re-resolves the tree (`npm install <package>`, `npm update`) — see below. |
 | bash | on `PATH` | `npm start` runs `npm run deps:check`, which is `bash scripts/check-deps.sh`; the pre-push hook runs it too. On Windows, npm runs scripts through `cmd.exe`, so `bash` must be found on `PATH` — Git for Windows provides one. |
 | Git | — | |
 | Docker | — | Only to run the LDE backend: its `dev` script refuses to start without the `ronl-postgres` and `ronl-operaton` containers. |
@@ -147,6 +153,14 @@ version number so a release bump alone does not count as a change. When they dif
 `node_modules` or the marker is missing, it exits 1, prints `npm ci` as the fix, and Vite
 does not start. A fast-forward brings lockfile changes in and installs nothing, so this is
 what catches a stale install after a pull.
+
+Since v2026.12.2 `deps:check` also refuses an **incomplete lockfile**, one that lacks a
+dependency while npm still calls it up to date — neither `npm ls` nor `npm ci` notices
+that. Its message comes before the stale-install advice and, when both apply, says to fix
+the lockfile before `npm ci`. `npm run deps:lockfile` runs that check alone
+(`scripts/check-lockfile-complete.mjs`, the same file as in the Linked Data Explorer).
+Fix a lockfile that lost an entry with `npm update <name> --package-lock-only`. The
+required `lockfile-review` check runs the same test on every pull request.
 
 !!! note "`npm ci`, not `npm install`"
     `npm install` re-resolves the version ranges. `npm ci` installs the lockfile as it is,
@@ -273,9 +287,51 @@ for the explorer itself.
 
 ## Environment variables
 
-Only variables prefixed `VITE_` reach the browser. The `REACT_APP_` names from before the
-v2026.09.1 Vite migration are no longer read. Which tracked file applies depends on the
-Vite mode:
+Since v2026.12.2 the editor reads its endpoints at start-up from **`config.js`**, not from
+the bundle. `config.js` is a small script, served next to `index.html` and loaded before
+the app, that sets one frozen global, `window.__TTL_CONFIG__`. `src/config.js` is the one
+module that reads it: `getConfig()` reads the global on every call, so nothing keeps a
+stale copy, and throws `ConfigMissingError`, naming the settings, when the global is
+absent or a setting is not a non-empty string. `src/startApp.jsx`, which `index.jsx`
+calls, checks it first. When it throws, the page shows one sentence instead of the
+editor, and sign-in is not attempted:
+
+- *The editor is not configured: config.js was not loaded. Check that it is served next
+  to index.html.* — when the global is absent;
+- *The editor is not configured: … missing. Set them where the editor is deployed.*,
+  naming the missing settings — when `config.js` is incomplete.
+
+Which settings exist is described in `runtime-config.json` at the repository root, which
+`src/config.js` and the generator `scripts/runtime-config.mjs` both read, so the app and
+the generator cannot disagree. The file holds names and defaults only, never a hostname:
+
+| Setting | Variable | Default | Purpose | `.env.development` |
+|---|---|---|---|---|
+| `backendUrl` | `BACKEND_URL` | — | The LDE backend — SPARQL proxy, the read and publish targets, SHACL validation, TriplyDB publishing, DSO handoff, DMN validate/deploy/evaluate | `http://localhost:3001` |
+| `keycloakUrl` | `KEYCLOAK_URL` | — | Keycloak for sign-in | `http://localhost:8080` |
+| `keycloakRealm` | `KEYCLOAK_REALM` | `ronl` | The realm | not set |
+| `keycloakClientId` | `KEYCLOAK_CLIENT_ID` | `ttl-editor` | The Keycloak client | not set |
+| `operatonUrl` | `OPERATON_URL` | — | The Operaton base the DMN tab shows as its **Base URL**, and from which it builds the evaluate URL it **publishes** as `cprmv:implementedBy` | `http://localhost:8081` |
+
+A URL setting must be `http` or `https`, without credentials, a query or a fragment; a
+realm or client id must be a name (letters, digits, `.`, `_` and `-`, at most 255
+characters). A refused value is never echoed, so a password in a URL cannot reach a log.
+There are no hostname fallbacks in the code: a setting that is missing is an error that
+names it.
+
+Where `config.js` comes from:
+
+| Where the editor runs | `config.js` |
+|---|---|
+| `npm start` | `runtimeConfigPlugin`, in `scripts/runtime-config.mjs` and registered in `vite.config.mjs`, serves `/config.js` on every request, uncached, from the mode's `.env` files and the `VITE_` variables in the environment: `VITE_BACKEND_URL`, `VITE_KEYCLOAK_URL`, `VITE_OPERATON_URL`, and the optional `VITE_KEYCLOAK_REALM` and `VITE_KEYCLOAK_CLIENT_ID`. A bad setting is logged to the Vite terminal, prefixed `[runtime-config]`, and to the browser console, and the page shows the sentence above |
+| `npm run build` | The same plugin writes `dist/config.js` from the same values. A missing or bad setting fails the build, naming it |
+| The container image | Its server writes `config.js` at start-up from `BACKEND_URL`, `KEYCLOAK_URL`, `OPERATON_URL` and the two optional settings — see [Deployment](deployment.md#container-image) |
+
+The plugin also puts `<script src="/config.js">` at the top of `<head>`, so the settings
+exist before the app's module script runs. It reads Vite's resolved environment, so
+Vite's own precedence still decides which file wins. The `REACT_APP_` names from before
+the v2026.09.1 Vite migration are no longer read. Which tracked file applies depends on
+the Vite mode:
 
 | File | Loaded by |
 |---|---|
@@ -285,24 +341,19 @@ Vite mode:
 | `.env.example` | Nothing — a template listing the variables. |
 
 For a personal override, Vite also reads `.env.development.local`; `.gitignore` excludes
-it and the other `.local` variants.
+it and the other `.local` variants. The dev server's `/config.js` picks such an
+override up as the inlined variables did before.
 
-| Variable | Purpose | `.env.development` | Fallback when unset |
-|---|---|---|---|
-| `VITE_BACKEND_URL` | The LDE backend — SPARQL proxy, SHACL validation, TriplyDB publishing, DSO handoff, DMN validate/deploy/evaluate | `http://localhost:3001` | `http://localhost:3001` in `DMNTab.jsx`, `useDsoImport.js`, `shaclHelper.js` and `triplydbHelper.js`; **`https://acc.backend.linkeddata.open-regels.nl`** in `ronlHelper.js` |
-| `VITE_OPERATON_URL` | The Operaton base the DMN tab shows as its **Base URL**, and from which it builds the evaluate URL it **publishes** as `cprmv:implementedBy` | `http://localhost:8081` | `https://operaton.open-regels.nl` |
-| `VITE_KEYCLOAK_URL` | Keycloak for sign-in, realm `ronl`, client `ttl-editor` | `http://localhost:8080` | None: the sign-in cannot start, and the editor stays signed out |
-| `VITE_ENV` | Set in every `.env` file, read nowhere in `src/` | `development` | — |
-| `VITE_BUILD_SHA`, `VITE_BUILD_RUN` | Build provenance, injected by the deploy workflows — see [Build Provenance](../../contributing/build-provenance.md) | — | local build |
+Only the build provenance, `VITE_BUILD_SHA` and `VITE_BUILD_RUN`, is still inlined into
+the bundle by Vite: it describes the build, not the environment. The deploy workflows
+inject it — see [Build Provenance](../../contributing/build-provenance.md); a local build
+shows *local build*.
 
-The fallbacks only matter when a mode's file does not set the variable; `.env.development`
-sets all three URLs, so a normal `npm start` uses `localhost` throughout.
-
-!!! warning "`VITE_OPERATON_URL` decides what a published DMN claims, not where it deploys"
+!!! warning "`operatonUrl` decides what a published DMN claims, not where it deploys"
     Deploy and evaluate both go through the Linked Data Explorer backend, which
     targets **its own** configured Operaton — so where a DMN lands in local
     development is decided by the local backend's `OPERATON_BASE_URL`, not by this
-    variable. What this variable does decide is the evaluate endpoint the editor
+    setting. What this setting does decide is the evaluate endpoint the editor
     records for the decision and writes into the TTL as `cprmv:implementedBy`.
     Publishing from a local session therefore publishes a `localhost:8081`
     endpoint. Publish from acceptance or production, whose builds name the shared
@@ -318,12 +369,17 @@ npm run preview   # serves dist/ on http://localhost:3000
 ```
 
 `npm run build` runs in production mode, so it reads `.env.production`: a local build
-points at the **production** backend, `https://backend.linkeddata.open-regels.nl`. The
-deploy workflows get their acceptance or production backend by setting
-`VITE_BACKEND_URL` on the build step, not from `.env.acceptance`.
+writes a `dist/config.js` that points at the **production** backend,
+`https://backend.linkeddata.open-regels.nl`. The deploy workflows get their acceptance or
+production backend by setting `VITE_BACKEND_URL` on the build step, not from
+`.env.acceptance`, and check the `dist/config.js` they are about to ship. Because the
+endpoints live in `config.js`, one build can serve any environment once its `config.js`
+is replaced — which is what the container image does at start-up.
 
 `npm run preview` uses the same fixed port as the dev server:
-`preview: { port: 3000, strictPort: true }`.
+`preview: { port: 3000, strictPort: true }`. The stack-free journeys
+(`npm run test:e2e:stack-free`) serve `dist/` on `:4174` instead — see
+[Testing](testing.md#end-to-end-journeys-need-a-live-stack).
 
 ---
 
@@ -335,7 +391,9 @@ npm test          # watch mode
 ```
 
 See [Testing](testing.md) for the per-layer scripts, the Playwright journeys and the
-current test count.
+current test count. `npm run test:runtime-config` and `npm run test:serve` run the
+self-tests of the runtime-config generator and the container image's server, outside
+Vitest.
 
 Husky installs two hooks:
 
@@ -345,8 +403,8 @@ Husky installs two hooks:
 | `pre-push` | `npm run deps:check`, then `npm run lint`, then `npm run check-format` |
 
 Neither hook runs the tests. The ACC deploy workflow runs `npm run lint` and
-`npm run test:ci` before it builds, so a failing test blocks the pull request — but the
-feedback arrives in CI rather than on your machine. Run `npm run test:ci` yourself before
+`npm run test:ci` before it builds, and the journeys after it, so a failing test blocks
+the pull request — but the feedback arrives in CI rather than on your machine. Run `npm run test:ci` yourself before
 pushing.
 
 !!! warning "In a new `git worktree`, run `npm ci` before committing"

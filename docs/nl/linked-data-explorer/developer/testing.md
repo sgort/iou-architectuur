@@ -49,6 +49,10 @@ component: Linked Data Explorer
 
 ---
 
+## End-to-end journeys
+
+---
+
 ## Adding tests
 
 ---

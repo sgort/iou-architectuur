@@ -31,6 +31,14 @@ stale UI.
 `docs/assets/screenshots/`; a non-strict `mkdocs build` reports zero
 missing-image warnings.
 
+## Sync v2026.12.3 → v2026.12.6 — nothing to capture
+
+Reviewed on 17 December 2026 for **v2026.12.6**, in production (`origin/main` `99aa4fa`). No capture is requested. The
+TriplyDB presets now come from the backend's read target, which on acceptance and production yields the same presets as
+before; the *no TriplyDB configured* notice and the *explorer is not configured* sentence appear only on an instance
+without those settings, and the pages describe them in text. The container images, the compose stack, the readiness
+route and the end-to-end suite have no screen. Row 1 of v2026.12.3 below stays open.
+
 ## Sync v2026.12.2 → v2026.12.3 — one REPLACE, open
 
 Reviewed on 12 December 2026 for **v2026.12.3**, in production (`origin/main` `dee6649`). The Modeler's properties panel

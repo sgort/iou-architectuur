@@ -5,7 +5,11 @@ component: RONL Business API
 # Public site suite
 
 `packages/public-site`, Vitest with jsdom. **35 files · 276 tests · all
-passing · 40.87s** without file parallelism.
+passing · 14.89s** with the workspace's default `npm test`, measured on
+**17 December 2026** for v2026.12.2 on Node 24.23.0; coverage
+**96.68 / 97.41 / 95.09 / 97.23**, every figure as on 13 December, when the
+serial run took 40.87s. The Playwright suite was not re-run: its figures are
+carried forward from 14 November.
 
 !!! success "Re-measured at v2026.12.1: React Router 7, and every figure held"
     Re-run on **13 December 2026** for v2026.12.1 (`main` at `a856500`),

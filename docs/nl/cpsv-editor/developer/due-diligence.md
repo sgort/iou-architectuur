@@ -4,7 +4,7 @@ component: CPSV Editor
 
 # CPSV Editor — Product- & Architectuuroverzicht
 
-**Repository:** `ttl-editor` (publiek, GitLab — gespiegeld naar GitHub)
+**Repository:** `ttl-editor` (publiek, GitHub `open-regels/ttl-editor` — gespiegeld naar GitLab)
 
 **Doel:** Een browsergebaseerde editor voor het aanmaken, importeren en exporteren van Nederlandse overheidsdienst­beschrijvingen als RDF/Turtle-bestanden, conform de EU CPSV-AP 3.2.0-standaard.
 
@@ -58,7 +58,7 @@ Een PublishDialog-component publiceert de gegenereerde TTL naar een TriplyDB-tri
 
 Bij het openen van de dialoog draait ook een **adviserende pre-publicatie SHACL-validatie** (`shaclHelper.js` → `POST /v1/shacl/validate`), met een gelaagd CPRMV 0.4.1 / CPSV-AP 3.2.0 / RONL-resultaat. Deze blokkeert publiceren nooit en valt terug op een neutrale amberstatus wanneer de backend onbereikbaar is. De validatie controleert de *opnieuw gegenereerde* output van de editor, die kan afwijken van een geïmporteerd bronbestand omdat import naar de 0.4.1-vocabulaire normaliseert.
 
-**Koppeling met kerneditor:** Laag. Gebruikt uitsluitend de gegenereerde TTL-string en dienst-/organisatie-identifiers voor graph-naamgeving. De Express-backend (`VITE_BACKEND_URL`) wordt gedeeld met de Linked Data Explorer.
+**Koppeling met kerneditor:** Laag. Gebruikt uitsluitend de gegenereerde TTL-string en dienst-/organisatie-identifiers voor graph-naamgeving. De Express-backend (de instelling `backendUrl` in `config.js`) wordt gedeeld met de Linked Data Explorer.
 
 ### 4 — DMN-integratie & Operaton-deployment
 
@@ -107,13 +107,13 @@ De `useDsoImport`-hook (`src/hooks/useDsoImport.js`, v1.9.6) verwerkt een deep-l
 | Frontend | React 19, Vite, Tailwind CSS, Lucide-iconen, `keycloak-js` (inloggen) |
 | Statusbeheer | React hooks (`useEditorState`, `useArrayHandlers`), geen externe state-library |
 | Build & lint | Vite, ESLint, Prettier, Husky (pre-commit/pre-push), lint-staged |
-| Testen | Vitest 5, `@testing-library/react`, Playwright — 906 tests in 76 bestanden, alle geslaagd (gemeten op 12 december 2026, v2026.12.0), met 91,47% statements, 89,51% branches, 82,18% functions en 92,19% lines; plus 4 end-to-end-journeys ([Testing](testing.md)) |
+| Testen | Vitest 5, `@testing-library/react`, Playwright — 933 tests in 78 bestanden, alle geslaagd (gemeten op 17 december 2026, v2026.12.4, Node 24.23.0), met 91,53% statements, 89,55% branches, 82,15% functions en 92,23% lines; plus vijf Playwright-journeyspecs met zeven tests, die beide deploy-jobs vóór elke deploy draaien — 4 zonder stack en 7 tegen de eigen LDE-stack van de job, alle geslaagd in de productiedeploy van v2026.12.4 ([Testing](testing.md)) |
 | TTL-parsing | Eigen handgeschreven parser (geen RDF-library-afhankelijkheid) |
 | DMN-parsing | Browser DOMParser (XML) |
 | Externe API's | Keycloak (OIDC-inloggen, realm `ronl`) rechtstreeks vanuit de browser; TriplyDB, Operaton (Camunda-compatibele REST), de RONL SPARQL-vocabulaire en de DSO-API's alleen via de gedeelde backend |
 | Backend-afhankelijkheid | Gedeelde Express-server (Linked Data Explorer-repo) voor CORS-geproxyde SPARQL-queries (de RONL-vocabulaire en de lijst gepubliceerde diensten), TriplyDB-publicatie als de ingelogde auteur, DMN-syntactische validatie (libxmljs2), het deployen en evalueren van DMN's, de SHACL-validatie vóór publicatie en de DSO-import |
-| Hosting | Azure Static Web Apps (acc-branch → acceptatie, main → productie) |
-| CI/CD | GitHub Actions: lint, tests en de productiebuild op de runner (Node 24.22.3 uit `.nvmrc`), geüpload naar Azure Static Web Apps met `skip_app_build`; bij elke pull request een verplichte lockfile-review, die een nieuwe directe afhankelijkheid zonder vastgelegde beoordeling en elke lockfile-versie jonger dan 14 dagen tegenhoudt, en controle van registry-handtekeningen en provenance-attestaties; een dagelijkse dependency-audit, een driemaandelijkse dependency-review en een SBOM per release van elk productiepakket ([Deployment](deployment.md)) |
+| Hosting | Azure Static Web Apps (acc-branch → acceptatie, main → productie). Voor organisaties die de editor zelf draaien een container-image, `ghcr.io/open-regels/ttl-editor`, dat zijn endpoints bij het opstarten uit de omgeving haalt ([Deployment](deployment.md)) |
+| CI/CD | GitHub Actions: lint, tests en de productiebuild op de runner (Node 24.23.0 uit `.nvmrc`), een controle van de meegeleverde `config.js` en de Playwright-journeys vóór elke deploy, geüpload naar Azure Static Web Apps met `skip_app_build`, en `Build and deploy PROD` een verplichte check op `main`; het container-image gebouwd bij elke pull request en gepubliceerd op GHCR met een SBOM en ondertekende provenance; bij elke pull request een verplichte lockfile-review, die een nieuwe directe afhankelijkheid zonder vastgelegde beoordeling en elke lockfile-versie jonger dan 14 dagen tegenhoudt, en controle van registry-handtekeningen en provenance-attestaties; een dagelijkse dependency-audit, een driemaandelijkse dependency-review en een SBOM per release van elk productiepakket ([Deployment](deployment.md)) |
 
 ---
 

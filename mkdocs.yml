@@ -82,6 +82,11 @@ plugins:
           build: true
           nav_translations:
             "🧭 Project Start Architecture": "🧭 Project Start Architectuur"
+            "🏗️ Run IOU Yourself": "🏗️ IOU zelf draaien"
+            "About this guide": "Over deze gids"
+            "Try it on one machine": "Proberen op één machine"
+            "Origins, Keycloak and settings": "Origins, Keycloak en instellingen"
+            "Operate and upgrade": "Beheren en upgraden"
             "About this PSA": "Over deze PSA"
             "1. Executive summary": "1. Managementsamenvatting"
             "2. Context and scope": "2. Context en scope"
@@ -124,6 +129,11 @@ nav:
     - 9. Technical infrastructure: psa/09-technical-infrastructure.md
     - 10. Management and continuity: psa/10-management-and-continuity.md
     - 11. Decisions and risks: psa/11-decisions-and-risks.md
+  - 🏗️ Run IOU Yourself:
+    - About this guide: run-iou-yourself/index.md
+    - Try it on one machine: run-iou-yourself/try-it.md
+    - Origins, Keycloak and settings: run-iou-yourself/configure.md
+    - Operate and upgrade: run-iou-yourself/operate.md
   
   - ⚙️ RONL Business API:
     - Overview: ronl-business-api/index.md
@@ -209,6 +219,7 @@ nav:
         - Operaton (VM): ronl-business-api/developer/deployment/operaton.md
         - Backend (Azure App Service): ronl-business-api/developer/deployment/backend.md
         - Frontend (Azure Static Web Apps): ronl-business-api/developer/deployment/frontend.md
+        - Container Images (GHCR): ronl-business-api/developer/deployment/container-images.md
         - Caddy (Reverse Proxy): ronl-business-api/developer/deployment/caddy.md
         - PostgreSQL (Azure): ronl-business-api/developer/deployment/postgresql.md
         - PROD Deployment Notes - v2.9.1: ronl-business-api/developer/deployment/prod-deployment-v2.9.1.md

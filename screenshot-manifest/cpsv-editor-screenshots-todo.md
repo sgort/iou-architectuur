@@ -48,6 +48,17 @@ describes. Items 5–10, from v2026.11.1, are below and done.
   embed no images. Only `developer/due-diligence.md` is a full translation, and
   it carries no figures.
 
+## Sync v2026.12.0 → v2026.12.4 — none requested, one view to check
+
+Reviewed on 17 December 2026 for **v2026.12.4**, in production (`origin/main` `e8eeda2`). No capture is requested. The
+editor reads its addresses from `config.js` and refuses to start when one is missing, but that sentence appears only on a
+misconfigured instance and the pages describe it in text; the container image, the journeys before each deploy and the
+lockfile check have no screen. The header fix (d2d922c) changes the layout only below 1600 px with the preview open:
+`cpsv-editor-preview-panel.png` and `cpsv-editor-sign-in.png` are 1920 px wide and unaffected. **To check:**
+`cpsv-editor-main-ui.png` is 1425 px wide, below that threshold, but shows the editor with the preview closed, so it is
+most likely unchanged; if the header now wraps differently on screen, re-shoot it. The open REPLACE row from v2026.12.0
+below is carried as it stands.
+
 ## Sync v2026.11.3 → v2026.12.0 — one REPLACE, open
 
 Reviewed on 12 December 2026 for **v2026.12.0**, in production (`origin/main` `ae39d11`). The Vendor tab's logo hint now

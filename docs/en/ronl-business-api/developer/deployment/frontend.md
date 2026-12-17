@@ -151,6 +151,16 @@ jobs:
           node scripts/check-og.mjs acceptance
           echo "✅ Build completed successfully"
 
+      - name: Shipped configuration
+        working-directory: packages/frontend
+        run: >-
+          node scripts/runtime-config.mjs --check-dist dist
+          --app runtime-config.json
+          --expect apiUrl=https://acc.api.open-regels.nl/v1
+          --expect keycloakUrl=https://acc.keycloak.open-regels.nl
+          --expect ldeApiUrl=https://acc.backend.linkeddata.open-regels.nl/v1
+          --forbid acc.api.open-regels.nl,api.open-regels.nl,...
+
       - name: Deploy to Azure Static Web Apps
         if: ${{ github.event_name != 'pull_request' || needs.changes.outputs.preview == 'true' }}
         id: builddeploy
@@ -202,9 +212,9 @@ jobs:
 - `workflow_dispatch`.
 
 The API, Keycloak and LDE URLs are not injected by the workflow: `npm run
-build:acc` runs `tsc && vite build --mode acceptance`, and Vite reads them from
-the committed `packages/frontend/.env.acceptance` — see [Environment
-Files](#environment-files).
+build:acc` runs `tsc && vite build --mode acceptance`, which writes them from
+the committed `packages/frontend/.env.acceptance` into `dist/config.js`, never
+into the bundle — see [Runtime configuration](#runtime-configuration-configjs).
 
 ### PROD Workflow
 
@@ -303,7 +313,7 @@ git push origin acc
 The workflow automatically:
 
 1. Checks out code
-2. Sets up Node.js from `.nvmrc` (24.22.3)
+2. Sets up Node.js from `.nvmrc` (24.23.0)
 3. Installs dependencies with `npm ci` and builds `@ronl/shared`
 4. Lints, then runs the PA cockpit tests, the frontend tests and the
    performance budget
@@ -317,11 +327,15 @@ The workflow automatically:
    shipped `staticwebapp.config.json`
 6. Runs `node scripts/check-og.mjs acceptance` (or `production`) against the
    built `dist/`
+7. Runs `scripts/runtime-config.mjs --check-dist`: `dist/config.js` must name
+   this tier's addresses, and no tier hostname may appear in `dist/assets/` —
+   see [The shipped configuration is checked](#the-shipped-configuration-is-checked)
 
 **Build artifacts:**
 ```
 dist/
-├── index.html                 # Entry point, link-preview tags filled per mode
+├── index.html                 # Entry point, link-preview tags filled per mode; loads config.js first
+├── config.js                  # The tier's API, Keycloak and LDE addresses (window.__RBA_CONFIG__)
 ├── assets/
 │   ├── index-[hash].js        # Main bundle
 │   ├── index-[hash].css       # Styles
@@ -386,13 +400,78 @@ curl -I https://acc.mijn.open-regels.nl/auth
 
 ---
 
+## Runtime configuration (`config.js`)
+
+Since v2026.12.2 the frontend's addresses are **not built into its JavaScript**
+([#552](https://github.com/open-regels/ronl-business-api/issues/552)).
+`index.html` loads `config.js` before the app; that classic script sets
+`window.__RBA_CONFIG__`, and `src/config.ts` reads the settings from it. One
+build can therefore serve any environment.
+
+| Setting | Container variable | Build and dev (`.env.<mode>`) | Default |
+|---|---|---|---|
+| `apiUrl` | `API_URL` | `VITE_API_URL` | none: required |
+| `keycloakUrl` | `KEYCLOAK_URL` | `VITE_KEYCLOAK_URL` | none: required |
+| `keycloakRealm` | `KEYCLOAK_REALM` | `VITE_KEYCLOAK_REALM` | `ronl` |
+| `keycloakClientId` | `KEYCLOAK_CLIENT_ID` | `VITE_KEYCLOAK_CLIENT_ID` | `ronl-business-api` |
+| `ldeApiUrl` | `LDE_API_URL` | `VITE_LDE_API_URL` | none: required |
+
+`apiUrl` and `ldeApiUrl` include `/v1`. Every address must be an absolute
+http(s) URL without credentials, query or fragment. The settings, their order
+and their defaults live in `packages/frontend/runtime-config.json`.
+
+`config.js` is written by `scripts/runtime-config.mjs`, the generator
+linked-data-explorer and ttl-editor share byte for byte (owned by ttl-editor,
+held to it by a fingerprint test):
+
+- **Dev server:** `npm run dev` serves `/config.js` from `.env.development`.
+- **Azure builds:** `build:acc` and `build:prod` write `dist/config.js` from the
+  tier's `.env.acceptance` and `.env.production`. ACC and production behave as
+  before.
+- **Container image:** `build:image` uses `.env.image`, whose addresses are
+  `.invalid` placeholders; at start-up the container writes `config.js` from
+  `API_URL`, `KEYCLOAK_URL` and `LDE_API_URL`, and optionally `KEYCLOAK_REALM`
+  and `KEYCLOAK_CLIENT_ID`, and refuses to start, naming the setting, when one is
+  missing — see [Container images](container-images.md).
+
+When `config.js` is not loaded, or a required setting is missing, the page
+does not start sign-in and shows one Dutch sentence instead:
+
+- *De werkomgeving is niet ingesteld: config.js is niet geladen. Controleer of
+  het naast index.html wordt aangeboden.*
+- *De werkomgeving is niet ingesteld: `<setting>` ontbreekt. Stel dit in waar de
+  werkomgeving draait.*
+
+### The shipped configuration is checked
+
+Both Azure frontend workflows run, after the build and before the deploy, a
+**Shipped configuration** step:
+
+```bash
+node scripts/runtime-config.mjs --check-dist dist \
+  --app runtime-config.json \
+  --expect apiUrl=https://acc.api.open-regels.nl/v1 \
+  --expect keycloakUrl=https://acc.keycloak.open-regels.nl \
+  --expect ldeApiUrl=https://acc.backend.linkeddata.open-regels.nl/v1 \
+  --forbid acc.api.open-regels.nl,api.open-regels.nl,acc.keycloak.open-regels.nl,...
+```
+
+The deploy fails unless `dist/config.js` names that tier's API, Keycloak and
+LDE API, and unless no tier hostname appears in `dist/assets/`: an address
+inlined into the bundle again would pin the build to one environment. The
+production workflow expects the production addresses.
+
+---
+
 ## Environment Files
 
 The build-time configuration is **committed**, not stored as GitHub Secrets.
 Each build script names a Vite mode — `build:acc` is `vite build --mode
 acceptance`, `build:prod` is `vite build --mode production` — and Vite reads
-`packages/frontend/.env.<mode>`. None of these values is secret: they end up in
-the public bundle and in `index.html`.
+`packages/frontend/.env.<mode>`. None of these values is secret: the three
+addresses end up in `dist/config.js`, the link-preview values in `index.html`.
+`.env.image`, for the container image, holds `.invalid` placeholder addresses
+and no `VITE_SITE_URL`.
 
 | Variable | `.env.development` | `.env.acceptance` | `.env.production` |
 |---|---|---|---|
@@ -500,12 +579,14 @@ each as its own step, so a failure stops the run before anything is uploaded:
 |---|---|---|
 | Run linter | `npm run lint` (in `packages/frontend`) | ESLint |
 | Unit tests (pa-cockpit) | `npm test` (in `packages/pa-cockpit`) | The PA cockpit library the frontend consumes, ahead of the frontend's own suite |
-| Unit tests | `npm test` (in `packages/frontend`) | `vitest run --coverage` |
+| Unit tests | `npm test` (in `packages/frontend`) | The runtime-config and `serve.mjs` self-tests, then `vitest run --coverage` |
 | Performance budget | `npm run test:perf` | The `*.perf.test.ts` wall-clock budgets, run alone under `vitest.perf.config.ts` |
 
 After the build, still inside the build step, `node scripts/check-og.mjs
 acceptance` (or `production`) checks the built `dist/index.html` — see [Step 2 —
-GitHub Actions Build](#step-2-github-actions-build).
+GitHub Actions Build](#step-2-github-actions-build). The **Shipped
+configuration** step then checks `dist/config.js` and the bundle — see [The
+shipped configuration is checked](#the-shipped-configuration-is-checked).
 
 After the deploy, the workflow waits 15 seconds and requests the root URL.
 That check **reports but does not fail**: a status other than 200 prints a
@@ -513,10 +594,10 @@ warning and the job still succeeds. It requests `/` only, not the SPA routes or
 static files.
 
 The frontend's Playwright suite (`packages/frontend/e2e/`, `npm run test:e2e`)
-does **not** run in either workflow; it needs a running backend, Keycloak and
-engine. The only end-to-end suite in CI is the PA demo's, in
-`azure-pa-demo-acc.yml` — see [CI/CD → What each pipeline
-runs](../cicd.md#what-each-pipeline-runs).
+does **not** run in either deploy workflow; it needs a running backend,
+Keycloak and engine. Since v2026.12.2 it runs in its own workflow, `e2e.yml`,
+on every pull request into `acc`, against a stack started on the runner, and
+*E2E* is a required check there — see [CI/CD → `E2E`](../cicd.md#e2e-the-frontend-suite-on-every-pull-request-into-acc).
 
 ### Manual Testing Checklist
 
@@ -542,12 +623,10 @@ If GitHub Actions fails or for emergency hotfix:
 ```bash
 cd ~/Development/ronl-business-api/packages/frontend
 
-# Set environment variables
-export VITE_KEYCLOAK_URL=https://acc.keycloak.open-regels.nl
-export VITE_API_URL=https://acc.api.open-regels.nl/v1
+# Build for ACC: writes dist/config.js from .env.acceptance
+npm run build:acc
 
-# Build
-npm run build
+# Then run the workflow's "Shipped configuration" command against dist/
 
 # Output: dist/ directory
 ls -la dist/
@@ -664,9 +743,11 @@ git push origin acc
 
 **Symptoms:** App loads but can't connect to Keycloak or API.
 
-**Cause:** The bundle was built in the wrong Vite mode, or the mode file holds
-the wrong URL. The values come from the committed `.env.<mode>` files, not from
-GitHub Secrets.
+**Cause:** The build ran in the wrong Vite mode, or the mode file holds the
+wrong URL. The addresses come from the committed `.env.<mode>` files, through
+`dist/config.js`, not from GitHub Secrets. If the page shows a Dutch sentence
+beginning *De werkomgeving is niet ingesteld*, `config.js` is missing or lacks
+the setting it names — see [Runtime configuration](#runtime-configuration-configjs).
 
 **Solution:**
 
@@ -678,6 +759,9 @@ grep '"build:' packages/frontend/package.json
 
 # What does that mode file say?
 cat packages/frontend/.env.acceptance
+
+# What did the deployed site receive?
+curl -s https://acc.mijn.open-regels.nl/config.js
 
 # Fix the file in a pull request; the next build picks it up
 ```
@@ -808,6 +892,7 @@ Currently set to no-cache for development. For production, consider:
 - [Frontend Development](../frontend-development.md) — Local development setup
 - [Keycloak Deployment](keycloak.md) — Redirect URI configuration
 - [Backend Deployment](backend.md) — API CORS configuration
+- [Container Images](container-images.md) — the `rba-frontend` image and its settings
 - [Deployment Overview](overview.md) — Full architecture
 - [CI/CD Guide](../cicd.md) — GitHub Actions workflows
 

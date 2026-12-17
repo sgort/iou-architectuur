@@ -210,5 +210,5 @@ Prefer `sh:uniqueLang true` over `sh:maxCount 1` for human-readable labels (`dct
 
 | Variable | Component | Default |
 |---|---|---|
-| `VITE_API_BASE_URL` | Linked Data Explorer frontend | `http://localhost:3001` |
+| `VITE_BACKEND_URL` | Linked Data Explorer frontend, written into `config.js` at start-up (`backendUrl`); renamed from `VITE_API_BASE_URL` in v2026.12.5 | `http://localhost:3001` |
 | `TRIPLYDB_ENDPOINT` | Backend (merge-simulated default endpoint) | — |
