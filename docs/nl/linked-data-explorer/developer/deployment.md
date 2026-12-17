@@ -1,3 +1,7 @@
+---
+component: Linked Data Explorer
+---
+
 # Deployment
 
 !!! info "Documentatie in ontwikkeling"
@@ -24,6 +28,10 @@
 ---
 
 ## Environment variables (Azure App Service)
+
+---
+
+## Container images (GHCR)
 
 ---
 

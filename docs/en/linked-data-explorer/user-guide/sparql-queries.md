@@ -35,12 +35,14 @@ The left panel lists pre-built queries for common DMN discovery tasks. Click any
 The endpoint selector at the top of the configuration panel shows the active TriplyDB dataset URL. To switch:
 
 1. Open the configuration panel (gear icon).
-2. Select a preset endpoint or type a custom SPARQL endpoint URL.
+2. Select a preset endpoint or type a custom SPARQL endpoint URL. The presets, **DMN Discovery** and **RONL**, are the endpoints of the TriplyDB the Linked Data Explorer's backend is configured for; **Reset Defaults** brings them back.
 3. Click **Apply**.
 
 The active endpoint applies to both the Query Editor and the Chain Builder. Switching it reloads the DMN list in the Chain Builder.
 
 A custom endpoint must be an `https:` address on a public host, without a username or password in the URL. If it is not, the query is refused and the editor shows why — for example, that the address points to an internal network. The **Local Jena** preset for a Jena server on your own machine is only available when running the application locally in development.
+
+If the configuration panel shows no presets and says that *the backend has no TriplyDB configured*, the backend this installation uses does not name a TriplyDB to read from, or did not answer in time when the page loaded. You can still type an endpoint yourself; reload the page to try the presets again.
 
 ---
 

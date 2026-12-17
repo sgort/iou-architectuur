@@ -7,47 +7,42 @@ component: CPSV Editor
 The CPSV Editor's automated test suite runs on **Vitest**, and covers the
 pure-logic core the editor depends on — TTL generation and parsing, DMN XML
 handling, validators, the iKnow import mapping — plus the state hooks, the
-network-boundary utilities, every tab component, and four end-to-end journeys
-driven against a live stack.
+network-boundary utilities, every tab component, and five Playwright journey specs,
+which both deploy jobs run before every deploy.
 
 The testing roadmap that ran from P0 to P7 is **complete**: every phase has
 landed, and the per-file 80% branch floor is enforced natively by the runner.
 
 !!! info "Figures on this page are measured, not estimated"
-    Every unit-suite figure below was re-measured against **v2026.12.0** on
-    **12 December 2026** at `ae39d11` on `main`, on **Vitest 5.1.2** and Node
-    v24.22.3, the version `.nvmrc` names. The full run with coverage
-    (`npx vitest run --coverage`) reported **76 files and 906 tests, all
-    passing, in 83.72 s** (Vitest's own duration; 106 s wall clock).
-    v2026.12.0 added 3 tests, all in `logoImage.test.js`. Each of the eight
-    phase scripts was also run on its own, and their counts sum exactly to the
-    full run's. `npm run lint` and `npm run check-format` are clean. The
-    self-tests of the scripts the supply-chain jobs run were last measured for
-    v2026.11.3: `dependency-gate.test.mjs` (130 checks),
-    `dependency-review.test.mjs` (49), `lockfile-diff.test.mjs` (84) and
-    `write-sbom.test.mjs` (7), which v2026.12.0 extends with five checks that
-    the strict SBOM comparison ignores which npm wrote the document but not a
-    different component list or dependency graph. The release's SBOM is
-    committed as `docs/sbom/ttl-editor-2026.12.0.cdx.json`.
-    The **end-to-end journeys were not re-run for v2026.12.0 or v2026.11.3**:
-    no spec, fixture or Playwright config changed. Nor for v2026.11.2, when only the
-    preflight in `e2e/stack.js` changed, to check Keycloak too. Nor
-    were they re-run for v2026.11.1, when the three stack journeys began to sign
-    in as `lde-e2e` before deploying, which needs Keycloak on `:8080` and
-    `LDE_E2E_PASSWORD` in the shell — see
-    [below](#end-to-end-journeys-need-a-live-stack). Their figures are carried
-    forward from 10 October 2026, against v2026.10.1 on a local stack — the Linked
-    Data Explorer backend on `:3001`, Operaton on `:8081`, and this editor's dev
-    server started by Playwright's own `webServer` on `:3000`: **4 passed in
-    42.4 s**, with Playwright 1.63.0. The lockfile now holds 1.65.1.
-    Rerun the commands in [Running the tests](#running-the-tests) to reproduce
-    them.
+    Every unit-suite figure below was re-measured against **v2026.12.4** on
+    **17 December 2026** at `e8eeda2` on `main`, on **Vitest 5.1.2** and Node
+    24.23.0, the version `.nvmrc` names. The full run with coverage
+    (`npm run test:ci`) reported **78 files and 933 tests, all passing, in
+    53.02 s** (Vitest's own duration; 83 s wall clock). Since v2026.12.0 two files
+    are new, `src/config.test.js` (8) and `src/startApp.test.jsx` (4), and five
+    grew: `triplydbHelper.test.js` from 33 to 40, `auth.test.js` to 28,
+    `useEditorState.test.js` from 13 to 16, and `LegalTab.test.jsx` and
+    `VendorTab.test.jsx` by one each. Each of the eight phase scripts was also run
+    on its own, and their counts sum exactly to the full run's. `npm run lint` is
+    clean. The scripts outside Vitest have their own self-tests, all passing on
+    the same day: `test:runtime-config` (121 checks), `test:serve` (74; its
+    SIGTERM check skips on Windows), `scripts/image-tags.test.mjs` (22),
+    `scripts/check-lockfile-complete.test.mjs` (34),
+    `scripts/check-supply-chain.test.mjs` (13) and `e2e/localGuard.check.mjs`
+    (13). The release's SBOM is committed as
+    `docs/sbom/ttl-editor-2026.12.4.cdx.json`.
+    The **end-to-end journeys were not run locally**. Their figures come from CI:
+    the production deploy of v2026.12.4 (*Deploy PROD (white-sky)* run #128, head
+    `e8eeda2`, 17 December 2026) ran the stack-free journeys, **4 passed in
+    3.8 s**, and then the whole suite against the job's own LDE stack, **7 passed
+    in 16.0 s**, on Playwright 1.65.2. Rerun the commands in
+    [Running the tests](#running-the-tests) to reproduce the unit figures.
 
-**At a glance:** 76 files · **906 tests** · all passing · 83.72 s for a full run
-with coverage on this measurement, plus **4 end-to-end
-journeys** run separately (last run on 10 October 2026).
+**At a glance:** 78 files · **933 tests** · all passing · 53.02 s for a full run
+with coverage on this measurement, plus **five journey specs, seven tests**, which
+both deploy jobs run before Deploy.
 
-Coverage: **91.47% statements · 89.51% branches · 82.18% functions · 92.19%
+Coverage: **91.53% statements · 89.55% branches · 82.15% functions · 92.23%
 lines**, with every file at or above the 80% branch floor.
 
 !!! danger "Measure after `npm ci`, never after `npm install`"
@@ -68,17 +63,20 @@ from the repository root after `npm ci`.
 
 | Command | Scope | Suites | Tests |
 |---|---|---:|---:|
-| `npm run test:ci` | Everything, once, with coverage | 76 | 906 |
-| `npm test` | Everything, interactive watch mode | 76 | 906 |
+| `npm run test:ci` | Everything, once, with coverage | 78 | 933 |
+| `npm test` | Everything, interactive watch mode | 78 | 933 |
 | `npm run test:generator` | TTL generator regression tests | 9 | 131 |
 | `npm run test:roundtrip` | TTL round-trip, parser and import tests (P1) | 5 | 61 |
-| `npm run test:app` | The `src/App.*` suites | 6 | 34 |
-| `npm run test:p2` | Pure-logic utilities, the vendor-logo scaler, and the phase-script guard (P2) | 11 | 208 |
-| `npm run test:p3` | State hooks (P3) | 3 | 37 |
-| `npm run test:p4` | Network-touching utilities and sign-in state (P4) | 7 | 86 |
-| `npm run test:p5` | Tab components, PreviewPanel, PublishDialog, sign-in controls (P5) | 28 | 240 |
+| `npm run test:app` | The `src/App.*` suites and `src/startApp` | 7 | 38 |
+| `npm run test:p2` | Pure-logic utilities, the vendor-logo scaler, `src/config.js`, and the phase-script guard (P2) | 12 | 216 |
+| `npm run test:p3` | State hooks (P3) | 3 | 40 |
+| `npm run test:p4` | Network-touching utilities and sign-in state (P4) | 7 | 96 |
+| `npm run test:p5` | Tab components, PreviewPanel, PublishDialog, sign-in controls (P5) | 28 | 242 |
 | `npm run test:p6` | `DMNTab`'s full lifecycle (P6) | 7 | 109 |
-| `npm run test:e2e` | Playwright journeys (P7) — **needs a live stack** | 4 | 4 |
+| `npm run test:e2e` | Playwright journeys (P7) — **needs a live stack** | 5 specs | 7 |
+| `npm run test:e2e:stack-free` | The journeys tagged `@stack-free`, against the built `dist/` | 2 specs | 4 |
+| `npm run test:runtime-config` | The runtime-config generator and dist check, outside Vitest | — | 121 checks |
+| `npm run test:serve` | The container image's static server, outside Vitest | — | 74 checks |
 
 Each scoped script has a `:watch` counterpart. Every test file belongs to at
 least one phase script: `src/testing/phaseScripts.test.js` (3 tests, run by
@@ -86,18 +84,41 @@ least one phase script: `src/testing/phaseScripts.test.js` (3 tests, run by
 the file, when a test file matches no phase script's filter, or when a `:watch`
 script selects other files than its run script. The filters are path substrings
 and may overlap, but on this measurement none does: the eight scripts' counts
-sum exactly to the full run's 76 files and 906 tests.
+sum exactly to the full run's 78 files and 933 tests.
 
 ### End-to-end journeys need a live stack
 
 `test:e2e` drives the real application against a real backend and a real engine,
-with nothing mocked between the browser and Operaton. It is **not wired into
-CI** — `playwright.config.js` says so in as many words: three of the four journeys
-need the Linked Data Explorer backend and an Operaton engine, neither of which
-exists on a runner. The fourth, `amsterdam-reimport-journey`, only imports and
-downloads files and calls neither, so it runs **without a stack**: the preflight
-below is a fixture that only the three stack journeys use. That makes it the one
-journey that could be wired into CI first; no workflow runs it yet.
+with nothing mocked between the browser and Operaton. Three of the seven tests —
+the authoring, round-trip and normbedragen journeys — need the Linked Data Explorer
+backend, Keycloak and an Operaton engine. The other four need none of them and are
+tagged `@stack-free` in their titles: the Amsterdam re-import journey and the three
+preview-header tests. The preflight below is a fixture that only the three stack
+journeys use.
+
+**Both deploy jobs run the journeys before Deploy** (since v2026.12.1). After the
+build and the *Shipped configuration* check, the job installs Chromium and runs
+`npm run test:e2e:stack-free`, which serves the `dist/` about to ship with
+`vite preview` on `:4174` — it never builds it — and runs only the `@stack-free`
+tests. It then starts an LDE stack of its own with linked-data-explorer's
+`lde-stack` action, pinned by a commit on LDE's `acc`: since v2026.12.4 the backend
+is LDE's released image, `ghcr.io/open-regels/lde-backend`, pinned by version and
+digest, with Keycloak and its CI realm, and Operaton and Postgres from copies on
+GHCR. The job runs `npm run test:e2e` against the dev server on `:3000` and that
+stack, signing in with the CI realm's throwaway user, so no secret is involved. The
+stack is never ACC or PROD: both name the engine production evaluates against. A
+failing journey stops the job before Deploy and uploads its report; *Stop the LDE
+stack* then removes every LDE container, and fails, so Deploy does not run, if one
+survives. A new journey that needs no service joins the stack-free run by carrying
+the tag; a stack journey tagged by mistake fails there on its preflight.
+
+In CI Playwright refuses a `test.only` (`forbidOnly`), which would otherwise narrow
+the run to one test and still pass. And before the stack journeys run,
+`e2e/localGuard.check.mjs` refuses, by name, a backend, Operaton or Keycloak that is
+not on the runner, and any `E2E_BASE_URL`; it also checks the URLs the dev server is
+served with, `VITE_BACKEND_URL` and `VITE_KEYCLOAK_URL`, resolved as Vite's
+development mode resolves them. Run by hand, outside CI, the guard says nothing, so a
+run against acceptance stays possible.
 
 **Since v2026.11.1 the three stack journeys sign in first** (noted 12 November 2026).
 Deploying needs the `lde-author` role, so each opens the header's **Sign in →
@@ -115,13 +136,12 @@ creates and a `ttl-editor` client registered for `http://localhost:3000`, the po
 Playwright's `webServer` uses. The preflight below checks Keycloak too: realm `ronl` has
 to answer its OpenID configuration, so a Keycloak that is down, or one without the realm,
 is named before a journey starts instead of surfacing as a 30-second wait for **Sign out**
-in `e2e/signIn.js`. An account without the role fails at sign-in, with that reason. The
-journeys have not been re-run since the sign-in was added, nor since the preflight
-began checking Keycloak.
+in `e2e/signIn.js`. An account without the role fails at sign-in, with that reason.
 
 | Command | What it does |
 |---|---|
 | `npm run test:e2e` | Headless, and opens the HTML report when it finishes |
+| `npm run test:e2e:stack-free` | Only the `@stack-free` tests, against the built `dist/` on `:4174`; run `npm run build` first |
 | `npm run test:e2e:headed` | A real browser window, actions slowed to 400 ms |
 | `npm run test:e2e:ui` | Playwright UI mode |
 
@@ -137,12 +157,12 @@ the cause. The backend and Keycloak URLs are read from `.env.development`
 same hosts the application will call. For Keycloak an answer is not enough: it must
 succeed, because a Keycloak without the realm answers 404.
 
-Since v2026.11.0 the Service tab asks the backend for the dataset's published
-services as soon as it renders. In the stack-free re-import journey nothing
-answers, so the run logs a failed fetch and a
-`[RequiredServices] Could not load published services` warning, and the tab
-shows its amber "you can still paste a URI" note. That is expected, not a
-failure; the journey asserts nothing about the Service tab's list.
+In the stack-free run nothing answers the editor's calls to the backend, so the
+run logs failed fetches: the Service tab's
+`[RequiredServices] Could not load published services` warning and its amber
+"you can still paste a URI" note, and the backend's read target unanswered. That
+is expected, not a failure; the stack-free tests assert nothing that needs the
+backend.
 
 !!! note "UI mode waits for you to press play"
     An idle UI-mode window with an empty trace pane reads as a hang. It is not:
@@ -213,14 +233,15 @@ ignores the 14-day cooldown in `.npmrc` without a word.
 
 ### CI
 
-Eight workflows run in this repository. Every job runs on `ubuntu-24.04`.
+Nine workflows run in this repository. Every job runs on `ubuntu-24.04`.
 
 | Workflow | Job | Runs |
 |---|---|---|
-| **Deploy ACC (orange-beach)** | `changes`, then `Build and deploy ACC` | `changes` decides whether a pull request touches anything outside `docs/**`, `.claude/**` and `**/*.md`; then Node from `.nvmrc` → `npm ci` → `npm run lint` → `npm run test:ci` → `npm run build` → upload `dist/` to acceptance |
-| **Deploy PROD (white-sky)** | `Build and deploy PROD` | The same sequence without `changes`, deploying production |
-| **Supply-chain audit** (`zizmor.yml`) | `audit` | On Node 24.22.3: zizmor 1.29.0, `renovate-config-validator --strict`, *Lockfile matches package.json* (`npm ci --dry-run --ignore-scripts`), `npm run check-format`, `npm run check-supply-chain`, and *Verify registry signatures* (`npm run audit:signatures`) |
-| **Supply-chain audit** (`zizmor.yml`) | `lockfile-review`, `lockfile-review-comment` | On every pull request: a read-only job runs the self-tests of the lockfile diff and the dependency gate and checks `dependency-register.json`, so a malformed register fails even with the lockfile unchanged; when `package-lock.json` changed it then runs the lockfile diff and the dependency gate (v2026.11.3), and a separate job holding the write token posts the one review comment — no unit suites |
+| **Deploy ACC (orange-beach)** | `changes`, then `Build and deploy ACC` | `changes` decides whether a pull request touches anything outside `docs/**`, `.claude/**` and `**/*.md`; then Node from `.nvmrc` → `npm ci` → `npm run lint` → `npm run test:ci` and `scripts/runtime-config.test.mjs` → `npm run build` → *Shipped configuration* → the stack-free journeys → the LDE stack and the stack journeys → *Stop the LDE stack* → upload `dist/` to acceptance |
+| **Deploy PROD (white-sky)** | `changes`, then `Build and deploy PROD` | The same sequence, deploying production; since v2026.12.4 with its own `changes` job |
+| **Container image** (`images.yml`) | `build`, `publish` | On every pull request into `acc` or `main`: the server's and the tag rules' self-tests, an image build and its smoke test. On a push to `acc` or `main` it also publishes the image to GHCR — see [Deployment](deployment.md#container-image) |
+| **Supply-chain audit** (`zizmor.yml`) | `audit` | On Node 24.23.0: zizmor 1.29.0, `renovate-config-validator --strict`, *Lockfile matches package.json* (`npm ci --dry-run --ignore-scripts`), `npm run check-format`, `npm run check-supply-chain`, and *Verify registry signatures* (`npm run audit:signatures`) |
+| **Supply-chain audit** (`zizmor.yml`) | `lockfile-review`, `lockfile-review-comment` | On every pull request: a read-only job runs the self-tests of the lockfile diff, the dependency gate and the lockfile completeness check and checks `dependency-register.json`, so a malformed register fails even with the lockfile unchanged; when `package-lock.json` changed it then runs the lockfile diff and the dependency gate (v2026.11.3), and refuses a lockfile that lacks a dependency (*Lockfile is complete*, v2026.12.2); a separate job holding the write token posts the one review comment — no unit suites |
 | **Semgrep** (`semgrep.yml`) | `scan` | Semgrep Code and Supply Chain — see [Dependency Scanning](../../contributing/dependency-scanning.md) |
 | **Close preview environments** | `Close ACC staging environment`, `Close PROD staging environment` | Deletes a pull request's Static Web Apps preview when it closes — no tests, but see below |
 | **Dependency audit** (`dependency-audit.yml`) | `dependency-audit` | Daily at 05:17 UTC: `npm audit --package-lock-only` on both `acc` and `main`, failing on a high or critical production advisory — no tests |
@@ -240,7 +261,8 @@ a pull request with a merge conflict, so the release procedure also runs
 command without running it.
 
 The two deploy workflows run lint and then the full suite, then build the bundle
-on the runner, and a failure anywhere blocks the deploy. The deploy action only
+on the runner, check the `config.js` it is about to ship, and run the journeys; a
+failure anywhere blocks the deploy. The deploy action only
 uploads `dist/` (`skip_app_build: true`), so the tree the tests ran against is
 the tree that ships, on the Node `.nvmrc` names. Until 20 August 2026 the
 workflows ran nothing of ours at all: they went from checkout straight to the
@@ -248,10 +270,9 @@ Static Web Apps action, which built inside its own container.
 
 Documentation-only changes get **no test run and no preview environment** — if
 you changed only Markdown and expected a green tick from the suite, that is why.
-On a pull request into `acc`, the `changes` job decides this and `Build and
-deploy ACC` is *skipped*, which reports as a pass; a failed lookup builds in
-full. Pushes, and pull requests into `main`, filter at the trigger with
-`paths-ignore`. The `audit` workflow goes the opposite way: it has no `branches`
+On a pull request into `acc` or `main`, the `changes` job decides this and the
+deploy job is *skipped*, which reports as a pass; a failed lookup builds in
+full. Pushes filter at the trigger with `paths-ignore`. The `audit` workflow goes the opposite way: it has no `branches`
 filter and runs on *every* pull request, including one based on another feature
 branch. While it had one, a stacked pull request accumulated no audit and GitHub
 reported it as clean with zero checks, then blocked it permanently once the base
@@ -263,9 +284,10 @@ deploy ACC` and `lockfile-review` are required status checks. A workflow that ru
 advice — and requiring the checks without also requiring a pull request would
 still let a direct push past them. There are no bypass actors, so this applies to
 releases and to the repository owner alike. Since 30 September 2026 the
-`main promotion gate` ruleset does the same for `main`: a pull request, merged
-with a merge commit, and `audit` and `scan` as required status checks — but
-not `Build and deploy PROD` — again with no bypass actors. Neither branch has classic branch protection any more; the
+`main promotion gate` ruleset does the same for `main`: a pull request,
+merged with a merge commit, and `audit`, `scan` and, since the v2026.12.4
+promotion, `Build and deploy PROD` as required status checks, again with no bypass
+actors. A promotion whose lint, tests, build or journeys fail can no longer merge. Neither branch has classic branch protection any more; the
 two rulesets are the whole gate. The mechanics are covered in
 [Supply-Chain Pinning](../../contributing/supply-chain.md).
 
@@ -333,6 +355,7 @@ it.
 | `src/utils/cprmvImport.test.js` | 13 | Pure unit | `flattenCprmvRules` — sub-clause folding, namespace variants (0.4.1 slash, 0.3.0 `contains`, legacy flat arrays), multi-entry input, malformed input tolerance, id uniqueness |
 | `src/utils/logoImage.test.js` | 8 | Pure unit, with a stubbed `Image` | `fitWithin`, the size a vendor logo is scaled to (v2026.11.3): an image that fits is left alone, a wide or a tall one is scaled to 512 px on its longer side with its proportions kept, no side is rounded down to 0, and the maximum is 512. `readScaledImage` rejects an image that decodes as 0 × 0, 0 × 40 or 40 × 0 — as an SVG with only a `viewBox` can — with *no size*, instead of storing an empty logo (v2026.12.0). Scaling and drawing a logo that has a size is tested through the Vendor tab (P5) |
 | `src/utils/ronlHelper.test.js` | 5 | `global.fetch` mock | The two SPARQL functions that query the RONL vocabulary through the shared backend proxy |
+| `src/config.test.js` | 8 | Pure unit | `getConfig()` reads `window.__TTL_CONFIG__` on every call and throws `ConfigMissingError` naming the settings that are absent or empty; `notConfiguredMessage()` says *config.js was not loaded* when the global is absent and names the missing settings otherwise (v2026.12.2) |
 
 ### State hooks (P3)
 
@@ -340,13 +363,13 @@ it.
 |---|---:|---|---|
 | `src/hooks/useArrayHandlers.test.js` | 15 | `renderHook` + a `useState` harness | Array CRUD handlers, the four default-item factories, and the pre-configured wrapper hooks. New ids continue from the highest existing id, not the array length |
 | `src/hooks/useDsoImport.test.js` | 9 | `renderHook` + fetch mock + real `window.history` | The DSO → DMN deep-link import: no-op paths, params stripped before the fetch resolves, error branches, and the full success path prefilling three tabs |
-| `src/hooks/useEditorState.test.js` | 13 | `renderHook` + mocked `ronlHelper` | Initial defaults, the mount effects — since v2026.11.1 including the publish target the required-services picker is built from — and `clearAllData`, including its documented exception that TriplyDB config is *not* cleared, and that each reset gets its own `requires` list rather than the shared default (v2026.11.2) |
+| `src/hooks/useEditorState.test.js` | 16 | `renderHook` + mocked `ronlHelper` | Initial defaults, the mount effects — since v2026.11.1 including the publish target the required-services picker is built from, and since v2026.12.2 the read target the RONL concepts are loaded from, with no concepts request when the backend has none — and `clearAllData`, including its documented exception that TriplyDB config is *not* cleared, and that each reset gets its own `requires` list rather than the shared default (v2026.11.2) |
 
 ### Network-boundary utilities (P4)
 
 | File | Tests | Style | Covers |
 |---|---:|---|---|
-| `src/utils/triplydbHelper.test.js` | 33 | `global.fetch` mock + the `utils/auth` test double | All seven exports since v2026.11.1: graph-IRI construction, the dataset-name check, the one publish call to the backend with the author's token (its warning, 401/403, problem-detail, bare-status and network-failure branches, and since v2026.11.3 a 200 whose body is not JSON, returned as `answerUnreadable` rather than thrown), the dataset check through the backend, the publish target, and the `localStorage` config that keeps only the dataset and removes an older version's token |
+| `src/utils/triplydbHelper.test.js` | 40 | `global.fetch` mock + the `utils/auth` test double | Graph-IRI construction, the dataset-name check, the one publish call to the backend with the author's token (its warning, 401/403, problem-detail, bare-status and network-failure branches, and since v2026.11.3 a 200 whose body is not JSON, returned as `answerUnreadable` rather than thrown), the dataset check through the backend, the publish target, since v2026.12.2 the read target (`null` for no target, an error, an incomplete answer or no answer within 5 seconds), and the `localStorage` config that keeps only the dataset and removes an older version's token |
 | `src/utils/shaclHelper.test.js` | 4 | `global.fetch` mock | `validateTtl` — success, a parsed-but-invalid backend response, and the distinct `unavailable` shape on network failure. SHACL validation is advisory and must never block publishing |
 
 `src/utils/serviceCatalogHelper.test.js` (11 tests, v2026.11.0) is the same kind of
@@ -367,12 +390,13 @@ that used to leave the DMN tab highlighted over an empty panel, and since v2026.
 Clear All remounts the DMN tab empty; `test:app` runs it with the other five `src/App.*`
 suites.
 
-**Sign-in (v2026.11.1).** `src/utils/auth.test.js` (25 tests) is the one suite that
+**Sign-in (v2026.11.1).** `src/utils/auth.test.js` (28 tests) is the one suite that
 unmocks `utils/auth` and drives the real module against a mocked `keycloak-js`: the
 silent check only after an earlier sign-in, the popup and its redirect fallback, the
 popup reporting back or being closed — since v2026.11.2 including a late report from the
 tab's own popup starting no second check — sign-out, the `lde-author` role, and
-`authHeaders()` refreshing a token or falling back to signed out.
+`authHeaders()` refreshing a token or falling back to signed out; since v2026.12.2 the
+Keycloak instance is created on first use, from the realm and client id in `config.js`.
 `src/testing/authState.test.js` (3) pins the test double every other suite runs
 against: `setupTests.js` mocks `utils/auth` with it, so each test starts signed in as an
 author and a test about the signed-out states sets that state itself.
@@ -392,12 +416,13 @@ tests.
 | File | Tests | Covers |
 |---|---:|---|
 | `src/App.test.jsx` | 1 | Renders `<App />` and asserts on the real header. Replaces CRA's stock "learn react link" stub, which asserted text this app never rendered and had kept `test:ci` red since the project was scaffolded |
+| `src/startApp.test.jsx` | 4 | Rendering, with `initAuth` mocked | Without the global, or with a setting missing, the page shows the one *The editor is not configured* sentence instead of the editor and no sign-in is attempted; with a complete global it signs in once and renders the editor; an error other than missing configuration is not swallowed (v2026.12.2) |
 
 ---
 
 ### Tab components and dialogs (P5)
 
-Twenty-eight files, 240 tests. Deliberately thin and even: every component
+Twenty-eight files, 242 tests. Deliberately thin and even: every component
 renders with realistic props, and one representative interaction proves the
 controlled-component contract. No component is left at zero, and `src/components`
 moved from 3.9% to 41% statements in this phase alone.
@@ -412,6 +437,9 @@ vendor URI rather than a capability flag**, so iKnow gets integration tooling,
 Blueriq gets the contact form, and every other vendor gets an "under development"
 placeholder. Adding a vendor to the concept list gives it a dropdown entry and
 nothing else.
+
+`LegalTab.test.jsx` and `VendorTab.test.jsx` each gained a test in v2026.12.2 for the
+message a tab shows when the backend has no TriplyDB configured.
 
 `VendorTab.logo.test.jsx` (2 tests, v2026.11.3) uploads a logo through the Vendor tab,
 with the browser's image decoding and canvas stubbed because jsdom has neither: a
@@ -450,34 +478,32 @@ the branch that requires an uploaded file, so the error it raises can never fire
 
 ### End-to-end journeys (P7)
 
-Four Playwright specs, three of them run against a live stack rather than mocks.
-None of them changed in v2026.10.2 or v2026.11.0. In v2026.11.1 the three stack
-journeys gained a sign-in as `lde-e2e` before deploying (see
-[above](#end-to-end-journeys-need-a-live-stack)), and they were not re-run for it. No
-spec changed in v2026.11.2, v2026.11.3 or v2026.12.0; in v2026.11.2 the preflight now also checks Keycloak, and a run today ends
-its preflight line with `, Keycloak http://localhost:8080/realms/ronl (HTTP 200)`. The
-figures below are carried forward from 10 October 2026. Last measured on 10 October 2026 against v2026.10.1 on a local stack — the Linked Data
-Explorer backend on `:3001`, Operaton on `:8081`, and the dev server Playwright's
-`webServer` started on `:3000`. The re-import journey ran first and without the
-preflight; the preflight then confirmed both services once, for the other three:
+Five Playwright specs, seven tests. Three tests run against a live stack rather than
+mocks; four are `@stack-free`. Both deploy jobs run them before Deploy (see
+[above](#end-to-end-journeys-need-a-live-stack)). The figures are from CI, from the
+production deploy of v2026.12.4 (*Deploy PROD (white-sky)* run #128, head `e8eeda2`,
+17 December 2026); the journeys were not run locally for this measurement:
 
-```bash
-npx playwright test --reporter=list
-#   ✓ amsterdam-reimport 12.0 s
-#   preflight ok — backend http://localhost:3001 (HTTP 200), Operaton http://localhost:8081 (HTTP 200)
-#   ✓ authoring 8.9 s · ✓ normbedragen 4.9 s · ✓ round-trip 2.7 s
-#   4 passed (42.4s)
+```
+Stack-free journeys:  Running 4 tests … 4 passed (3.8s)
+Stack journeys:       Running 7 tests … 7 passed (16.0s)
 ```
 
-`--reporter=list` rather than `npm run test:e2e`, which opens the HTML report when it
-finishes — fine at a desk, a hang in anything scripted.
+The stack run is a plain `npm run test:e2e`, so it runs the four stack-free tests
+again, against the dev server, besides the three that need the stack.
+
+By hand, use `npx playwright test --reporter=list` rather than `npm run test:e2e`,
+which opens the HTML report when it finishes — fine at a desk, a hang in anything
+scripted. Outside CI the report opens after every run; in CI it is never served, and
+is uploaded as an artifact on failure instead.
 
 | Spec | What it proves |
 |---|---|
 | `e2e/authoring-journey.spec.js` | The application can create a service: empty form → real deploy → real evaluation → exported TTL |
 | `e2e/round-trip-journey.spec.js` | It can read an existing one back: import a full TTL, swap its decision model, deploy, evaluate, download and check what was written |
 | `e2e/normbedragen-journey.spec.js` | One deployment answers repeatedly: a chained DRD deployed once, evaluated with four request bodies that differ only in the peildatum, then exported. Added in v2026.09.3 with the 2026-H2 bijstandsnormen |
-| `e2e/amsterdam-reimport-journey.spec.js` | Reading a published file and writing it straight back changes nothing: imports the published Amsterdam export `Digital-Twin-Inkomensregelingen.ttl`, downloads it, imports that download and downloads again. Asserts the Policy tab stays empty, no `rules/incomplete_` or other fabricated rule subject appears, the cell grounding (a `cprmv:sourceQuote`, a concept's `skos:prefLabel`, a cell resource) survives both exports, and the second export equals the first once export timestamps are blanked. Calls neither Operaton nor the backend. Added in v2026.10.0 |
+| `e2e/amsterdam-reimport-journey.spec.js` | Reading a published file and writing it straight back changes nothing: imports the published Amsterdam export `Digital-Twin-Inkomensregelingen.ttl`, downloads it, imports that download and downloads again. Asserts the Policy tab stays empty, no `rules/incomplete_` or other fabricated rule subject appears, the cell grounding (a `cprmv:sourceQuote`, a concept's `skos:prefLabel`, a cell resource) survives both exports, and the second export equals the first once export timestamps are blanked. Calls neither Operaton nor the backend; `@stack-free`. Added in v2026.10.0 |
+| `e2e/preview-header-journey.spec.js` | With the preview open, the header stays usable: at 1280, 1440 and 1600 px, every header control takes a real click and lies wholly left of the preview panel, and **Hide Preview** closes it. Three tests, `@stack-free`. Added in v2026.12.1 |
 
 !!! danger "`E2E_BASE_URL` points the journeys at a deployed build — and at production's engine"
     Since v2026.09.3 `E2E_BASE_URL` drives the journeys against an already-deployed
@@ -512,17 +538,23 @@ check passes on an empty file.
 Fixtures live in `e2e-fixtures/` with a manifest recording each one's provenance,
 so editing an example cannot silently change what a test asserts.
 
-The authoring journey **found a defect no unit test could reach**: below 1600px
-the preview panel, mounted fixed and 500px wide, covers the header controls — at
-1280px, opening the preview leaves no way to close it. The suite runs at 1600×900
-so the journey is not blocked, and the threshold is documented rather than dodged.
+The authoring journey **found a defect no unit test could reach**: below 1600 px,
+with the preview open, the panel covered the header controls, and at 1280 px there was
+no way to close it. The page grid reserved a 500 px column for the panel, but the
+editor column was `1fr`, which never shrinks below its content, so with the preview
+open the grid needed 1603 px. v2026.12.1 fixed it: the editor column is now
+`minmax(0, 1fr)`, and the header wraps, title and controls each on their own row when
+they do not fit. The preview-header journey guards the fix, and the suite runs at
+Playwright's Desktop Chrome default of 1280 × 720 again; the 1600 × 900 workaround is
+gone.
 
 ## Coverage
 
 Measured with Vitest's `--coverage` (`npx vitest run --coverage`, what
-`npm run test:ci` runs) against v2026.12.0 on 12 December 2026, at `ae39d11`.
+`npm run test:ci` runs) against v2026.12.4 on 17 December 2026, at `e8eeda2`, on
+Node 24.23.0.
 
-**Overall: 91.47% statements · 89.51% branches · 82.18% functions · 92.19%
+**Overall: 91.53% statements · 89.55% branches · 82.15% functions · 92.23%
 lines** — against 54.75% / 40.88% / 38.68% / 55.57% at v2026.09.0. The jump is
 P5, P6 and the branch-floor work landing together; v2026.09.3's two parser guards
 moved `src/utils` a little further. At v2026.10.0 `src/utils` rose again and
@@ -558,16 +590,22 @@ test reaches, and stands at 79.84% statements, 84.11% branches and 62.71% functi
 (37 of 59). `logoImage.js` rose to 86.20% statements and 90.90% branches with the
 size-less-image tests, lifting `src/utils` slightly; its two error callbacks and the
 no-canvas branch are still unreached, so its functions stay at 71.42%.
+v2026.12.1 to v2026.12.4 moved every total by less than a tenth of a point.
+Statements, branches and lines rose, to 91.53%, 89.55% and 92.23%, and functions
+fell, to 82.15%. `App.jsx` stands at 78.26% statements, 84.11% branches and 59.32%
+functions. The new `src/config.js` and `src/startApp.jsx` do not appear in the
+report's table, which leaves out files covered in full. `src/utils` rose slightly,
+and `src/hooks` to 94.36% branches.
 
 | Area | Statements | Branches | Functions | Lines |
 |---|---:|---:|---:|---:|
-| `src/hooks` | 100% | 94.20% | 100% | 100% |
-| `src/utils` | 95.29% | 89.81% | 97.43% | 96.21% |
+| `src/hooks` | 100% | 94.36% | 100% | 100% |
+| `src/utils` | 95.35% | 89.83% | 97.47% | 96.25% |
 | `src/testing` (the `utils/auth` test double) | 93.75% | 100% | 90.00% | 92.85% |
 | `src/config` | 90.56% | 81.13% | 75.00% | 90.19% |
 | `src/components` | 93.63% | 94.55% | 100% | 96.03% |
-| `src/components/tabs` | 85.98% | **92.66%** | 69.36% | 86.22% |
-| `src` (App, index, parser) | 88.13% | 82.36% | 66.66% | 89.27% |
+| `src/components/tabs` | 85.98% | **92.64%** | 69.36% | 86.22% |
+| `src` (App, index, config, startApp, parser) | 88.23% | 82.65% | 66.66% | 89.29% |
 
 The rows are the runner's own per-directory figures, so `src/components` counts only the
 files directly in that folder — the dialogs and panels — and the tabs have a row of their
@@ -598,7 +636,7 @@ at 98% branches, from 45.73% at v2026.09.1.
 !!! note "What the branch column does not see"
     A branch floor steps straight over branch-free code. `ConceptsTab.jsx` reads
     80.55% on branches but **71.62% statements and 63.33% functions**;
-    `App.jsx` reads 84.11% / 79.84% / **62.71%**. The uncovered code there is
+    `App.jsx` reads 84.11% / 78.26% / **59.32%**. The uncovered code there is
     largely whole handlers no test calls. That asymmetry is why a functions floor
     is [a separate decision](../../contributing/coverage-floor.md#coverage-floors)
     rather than a free companion setting.
@@ -660,11 +698,14 @@ question, deliberately left open.
   `test:p2` / `test:p3` / `test:p4` entries. A new test file must match a phase
   script's filter: `src/testing/phaseScripts.test.js` fails, naming it, when it
   matches none, and when a `:watch` script differs from its run script.
-- **Mock at the network boundary.** There is no local backend to run against —
-  the editor depends on the Linked Data Explorer's shared Express backend for
-  the SPARQL proxy, TriplyDB publishing, and DMN validation, deploy and
-  evaluate. Anything touching those needs a `fetch` mock, not an integration
-  target.
+- **Mock at the network boundary.** The unit suite has no backend to run
+  against — the editor depends on the Linked Data Explorer's shared Express
+  backend for the SPARQL proxy, TriplyDB publishing, and DMN validation, deploy
+  and evaluate. Anything touching those needs a `fetch` mock, not an integration
+  target. Every test starts with no read target and no publish target, so no
+  test asks a real backend on `localhost`; a test that needs one sets its own.
+  Under Vitest no `config.js` is loaded: `src/setupTests.js` sets
+  `window.__TTL_CONFIG__` itself.
 - **Update the counts on this page** when a phase lands, and rerun
   `npm run test:ci` to get real figures rather than estimating.
 
@@ -687,8 +728,10 @@ configuration defect.
 | **4** | The shims removed | 45 `jest` call sites migrated, not the 43 the plan counted |
 
 Two things the plan did not cover would have **deployed green and broken**: Vite
-only exposes `VITE_`-prefixed variables, so renaming the env call sites alone
-would have left both environments talking to `localhost`; and `react-scripts` was
+only exposed `VITE_`-prefixed variables to the bundle, so renaming the env call
+sites alone would have left both environments talking to `localhost` (since
+v2026.12.2 the URLs are read from `config.js` at start-up instead — see
+[Local Development](local-development.md#environment-variables)); and `react-scripts` was
 where ESLint itself came from, so removing it would have broken the lint step that
 runs before the tests.
 
@@ -726,7 +769,7 @@ Not phases, but the honest remaining edges:
 - **Three files one branch above the floor**, with no ratchet left to absorb a
   regression.
 - **A functions floor**, which is a separate decision needing its own
-  measurement — `App.jsx` sits at 62.71% functions against 84.11% branches.
+  measurement — `App.jsx` sits at 59.32% functions against 84.11% branches.
 
 **Deliberately out of scope for now:** swapping in an RDF library (the
 round-trip tests are the data that should decide whether the hand-rolled
@@ -734,13 +777,14 @@ parser is fragile enough to justify the migration cost); authorisation per
 organisation, the part of the publishing-auth workstream that remains after
 v2026.11.1 — see [Due Diligence](due-diligence.md); and visual regression and cross-browser
 matrices, which are worth revisiting once the phases above are stable locally.
-CI wiring was on this list too, and came off it on 20 August 2026 — see
-[CI](#ci).
+CI wiring was on this list too: the unit suite came off it on 20 August 2026, and
+the journeys in v2026.12.1 — see [CI](#ci).
 
 Since v2026.11.1 there is a Keycloak sign-in, one role (`lde-author`) and one
-tenant (`TestOnly`), and the stack journeys sign in before they deploy. No journey
+tenant (`TestOnly`), and the stack journeys sign in before they deploy — in CI as the
+CI realm's throwaway user, against the job's own stack. No journey
 drives the signed-out or view-only paths; `SignInMenu.test.jsx`, `LockedAction.test.jsx`
 and `DMNTab.signin.test.jsx` cover those, against the `utils/auth` test double. Publishing
 to TriplyDB and deploying to Operaton are real side effects against shared
-infrastructure; prefer a disposable or local target over the shared instances
-if an E2E test ever needs to deploy for real.
+infrastructure; the stack journeys therefore deploy only to a local or a CI stack,
+never to the shared instances.

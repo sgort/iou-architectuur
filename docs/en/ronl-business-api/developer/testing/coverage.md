@@ -5,18 +5,19 @@ component: RONL Business API
 # Coverage
 
 The package totals of all five packages were measured again on
-**13 December 2026** for **v2026.12.1** (`main` at `a856500`, a tree identical
-to `acc` at `7f34c5c`), on Node 24.22.3 and npm 11.19.1, each serially on its
-own: the backend by `npx jest --coverage --runInBand`, each Vitest workspace by
-`vitest run --coverage --no-file-parallelism` — their `test:serial` commands.
-See *What moved in v2026.12.1* below. **The per-area tables are those of
-27 November** and were not re-derived; the package totals and the
-repository-wide figure are.
+**17 December 2026** for **v2026.12.2** (`main` at `488f184`, a tree identical
+to `acc` at `ff45711`), on Node 24.23.0 and npm 11.21.3, each workspace on its
+own with its default `npm test` — the backend's `jest --coverage`, each Vitest
+workspace's `vitest run --coverage` — not serially, as on 13 December. The
+figures are the *All files* rows of each run's console coverage table. See
+*What moved in v2026.12.2* below. **The per-area tables are those of
+27 November** and were not re-derived, and the **repository-wide figure is
+that of 13 December**: no coverage map was kept on 17 December to sum.
 
 The per-area tables were measured on **27 November 2026** against **v2026.11.6** (`main` at
 `7416c65`), at `aa68931` — a tree identical to `7416c65` — on **Node
-24.22.2**; `.nvmrc` then named Node 22.23.4, and names 24.22.3 since
-v2026.11.7. The backend was re-run on 28 November for v2026.11.7 (`main` at
+24.22.2**; `.nvmrc` then named Node 22.23.4, and named 24.22.3 from
+v2026.11.7 to v2026.12.1. The backend was re-run on 28 November for v2026.11.7 (`main` at
 `9e8d9ec`) with the same all-files figures; no test file changed in that
 release, so the other packages were not re-run. Each package was measured one
 workspace at a time: the backend by `npx jest --coverage --runInBand`, the
@@ -31,7 +32,20 @@ the coverage map each run wrote (`coverage-final.json`), truncated to two
 decimals as istanbul truncates; the five totals match the *All files* row of
 their run's console table.
 
-!!! info "Re-measured at v2026.12.1: pa-demo and the public site reproduced, three packages moved"
+!!! info "Re-measured at v2026.12.2: pa-demo and the public site reproduced, three packages rose"
+    All five packages were run on 17 December. pa-demo and the public site
+    reproduced all four figures to the decimal. The **backend** rose by a
+    hundredth on three measures and held on statements: **98.92** / 94.84 →
+    **94.85** / 98.17 → **98.18** / 99.31 → **99.32**. The **frontend** rose on
+    all four, 95.57 → **95.71**, 93.44 → **93.49**, 92.09 → **92.28**, 96.00 →
+    **96.16**, with `src/config.ts` and `src/startApp.tsx` new, and
+    **pa-cockpit** too, 92.57 → **92.62**, 93.89 → **94.02**, 89.44 →
+    **89.59**, 93.13 → **93.14**. In the console tables no file is below 80%
+    branches, and the same three are below 85 as on 13 December: the
+    backend's `rip-swimlane/document-spec.ts` at 84.21% and the frontend's
+    `BesluitOverzichtSection.tsx` at 80.43% and `phaseSet.ts` at 83.33%.
+
+!!! note "History: re-measured at v2026.12.1: pa-demo and the public site reproduced, three packages moved"
     All five packages were run serially on 13 December. pa-demo and the
     public site reproduced all four figures to the decimal. The **backend
     rose on statements, functions and lines and held on branches**, 98.81 →
@@ -109,14 +123,15 @@ their run's console table.
 
 | Package | Statements | Branches | Functions | Lines | Δ branches since v2026.08.36 |
 |---|---:|---:|---:|---:|---|
-| Backend | 98.92% | 94.84% | 98.17% | 99.31% | **+4.83** |
-| Frontend | 95.57% | 93.44% | 92.09% | 96.00% | **+13.11** |
-| pa-cockpit | 92.57% | 93.89% | 89.44% | 93.13% | **+18.34** |
+| Backend | 98.92% | 94.85% | 98.18% | 99.32% | **+4.84** |
+| Frontend | 95.71% | 93.49% | 92.28% | 96.16% | **+13.16** |
+| pa-cockpit | 92.62% | 94.02% | 89.59% | 93.14% | **+18.47** |
 | pa-demo | 93.75% | 96.15% | 85.00% | 93.10% | **+9.20** |
 | Public site | 96.68% | 97.41% | 95.09% | 97.23% | **+27.02** |
 
-All five rows are the serial runs of 13 December; the comparison with
-v2026.12.0 is under *What moved in v2026.12.1* below. The comparison that
+All five rows are the `npm test` runs of 17 December; the comparison with
+v2026.12.1 is under *What moved in v2026.12.2* below, and the one with
+v2026.12.0 under *What moved in v2026.12.1*. The comparison that
 follows is the one made on 27 November, for v2026.11.6.
 Against the reading of v2026.11.5 plus hot fix #473 on 18 November,
 **pa-cockpit, pa-demo and the public site reproduced all four figures to the
@@ -193,7 +208,8 @@ packages/pa-cockpit packages/public-site packages/pa-demo` is empty. That
 hundredth is the noise the *last two decimals* warning below describes.
 
 !!! info "The repository-wide figure, and why it is not an average of that column"
-    Across all five workspaces together, as summed on 13 December:
+    Across all five workspaces together, as summed on 13 December for
+    v2026.12.1 — not re-summed for v2026.12.2:
     **96.75% statements · 94.19% branches · 93.50% functions · 97.23% lines**.
 
     Those come from **summing the covered and total counts** across the five
@@ -512,6 +528,23 @@ figures previously spanned a byte-identical copy of the cockpit with
 `src/vendor/**` excluded by hand; the fork was deleted in v2026.08.28 and the
 package is now a thin host adapter over `@ronl/pa-cockpit`. There is nothing
 left to exclude — see [pa-demo by area](#pa-demo-by-area) below.
+
+**What moved in v2026.12.2** — measured 17 December, against 13 December,
+each workspace with its default `npm test`.
+
+- **Backend: +1 test file, +20 tests, 2990 → 3010.** The new
+  `openapi/servers.test.ts` (15 tests) covers `openapi/servers.ts`, which
+  names each instance's server and Keycloak token URL in `/v1/openapi.json`.
+  Package figures 98.92 → **98.92**, 94.84 → **94.85**, 98.17 → **98.18**,
+  99.31 → **99.32**.
+- **Frontend: +2 test files, +18 tests, 1875 → 1893.** `src/config.test.ts`
+  (6) and `src/startApp.test.tsx` (4) cover the two new modules that read
+  `config.js` and refuse to start without it. 95.57 → **95.71**, 93.44 →
+  **93.49**, 92.09 → **92.28**, 96.00 → **96.16**.
+- **pa-cockpit: +6 tests, 516 → 522**, for its API URL taken from its host.
+  92.57 → **92.62**, 93.89 → **94.02**, 89.44 → **89.59**, 93.13 →
+  **93.14**.
+- **pa-demo and the public site** reproduced their figures.
 
 **What moved in v2026.12.1** — measured 13 December, against 2 December
 (the backend and the frontend) and 27 November (the other three). Every run

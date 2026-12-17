@@ -15,6 +15,7 @@ component: RONL Business API
 | `NODE_ENV` | Yes | — | `development`, `acceptance`, or `production` |
 | `PORT` | Yes | `3002` | HTTP listen port (Azure uses `8080`) |
 | `HOST` | No | `0.0.0.0` | Bind address |
+| `PUBLIC_URL` | No | — | The origin clients reach the API at (`https://api.example.org`). `/v1/openapi.json` lists it, with `/v1`, as its only server. Unset, each response names the request's own Host and `X-Forwarded-Proto`, so ACC and production each list only themselves. Set it when a proxy rewrites Host |
 
 ### CORS
 
@@ -89,12 +90,18 @@ component: RONL Business API
 | `TRIPLYDB_ENDPOINT` | Conditional | — | SPARQL endpoint URL. Required when `TRIPLYDB_MCP_ENABLED=true`. Use `https://api.open-regels.triply.cc/datasets/stevengort/RONL/services/RONL/sparql` for the canonical RONL graph. |
 | `TRIPLYDB_TOKEN` | No | — | TriplyDB API token. May be empty for public datasets. |
 | `CPRMV_MCP_ENABLED` | No | `false` | Enables the CPRMV legislation provider (Dutch and EU law via HTTP MCP). |
-| `CPRMV_URL` | No | `https://acc.cprmv.open-regels.nl/mcp/` | CPRMV MCP server URL. Override for PROD deployment. A value without a trailing slash gets one: since CPRMV 0.4.3 `/mcp` redirects to plain http, which the MCP client does not follow. |
+| `CPRMV_URL` | When `MCP_ENABLED` and `CPRMV_MCP_ENABLED` are both `true` | — | CPRMV MCP server URL. No default since v2026.12.2 (it was the ACC CPRMV): with both switches on, the backend refuses to start without it. ACC: `https://acc.cprmv.open-regels.nl/mcp/`. A value without a trailing slash gets one: since CPRMV 0.4.3 `/mcp` redirects to plain http, which the MCP client does not follow. |
 | `LDE_MCP_ENABLED` | No | `false` | Enables the LDE Process Library provider. Exposes deployed BPMN bundles, form schemas, and document templates to the AI Assistant. |
 | `LDE_DATABASE_URL` | Conditional | — | PostgreSQL connection string for the `lde_assets` database. Required when `LDE_MCP_ENABLED=true`. On Azure: use a separate Flexible Server and append `?sslmode=require`. Locally: reuse the existing `ronl-postgres` container. |
 
 > `OPERATON_USERNAME` and `OPERATON_PASSWORD` are also passed to the `operaton-mcp` child process.
 > Ensure they are set before enabling MCP.
+
+### Linked Data Explorer
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `LDE_API_URL` | **Yes**, in every environment | — | The Linked Data Explorer backend API, including `/v1`, for the LDE bundle list. No default since v2026.12.2 (it was the ACC LDE backend): the backend refuses to start without it with `LDE_API_URL is required`. Local: `http://localhost:3001/v1`. ACC: `https://acc.backend.linkeddata.open-regels.nl/v1` |
 
 ### Operaton — M2M
  
@@ -224,6 +231,15 @@ The backend both serves a media aggregator at `/v1/media-aggregator` and, for th
 | `MEDIA_AGGREGATOR_CACHE_TTL_MS` | No | `900000` | How long the aggregator's in-memory article set is served before a refresh (15 minutes). A missing or non-positive value uses the default |
 | `MEDIA_AGGREGATOR_SENTIMENT_ENABLED` | No | — | **Has no effect**: sentiment analysis is not implemented, and every article's sentiment is `null` whatever this says |
 
+### Policy-analysis sources
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `TK_API_BASE` | No | `https://gegevensmagazijn.tweedekamer.nl/OData/v5` | The Tweede Kamer open-data API the policy-analysis curation reads |
+| `EU_API_BASE` | No | `https://data.europarl.europa.eu/api/v2` | The European Parliament open-data API |
+| `EU_SOURCE_ENABLED` | No | `true` | Adds the European Parliament as a policy-analysis source |
+| `OB_SRU_BASE` | No | `https://repository.overheid.nl/sru` | The Officiële Bekendmakingen SRU endpoint. A setting since v2026.12.2, with the address that was built in as its default, so the E2E gate can keep a backend on a CI runner away from public services; unset, nothing changes |
+
 ### Public surface
 
 | Variable | Required | Default | Description |
@@ -234,13 +250,26 @@ The backend both serves a media aggregator at `/v1/media-aggregator` and, for th
 
 ## Frontend — `packages/frontend/.env.<mode>`
 
-The frontend's variables are not secrets: they are committed per build mode in `packages/frontend/.env.development`, `.env.acceptance`, `.env.production` and `.env.test`, and Vite reads the file for the mode it builds with. The ACC deploy and its pull-request previews both build with `--mode acceptance`, so a preview carries the acceptance values.
+The frontend's variables are not secrets: they are committed per build mode in `packages/frontend/.env.development`, `.env.acceptance`, `.env.production`, `.env.test` and `.env.image` (the container image), and Vite reads the file for the mode it builds with. The ACC deploy and its pull-request previews both build with `--mode acceptance`, so a preview carries the acceptance values.
+
+### Runtime configuration (`config.js`)
+
+Since v2026.12.2 the addresses are not built into the JavaScript. They reach the app through `config.js`, which sets `window.__RBA_CONFIG__` and which `src/config.ts` alone reads. The dev server and the Azure builds write it from the mode file's `VITE_` variables; the container image writes it at start-up from its own environment. See [Frontend deployment → Runtime configuration](../developer/deployment/frontend.md#runtime-configuration-configjs).
+
+| Setting | Container variable | Mode file | Required | Description |
+|---|---|---|---|---|
+| `apiUrl` | `API_URL` | `VITE_API_URL` | Yes | Business API base URL, including `/v1` (e.g. `https://api.open-regels.nl/v1`) |
+| `keycloakUrl` | `KEYCLOAK_URL` | `VITE_KEYCLOAK_URL` | Yes | Keycloak base URL (e.g. `https://keycloak.open-regels.nl`) |
+| `keycloakRealm` | `KEYCLOAK_REALM` | `VITE_KEYCLOAK_REALM` | No, default `ronl` | The realm the frontend signs in to |
+| `keycloakClientId` | `KEYCLOAK_CLIENT_ID` | `VITE_KEYCLOAK_CLIENT_ID` | No, default `ronl-business-api` | The client it signs in with |
+| `ldeApiUrl` | `LDE_API_URL` | `VITE_LDE_API_URL` | Yes | LDE public API base URL, including `/v1`. Used by `ProcesBibliotheek` to fetch deployed BPMN bundles. ACC: `https://acc.backend.linkeddata.open-regels.nl/v1`. PROD: `https://backend.linkeddata.open-regels.nl/v1` |
+
+A missing required setting stops the page with one Dutch sentence naming it, and sign-in does not start.
+
+### Build-time variables
 
 | Variable | Required | Description |
 |---|---|---|
-| `VITE_API_URL` | Yes | Business API base URL (e.g. `https://api.open-regels.nl/v1`) |
-| `VITE_KEYCLOAK_URL` | Yes | Keycloak base URL (e.g. `https://keycloak.open-regels.nl`) |
-| `VITE_LDE_API_URL` | Yes | LDE public API base URL. Used by `ProcesBibliotheek` to fetch deployed BPMN bundles. ACC: `https://acc.backend.linkeddata.open-regels.nl/v1`. PROD: `https://backend.linkeddata.open-regels.nl/v1`. |
 | `VITE_SITE_URL` | Yes | The site's own origin. Fills the canonical link, `og:url` and the absolute `og:image` URL in `index.html` |
 | `VITE_OG_IMAGE` | Yes | Link-preview image file under `public/`, appended to `VITE_SITE_URL` |
 | `VITE_OG_TITLE_PREFIX` | No | Prefix for `og:title`, telling a non-production preview apart. Quoted in the file, or the trailing space is lost |

@@ -4,15 +4,30 @@ component: RONL Business API
 
 # Backend suite
 
-`packages/backend`, Jest with the `ts-jest` preset. **117 files · 2990 tests ·
-all passing · nothing skipped · `Time: 79.294 s`** under `--runInBand`,
-followed by *"✓ all 141 documented operations were checked against a real
-response"*. Coverage is on by default; see
-[Coverage](coverage.md#backend-by-area) for the per-area figures.
+`packages/backend`, Jest with the `ts-jest` preset. **118 files · 3010 tests ·
+all passing · nothing skipped · `Time: 84.313 s`**, followed by *"✓ all 141
+documented operations were checked against a real response"*. Coverage is on
+by default — **98.92% statements, 94.85% branches, 98.18% functions, 99.32%
+lines** for all files; see [Coverage](coverage.md#backend-by-area) for the
+per-area figures, which are those of 13 December.
 
-Measured on **13 December 2026** for v2026.12.1 (`main` at `a856500`, a tree
-identical to `acc` at `7f34c5c`), the way `npm run test:serial` runs it —
-`npx jest --coverage --runInBand`, then
+Measured on **17 December 2026** for v2026.12.2 (`main` at `488f184`, a tree
+identical to `acc` at `ff45711`), with the workspace's own `npm test` — Jest
+at its default parallelism with coverage, then
+`node scripts/check-conformance-coverage.cjs` — on Node 24.23.0 and
+npm 11.21.3, the workspace alone. v2026.12.2 added one file and 20 tests: the
+new `openapi/servers.test.ts`, **15 tests**, for the server and Keycloak token
+URL each instance now names in `/v1/openapi.json` — `PUBLIC_URL` before the
+request's Host, the first `X-Forwarded-Proto` value, a Compose service name as
+Host, no Host, and a document left unchanged — and the rest in existing files:
+`LDE_API_URL` and `CPRMV_URL` required in `utils/config.test.ts`, the
+per-instance document in `routes/openapi.routes.test.ts`; and
+`pa-monitoring/sources/ob.client.test.ts` was edited for `OB_SRU_BASE`. Their
+per-file counts were not read for this pass.
+
+**History.** On **13 December 2026** for v2026.12.1 (`main` at `a856500`) the
+suite was 117 files and 2990 tests in `Time: 79.294 s`, run the way
+`npm run test:serial` runs it — `npx jest --coverage --runInBand`, then
 `node scripts/check-conformance-coverage.cjs` — on Node 24.22.3 and
 npm 11.19.1. v2026.12.1 added one file and 36 tests to the 2954 measured on
 2 December for v2026.12.0 (`Time: 32.062 s`), which had added one file and
@@ -23,7 +38,7 @@ summed to the runner's 2990. The earlier measurements: on **27 November 2026** f
 `node scripts/check-conformance-coverage.cjs`, which is what
 `npm run test:serial --workspace=packages/backend` runs, at `aa68931` (a tree
 identical to `7416c65`), on Node 24.22.2; `.nvmrc` then named Node 22.23.4, and
-names 24.22.3 since v2026.11.7. **Re-run on 28 November 2026** for v2026.11.7
+named 24.22.3 from v2026.11.7 to v2026.12.1. **Re-run on 28 November 2026** for v2026.11.7
 (`main` at `9e8d9ec`), at `f267d7a` (a tree identical to `9e8d9ec`), the same
 way and on the same Node: the same 115 files and 2932 tests, all passing, the
 same all-files coverage and the same 141 operations checked, in
@@ -87,10 +102,14 @@ runner's 2633 exactly at `ebec288`, and 2457 and every per-area figure the
     `PHASE_NOT_MODELLED` branch of the RIP phase model. v2026.09.7 made an
     unmodelled phase unrepresentable (issue #85), the branch went, and the
     three skipped cases went with it — a deletion of dead tests rather than a
-    regression. The **2990** measured here is growth on that 2008 base. No
+    regression. The **3010** measured here is growth on that 2008 base. No
     workspace in this repository skips anything.
 
-    **v2026.12.1 added +36 tests and one file**, against 2 December:
+    **v2026.12.2 added +20 tests and one file**, against 13 December:
+    `openapi/servers.test.ts`, **15** (new), and five in existing files, as
+    described above.
+
+    **History: v2026.12.1 added +36 tests and one file**, against 2 December:
 
     | File | Tests | What changed |
     |---|---:|---|

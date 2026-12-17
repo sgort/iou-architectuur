@@ -80,7 +80,7 @@ Both backend workflows follow the same process:
 
 ```yaml
  1. Checkout code
- 2. Setup Node.js from .nvmrc (24.22.3)
+ 2. Setup Node.js from .nvmrc (24.23.0)
  3. npm ci                          (install all workspace dependencies)
  4. Build shared package            (npm run build --workspace=@ronl/shared)
  5. Lint backend                    (npm run lint in packages/backend)
@@ -205,7 +205,7 @@ running, which is the failure this exists to detect.
 App Service pins the Node runtime at the major only: `az webapp list-runtimes
 --os linux` offers `NODE|22-lts`, `NODE|24-lts` and `NODE|26`, with no exact
 version and no digest. What can be kept is the major in step with `.nvmrc`,
-which is `24.22.3`. A Node major bump therefore follows a fixed order **on each
+which is `24.23.0`. A Node major bump therefore follows a fixed order **on each
 tier: switch that tier's App Service to the new `NODE|<major>-lts` first, then
 merge what deploys the `.nvmrc` bump to it** — the pull request into `acc` for
 ACC, the promotion for PROD — because the other order builds the artifact on
@@ -233,6 +233,7 @@ az webapp config appsettings set \
     JWT_ISSUER=https://keycloak.open-regels.nl/realms/ronl \
     JWT_AUDIENCE=ronl-business-api \
     CORS_ORIGIN=https://mijn.open-regels.nl \
+    LDE_API_URL=https://backend.linkeddata.open-regels.nl/v1 \
     OPERATON_BASE_URL=https://operaton.open-regels.nl/engine-rest \
     DATABASE_URL="postgresql://pgadmin:<password>@ronl-postgres-prod.postgres.database.azure.com:5432/audit_logs?sslmode=require" \
     REDIS_URL="redis://ronl-redis-prod.redis.cache.windows.net:6380?password=<key>&ssl=true" \
@@ -257,6 +258,7 @@ az webapp config appsettings set \
     PORT=8080 \
     HOST=0.0.0.0 \
     CORS_ORIGIN="https://acc.mijn.open-regels.nl" \
+    LDE_API_URL="https://acc.backend.linkeddata.open-regels.nl/v1" \
     KEYCLOAK_URL="https://acc.keycloak.open-regels.nl" \
     KEYCLOAK_REALM="ronl" \
     KEYCLOAK_CLIENT_ID="ronl-business-api" \
@@ -292,6 +294,17 @@ az webapp config appsettings set \
 ```
 
 For PROD, substitute `ronl-business-api-acc` → `ronl-business-api-prod`, `rg-ronl-acc` → `rg-ronl-prod`, and the ACC URLs → PROD URLs.
+
+!!! warning "`LDE_API_URL` and `CPRMV_URL` have no default"
+    Since v2026.12.2 the backend names no tier host of its own. `LDE_API_URL`
+    is always required, and `CPRMV_URL` is required while `MCP_ENABLED` and
+    `CPRMV_MCP_ENABLED` are both `true`: without them the backend refuses to
+    start and names the setting. Until then both defaulted to the ACC
+    services, and ACC relied on those defaults; `scripts/azure-acc-lde-cprmv-settings.sh`
+    gave ACC both settings before the change deployed. Production already set
+    both. `PUBLIC_URL` is optional: unset, `/v1/openapi.json` names each
+    request's own host as its server, so ACC and production each list only
+    themselves.
 
 !!! warning "There is no `KEYCLOAK_CLIENT_SECRET` to set"
     `ronl-business-api` is a **public client**: the realm export gives it
@@ -336,6 +349,15 @@ the job fails and the deployment is reported unsuccessful.
 Roll back by dispatching `azure-backend-prod.yml` against the previous commit,
 or from the Azure Portal: App Service → Deployment Center → select a previous
 deployment → *Redeploy*.
+
+---
+
+## Container images
+
+The backend is also published as the container image
+`ghcr.io/open-regels/rba-backend`, for organisations that run RBA themselves
+and for the E2E gate. The App Services do not run it. See
+[Container images](container-images.md).
 
 ---
 

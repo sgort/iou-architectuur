@@ -57,7 +57,7 @@ Regardless of the selected version, two rule-shaping behaviours apply on export 
 
 ## Live preview
 
-The preview panel shows the generated Turtle in real time as you type, with syntax highlighting and line numbering. It can be toggled on and off via the **Show Preview** button in the header. When visible, the application switches to a split-screen layout with the form on the left and the Turtle preview on the right.
+The preview panel shows the generated Turtle in real time as you type, with syntax highlighting and line numbering. It can be toggled on and off via the **Show Preview** button in the header. When visible, the application switches to a split-screen layout with the form on the left and the Turtle preview on the right. On a narrower screen, from 1280 to 1600 px wide, the header wraps with the preview open — title and controls each on their own row — so every control, **Hide Preview** included, stays usable (v2026.12.1).
 
 <figure markdown style="width:100%; margin:0;">
   ![Screenshot: Split-screen layout with the Organization tab active on the left and the live TTL preview panel showing the generated Turtle on the right, with the line count visible at the bottom of the preview](../../assets/screenshots/cpsv-editor-main-ui.png)

@@ -5,8 +5,14 @@ component: RONL Business API
 # PA-demo suite
 
 `packages/pa-demo` — the public, mock-only [PA-Cockpit demo](../../user-guide/pa-demo.md).
-Vitest + jsdom, plus a Playwright suite that is the only one in this repository
-wired into CI.
+Vitest + jsdom, plus a Playwright suite that runs in CI — one of two in this
+repository, beside the frontend suite's `E2E` gate since v2026.12.2.
+
+**17 December 2026, v2026.12.2, Node 24.23.0:** 19 files · 109 tests · all
+passing, `Duration 9.12s` with the workspace's default `npm test`, coverage
+**93.75 / 96.15 / 85.00 / 93.10**, every figure as on 13 December. The
+Playwright suite was not re-run: its figures are carried forward from
+14 November.
 
 !!! success "Re-measured at v2026.12.1: the figures held"
     Re-run on **13 December 2026** for v2026.12.1 (`main` at `a856500`),
@@ -228,8 +234,9 @@ real selectors, which would have opened exactly that hole.
     10.2s**, and **30 August 2026 — 11 passed, 14.7s**. See
     [E2E & live smoke](e2e.md).
 
-This is the one Playwright suite in the repository that **runs in CI**, as a
-blocking step of `azure-pa-demo-acc.yml`, before the build — the acc workflow
+This Playwright suite **runs in CI** as a blocking step of
+`azure-pa-demo-acc.yml`, before the build — the only one a deploy workflow
+runs; the frontend suite runs in its own `E2E` workflow since v2026.12.2 — the acc workflow
 only; `azure-pa-demo-prod.yml` runs the unit tests and skips the E2E step.
 Since v2026.10.1 the *Install Playwright browser* step before it carries
 `timeout-minutes: 10`: `--with-deps` runs `apt-get` against the runner's

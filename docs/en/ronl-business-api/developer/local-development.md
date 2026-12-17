@@ -14,8 +14,8 @@ The release it describes is the one in the header above.
 
 | Tool | Version | Why |
 |---|---|---|
-| Node.js | **24.22.3** (`.nvmrc`); `engines` asks for `>=24.22.1` | Backend and front-end runtimes. The Azure App Services run `NODE|24-lts` |
-| npm | **11.19.1**, bundled with Node 24.22.3; `engines` asks for `>=11.10.0` | 11.10 is the first npm that enforces the 14-day `min-release-age` cooldown in the root `.npmrc`; older npm ignores it without a warning. `deps:check` fails below 11.10 and names `nvm use` |
+| Node.js | **24.23.0** (`.nvmrc`); `engines` asks for `>=24.22.1` | Backend and front-end runtimes. The Azure App Services run `NODE|24-lts` |
+| npm | **11.21.3**, bundled with Node 24.23.0; `engines` asks for `>=11.10.0` | 11.10 is the first npm that enforces the 14-day `min-release-age` cooldown in the root `.npmrc`; older npm ignores it without a warning. `deps:check` fails below 11.10 and names `nvm use` |
 | Docker with Compose v2 | `docker compose …` | The six local services |
 | Git | — | Includes Git for Windows' **bash**, see below |
 | **bash** | Any recent bash | The install, the dev start and the checks are bash scripts |
@@ -129,7 +129,8 @@ first (the name follows `NODE_ENV`, which defaults to `development`) and then
 does not exist unless you create it.
 
 The front ends need no setup: they run in Vite's `development` mode on their
-committed `.env.development` files (see [Front-end configuration](#front-end-configuration)).
+committed `.env.development` files, from which the frontend's dev server also
+serves its `config.js` (see [Front-end configuration](#front-end-configuration)).
 
 ### Settings to check
 
@@ -137,6 +138,8 @@ committed `.env.development` files (see [Front-end configuration](#front-end-con
 
 | Key | What to do |
 |---|---|
+| `LDE_API_URL` | Ships **empty**, and is required in every environment since v2026.12.2: without it the backend refuses to start with `LDE_API_URL is required`. Set it to the local Linked Data Explorer backend, `http://localhost:3001/v1`, in `.env` or `.env.development`. There is no default any more — it used to be the ACC LDE backend |
+| `CPRMV_URL` | Ships **empty**, while `MCP_ENABLED` and `CPRMV_MCP_ENABLED` ship `true`: the backend then refuses to start with `CPRMV_URL is required when MCP_ENABLED and CPRMV_MCP_ENABLED are true`. Set it to a CPRMV MCP endpoint (`.env.example` names ACC's, `https://acc.cprmv.open-regels.nl/mcp/`), or set `CPRMV_MCP_ENABLED=false` |
 | `NODE_EXTRA_CA_CERTS`, `NODE_TLS_REJECT_UNAUTHORIZED=0` | Both ship **commented out**; leave them so unless you sit behind a corporate proxy that intercepts TLS. There, point `NODE_EXTRA_CA_CERTS` at your own copy of the proxy's CA file — the proper fix. `NODE_TLS_REJECT_UNAUTHORIZED=0` is a development-only workaround that switches off TLS certificate checking for every outbound HTTPS call the backend makes: Keycloak JWKS, Operaton, BRP, the LLM providers |
 | `ANTHROPIC_API_KEY` | Must be **non-empty**, or the backend refuses to start with `Configuration validation failed: ANTHROPIC_API_KEY is required`. The shipped placeholder passes the check in development; the AI assistant works only with a real key |
 | `OPERATON_BASE_URL` | Keep `http://localhost:8081/engine-rest` with `OPERATON_USERNAME`/`OPERATON_PASSWORD` as `.env.example` ships them, the local `rbaBackend` account; the engine refuses requests without them. `OPERATON_M2M_BASE_URL` ships commented out; leave it so, and `/v1/m2m` uses this same engine |
@@ -156,8 +159,8 @@ Other defaults worth knowing:
   `:5176` does not call the backend.
 - `EDOCS_STUB_MODE`, `DOCCLE_STUB_MODE` and `VALIDSIGN_STUB_MODE` are `true`, so
   no external document, mail or signing service is called.
-- The backend has no `LDE_API_URL` in `.env.example`; its own calls to the
-  Linked Data Explorer default to the ACC LDE backend.
+- `PUBLIC_URL` ships empty: `/v1/openapi.json` then names each request's own
+  host as its server, so locally it lists `http://localhost:3002/v1`.
 - `ENABLE_SWAGGER` no longer exists. The API describes itself at
   `/v1/openapi.json`.
 
@@ -171,6 +174,13 @@ Other defaults worth knowing:
 
 To override a value on your machine only, put it in `.env.development.local`
 next to the committed file. `.env.*.local` is gitignored.
+
+The frontend's three addresses do not reach its JavaScript at build time: the
+dev server reads `VITE_API_URL`, `VITE_KEYCLOAK_URL` and `VITE_LDE_API_URL` and
+serves them as `/config.js`, which `src/config.ts` reads at start-up — see
+[Frontend development → Runtime configuration](frontend-development.md#runtime-configuration).
+If one is missing, the page shows *De werkomgeving is niet ingesteld: … ontbreekt.*
+and does not start sign-in.
 
 `VITE_LDE_API_URL` points at a locally running Linked Data Explorer backend. The
 Procesbibliotheek section calls it directly from the browser and shows an error

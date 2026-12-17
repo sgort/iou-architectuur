@@ -19,14 +19,16 @@ All changes go to `acc` first. After acceptance testing, they are merged to `mai
 
 ## CI/CD pipeline
 
-Eight workflows live in `.github/workflows/`. Two deploy the application; the
-rest audit it, scan it, review its dependencies, record what was released, or
-clean up after a pull request.
+Nine workflows live in `.github/workflows/`. Two deploy the application, and
+one builds and publishes it as a container image; the rest audit it, scan it,
+review its dependencies, record what was released, or clean up after a pull
+request.
 
 | Workflow name | File | Job (check) | Runs on | Purpose |
 |---|---|---|---|---|
-| **Deploy ACC (orange-beach)** | `azure-static-web-apps-orange-beach-0574c2a03.yml` | `changes`, `Build and deploy ACC` | pushes to `acc`; pull requests into `acc` | Lint, test, build and deploy acceptance |
-| **Deploy PROD (white-sky)** | `azure-static-web-apps-white-sky-02b674303.yml` | `Build and deploy PROD` | pushes to `main`; pull requests into `main` | Lint, test, build and deploy production |
+| **Deploy ACC (orange-beach)** | `azure-static-web-apps-orange-beach-0574c2a03.yml` | `changes`, `Build and deploy ACC` | pushes to `acc`; pull requests into `acc` | Lint, test, build, check the shipped configuration, run the journeys and deploy acceptance |
+| **Deploy PROD (white-sky)** | `azure-static-web-apps-white-sky-02b674303.yml` | `changes`, `Build and deploy PROD` | pushes to `main`; pull requests into `main` | The same, deploying production |
+| **Container image** | `images.yml` | `build`, `publish` | pull requests into `acc` or `main`; pushes to `acc`/`main` | Build and smoke-test the image; on a push, publish it to GHCR — see [Container image](#container-image) |
 | **Supply-chain audit** | `zizmor.yml` | `audit` | every pull request; pushes to `acc`/`main` | Workflow analysis, Renovate config, lockfile sync, formatting, registry signatures, pin truth |
 | | | `lockfile-review`, `lockfile-review-comment` | every pull request | What the pull request's `package-lock.json` change contains, and the dependency gate: a new direct dependency without a register entry, or a version younger than 14 days, fails it. Reported in the run summary and a pull request comment |
 | **Semgrep** | `semgrep.yml` | `scan` | every pull request; pushes to `acc`/`main` | Semgrep Code and Supply Chain over the source and the npm tree |
@@ -68,22 +70,39 @@ Pull requests are filtered differently in each deploy workflow:
   success. The fallback is deliberately fail-safe: the build runs whenever
   `changes` did *not* succeed, so a failed lookup means a full build, never a
   free pass.
-- **PROD** keeps `paths-ignore` on both triggers and has no `changes` job.
-  The ruleset on `main` requires `audit` and `scan` but not this job, so a
-  check that never reports blocks nothing.
+- **PROD** works the same way since v2026.12.4: no path filter on its
+  `pull_request` trigger and a `changes` job of its own, so a documentation-only
+  promotion still reports `Build and deploy PROD` — skipped, which passes. Until
+  then PROD kept `paths-ignore` on both triggers, so a promotion that touched
+  only documentation never started it, which kept the job off the `main`
+  ruleset (ttl-editor#131). It is now a required check there.
 
 ### What a deploy runs
 
 ```
 checkout (persist-credentials: false)
        ↓
-setup-node (node-version-file: .nvmrc → 24.22.3)  →  npm ci
+setup-node (node-version-file: .nvmrc → 24.23.0)  →  npm ci
        ↓
-npm run lint  →  npm run test:ci        ← a failure here blocks the deploy
+npm run lint  →  npm run test:ci  +  scripts/runtime-config.test.mjs
        ↓
 Build: npm run build
        with VITE_BACKEND_URL (on ACC also VITE_KEYCLOAK_URL), VITE_BUILD_SHA, VITE_BUILD_RUN
-       fails if dist/index.html is missing
+       writes dist/config.js; fails if dist/index.html is missing
+       ↓
+Shipped configuration: runtime-config.mjs --check-dist dist
+       dist/config.js names this tier's backend and Keycloak;
+       no ACC or PROD hostname anywhere in dist/assets/
+       ↓
+Install Chromium  →  Stack-free journeys (npm run test:e2e:stack-free, on dist/)
+       ↓
+Start the LDE stack (linked-data-explorer's lde-stack action, pinned to a commit on LDE's acc):
+       the released ghcr.io/open-regels/lde-backend image, pinned by version and digest;
+       Keycloak with the CI realm; Operaton and Postgres
+       ↓
+Stack journeys (npm run test:e2e, against the dev server and that stack)
+       ↓
+Stop the LDE stack (always; fails if any LDE container survives)
        ↓
 Azure/static-web-apps-deploy
        app_location: '/dist', skip_app_build: true   (uploads, builds nothing)
@@ -92,6 +111,9 @@ https://cpsv-editor.open-regels.nl      (main)
 https://acc.cpsv-editor.open-regels.nl  (acc)
 ```
 
+A failure at any step above Deploy blocks the deploy; on a failed journey the
+job uploads the Playwright report and prints the stack's logs.
+
 **The install that is tested is the install that ships.** The bundle is built
 on the runner, from the tree `npm ci` installed and on the Node the tests just
 ran on, and the deploy action uploads `dist/` as it is. The `dist/index.html`
@@ -99,8 +121,32 @@ check exists because the deploy action, given an empty or wrong directory,
 uploads it and reports success. Before v2026.09.7 the action built the bundle
 itself, with Oryx inside its own container, on a Node the repository never
 chose (Node 22.22.0); production now runs on the `.nvmrc`-pinned Node, currently
-24.22.3. Renovate's `nvm` manager maintains `.nvmrc`.
+24.23.0. Renovate's `nvm` manager maintains `.nvmrc`.
 
+**The configuration that ships is checked** (v2026.12.2). The endpoints are no
+longer visible inlined in the bundle, so *Shipped configuration* runs
+`scripts/runtime-config.mjs --check-dist` against the `dist/` about to ship:
+`dist/config.js` must name this tier's own backend and Keycloak, so a build from
+the wrong `.env.*` values stops the deploy — for production it also verifies the
+Keycloak URL, which comes from `.env.production` rather than the workflow — and
+no file under `dist/assets/` may contain the backend, Keycloak or Operaton host of
+either tier. The URLs are literals in the step, not template expressions.
+
+**The journeys run before Deploy** (v2026.12.1, against LDE's released backend
+image since v2026.12.4). The stack-free journeys run on the `dist/` about to
+ship, served by `vite preview`. The DMN journeys then validate, deploy and
+evaluate against an LDE stack the job starts itself — never against ACC or PROD,
+which both name the engine production evaluates against — and sign in as the CI
+realm's throwaway user, so no secret is involved. In CI the guard
+`e2e/localGuard.check.mjs` refuses any service that is not on the runner before
+a journey runs, and Playwright refuses a `test.only`. *Stop the LDE stack* runs
+whatever happened before it: the LDE backend runs another repository's code, and
+Deploy hands the Static Web Apps token to a container on the same runner, so if
+any LDE container survives the step fails and Deploy does not run. The stack
+action is pinned by a commit on LDE's `acc` — LDE creates no git tags — and
+`check-supply-chain` accepts that pin only as a commit in `acc`'s history; it is
+bumped by hand with its register row. See
+[Testing](testing.md#end-to-end-journeys-need-a-live-stack).
 Every `uses:` reference is pinned to a commit digest rather than a tag, each
 job declares least-privilege `permissions:`, and the checkout step does not
 persist a git credential into the workspace. See
@@ -236,7 +282,7 @@ copy is the durable one.
 - **Cooldown.** The root `.npmrc` sets `min-release-age=14`, so npm will not
   resolve a version published less than 14 days ago — covering lock-file
   maintenance and workstation installs, which Renovate's own 14-day cooldown
-  cannot reach. npm 11.10 or newer honours it (Node 24.22.3 bundles 11.19);
+  cannot reach. npm 11.10 or newer honours it (Node 24.23.0 bundles 11.19);
   `npm ci` ignores it by design, so CI is neither blocked nor protected by it.
   The dependency gate checks the same 14 days on the lockfile a pull request
   brings, and that is where CI is protected. With the key present, Renovate
@@ -262,9 +308,11 @@ request and four passing checks — `audit`, `scan`, `Build and deploy ACC` and
 `lockfile-review` — with no bypass actors. **A direct `git push origin acc` is
 rejected outright** — including for releases, and including for the repository
 owner. `main` is protected by the `main promotion gate` ruleset: a pull request,
-merge commits only, and two passing checks — `audit` and `scan` — again with no
-bypass actors. It does not require the production deploy, which is
-path-filtered and would never report on a documentation-only promotion. Both
+merge commits only, and three passing checks — `audit`, `scan` and, since the
+v2026.12.4 promotion, `Build and deploy PROD` — again with no bypass actors. A
+promotion whose lint, tests, build or journeys fail can no longer merge; before,
+such a failure only stopped the deploy after the merge. A check that wrongly
+blocks a promotion comes off the ruleset rather than being bypassed. Both
 rulesets also block deleting the branch and non-fast-forward pushes.
 
 1. Create a feature branch from `acc`.
@@ -279,7 +327,9 @@ rulesets also block deleting the branch and non-fast-forward pushes.
    would orphan every citation.
 6. Merging *is* the push to `acc`, which triggers the acceptance deploy. Verify
    behaviour on the ACC environment.
-7. Open a pull request from `acc` to `main` for production release.
+7. Open a pull request from `acc` to `main` for production release. It needs
+   `audit`, `scan` and `Build and deploy PROD`, which runs the same build and
+   journeys against the production configuration, before it can merge.
 
 ---
 
@@ -292,21 +342,89 @@ fall back to the Static Web Apps defaults.
 
 ---
 
+## Container image
+
+Since v2026.12.3 the editor is also published as a container image,
+`ghcr.io/open-regels/ttl-editor`, for organisations that run it themselves. Our
+own tiers do not use it: acceptance and production still deploy their own build
+to Azure Static Web Apps, as above. How an organisation runs the image together
+with the Linked Data Explorer and the rest of the stack is the subject of
+[Run IOU Yourself](../../run-iou-yourself/index.md).
+
+**What the image is.** A multi-stage `Dockerfile` on `node:24.23.0-slim`,
+pinned by digest, `linux/amd64` only. The build stage runs `npm ci` and
+`npm run build` with placeholder settings on the `.invalid` domain, then
+`runtime-config.mjs --check-dist` requires the placeholders in `dist/config.js`
+and fails the build if a tier hostname reached the bundle. The run stage holds
+`dist/`, `serve.mjs`, `runtime-config.mjs` and `runtime-config.json`. It runs as
+the non-root `node` user on **port 8080**; the server and its settings file are
+owned by root and read-only to that user, and only `dist/` is writable, because
+`config.js` is written there at start-up. A health check fetches `/config.js`.
+
+**Settings.** At start-up `scripts/serve.mjs` writes `config.js` from the
+environment, then serves the built app: the SPA fallback, 404 for missing assets
+and for paths that would escape `dist/`, no caching for `config.js` and
+`index.html`, long-lived caching for hashed assets. It uses Node's standard
+library only.
+
+| Variable | Required | Default |
+|---|---|---|
+| `BACKEND_URL` | yes | — |
+| `KEYCLOAK_URL` | yes | — |
+| `OPERATON_URL` | yes | — |
+| `KEYCLOAK_REALM` | no | `ronl` |
+| `KEYCLOAK_CLIENT_ID` | no | `ttl-editor` |
+
+The container refuses to start while a required setting is missing or unsafe,
+and names it. The settings are the ones `runtime-config.json` describes — see
+[Local Development](local-development.md#environment-variables).
+
+**How it is built and published.** `images.yml` runs on every pull request into
+`acc` or `main`, with read-only permissions: the server's and the tag rules'
+self-tests, an image build, and `scripts/smoke-image.sh` against it. On a push to
+`acc` or `main` a separate `publish` job, the only one with write permissions,
+pushes the image with these tags (`scripts/image-tags.mjs`):
+
+| Branch | Tags |
+|---|---|
+| `acc` | `sha-<commit>`, `acc` |
+| `main` | `sha-<commit>`, `stable`, and the release version, e.g. `2026.12.4` |
+
+A version tag never moves: on `main` the workflow pushes it only when GHCR
+confirms it does not exist yet, and fails rather than guess when GHCR's answer is
+unclear. The pushed image carries a BuildKit SBOM attestation and the OCI labels
+(title, version, revision, source, licence `EUPL-1.2`); the job pulls it back by
+digest and runs the smoke test again, then signs build provenance with
+`actions/attest-build-provenance`, so an image can be checked with
+`gh attestation verify oci://ghcr.io/open-regels/ttl-editor@sha256:<digest> --owner open-regels`.
+BuildKit comes from `mirror.gcr.io`, pinned by digest, and the Dockerfile's
+Docker Hub pulls go to that mirror first (v2026.12.4), because Docker Hub refuses
+the runners' anonymous pulls at times. `serve.mjs`, `runtime-config.mjs` and
+`image-tags.mjs` are shared with the Linked Data Explorer as byte copies, each
+guarded by a fingerprint file.
+
+---
+
 ## Environment variables
 
-Vite exposes only `VITE_`-prefixed variables to the bundle. `vite build` runs in
-production mode, so it loads `.env.production` — for both environments.
+Since v2026.12.2 the backend, Keycloak and Operaton URLs are not inlined in the
+bundle: the build writes them into `dist/config.js`, which the app reads at
+start-up (see [Local Development](local-development.md#environment-variables)).
+`vite build` runs in production mode, so it loads `.env.production` — for both
+environments — and the Build step overrides what differs per tier. Only the build
+provenance is still inlined into the bundle.
 
 | Variable | Set by | Value |
 |---|---|---|
-| `VITE_BACKEND_URL` | The Build step, per environment, overriding `.env.production` | `https://acc.backend.linkeddata.open-regels.nl` (ACC), `https://backend.linkeddata.open-regels.nl` (PROD) |
-| `VITE_OPERATON_URL` | `.env.production` | `https://operaton.open-regels.nl` — the same engine for both environments |
-| `VITE_KEYCLOAK_URL` | ACC: the Build step, overriding `.env.production`. PROD: `.env.production` | `https://acc.keycloak.open-regels.nl` (ACC), `https://keycloak.open-regels.nl` (PROD); realm `ronl`, client `ttl-editor` |
-| `VITE_BUILD_SHA`, `VITE_BUILD_RUN` | The Build step, from `github.sha` and `github.run_number` | Build provenance shown in the Changelog tab |
+| `VITE_BACKEND_URL` → `backendUrl` | The Build step, per environment, overriding `.env.production` | `https://acc.backend.linkeddata.open-regels.nl` (ACC), `https://backend.linkeddata.open-regels.nl` (PROD) |
+| `VITE_OPERATON_URL` → `operatonUrl` | `.env.production` | `https://operaton.open-regels.nl` — the same engine for both environments |
+| `VITE_KEYCLOAK_URL` → `keycloakUrl` | ACC: the Build step, overriding `.env.production`. PROD: `.env.production` | `https://acc.keycloak.open-regels.nl` (ACC), `https://keycloak.open-regels.nl` (PROD); realm `ronl` and client `ttl-editor`, the defaults |
+| `VITE_BUILD_SHA`, `VITE_BUILD_RUN` | The Build step, from `github.sha` and `github.run_number` | Build provenance shown in the Changelog tab, inlined in the bundle |
 
 Until v2026.11.1 the ACC build set only `VITE_BACKEND_URL`, so it took `VITE_KEYCLOAK_URL`
 from `.env.production` and sent its sign-in to the production Keycloak, which has no
-client for it.
+client for it. The *Shipped configuration* step now catches that kind of mistake before
+the deploy.
 
 `.env.acceptance` exists but is loaded by nothing: only `--mode acceptance`
 would read it, and no workflow passes that. Locally, `npm start` uses

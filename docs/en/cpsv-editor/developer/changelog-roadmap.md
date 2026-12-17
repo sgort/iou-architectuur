@@ -8,6 +8,68 @@ component: CPSV Editor
 
 ## Changelog
 
+### v2026.12.4 — A Promotion Must Pass the PROD Build, and the DMN Journeys Run Against LDE's Released Image (December 2026)
+
+> The gate and the journeys before Deploy: [Deployment](deployment.md#what-a-deploy-runs) and [Testing](testing.md#end-to-end-journeys-need-a-live-stack). The container image: [Deployment](deployment.md#container-image) and [Run IOU Yourself](../../run-iou-yourself/index.md). Measured suites: [Testing](testing.md).
+
+**A promotion to `main` must pass the PROD build, journeys included.** The PROD workflow filtered its `pull_request` trigger with `paths-ignore`, so a promotion that touched only documentation, `.claude` or Markdown never started it and reported no check; that kept `Build and deploy PROD` off the `main promotion gate` ([ttl-editor#131](https://github.com/open-regels/ttl-editor/issues/131)). It now has the ACC workflow's `changes` job ([ttl-editor#162](https://github.com/open-regels/ttl-editor/issues/162)): no path filter on `pull_request`, and the build is skipped, which counts as passed, when every changed file matches the old filter, and runs anyway if `changes` itself fails. The push to `main` keeps its filter. With this release's promotion `Build and deploy PROD` became a required check on `main`, beside `audit` and `scan`, so a promotion whose lint, tests, build or journeys fail can no longer merge; until now such a failure only stopped the deploy after the merge. The ruleset has no bypass actors (linked-data-explorer#460).
+
+**The DMN journeys run against LDE's released backend image.** The stack journeys before every deploy now run against the Linked Data Explorer backend's released image, `ghcr.io/open-regels/lde-backend` 2026.12.6, pinned by version and digest, instead of a backend built from LDE's source in the job. The stack action's pin moves to linked-data-explorer `32f190b` (linked-data-explorer#461), and its Operaton and Postgres come from copies on GHCR (linked-data-explorer#459), so the journeys no longer depend on Docker Hub. For this repository the LDE backend is a dependency: a red deploy run should point at the editor's change, not at LDE moving underneath it, and the stable image is what production talks to. *Stop the LDE stack* now removes the `lde-backend` container with the others.
+
+**Image builds no longer pull from Docker Hub.** `images.yml` takes BuildKit from `mirror.gcr.io` (v0.35.2, pinned by digest, instead of the floating `buildx-stable-1`) and sends the Dockerfile's Docker Hub pulls to the mirror first, after Docker Hub refused the runner's anonymous pull on 16 December 2026 (linked-data-explorer#459).
+
+**Also in this release.** The README's *Container image* section now points to the compose stack in linked-data-explorer (`deploy/compose/`), which runs the editor beside the Linked Data Explorer, its backend and, optionally, Keycloak, Operaton and Postgres, and to the organisation guide there. `lucide-react` 1.87.0, the only runtime change.
+
+**The suite stands at 933 tests in 78 files**, all passing, 27 tests and two files more than at v2026.12.0, at 91.53% statements, 89.55% branches, 82.15% functions and 92.23% lines. Measured on 17 December 2026 at `e8eeda2` on Node 24.23.0; `npm run lint` is clean. In CI, the production deploy of this release (*Deploy PROD (white-sky)* run #128) ran the stack-free journeys, 4 passed, and the whole suite against its own LDE stack, 7 passed.
+
+---
+
+### v2026.12.3 — The Editor as a Container Image on GHCR (December 2026)
+
+> The image: [Deployment](deployment.md#container-image). Running it in an organisation: [Run IOU Yourself](../../run-iou-yourself/index.md).
+
+**The editor is built as a container image.** The image serves the editor's build as a non-root user on port 8080. It is built with placeholder settings and fails to build if a tier hostname reaches the bundle. At start-up the container writes `config.js` from `BACKEND_URL`, `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID` and `OPERATON_URL`, and refuses to start, naming the setting, while a required one is missing. The image has a health check on `/config.js`. The server code is owned by root and read-only to the `node` user; only `dist` stays writable, because `config.js` is written there at start-up.
+
+**A small static server, shared with the Linked Data Explorer.** `scripts/serve.mjs` is the server both frontend images run. It writes `config.js` from the environment and refuses to start when a setting is missing or unsafe, then serves the built app: the SPA fallback, 404 for missing assets and for paths that would escape `dist`, no caching for `config.js` and `index.html`, long-lived caching for hashed assets. It uses Node's standard library only, so no dependency enters the lockfile. This repository owns the file; the Linked Data Explorer holds a byte copy. Its signal handlers are installed as soon as it listens, before its ready line, so a supervisor that stops the container right after that line closes it cleanly.
+
+**Published to GHCR, with an SBOM and signed provenance.** A new workflow, `images.yml`, builds `ghcr.io/open-regels/ttl-editor`, separate from the Azure workflows, which are unchanged. On every pull request into `acc` or `main` it runs the server's and the tag rules' tests, builds the image and smoke-tests it, with read-only permissions. On a push to `acc` or `main` it publishes the image as `sha-<commit>` plus `acc` or `stable`, on `main` also as the release version, with an SBOM, the OCI labels, a second smoke test by digest and signed build provenance. A version tag never moves: the workflow pushes it only when GHCR confirms it does not exist yet. `scripts/image-tags.mjs` decides the tags, shared with the Linked Data Explorer as a byte copy; `scripts/smoke-image.sh` checks a built image.
+
+**Also in this release.** `@babel/parser` 8.1.5, a development dependency.
+
+---
+
+### v2026.12.2 — The Editor Reads Its Endpoints From config.js, and RONL Concepts Come From the Backend (December 2026)
+
+> The settings: [Local Development](local-development.md#environment-variables) and [Deployment](deployment.md#environment-variables). The concepts: [Vendor Tab Implementation](vendor-tab-implementation.md#vendor-list-source). Measured suites: [Testing](testing.md).
+
+**The editor takes its endpoints from `config.js`, not the bundle.** Every place that read the backend, Keycloak or Operaton URL from `import.meta.env` now asks `getConfig()` (`src/config.js`) when it needs the value, so the URLs come from the `config.js` the environment supplies, which sets the global `window.__TTL_CONFIG__` before the app starts. Only the build ID (`VITE_BUILD_SHA`, `VITE_BUILD_RUN`) stays inlined. A production build contains none of the acceptance or production hostnames in `dist/assets/`. `runtimeConfigPlugin` serves `/config.js` in development from the mode's `.env` files and writes `dist/config.js` at build time; a missing or bad setting fails the build, naming it. The fallbacks to hostnames are gone: a missing setting is an error that names it, and when `config.js` is absent or incomplete the page shows one sentence — *The editor is not configured: … missing. Set them where the editor is deployed.* — instead of starting half-configured, and no sign-in is attempted. The Keycloak realm and client are now settings, `KEYCLOAK_REALM` and `KEYCLOAK_CLIENT_ID`, defaulting to `ronl` and `ttl-editor`. The default evaluate URL, published as `cprmv:implementedBy`, comes from `operatonUrl` everywhere. Nothing changes on acceptance or production; `VITE_ENV` is removed from the `.env` files, since nothing read it.
+
+**The settings are described in `runtime-config.json`.** The file at the repository root names the global and, in order, `backendUrl`, `keycloakUrl`, `keycloakRealm` (default `ronl`), `keycloakClientId` (default `ttl-editor`) and `operatonUrl`, each with its environment variable and type. `scripts/runtime-config.mjs` reads it and names no app, so the Linked Data Explorer carries a byte-identical copy, guarded by a fingerprint both repositories commit.
+
+**The shipped `config.js` and the bundle are checked before each deploy.** Both deploy jobs get a *Shipped configuration* step after Build: `scripts/runtime-config.mjs --check-dist` requires `dist/config.js` to name this tier's own backend and Keycloak, so a build from the wrong `.env.*` values stops the deploy, and `dist/assets/` to contain none of the acceptance and production hostnames. The unit-test step also runs the generator's own tests.
+
+**RONL concepts come from the backend's TriplyDB read target.** The editor no longer has the open-regels TriplyDB host and account written into it. On mount it asks the backend for its read target, `GET /v1/triplydb/read-target`, and loads the analysis and method concepts from the RONL endpoint given there, so the Legal tab's concepts and the Vendor tab's vendors come from whichever TriplyDB the backend is configured for, the same instance the editor publishes to. When the backend has no TriplyDB configured, does not answer within 5 seconds or gives an incomplete answer, no concepts request is made and each tab says why: *The backend has no TriplyDB configured, so RONL concepts cannot be loaded.* on the Legal tab and *The backend has no TriplyDB configured, so vendors cannot be loaded.* on the Vendor tab. It needs the backend change in linked-data-explorer#443.
+
+**An incomplete lockfile is refused.** npm can write a lockfile that lacks a dependency and still call it up to date. The required `lockfile-review` job now runs `scripts/check-lockfile-complete.mjs` after the lockfile comparison, and `npm run deps:check`, which the pre-push hook runs, refuses an incomplete lockfile too; `npm run deps:lockfile` runs the check alone. A pull request whose lockfile lost an entry fails, naming the missing package; fix it with `npm update <name> --package-lock-only`. The script is ported unchanged from linked-data-explorer#436.
+
+**Also in this release.** Vite 8.4.1, `lucide-react` 1.86.0, `@playwright/test` 1.65.2 and `actions/setup-node` v7.2.0, with its row in the pin register of `SECURITY-PIPELINE.md`.
+
+---
+
+### v2026.12.1 — The Journeys Run Before Every Deploy, and the Header Stays Usable With the Preview Open (December 2026)
+
+> The journeys in CI: [Testing](testing.md#end-to-end-journeys-need-a-live-stack) and [Deployment](deployment.md#what-a-deploy-runs). The preview: [Import, Export & Live Preview](../features/import-export.md#live-preview).
+
+**The stack-free journeys run before every deploy.** The Playwright journeys that need no LDE backend, Keycloak or Operaton — the Amsterdam re-import journey and the three preview-header tests, tagged `@stack-free` — now run in both deploy jobs, between the build and the deploy, against the `dist/` about to ship. `npm run test:e2e:stack-free` serves the built `dist/` with `vite preview` and never builds it; a failing journey stops the job before Deploy and uploads its report ([ttl-editor#303](https://github.com/open-regels/ttl-editor/issues/303)). CI refuses a `test.only` (`forbidOnly`), which would narrow the run to one test and still pass.
+
+**The DMN journeys run against the job's own LDE stack.** After the stack-free journeys, both deploy jobs run the journeys that validate, deploy and evaluate a DMN, so a broken deploy or evaluation stops the release. They run against an LDE stack the job starts itself with linked-data-explorer's `lde-stack` action — the LDE backend, Keycloak with LDE's CI realm, and Operaton — never against ACC or PROD, which both name the engine production evaluates against. Sign-in uses the CI realm's throwaway user, so no secret is involved ([ttl-editor#305](https://github.com/open-regels/ttl-editor/issues/305)). In CI the guard in `e2e/localGuard.mjs` refuses a backend, Operaton or Keycloak that is not on the runner, and any `E2E_BASE_URL`, by name, before a journey runs; it also checks the URLs the dev server is served with. The action is pinned by a commit on LDE's `acc`, and `check-supply-chain` accepts that pin only as a commit in `acc`'s history. A new step, *Stop the LDE stack*, runs whatever happened before it and fails, so Deploy does not run, if any LDE container survives: the backend runs another repository's code, and the deploy hands the Static Web Apps token to a container on the same runner.
+
+**The header stays usable with the preview open below 1600 px.** With the preview open, the panel covered the header controls below 1600 px, and at 1280 px there was no way to close it. The editor column is now `minmax(0, 1fr)` instead of `1fr`, and the header wraps: title and controls each take their own row when they do not fit ([ttl-editor#304](https://github.com/open-regels/ttl-editor/issues/304)). A new journey checks, at 1280, 1440 and 1600 px with the preview open, that every header control takes a real click and lies wholly left of the panel, and that **Hide Preview** closes it. The suite runs at Playwright's Desktop Chrome default (1280 × 720) again; the 1600 × 900 workaround is gone.
+
+**Also in this release.** Node 24.23.0, in `.nvmrc` and the pinned Node of the dependency-audit, dependency-review, SBOM and supply-chain workflows; the deploy builds read `.nvmrc`. Vite 8.4.0, `lucide-react` 1.85.0 and `globals` 17.15.0.
+
+---
+
 ### v2026.12.0 — A Publish Nobody Can Confirm Says So, and a Logo Without a Size Is Refused (December 2026)
 
 > Publishing: [Publishing to TriplyDB](../user-guide/publishing-to-triplydb.md) and [TriplyDB Publish Implementation](triplydb-publish-implementation.md). The vendor logo: [Vendor Integration](../user-guide/vendor-integration.md#vendor-metadata-form) and [Vendor Tab Implementation](vendor-tab-implementation.md). The SBOM check and the cooldown: [Deployment](deployment.md). Measured suites: [Testing](testing.md).
@@ -743,6 +805,9 @@ Initial release. React + Tailwind CSS web application. Five-tab interface: Servi
 | Deploys queue per branch: a started deploy always finishes, a waiting one is replaced | v2026.11.2 |
 | [Every test file in a phase script](testing.md#running-the-tests), guarded by a test | v2026.11.2 |
 | [Dependency register gate](deployment.md#supply-chain-guards-around-the-install): a new direct dependency needs a recorded assessment, and every changed lockfile version must be at least 14 days old | v2026.11.3 |
+| [Journeys before every deploy](testing.md#end-to-end-journeys-need-a-live-stack): stack-free on the `dist/` about to ship, the DMN journeys against the job's own LDE stack | v2026.12.1 |
+| [Runtime configuration (`config.js`)](local-development.md#environment-variables): one build serves any environment, no hostname in the bundle | v2026.12.2 |
+| [Container image on GHCR](deployment.md#container-image), with an SBOM and signed provenance | v2026.12.3 |
 
 ---
 

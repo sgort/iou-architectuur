@@ -43,4 +43,4 @@ component: Linked Data Explorer
 
 ---
 
-## Environment variables (Vite)
+## Runtime configuration (`config.js`)

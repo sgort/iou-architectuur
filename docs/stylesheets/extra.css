@@ -662,3 +662,29 @@ text.ictu-s4 {
 [data-md-color-scheme="slate"] .ictu-down {
   color: #ef8f88;
 }
+
+/* Static diagrams on content pages (Run IOU Yourself): theme-aware through Material's colours */
+/* Material sizes a figure to its content (width: fit-content), which leaves an SVG
+   without intrinsic size at a fraction of the column: let this figure fill it. */
+.md-typeset figure.iou-figure {
+  width: 100%;
+}
+.iou-figure .iou-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  font-family: var(--md-text-font-family, inherit);
+  font-size: 13px;
+}
+.iou-diagram .d-title { fill: var(--md-default-fg-color); font-size: 15px; font-weight: 600; }
+.iou-diagram .d-name { fill: var(--md-default-fg-color); font-weight: 600; }
+.iou-diagram .d-ink { fill: var(--md-default-fg-color); }
+.iou-diagram .d-quiet { fill: var(--md-default-fg-color--light); font-size: 11.5px; }
+.iou-diagram .d-box,
+.iou-diagram .d-chip { fill: none; stroke: var(--md-default-fg-color--light); stroke-width: 1.25; }
+.iou-diagram .d-chip { stroke-width: 1; }
+.iou-diagram .d-line { fill: none; stroke: var(--md-default-fg-color--light); stroke-width: 1.25; }
+.iou-diagram .d-head { fill: var(--md-default-fg-color--light); }
+.iou-diagram .d-accent { fill: var(--md-primary-fg-color); fill-opacity: 0.12; stroke: var(--md-primary-fg-color); stroke-width: 2; }
+.iou-diagram .d-tint { fill: var(--md-code-bg-color); stroke: var(--md-default-fg-color--light); stroke-width: 1.25; }

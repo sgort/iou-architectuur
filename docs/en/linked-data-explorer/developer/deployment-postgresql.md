@@ -141,7 +141,7 @@ The backend starts successfully but all `/v1/assets/*` endpoints return `503 DB_
 
 **Symptom:** CI/CD health check step reports HTTP 503 after deployment.
 
-**Most likely cause:** The backend is crashing on startup — `migrate()` is throwing before `app.listen()` is reached. Check the App Service log stream for the actual error.
+**Most likely cause:** The backend is stopping on startup — the migrations failed before `app.listen()` was reached. Since v2026.12.4 `migrateOrExit()` logs *[DB] Database migrations failed; stopping* with the reason, the connection string replaced by `[DATABASE_URL]`, and exits with code 1. Check the App Service log stream for that line. A TriplyDB outage is not the cause: since v2026.12.6 it answers `200` with `status: degraded`; only Operaton down answers `503`.
 
 To retrieve historical logs:
 ```bash

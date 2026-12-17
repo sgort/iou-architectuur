@@ -142,7 +142,9 @@ See [Deployment](deployment.md) for the full list. Key variables:
 
 | Variable | Description |
 |---|---|
-| `TRIPLYDB_ENDPOINT` | Default SPARQL endpoint URL |
+| `TRIPLYDB_ENDPOINT` | Default SPARQL endpoint URL. Optional since v2026.12.5: unset, the DMN-discovery endpoint of `TRIPLYDB_BASE_URL` and `TRIPLYDB_ACCOUNT` |
+| `TRIPLYDB_BASE_URL` / `TRIPLYDB_ACCOUNT` | The TriplyDB the backend reads from and publishes to; `GET /v1/triplydb/read-target` hands it to the explorers and editors, and answers `503` without an account |
+| `TRIPLYDB_API_TOKEN` | Publishing only; never leaves the backend |
 | `OPERATON_BASE_URL` | Operaton engine REST base URL |
 | `OPERATON_USERNAME` / `OPERATON_PASSWORD` | The engine login, sent as basic auth; required on ACC and production |
 | `KEYCLOAK_URL` | The Keycloak serving realm `ronl`, whose tokens the write routes accept; required on ACC and production |

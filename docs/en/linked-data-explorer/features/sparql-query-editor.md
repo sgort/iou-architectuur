@@ -31,7 +31,9 @@ The endpoint selector at the top of the view lets you switch between any configu
 
 **Every query runs through the backend.** Whichever endpoint you choose, the editor sends the query to the Linked Data Explorer's own backend, which runs it and returns the results; the connection badge reads *Proxied via Backend*. Nothing is fetched from the endpoint by your browser, and no query passes through a third-party proxy. The backend checks the endpoint first: it must be an `https:` address, carry no username or password, and point to a public host. An endpoint that fails the check is refused with the reason shown, before any request is made.
 
-The **Local Jena** preset appears only in development builds, where a local endpoint can be reached. The default endpoint is DMN Discovery in every build.
+**The presets come from the backend.** The **DMN Discovery** and **RONL** presets are the endpoints of the TriplyDB the Linked Data Explorer's backend is configured to read from, which it reports when the explorer starts. DMN Discovery is selected on load, and **Reset Defaults** brings the presets back. When the backend has no TriplyDB configured, or does not answer within five seconds, the explorer still starts, but offers no presets: the endpoint picker says that the backend has no TriplyDB configured, and you can still add an endpoint yourself. After a slow start of the backend the presets appear on the next reload.
+
+The **Local Jena** preset appears only in development builds, where a local endpoint can be reached.
 
 ---
 

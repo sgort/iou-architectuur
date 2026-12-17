@@ -14,13 +14,20 @@ and the only board with its own end-to-end suite.
     why the frontend's own totals fell between v2026.08.23 and v2026.08.33
     without anything being deleted.
 
-**Package: 43 files · 516 tests.** **Backend: 15 files · 551 tests** in
+**Package: 43 files · 522 tests.** **Backend: 15 files · 551 tests** in
 `src/pa-monitoring` — since v2026.10.1 the third-largest area in the backend,
 after `src/routes` and `src/services`. **E2E: 2 specs · 7 tests**, still in
-the frontend package, carried forward from 14 November and not re-run for
-v2026.12.1, so last measured before React Router 7 became pa-cockpit's peer.
+the frontend package, and since v2026.12.2 in its `E2E` run in CI on
+17 December: `pa-mock-journey` 5 passed and `pa-live-authoring` 2 passed.
 
-**Re-measured on 13 December 2026 for v2026.12.1** (`main` at `a856500`),
+**Re-measured on 17 December 2026 for v2026.12.2** (`main` at `488f184`),
+with the workspace's default `npm test` on Node 24.23.0: **43 files ·
+522 tests · all passing**, `Duration 23.34s`, coverage **92.62 / 94.02 /
+89.59 / 93.14**. v2026.12.2 added six tests: pa-cockpit now takes its API
+URL from its host rather than from the build (#552). The per-area rows below
+were not re-derived.
+
+**History: re-measured on 13 December 2026 for v2026.12.1** (`main` at `a856500`),
 serially with coverage on Node 24.22.3: **43 files · 516 tests · all
 passing**, `Duration 74.67s`. v2026.12.1 changed no count: React Router 7
 replaced `react-router-dom` 6 as the package's peer, and

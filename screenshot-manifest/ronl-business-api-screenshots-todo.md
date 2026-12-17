@@ -11,6 +11,15 @@
     wait until the RIP models that declare linked documents are deployed. The sync to v2026.12.0
     (2 December 2026) requests none. The sync to v2026.12.1 (13 December 2026) adds one optional REPLACE, row 41; the RIP phase
     models are deployed, so rows 39 and 40 can be captured; the user walks through the manifests the week after.
+    The sync to v2026.12.2 (17 December 2026) requests none.
+
+## Sync v2026.12.1 → v2026.12.2 — nothing to capture
+
+Reviewed on 17 December 2026 for **v2026.12.2**, in production (`origin/main` `488f184`). No capture is requested: no
+user-facing screen changed. The frontend reads its addresses from `config.js` at start-up, and the single Dutch sentence it
+shows when one is missing appears only on a misconfigured instance; the Keycloak login theme and Dutch locale changed only
+in the realm export that CI and fresh local set-ups import, not on ACC or production. The container images and the E2E gate
+have no screen. Rows 39–41 below are carried as they stand.
 
 ## Sync v2026.12.0 → v2026.12.1 — one optional REPLACE; rows 39 and 40 can be captured
 

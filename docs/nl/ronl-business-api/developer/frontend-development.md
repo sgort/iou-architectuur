@@ -31,7 +31,7 @@ component: RONL Business API
 
 ---
 
-## Environment variables
+## Runtime configuration
 
 ---
 

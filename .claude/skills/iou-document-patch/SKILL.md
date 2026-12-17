@@ -1,6 +1,6 @@
 ---
 name: iou-document-patch
-description: Use when the user asks to sync, patch or update the IOU architecture documentation site (iou-architectuur) to a component's latest release — CPSV Editor / ttl-editor, Linked Data Explorer, RONL Business API, Norm Editor, CPRMV — or invokes /iou-document-patch; and use when the user asks for the weekly Sunday pass, the cross-cutting contributor pages under docs/en/contributing/, the Project Start Architectuur pages under docs/{nl,en}/psa/, a new ICTU dependency-guideline assessment or score, or the test-posture figures behind its charts. The run has two modes that touch different files — a component sync edits that component's own pages and defers the cross-cutting half, while the weekly pass edits the contributing pages, the PSA pages, the home page outside its What's New cards and docs/data/ictu-assessments.yml and reads no component changelog. Establish which mode before Stage 0.
+description: Use when the user asks to sync, patch or update the IOU architecture documentation site (iou-architectuur) to a component's latest release — CPSV Editor / ttl-editor, Linked Data Explorer, RONL Business API, Norm Editor, CPRMV — or invokes /iou-document-patch; and use when the user asks for the weekly Sunday pass, the cross-cutting contributor pages under docs/en/contributing/, the Project Start Architectuur pages under docs/{nl,en}/psa/, a new ICTU dependency-guideline assessment or score, or the test-posture figures behind its charts. The run has two modes that touch different files — a component sync edits that component's own pages and defers the cross-cutting half, while the weekly pass edits the contributing pages, the PSA pages, the Run IOU Yourself guide under docs/{en,nl}/run-iou-yourself/, the home page outside its What's New cards and docs/data/ictu-assessments.yml and reads no component changelog. Establish which mode before Stage 0.
 ---
 
 # IOU Document Patch
@@ -26,8 +26,8 @@ before Stage 0, and say so in your first message.
 | Triggered by | a component and/or a version — "sync RBA", "patch the docs to v2026.09.9", `/iou-document-patch <component>` | "the Sunday pass", "the weekly pass", "a new assessment", "score the guideline", "the cross-cutting pages", `/iou-document-patch weekly` |
 | Cadence | whenever a component ships | every Sunday, over all components at once |
 | Reads | that component's changelog at its branch of record | the three repositories' `acc` heads, and the queue (below); for the PSA pages, all five components' `main` heads |
-| Edits | `docs/{en,nl}/<component>/**`, the What's New card, `repo-versions.json`, the screenshot manifest | `docs/{en,nl}/contributing/**`, `docs/{nl,en}/psa/**`, `docs/data/ictu-assessments.yml`, `docs/data/process-control.yml`, and the home page `docs/{en,nl}/index.md` outside the What's New cards (6b-home) |
-| Must not edit | **anything under `docs/{en,nl}/contributing/` or `docs/{nl,en}/psa/`**, and no `verified:` stamp | any component page, `repo-versions.json`, the What's New card |
+| Edits | `docs/{en,nl}/<component>/**`, the What's New card, `repo-versions.json`, the screenshot manifest | `docs/{en,nl}/contributing/**`, `docs/{nl,en}/psa/**`, `docs/data/ictu-assessments.yml`, `docs/data/process-control.yml`, the Run IOU Yourself guide `docs/{en,nl}/run-iou-yourself/**` (6b-run), and the home page `docs/{en,nl}/index.md` outside the What's New cards (6b-home) |
+| Must not edit | **anything under `docs/{en,nl}/contributing/`, `docs/{nl,en}/psa/` or `docs/{en,nl}/run-iou-yourself/`**, and no `verified:` stamp | any component page, `repo-versions.json`, the What's New card |
 | Stages | 0, 1, 2, 2b, 2c, 2d, 3, 4, 5 — **2e is deferred, not skipped** | 6 (which has its own staging) |
 
 **Why they were split.** Until 20 September 2026 every component sync carried the
@@ -1140,7 +1140,8 @@ re-checked against source, and one new point in the assessment series that the
 same re-check produced.
 
 **It edits `docs/{en,nl}/contributing/**`, `docs/{nl,en}/psa/**`,
-`docs/data/ictu-assessments.yml`, `docs/data/process-control.yml` and the home page
+`docs/data/ictu-assessments.yml`, `docs/data/process-control.yml`, the Run IOU
+Yourself guide `docs/{en,nl}/run-iou-yourself/**` (6b-run) and the home page
 `docs/{en,nl}/index.md` outside its What's New cards (6b-home), and nothing else** — with two exceptions in `repo-versions.json`, `docs_built` and
 `last_patch` (Stage 3 step 11), which date the documentation rather than any
 component. A component's `version`,
@@ -1192,6 +1193,30 @@ a sign-in.
   without cards; keep its headers in step when the English structure changes, and
   correct only Dutch prose the source falsifies.
 - Present proposed home-page changes with the other page corrections in 6d.
+
+### 6b-run — Re-check the Run IOU Yourself guide
+
+`docs/{en,nl}/run-iou-yourself/**` tells an organisation how to run the IOU stack
+itself from the published container images. It was written on 17 December 2026 (the
+user's decision) from the Linked Data Explorer's `docs/organisation-guide.md` and
+`deploy/compose/`, which then covered the Linked Data Explorer and the CPSV Editor;
+the RONL Business API was to join the stack in linked-data-explorer#473.
+
+- **Read at the `main` heads**, as for the PSA: an organisation runs released images.
+  The sources are the Linked Data Explorer's `docs/organisation-guide.md` and
+  `deploy/compose/**`, and each component's image description (the CPSV Editor's
+  `Dockerfile` and README, the RONL Business API's `docs/container-images.md`).
+  When a component joins or leaves the compose stack, the guide follows.
+- **Both languages are real.** Unlike most of the site, the Dutch pages are a full
+  translation, not placeholders: carry every correction into both, in the same pass.
+- **Link, do not copy.** Long settings tables and the realm file stay in the source
+  repositories; the guide links to them at a release tag. Keep it that way, so the
+  guide does not become a second copy to keep in step.
+- Re-stamp each re-checked page with today's date and the `main` heads of the
+  components whose images it describes. Present changes with the other page
+  corrections in 6d.
+- A component sync that changes an image, a compose file or the organisation guide
+  queues the fact for this step; it does not edit the guide.
 
 ### 6b-psa — Re-check the PSA pages
 

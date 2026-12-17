@@ -27,6 +27,14 @@ component: RONL Business API
 
 ---
 
+## `E2E` — the frontend suite on every pull request into `acc`
+
+---
+
+## Container images — `images.yml`
+
+---
+
 ## Node runtime
 
 ---
