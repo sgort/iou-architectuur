@@ -664,10 +664,14 @@ text.ictu-s4 {
 }
 
 /* Static diagrams on content pages (Run IOU Yourself): theme-aware through Material's colours */
+/* Material sizes a figure to its content (width: fit-content), which leaves an SVG
+   without intrinsic size at a fraction of the column: let this figure fill it. */
+.md-typeset figure.iou-figure {
+  width: 100%;
+}
 .iou-figure .iou-diagram {
   display: block;
   width: 100%;
-  max-width: 760px;
   height: auto;
   margin: 0 auto;
   font-family: var(--md-text-font-family, inherit);
