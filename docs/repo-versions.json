@@ -4,12 +4,6 @@
     "date": "2026-12-19",
     "kind": "Component sync",
     "summary": "CPSV Editor v2026.12.5, Linked Data Explorer v2026.12.7 and RONL Business API v2026.12.3, all in production: a service keeps a list of the versions of its rules, from the DMN's version tag to the public site, and publishing a service again replaces its earlier graph in TriplyDB.",
-    "open_findings": [
-      {
-        "label": "open-regels/linked-data-explorer#485",
-        "url": "https://github.com/open-regels/linked-data-explorer/issues/485"
-      }
-    ],
     "previous": {
       "date": "2026-12-17",
       "kind": "Component sync",
@@ -57,6 +51,10 @@
       {
         "label": "iou-architectuur#155",
         "url": "https://github.com/sgort/iou-architectuur/issues/155"
+      },
+      {
+        "label": "open-regels/linked-data-explorer#485",
+        "url": "https://github.com/open-regels/linked-data-explorer/issues/485"
       }
     ]
   },
