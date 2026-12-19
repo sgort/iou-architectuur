@@ -1,0 +1,136 @@
+{
+  "CPSV Editor": {
+    "site": {
+      "prod": "https://cpsv-editor.open-regels.nl",
+      "acc": "https://acc.cpsv-editor.open-regels.nl"
+    },
+    "allow_post": ["/v1/triplydb/query", "/v1/dmns/validate"],
+    "build_steps": [
+      ["open", "/"],
+      ["click", "Changelog"]
+    ],
+    "shots": [
+      {
+        "file": "cpsv-editor-empty-state.png",
+        "region": "page",
+        "steps": [
+          ["open", "/"],
+          ["see", "Sign in to publish"]
+        ]
+      },
+      {
+        "file": "cpsv-editor-sign-in.png",
+        "steps": [
+          ["open", "/"],
+          ["upload", ".ttl", "examples/full-test-import-export.ttl"],
+          ["see", "TTL imported successfully"],
+          ["click", "Close message"],
+          ["click", "Sign in"],
+          ["see", "Flevoland-account"]
+        ]
+      },
+      {
+        "file": "cpsv-editor-service-tab.png",
+        "steps": [
+          ["open", "/"],
+          ["upload", ".ttl", "examples/full-test-import-export.ttl"],
+          ["see", "TTL imported successfully"],
+          ["click", "Close message"],
+          ["click", "Service"],
+          ["see", "Government level providing this service"]
+        ]
+      },
+      {
+        "file": "cpsv-editor-vendor-tab.png",
+        "region": "page",
+        "steps": [
+          ["open", "/"],
+          ["upload", ".ttl", "examples/full-test-import-export.ttl"],
+          ["see", "TTL imported successfully"],
+          ["click", "Close message"],
+          ["click", "Vendor"],
+          ["select", "Vendor", "Blueriq"],
+          ["see", "stored as a PNG of at most 512 px"]
+        ]
+      },
+      {
+        "file": "cpsv-editor-dmn-deploy-locked.png",
+        "region": "div:has(> div > div > h4:text-is('DMN File'))",
+        "steps": [
+          ["open", "/"],
+          ["click", "DMN"],
+          ["upload", ".dmn", "e2e-fixtures/toeslagen/BerekenRechtEnHoogteZorg.dmn"],
+          ["see", "Sign in to deploy"]
+        ]
+      }
+    ]
+  },
+  "Linked Data Explorer": {
+    "site": {
+      "prod": "https://linkeddata.open-regels.nl",
+      "acc": "https://acc.linkeddata.open-regels.nl"
+    },
+    "allow_post": ["/v1/triplydb/query", "/v1/shacl/validate"],
+    "build_steps": [
+      ["open", "/"],
+      ["click", "Changelog"]
+    ],
+    "shots": [
+      {
+        "file": "linked-data-explorer-sign-in-menu.png",
+        "region": [940, 0, 500, 330],
+        "steps": [
+          ["open", "/"],
+          ["click", "BPMN Modeler"],
+          ["see", "Phases (RBA stepper)"],
+          ["click", "Sign in"],
+          ["see", "Flevoland-account"]
+        ]
+      },
+      {
+        "file": "linked-data-explorer-bpmn-modeler.png",
+        "steps": [
+          ["open", "/"],
+          ["click", "BPMN Modeler"],
+          ["see", "Phases (RBA stepper)"],
+          ["click", "Tree Felling Permit (Example)"],
+          ["node", "Sub_AssessPermit"],
+          ["see", "Kapvergunning beoordelen (APV)"]
+        ]
+      },
+      {
+        "file": "linked-data-explorer-bpmn-phase-marker-picker.png",
+        "region": [900, 64, 540, 836],
+        "steps": [
+          ["open", "/"],
+          ["click", "BPMN Modeler"],
+          ["see", "Phases (RBA stepper)"],
+          ["click", "AWB Generic Process (Example)"],
+          ["node", "Task_RequestMissingInfo"],
+          ["see", "Inherits Fase"]
+        ]
+      },
+      {
+        "file": "linked-data-explorer-form-editor-overview.png",
+        "steps": [
+          ["open", "/"],
+          ["click", "Form Editor"],
+          ["click", "Kapvergunning Start (Example)"],
+          ["see", "Stamdiameter (cm)"]
+        ]
+      },
+      {
+        "file": "linked-data-explorer-shacl-validator-layers.png",
+        "steps": [
+          ["open", "/"],
+          ["click", "SHACL Validator"],
+          ["upload", ".ttl", "packages/backend/tests/fixtures/shacl/rule-collision-fail.ttl"],
+          ["click", "Validate all"],
+          ["click", "CPSV-AP…"],
+          ["click", "RONL Custom…"],
+          ["see", "2E"]
+        ]
+      }
+    ]
+  }
+}

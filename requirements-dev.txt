@@ -1,3 +1,6 @@
 # Tools for maintaining the site, not needed to build it.
 # psa-template.py turns the PSA template into ODT with pandoc (bundled).
 pypandoc_binary==1.17
+# screenshots.py (in /iou-document-patch) takes the screenshots in docs/data/screenshots.json.
+# Once after installing: python -m playwright install chromium
+playwright==1.65.3
