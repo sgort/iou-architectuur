@@ -15,8 +15,11 @@
         "region": "page",
         "steps": [
           ["open", "/"],
+          ["select", "Published service", "Choose a published service"],
           ["see", "Sign in to publish"]
-        ]
+        ],
+        "build": "build f0aea8a · #130",
+        "date": "2026-12-19"
       },
       {
         "file": "cpsv-editor-sign-in.png",
@@ -24,10 +27,12 @@
           ["open", "/"],
           ["upload", ".ttl", "examples/full-test-import-export.ttl"],
           ["see", "TTL imported successfully"],
-          ["click", "Close message"],
+          ["gone", "TTL imported successfully"],
           ["click", "Sign in"],
           ["see", "Flevoland-account"]
-        ]
+        ],
+        "build": "build f0aea8a · #130",
+        "date": "2026-12-19"
       },
       {
         "file": "cpsv-editor-service-tab.png",
@@ -35,10 +40,12 @@
           ["open", "/"],
           ["upload", ".ttl", "examples/full-test-import-export.ttl"],
           ["see", "TTL imported successfully"],
-          ["click", "Close message"],
+          ["gone", "TTL imported successfully"],
           ["click", "Service"],
           ["see", "Government level providing this service"]
-        ]
+        ],
+        "build": "build f0aea8a · #130",
+        "date": "2026-12-19"
       },
       {
         "file": "cpsv-editor-vendor-tab.png",
@@ -47,11 +54,13 @@
           ["open", "/"],
           ["upload", ".ttl", "examples/full-test-import-export.ttl"],
           ["see", "TTL imported successfully"],
-          ["click", "Close message"],
+          ["gone", "TTL imported successfully"],
           ["click", "Vendor"],
           ["select", "Vendor", "Blueriq"],
           ["see", "stored as a PNG of at most 512 px"]
-        ]
+        ],
+        "build": "build f0aea8a · #130",
+        "date": "2026-12-19"
       },
       {
         "file": "cpsv-editor-dmn-deploy-locked.png",
@@ -61,7 +70,9 @@
           ["click", "DMN"],
           ["upload", ".dmn", "e2e-fixtures/toeslagen/BerekenRechtEnHoogteZorg.dmn"],
           ["see", "Sign in to deploy"]
-        ]
+        ],
+        "build": "build f0aea8a · #130",
+        "date": "2026-12-19"
       }
     ]
   },
@@ -85,30 +96,42 @@
           ["see", "Phases (RBA stepper)"],
           ["click", "Sign in"],
           ["see", "Flevoland-account"]
-        ]
+        ],
+        "build": "build 5118c17 · #22",
+        "date": "2026-12-19"
       },
       {
         "file": "linked-data-explorer-bpmn-modeler.png",
+        "viewport": [1920, 1080],
         "steps": [
           ["open", "/"],
+          ["click", "Form Editor"],
+          ["click", "Document Composer"],
           ["click", "BPMN Modeler"],
           ["see", "Phases (RBA stepper)"],
           ["click", "Tree Felling Permit (Example)"],
-          ["node", "Sub_AssessPermit"],
-          ["see", "Kapvergunning beoordelen (APV)"]
-        ]
+          ["node", "Sub_CaseReview"],
+          ["see", "Link to Form"]
+        ],
+        "build": "build 5118c17 · #22",
+        "date": "2026-12-19"
       },
       {
         "file": "linked-data-explorer-bpmn-phase-marker-picker.png",
-        "region": [900, 64, 540, 836],
+        "viewport": [1440, 1040],
+        "region": [900, 64, 540, 976],
         "steps": [
           ["open", "/"],
+          ["click", "Form Editor"],
+          ["click", "Document Composer"],
           ["click", "BPMN Modeler"],
           ["see", "Phases (RBA stepper)"],
           ["click", "AWB Generic Process (Example)"],
           ["node", "Task_RequestMissingInfo"],
           ["see", "Inherits Fase"]
-        ]
+        ],
+        "build": "build 5118c17 · #22",
+        "date": "2026-12-19"
       },
       {
         "file": "linked-data-explorer-form-editor-overview.png",
@@ -117,7 +140,9 @@
           ["click", "Form Editor"],
           ["click", "Kapvergunning Start (Example)"],
           ["see", "Stamdiameter (cm)"]
-        ]
+        ],
+        "build": "build 5118c17 · #22",
+        "date": "2026-12-19"
       },
       {
         "file": "linked-data-explorer-shacl-validator-layers.png",
@@ -129,7 +154,9 @@
           ["click", "CPSV-AP…"],
           ["click", "RONL Custom…"],
           ["see", "2E"]
-        ]
+        ],
+        "build": "build 5118c17 · #22",
+        "date": "2026-12-19"
       }
     ]
   }

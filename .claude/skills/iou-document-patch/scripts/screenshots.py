@@ -37,7 +37,7 @@ READS = {"GET", "HEAD", "OPTIONS"}
 PNG = b"\x89PNG\r\n\x1a\n"
 
 # Each step, with the number of values it takes.
-STEPS = {"open": 1, "click": 1, "fill": 2, "choose": 1, "select": 2, "upload": 2, "node": 1, "see": 1}
+STEPS = {"open": 1, "click": 1, "fill": 2, "choose": 1, "select": 2, "upload": 2, "node": 1, "gone": 1, "see": 1}
 APP_FIELDS = {"site", "allow_post", "build_steps", "shots"}
 SHOT_FIELDS = {"file", "steps", "region", "viewport", "build", "date"}
 MANUAL_FIELDS = {"file", "manual", "todo"}
@@ -210,6 +210,8 @@ def _step(page, site: str, step: list, upload) -> None:
         })
     elif verb == "node":
         page.locator(f'.djs-element[data-element-id="{values[0]}"]').click()
+    elif verb == "gone":
+        page.get_by_text(values[0]).first.wait_for(state="detached")
     elif verb == "see":
         page.get_by_text(values[0]).filter(visible=True).first.wait_for()
 

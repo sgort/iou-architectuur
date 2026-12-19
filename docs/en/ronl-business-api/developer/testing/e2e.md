@@ -19,9 +19,9 @@ acceptance deploy.
 | Live smoke scripts | `scripts/*.sh` | 4 scripts and a wrapper | — | No | never run for these pages |
 
 **84 end-to-end tests in 20 spec files.** The frontend suite was measured in
-CI on **17 December 2026** for v2026.12.2: the `E2E` run on the release pull
-request (run 50135731959, head `6e8e228`, a tree identical to `main` at
-`488f184`) collected **67 tests across 18 specs — 61 passed and 6 skipped**, the
+CI on **19 December 2026** for v2026.12.3: the `E2E` run on the release pull
+request (run 50490148551, head `1c2b9fd`, a tree identical to `main` at
+`c96a905`) collected **67 tests across 18 specs — 61 passed and 6 skipped**, the
 six link-preview tests of `landing-single-board.spec.ts`, which skip on a
 local target. Nothing failed. It ran on a stack of its own: linked-data-explorer's
 stack action for Keycloak with RBA's realm, Operaton and the LDE backend, and
@@ -29,15 +29,16 @@ stack action for Keycloak with RBA's realm, Operaton and the LDE backend, and
 [CI/CD → `E2E`](../cicd.md#e2e-the-frontend-suite-on-every-pull-request-into-acc).
 
 !!! warning "The PA-demo and public-site figures are carried forward from 14 November"
-    Neither suite was re-run for v2026.12.2, and neither is in the `E2E` run.
+    Neither suite was re-run for v2026.12.2 or v2026.12.3, and neither is in the `E2E` run.
     Their figures were measured on 14 November 2026 for v2026.11.3, against
     the developer's local stack, before v2026.12.1 replaced React Router 6
     with React Router 7.18.7 in the PA-demo and the public site; nothing on
     this page says those two suites pass against React Router 7. The frontend
     figures above are the first E2E figures measured against it.
 
-!!! success "Run in CI on 17 December — the frontend suite on a stack of its own"
-    The first frontend figures this page takes from CI rather than from a
+!!! success "Run in CI since 17 December — the frontend suite on a stack of its own"
+    Run for v2026.12.3 on 19 December with the same result: 61 passed, 6 skipped. The
+    details below are of the 17 December run, the first frontend figures this page takes from CI rather than from a
     developer's machine, and the first in which every spec ran: the stack is
     started fresh for each run, so nothing a long-lived tier holds can make a
     spec skip itself.
@@ -502,10 +503,11 @@ The single worker is deliberate: two specs race to claim an identically-named
 task for the same caseworker against the shared local Operaton engine, so the
 suite trades parallelism for correctness.
 
-**Measured in CI on 17 December 2026: 67 tests across 18 specs — 61 passed,
-6 skipped, 1.4m**, one worker, in the `E2E` run on the v2026.12.2 release pull
-request (run 50135731959). Nothing failed. The previous runs, all against the
-developer's already-running local stack: 14 November 2026, 67 tests across the
+**Measured in CI on 19 December 2026: 67 tests across 18 specs — 61 passed,
+6 skipped, 1.4m**, one worker, in the `E2E` run on the v2026.12.3 release pull
+request (run 50490148551). Nothing failed. The run for v2026.12.2 on 17 December
+(run 50135731959) gave the same figures; the table below is of that run. The runs
+before it, all against the developer's already-running local stack: 14 November 2026, 67 tests across the
 same 18 specs, 60 passed, 7 skipped, 3.9m; 7 November 2026, 61 tests across the same
 18 specs, 56 passed, 5 skipped, 6.4m; 9 October 2026,
 47 tests across the 15 specs there were then: 42 passed, 5 skipped, 2.6m;

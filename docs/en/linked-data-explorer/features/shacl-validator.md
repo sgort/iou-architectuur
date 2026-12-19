@@ -93,8 +93,10 @@ Note how the two layers are independent: a file can pass the RONL Custom layer w
 
 ## Merge-simulated validation
 
-Merge-simulated mode is the most effective way to catch problems that only appear at publication time. Because TriplyDB merges your file into the existing graph, a property that is single-valued in your file can become multi-valued once unioned with what is already published.
+Merge-simulated mode is the most effective way to catch problems that only appear at publication time. A publish replaces the service's own graph, but the dataset holds the graphs of other services too, and a query reads them all together. A property that is single-valued in your file can therefore become multi-valued next to what another service published about the same thing.
 
-The classic case is `foaf:homepage`: your file lists `https://flevoland.nl/home`, the store already holds `https://www.flevoland.nl/home` for the same organisation, and the merged organisation now has two homepages — which fans out into duplicate rows downstream. File-local validation cannot see this; merge-simulated validation flags it as a `SHACL-MAXCOUNT` error in the RONL Custom layer.
+The classic case is `foaf:homepage`: your file lists `https://flevoland.nl/home`, another service's graph already holds `https://www.flevoland.nl/home` for the same organisation, and the organisation now has two homepages — which fans out into duplicate rows downstream. File-local validation cannot see this; merge-simulated validation flags it as a `SHACL-MAXCOUNT` error in the RONL Custom layer.
+
+The check reads everything the endpoint holds about the subjects in your file, the service's own earlier publication included. A publish replaces that publication, so when you changed a single value of the service itself, the validator can report two values that will not both exist after publishing.
 
 See [Using the SHACL Validator](../user-guide/shacl-validator.md) for the step-by-step workflow.

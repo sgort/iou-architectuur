@@ -107,7 +107,7 @@ De `useDsoImport`-hook (`src/hooks/useDsoImport.js`, v1.9.6) verwerkt een deep-l
 | Frontend | React 19, Vite, Tailwind CSS, Lucide-iconen, `keycloak-js` (inloggen) |
 | Statusbeheer | React hooks (`useEditorState`, `useArrayHandlers`), geen externe state-library |
 | Build & lint | Vite, ESLint, Prettier, Husky (pre-commit/pre-push), lint-staged |
-| Testen | Vitest 5, `@testing-library/react`, Playwright — 933 tests in 78 bestanden, alle geslaagd (gemeten op 17 december 2026, v2026.12.4, Node 24.23.0), met 91,53% statements, 89,55% branches, 82,15% functions en 92,23% lines; plus vijf Playwright-journeyspecs met zeven tests, die beide deploy-jobs vóór elke deploy draaien — 4 zonder stack en 7 tegen de eigen LDE-stack van de job, alle geslaagd in de productiedeploy van v2026.12.4 ([Testing](testing.md)) |
+| Testen | Vitest 5, `@testing-library/react`, Playwright — 1.006 tests in 82 bestanden, alle geslaagd (gemeten op 19 december 2026, v2026.12.5, Node 24.23.0), met 92,65% statements, 90,24% branches, 84,23% functions en 93,36% lines; plus vijf Playwright-journeyspecs met zeven tests, die beide deploy-jobs vóór elke deploy draaien — 4 zonder stack en 7 tegen de eigen LDE-stack van de job, alle geslaagd in de productiedeploy van v2026.12.5 ([Testing](testing.md)) |
 | TTL-parsing | Eigen handgeschreven parser (geen RDF-library-afhankelijkheid) |
 | DMN-parsing | Browser DOMParser (XML) |
 | Externe API's | Keycloak (OIDC-inloggen, realm `ronl`) rechtstreeks vanuit de browser; TriplyDB, Operaton (Camunda-compatibele REST), de RONL SPARQL-vocabulaire en de DSO-API's alleen via de gedeelde backend |

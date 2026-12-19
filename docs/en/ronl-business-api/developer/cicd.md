@@ -23,8 +23,8 @@ silently. The label pins the *release*, not the image — GitHub
 rebuilds the image about weekly, and a hosted runner cannot pin it by digest.
 
 !!! info "`acc` and `main` carry the same eighteen files, and deliberately different shapes"
-    Re-verified on 17 December 2026 (v2026.12.2): `origin/acc` at `ff45711`
-    and `origin/main` at `488f184` carry an identical tree, `.github/workflows/`
+    Re-verified on 19 December 2026 (v2026.12.3): `origin/acc` at `baa600e`
+    and `origin/main` at `c96a905` carry an identical tree, `.github/workflows/`
     included.
     `main` was once four workflows behind and carried none of the pinning or
     gating described below — closing that gap was a CI-alignment programme that
@@ -673,8 +673,8 @@ Because LDE creates no tags, the stack action is pinned by a commit on LDE's
 history — ttl-editor's ancestor-of-branch exception, ported in the same
 release.
 
-The release pull request for v2026.12.2 ran it on 17 December 2026 (run
-50135731959): 67 tests, 61 passed and 6 skipped, in 1.4 minutes. See
+The release pull request for v2026.12.3 ran it on 19 December 2026 (run
+50490148551): 67 tests, 61 passed and 6 skipped, in 1.4 minutes. See
 [E2E tests](testing/e2e.md).
 
 ---

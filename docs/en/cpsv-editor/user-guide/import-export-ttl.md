@@ -49,13 +49,15 @@ If the imported Turtle file contains DMN entities (`cprmv:DecisionModel`, `cpsv:
 
 The DMN tab displays a preservation notice showing what was found. The preserved blocks are appended to every subsequent export — they are not editable through the form interface. On export a conformance-only pass (v1.10.2) makes additive/repointing edits to the Decision Rules (injecting missing `dct:title`/`dct:description`, repointing a `cpsv:implements` that targets the service to the legal resource); no preserved triples are removed, so deployed decision-model metadata is protected from accidental modification during collaborative editing.
 
+If the file holds a list of versions of the rules, the DMN tab also shows the current version, with its text and example mark to edit, and the other versions read only.
+
 **To clear the preserved DMN data and start fresh:**
 
 1. Click **Clear Imported DMN Data** in the DMN tab. The data is cleared at once — there is no confirmation dialog.
 2. The tab returns to normal upload mode.
 3. Upload a new `.dmn` file and proceed with the standard DMN workflow.
 
-Clearing removes more than the preserved blocks. The Concepts tab is emptied as well, because its concepts were generated from the DMN the file carried, and the DMN's validation status (shown on the Organization tab) returns to *Not Validated*, with the validator, date and note cleared.
+Clearing removes more than the preserved blocks, and leaves the tab as **Clear** does: no file, test body, test cases or results. The versions read from the file are kept, so a new version of the DMN continues the list. The Concepts tab is emptied as well, because its concepts were generated from the DMN the file carried, and the DMN's validation status (shown on the Organization tab) returns to *Not Validated*, with the validator, date and note cleared.
 
 ---
 

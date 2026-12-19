@@ -85,6 +85,19 @@ Read at `main` TTL `e8eeda2`, LDE `99aa4fa`, RBA `488f184`. The contributing pag
 9. **For the ICTU reading**: the CPSV Editor's R9 may move now that `Build and deploy PROD` is required on `main`; read in Sunday's assessment, not here.
 10. **Component findings filed as iou-architectuur#155**: LDE publishes no `v<version>` tags its organisation guide relies on; RBA `SECURITY-PIPELINE.md` still names Node 24.22.3; TTL README calls `BACKEND_URL` the RONL backend; Norm Editor documentation behind (2026.12.04 on `main`). Bears on the Run IOU Yourself guide's links (6b-run) and `supply-chain.md`.
 
+### 19 December 2026 — CPSV Editor v2026.12.4→v2026.12.5, Linked Data Explorer v2026.12.6→v2026.12.7, RONL Business API v2026.12.2→v2026.12.3 (component sync at `main`)
+
+Read at `main` TTL `f0aea8a`, LDE `5118c17`, RBA `c96a905`. The contributing, PSA and Run IOU Yourself pages were not touched and no stamp was refreshed.
+
+1. **Settles item 2 of 17 December: `TTL editor journeys` is required on LDE `acc`.** Read from the live ruleset on 19 December: nine required checks. None of the rulesets of the three repositories has a bypass actor. Pages: `branch-protection.md`, `code-standards.md`, and the process-control record.
+2. **The LDE stack action has new inputs and sources.** It takes a consumer's own Keycloak realm, themes and browser origins, starts the released backend image (pinned by version and digest; a digest is required), and pulls Operaton and Postgres from copies on GHCR (`.github/actions/lde-stack/action.yml`). Consumers now get a released backend, not one built from the action's commit. Pages: `supply-chain.md`, `code-standards.md`.
+3. **Images no longer depend on Docker Hub** where CI pulls them: `mirror.gcr.io` and the GHCR copies, with BuildKit v0.35.2 pinned by digest. Verify per repository on `acc`. Page: `supply-chain.md`.
+4. **Compose pins and the Run IOU Yourself guide.** `deploy/compose/.env.example` on LDE `main` still pins LDE 2026.12.6 and ttl-editor 2026.12.4; on `acc` it pins 2026.12.7 and 2026.12.5 (#484). Check in 6b-run whether the guide names versions, and which branch it sends the reader to.
+5. **Carry-over 5 of 13 December, half done.** The `tar` cooldown override is gone from `dependency-register.json`. The `cross-spawn` 7.1.2 one is still there, and has run out: the version was published on 29 November 2026 and passed the 14-day cooldown on 13 December. It also cites linked-data-explorer#378, a closed issue. It can be removed: filed as linked-data-explorer#485.
+6. **PSA: versions of rules.** A service now publishes a list of the versions of its rules, with the current one's rules only (CPSV Editor, shown by the RONL Business API). Check whether a decision or risk about versioning, traceability or archiving of rules changes; of an earlier version only the record is kept.
+7. **ICTU `tests:` rows.** Test files now: CPSV Editor 82, LDE 201, RBA 365. LDE's `e2e.yml` has three jobs. Count from the `acc` trees on Sunday as usual.
+8. **`semgrep.yml`** changed one comment in TTL and RBA (the repository's new owner). No page is expected to move.
+
 ## Drained
 
 | Pass | Entries drained | Where they landed |

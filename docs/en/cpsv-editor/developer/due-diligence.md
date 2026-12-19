@@ -105,7 +105,7 @@ The `useDsoImport` hook (`src/hooks/useDsoImport.js`) consumes a deep-link hando
 | Frontend | React 19, Vite, Tailwind CSS, Lucide icons, `keycloak-js` (sign-in) |
 | State management | React hooks (`useEditorState`, `useArrayHandlers`), no external state library |
 | Build & lint | Vite, ESLint, Prettier, Husky (pre-commit/pre-push), lint-staged |
-| Testing | Vitest 5, `@testing-library/react`, Playwright — 933 tests across 78 files, all passing (measured 17 December 2026, v2026.12.4, Node 24.23.0), at 91.53% statements, 89.55% branches, 82.15% functions and 92.23% lines; plus five Playwright journey specs, seven tests, which both deploy jobs run before every deploy — 4 stack-free and 7 against the job's own LDE stack, all passing in the v2026.12.4 production deploy ([Testing](testing.md)) |
+| Testing | Vitest 5, `@testing-library/react`, Playwright — 1,006 tests across 82 files, all passing (measured 19 December 2026, v2026.12.5, Node 24.23.0), at 92.65% statements, 90.24% branches, 84.23% functions and 93.36% lines; plus five Playwright journey specs, seven tests, which both deploy jobs run before every deploy — 4 stack-free and 7 against the job's own LDE stack, all passing in the v2026.12.5 production deploy ([Testing](testing.md)) |
 | TTL parsing | Custom hand-written parser (no RDF library dependency) |
 | DMN parsing | Browser DOMParser (XML) |
 | External APIs | Keycloak (OIDC sign-in, realm `ronl`) directly from the browser; TriplyDB, Operaton (Camunda-compatible REST), the RONL SPARQL vocabulary and the DSO APIs only through the shared backend |

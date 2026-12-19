@@ -14,35 +14,36 @@ The testing roadmap that ran from P0 to P7 is **complete**: every phase has
 landed, and the per-file 80% branch floor is enforced natively by the runner.
 
 !!! info "Figures on this page are measured, not estimated"
-    Every unit-suite figure below was re-measured against **v2026.12.4** on
-    **17 December 2026** at `e8eeda2` on `main`, on **Vitest 5.1.2** and Node
+    Every unit-suite figure below was re-measured against **v2026.12.5** on
+    **19 December 2026** at `f0aea8a` on `main`, on Vitest 5 and Node
     24.23.0, the version `.nvmrc` names. The full run with coverage
-    (`npm run test:ci`) reported **78 files and 933 tests, all passing, in
-    53.02 s** (Vitest's own duration; 83 s wall clock). Since v2026.12.0 two files
-    are new, `src/config.test.js` (8) and `src/startApp.test.jsx` (4), and five
-    grew: `triplydbHelper.test.js` from 33 to 40, `auth.test.js` to 28,
-    `useEditorState.test.js` from 13 to 16, and `LegalTab.test.jsx` and
-    `VendorTab.test.jsx` by one each. Each of the eight phase scripts was also run
-    on its own, and their counts sum exactly to the full run's. `npm run lint` is
+    (`npm run test:ci`) reported **82 files and 1,006 tests, all passing, in
+    90.28 s** (Vitest's own duration; 115 s wall clock, on a machine short of
+    memory). Since v2026.12.4 four files are new, all for the versions of the
+    rules: `ruleVersions.test.js` (33), `ttlGenerator.versions.test.js` (12),
+    `App.ruleVersions.test.jsx` (10) and `RuleVersionSection.test.jsx` (5). Four
+    grew: `DMNTab.lifecycle.test.jsx` by 5, `ttlGenerator.dmn.test.js` by 4, and
+    `DMNTab.signin.test.jsx` and `importHandler.test.js` by 2 each. Each of the
+    eight phase scripts was also run on its own. `npm run lint` is
     clean. The scripts outside Vitest have their own self-tests, all passing on
     the same day: `test:runtime-config` (121 checks), `test:serve` (74; its
     SIGTERM check skips on Windows), `scripts/image-tags.test.mjs` (22),
     `scripts/check-lockfile-complete.test.mjs` (34),
     `scripts/check-supply-chain.test.mjs` (13) and `e2e/localGuard.check.mjs`
     (13). The release's SBOM is committed as
-    `docs/sbom/ttl-editor-2026.12.4.cdx.json`.
+    `docs/sbom/ttl-editor-2026.12.5.cdx.json`.
     The **end-to-end journeys were not run locally**. Their figures come from CI:
-    the production deploy of v2026.12.4 (*Deploy PROD (white-sky)* run #128, head
-    `e8eeda2`, 17 December 2026) ran the stack-free journeys, **4 passed in
-    3.8 s**, and then the whole suite against the job's own LDE stack, **7 passed
-    in 16.0 s**, on Playwright 1.65.2. Rerun the commands in
+    the production deploy of v2026.12.5 (*Deploy PROD (white-sky)* run #130, head
+    `f0aea8a`, 19 December 2026) ran the stack-free journeys, **4 passed in
+    5.1 s**, and then the whole suite against the job's own LDE stack, **7 passed
+    in 16.3 s**. Rerun the commands in
     [Running the tests](#running-the-tests) to reproduce the unit figures.
 
-**At a glance:** 78 files · **933 tests** · all passing · 53.02 s for a full run
+**At a glance:** 82 files · **1,006 tests** · all passing · 90.28 s for a full run
 with coverage on this measurement, plus **five journey specs, seven tests**, which
 both deploy jobs run before Deploy.
 
-Coverage: **91.53% statements · 89.55% branches · 82.15% functions · 92.23%
+Coverage: **92.65% statements · 90.24% branches · 84.23% functions · 93.36%
 lines**, with every file at or above the 80% branch floor.
 
 !!! danger "Measure after `npm ci`, never after `npm install`"
@@ -63,16 +64,16 @@ from the repository root after `npm ci`.
 
 | Command | Scope | Suites | Tests |
 |---|---|---:|---:|
-| `npm run test:ci` | Everything, once, with coverage | 78 | 933 |
-| `npm test` | Everything, interactive watch mode | 78 | 933 |
-| `npm run test:generator` | TTL generator regression tests | 9 | 131 |
-| `npm run test:roundtrip` | TTL round-trip, parser and import tests (P1) | 5 | 61 |
-| `npm run test:app` | The `src/App.*` suites and `src/startApp` | 7 | 38 |
-| `npm run test:p2` | Pure-logic utilities, the vendor-logo scaler, `src/config.js`, and the phase-script guard (P2) | 12 | 216 |
+| `npm run test:ci` | Everything, once, with coverage | 82 | 1,006 |
+| `npm test` | Everything, interactive watch mode | 82 | 1,006 |
+| `npm run test:generator` | TTL generator regression tests | 10 | 147 |
+| `npm run test:roundtrip` | TTL round-trip, parser and import tests (P1) | 5 | 63 |
+| `npm run test:app` | The `src/App.*` suites and `src/startApp` | 8 | 48 |
+| `npm run test:p2` | Pure-logic utilities, the vendor-logo scaler, `src/config.js`, and the versions of the rules, and the phase-script guard (P2) | 15 | 264 |
 | `npm run test:p3` | State hooks (P3) | 3 | 40 |
 | `npm run test:p4` | Network-touching utilities and sign-in state (P4) | 7 | 96 |
-| `npm run test:p5` | Tab components, PreviewPanel, PublishDialog, sign-in controls (P5) | 28 | 242 |
-| `npm run test:p6` | `DMNTab`'s full lifecycle (P6) | 7 | 109 |
+| `npm run test:p5` | Tab components, PreviewPanel, PublishDialog, sign-in controls (P5) | 29 | 247 |
+| `npm run test:p6` | `DMNTab`'s full lifecycle (P6) | 7 | 116 |
 | `npm run test:e2e` | Playwright journeys (P7) — **needs a live stack** | 5 specs | 7 |
 | `npm run test:e2e:stack-free` | The journeys tagged `@stack-free`, against the built `dist/` | 2 specs | 4 |
 | `npm run test:runtime-config` | The runtime-config generator and dist check, outside Vitest | — | 121 checks |
@@ -83,8 +84,11 @@ least one phase script: `src/testing/phaseScripts.test.js` (3 tests, run by
 `test:p2`) reads the scripts from `package.json`, walks `src/` and fails, naming
 the file, when a test file matches no phase script's filter, or when a `:watch`
 script selects other files than its run script. The filters are path substrings
-and may overlap, but on this measurement none does: the eight scripts' counts
-sum exactly to the full run's 78 files and 933 tests.
+and may overlap, and since v2026.12.5 two files run twice: `test:p2`'s filter
+`ruleVersions` also selects `App.ruleVersions.test.jsx` (10 tests, in `test:app`)
+and, on Windows, where the filter ignores case, `RuleVersionSection.test.jsx` (5, in
+`test:p5`). So the eight counts above add up to 84 files and 1,021 tests, against the
+full run's 82 and 1,006.
 
 ### End-to-end journeys need a live stack
 
@@ -317,7 +321,8 @@ Test files are colocated with the source they cover (`foo.js` →
 | `src/utils/ttlGenerator.sections.test.js` | 29 | Pure unit | The skeleton the others sit in: `generate()` assembles a dozen optional sections, each behind its own condition — service identifier and sector, organisation logo, legal resource, temporal rules |
 | `src/utils/ttlGenerator.uris.test.js` | 26 | Pure unit | The URI and date helpers every emitter shares — legal-resource and ruleset URIs, `cprmvValidFrom`, rules-derived dates, CPRMV rule subject URIs. A wrong one does not throw; it publishes a graph that parses and points at the wrong resources |
 | `src/utils/ttlGenerator.entities.test.js` | 23 | Pure unit | Parameters, cost, output and the vendor service — above all that an empty field produces **no triple**, never a triple with an empty literal |
-| `src/utils/ttlGenerator.dmn.test.js` | 11 | Pure unit | The DMN section for a model uploaded in this editor — deployment, test and validation history, each optional and each its own predicate |
+| `src/utils/ttlGenerator.versions.test.js` | 12 | Pure unit | The [version list](../reference/namespace-property-reference.md#versions-of-a-services-rules) (v2026.12.5): the `adms` prefix bound once and only when needed, every version named by the service, each version's properties, and the list read back as it was written, with quotes, line breaks and Windows line endings, and kept out of the preserved DMN |
+| `src/utils/ttlGenerator.dmn.test.js` | 15 | Pure unit | The DMN section for a model uploaded in this editor — deployment, test and validation history, each optional and each its own predicate; since v2026.12.5 also that an object or a list is written as a JSON string |
 | `src/utils/ttlGenerator.cellGrounding.test.js` | 18 | Pure unit | Per-cell `cprmv:Rule` emission, concept dedup, nested `hasPart` for compound cells, and the SHACL-conformance rules — see [Cell-Level Legislative Grounding](cell-level-grounding.md) |
 | `src/utils/ttlGenerator.versionTarget.test.js` | 7 | Pure unit | The CPRMV version selector — namespace and shape differences between the `0.4.1` and `0.3.2` targets |
 | `src/utils/ttlGenerator.dateAxis.test.js` | 3 | Pure unit | Rules-derived consolidation dates and duplicate-path rule URIs |
@@ -353,6 +358,7 @@ it.
 | `src/utils/validators.test.js` | 29 | Pure unit | All eight exports: the six per-section validators, the `validateForm` aggregation across every section including array fields, and the `isValidDate` helper |
 | `src/utils/iknowParser.test.js` | 31 | Real DOM parsing | Both iKnow XML export formats, format auto-detection, the field-map helper, the dot-path value extractor, and `applyMapping` including filters and transforms — plus the two guards: prototype path segments are neither read nor written, and a nested-quantifier or over-long transform pattern throws |
 | `src/utils/cprmvImport.test.js` | 13 | Pure unit | `flattenCprmvRules` — sub-clause folding, namespace variants (0.4.1 slash, 0.3.0 `contains`, legacy flat arrays), multi-entry input, malformed input tolerance, id uniqueness |
+| `src/utils/ruleVersions.test.js` | 33 | Pure unit + `global.fetch` mock | The version list (v2026.12.5): the tag read from the entry decision only, what makes a version this file's own, merging it into the published list, every refusal, and reading the published list, with a damaged or double one refused |
 | `src/utils/logoImage.test.js` | 8 | Pure unit, with a stubbed `Image` | `fitWithin`, the size a vendor logo is scaled to (v2026.11.3): an image that fits is left alone, a wide or a tall one is scaled to 512 px on its longer side with its proportions kept, no side is rounded down to 0, and the maximum is 512. `readScaledImage` rejects an image that decodes as 0 × 0, 0 × 40 or 40 × 0 — as an SVG with only a `viewBox` can — with *no size*, instead of storing an empty logo (v2026.12.0). Scaling and drawing a logo that has a size is tested through the Vendor tab (P5) |
 | `src/utils/ronlHelper.test.js` | 5 | `global.fetch` mock | The two SPARQL functions that query the RONL vocabulary through the shared backend proxy |
 | `src/config.test.js` | 8 | Pure unit | `getConfig()` reads `window.__TTL_CONFIG__` on every call and throws `ConfigMissingError` naming the settings that are absent or empty; `notConfiguredMessage()` says *config.js was not loaded* when the global is absent and names the missing settings otherwise (v2026.12.2) |
@@ -387,8 +393,10 @@ runs it: it pins `getProblemDetail`, which reads the backend's RFC 9457 `detail`
 first and still understands the older `error.message` and bare-string `error` shapes.
 `src/App.lazyTabs.test.jsx` (6 tests) covers the lazy tabs, including the DSO deep link
 that used to leave the DMN tab highlighted over an empty panel, and since v2026.11.1 that
-Clear All remounts the DMN tab empty; `test:app` runs it with the other five `src/App.*`
-suites.
+Clear All remounts the DMN tab empty; `test:app` runs it with the other six `src/App.*`
+suites. `src/App.ruleVersions.test.jsx` (10 tests, v2026.12.5) publishes a version through
+the whole app: the published versions are sent along, and each case in which the publish
+stops sends nothing.
 
 **Sign-in (v2026.11.1).** `src/utils/auth.test.js` (28 tests) is the one suite that
 unmocks `utils/auth` and drives the real module against a mocked `keycloak-js`: the
@@ -422,7 +430,7 @@ tests.
 
 ### Tab components and dialogs (P5)
 
-Twenty-eight files, 242 tests. Deliberately thin and even: every component
+Twenty-nine files, 247 tests. Deliberately thin and even: every component
 renders with realistic props, and one representative interaction proves the
 controlled-component contract. No component is left at zero, and `src/components`
 moved from 3.9% to 41% statements in this phase alone.
@@ -459,14 +467,19 @@ when only the token changes. `RequiredServicesSection.jsx` has no test file of i
 and reaches 98.48% statements, 95.74% branches and 100% functions and lines through
 these.
 
+`RuleVersionSection.test.jsx` (5 tests, v2026.12.5) covers the version section of the DMN
+tab: nothing without a DMN, the line on how to add a missing number, what the user fills
+in, and the read-only list of other versions.
+
 ### `DMNTab` lifecycle (P6)
 
-Seven files, 109 tests, covering validate → deploy → evaluate. `DMNTab.signin.test.jsx`
-(10 tests, v2026.11.1) adds the three Deploy states — an author's deploy with a token, the
+Seven files, 116 tests, covering validate → deploy → evaluate. `DMNTab.signin.test.jsx`
+(12 tests, v2026.11.1) adds the three Deploy states — an author's deploy with a token, the
 test deploy to `TestOnly` with evaluations sent to that tenant, and the locked button
 where the backend offers no test deploy — and a refused deploy shown under the button,
 and, since v2026.11.2, an author whose session lapsed at click time asked to sign in
-again rather than test-deployed. The suite walks the
+again rather than test-deployed. Since v2026.12.5 it also checks that a test deployment
+keeps its tenant, so it is never published as a version. The suite walks the
 real lifecycle rather than testing each call in isolation, **because the interface
 enforces that order**: the Evaluate button stays disabled until a deployment has
 succeeded.
@@ -481,12 +494,12 @@ the branch that requires an uploaded file, so the error it raises can never fire
 Five Playwright specs, seven tests. Three tests run against a live stack rather than
 mocks; four are `@stack-free`. Both deploy jobs run them before Deploy (see
 [above](#end-to-end-journeys-need-a-live-stack)). The figures are from CI, from the
-production deploy of v2026.12.4 (*Deploy PROD (white-sky)* run #128, head `e8eeda2`,
-17 December 2026); the journeys were not run locally for this measurement:
+production deploy of v2026.12.5 (*Deploy PROD (white-sky)* run #130, head `f0aea8a`,
+19 December 2026); the journeys were not run locally for this measurement:
 
 ```
-Stack-free journeys:  Running 4 tests … 4 passed (3.8s)
-Stack journeys:       Running 7 tests … 7 passed (16.0s)
+Stack-free journeys:  Running 4 tests … 4 passed (5.1s)
+Stack journeys:       Running 7 tests … 7 passed (16.3s)
 ```
 
 The stack run is a plain `npm run test:e2e`, so it runs the four stack-free tests
@@ -551,10 +564,10 @@ gone.
 ## Coverage
 
 Measured with Vitest's `--coverage` (`npx vitest run --coverage`, what
-`npm run test:ci` runs) against v2026.12.4 on 17 December 2026, at `e8eeda2`, on
+`npm run test:ci` runs) against v2026.12.5 on 19 December 2026, at `f0aea8a`, on
 Node 24.23.0.
 
-**Overall: 91.53% statements · 89.55% branches · 82.15% functions · 92.23%
+**Overall: 92.65% statements · 90.24% branches · 84.23% functions · 93.36%
 lines** — against 54.75% / 40.88% / 38.68% / 55.57% at v2026.09.0. The jump is
 P5, P6 and the branch-floor work landing together; v2026.09.3's two parser guards
 moved `src/utils` a little further. At v2026.10.0 `src/utils` rose again and
@@ -596,16 +609,21 @@ fell, to 82.15%. `App.jsx` stands at 78.26% statements, 84.11% branches and 59.3
 functions. The new `src/config.js` and `src/startApp.jsx` do not appear in the
 report's table, which leaves out files covered in full. `src/utils` rose slightly,
 and `src/hooks` to 94.36% branches.
+v2026.12.5 moved every total up, functions the most, to 84.23%. The new files arrived
+tested: `ruleVersions.js` at 100% statements and 96.55% branches,
+`publishRuleVersions.js` and `RuleVersionSection.jsx` in full. The publish tests through
+the whole app took `App.jsx` to 82.70% statements, 85.31% branches and 69.35% functions
+(43 of 62).
 
 | Area | Statements | Branches | Functions | Lines |
 |---|---:|---:|---:|---:|
 | `src/hooks` | 100% | 94.36% | 100% | 100% |
-| `src/utils` | 95.35% | 89.83% | 97.47% | 96.25% |
+| `src/utils` | 96.79% | 91.18% | 98.56% | 97.73% |
 | `src/testing` (the `utils/auth` test double) | 93.75% | 100% | 90.00% | 92.85% |
 | `src/config` | 90.56% | 81.13% | 75.00% | 90.19% |
 | `src/components` | 93.63% | 94.55% | 100% | 96.03% |
-| `src/components/tabs` | 85.98% | **92.64%** | 69.36% | 86.22% |
-| `src` (App, index, config, startApp, parser) | 88.23% | 82.65% | 66.66% | 89.29% |
+| `src/components/tabs` | 86.21% | **92.75%** | 69.86% | 86.44% |
+| `src` (App, index, config, startApp, parser) | 89.85% | 83.02% | 74.32% | 90.92% |
 
 The rows are the runner's own per-directory figures, so `src/components` counts only the
 files directly in that folder — the dialogs and panels — and the tabs have a row of their
@@ -636,7 +654,7 @@ at 98% branches, from 45.73% at v2026.09.1.
 !!! note "What the branch column does not see"
     A branch floor steps straight over branch-free code. `ConceptsTab.jsx` reads
     80.55% on branches but **71.62% statements and 63.33% functions**;
-    `App.jsx` reads 84.11% / 78.26% / **59.32%**. The uncovered code there is
+    `App.jsx` reads 85.31% / 82.70% / **69.35%**. The uncovered code there is
     largely whole handlers no test calls. That asymmetry is why a functions floor
     is [a separate decision](../../contributing/coverage-floor.md#coverage-floors)
     rather than a free companion setting.
@@ -688,9 +706,9 @@ question, deliberately left open.
 ## Adding tests
 
 - **Colocate.** `foo.js` → `foo.test.js`, next to the source.
-- **Split by concern, not by file size.** `ttlGenerator.js` has nine separate
+- **Split by concern, not by file size.** `ttlGenerator.js` has ten separate
   test files — `sections`, `uris`, `entities`, `dmn`, `cellGrounding`,
-  `versionTarget`, `dateAxis`, `citationStub`, `requires` — rather than one large one:
+  `versionTarget`, `versions`, `dateAxis`, `citationStub`, `requires` — rather than one large one:
   easier to review, and easier to see what is covered at a glance.
 - **Add a script pair per phase.** Each new phase gets
   `test:<phase>` and `test:<phase>:watch` in `package.json`, passing Vitest
@@ -761,7 +779,7 @@ toolchain instead of twice.
 
 Not phases, but the honest remaining edges:
 
-- **Eight uncovered branches in `DMNTab.jsx`** (446 of 454 covered), all guards
+- **Eight uncovered branches in `DMNTab.jsx`** (443 of 451 covered), all guards
   and fallbacks the UI does not reach — `if (!uploadedFile)` under a button that
   only renders once a file exists, three early returns of the same shape, and four
   `||`/`??` defaults. Chasing them would mean testing through the component's
@@ -769,7 +787,7 @@ Not phases, but the honest remaining edges:
 - **Three files one branch above the floor**, with no ratchet left to absorb a
   regression.
 - **A functions floor**, which is a separate decision needing its own
-  measurement — `App.jsx` sits at 59.32% functions against 84.11% branches.
+  measurement — `App.jsx` sits at 69.35% functions against 85.31% branches.
 
 **Deliberately out of scope for now:** swapping in an RDF library (the
 round-trip tests are the data that should decide whether the hand-rolled

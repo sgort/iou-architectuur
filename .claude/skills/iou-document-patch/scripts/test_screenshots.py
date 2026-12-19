@@ -35,6 +35,8 @@ PAGE = """<!doctype html><html lang="en"><body style="margin:0">
 <label><input type="radio" id="no"> No</label>
 <label>Vendor (code) <select id="vendor"><option>One</option><option>Two</option></select></label>
 <button onclick="done()">Done</button>
+<button onclick="list.innerHTML='<option>For a moment</option>';setTimeout(()=>{list.innerHTML='';vendor.value='Two'},300)">List</button>
+<select id="list" aria-label="List"></select>
 <input type="file" accept=".ttl" style="display:none"
  onchange="this.files[0].text().then(t=>say(this.files[0].name+': '+t))">
 <svg width="60" height="60"><g class="djs-element" data-element-id="Task_1" onclick="say('node')">
@@ -250,6 +252,14 @@ class CaptureTest(Site):
 
     def test_see_ignores_hidden_text(self):
         self.picture(steps=[("open", "/"), ("see", "Twice")])
+
+    def test_gone_waits_for_a_list_that_is_still_loading(self):
+        self.said([("fill", "Name", "Bo"), ("click", "List"), ("gone", "For a moment"), ("click", "Done")],
+                  "Bo false Two")
+
+    def test_gone_fails_for_a_message_that_stays(self):
+        result = self.capture(self.shot([("open", "/"), ("gone", "Welcome"), ("see", "Welcome")]))
+        self.assertIn("['gone', 'Welcome']", result.failed[NAME])
 
     def test_click_a_card_by_its_heading(self):
         self.said([("click", "Card")], "card")

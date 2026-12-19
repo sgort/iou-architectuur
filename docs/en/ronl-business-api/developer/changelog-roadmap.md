@@ -8,6 +8,22 @@ component: RONL Business API
 
 ## Changelog
 
+## v2026.12.3 — The Public Site Shows Which Version of the Rules It Describes (December 2026)
+
+> What a reader sees: [Public site](../user-guide/public-site.md#versions-of-a-services-rules). What the catalogue holds: [Regelcatalogus](../features/regelcatalogus.md#the-versions-of-a-services-rules). Where the versions come from: [CPSV Editor](../../cpsv-editor/user-guide/dmn-tab.md#the-version-of-the-rules). Tests: [Testing](testing/overview.md).
+
+**The public site shows the versions of a service's rules** ([#570](https://github.com/open-regels/ronl-business-api/issues/570)). Since its v2026.12.5 the CPSV Editor publishes a list of versions with a service. A service's page on the public site now names the current version and its date under the title, says that the rules, concepts and DMN file on the page belong to that version, and lists every version in a table with its date and what changed. A version published as an example is marked *Voorbeeld*. The services tab of the Rule catalogue shows the current version too, and the pages written at build time hold the same texts. A service without versions looks as it did.
+
+**The API gives the same list.** `GET /v1/public/regelcatalogus` and the rule items of `GET /v1/public/search` carry an optional field `versies`, with per version `nummer`, `huidig`, `datum`, `toelichting` and `voorbeeld`: the current version first, then from new to old. The order follows the link from each version to the one before it, because versions can share a date. When the versions cannot be read, the rest of the catalogue is served as usual with the versions last read; when a published list names two current versions, none is marked.
+
+**What stays open.** Of an earlier version only the record is published, not its rules, so the site cannot show how an earlier version decided. The catalogue inside the caseworker portal does not show versions. The older open points of v2026.12.2 stand.
+
+**Also in this release.** The release SBOM is `docs/sbom/ronl-business-api-2026.12.3.cdx.json`. There are no new settings and no dependency moved. The [suites](testing/overview.md) stand at 5,840 tests in 365 files, all passing.
+
+**Shipped.** Release [#572](https://github.com/open-regels/ronl-business-api/pull/572) on 19 December. Production runs build `c96a905` · #24.
+
+---
+
 ## v2026.12.2 — RBA Ships as Container Images, Reads Its Addresses at Start-Up, and Pull Requests Are Gated on the E2E Suite (December 2026)
 
 > The images: [Container images](deployment/container-images.md), [Run IOU yourself](../../run-iou-yourself/index.md). The frontend's addresses: [Frontend deployment](deployment/frontend.md#runtime-configuration-configjs), [Frontend development](frontend-development.md#runtime-configuration), [Local development](local-development.md), [Troubleshooting](troubleshooting.md). The backend's settings: [Environment variables](../reference/environment-variables.md), [AI assistant](mcp-ai-assistant.md). Pipeline: [CI/CD](cicd.md#e2e-the-frontend-suite-on-every-pull-request-into-acc). Tests: [E2E](testing/e2e.md), [Testing](testing/overview.md).
@@ -1913,6 +1929,7 @@ Utrecht, Amsterdam, Rotterdam, Den Haag — each with isolated data, custom them
 | [The backend and frontend published as container images on GHCR, with an SBOM and a signed provenance attestation](deployment/container-images.md) | v2026.12.2 |
 | [One frontend build for every environment: the addresses come from `config.js` at start-up](deployment/frontend.md#runtime-configuration-configjs) | v2026.12.2 |
 | [Pull requests into `acc` gated on the frontend's E2E suite, on a stack started on the runner](cicd.md#e2e-the-frontend-suite-on-every-pull-request-into-acc) | v2026.12.2 |
+| [The public site and the catalogue API show the versions of a service's rules](../user-guide/public-site.md#versions-of-a-services-rules) | v2026.12.3 |
 
 !!! note "This table has a gap"
     Rows run from v1.0.0 to v3.0.7 and then jump to the September 2026 entries

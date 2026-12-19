@@ -1,12 +1,13 @@
 # Linked Data Explorer — screenshots to capture
 
-*A running record across syncs, newest first. Last reviewed for **v2026.12.3** on
-12 December 2026 — one REPLACE, left open for the walk-through of the manifests the week after. Before that, **v2026.12.2** on
+*A running record across syncs, newest first. Last reviewed for **v2026.12.7** on
+19 December 2026 — nothing new; two open REPLACE rows were taken by the script. Before that, **v2026.12.3** on
+12 December 2026 — one REPLACE. Before that, **v2026.12.2** on
 8 December 2026 — nothing to capture; a stale map header was left as it is, by choice. Before that, **v2026.12.1** on
 4 December 2026 — three NEW captures of the DSO quality map, all delivered the same day. Before that, **v2026.11.4** on
 28 November 2026 — nothing to capture. Before that, **v2026.11.3** on 22 November 2026 — nothing to capture. Before that, **v2026.11.2** on
 12 November 2026 — two NEW captures for the sign-in are open; the figures are in the pages,
-the files are not yet captured. The two REPLACE rows of v2026.10.1 stay open.*
+the files are not yet captured. Of the two REPLACE rows of v2026.10.1, the deploy dialog stays open.*
 
 **Scripted since 19 December 2026 (pilot):** `linked-data-explorer-sign-in-menu.png`,
 `linked-data-explorer-bpmn-modeler.png`, `linked-data-explorer-bpmn-phase-marker-picker.png` (open row of v2026.12.3),
@@ -37,6 +38,12 @@ stale UI.
 `docs/assets/screenshots/`; a non-strict `mkdocs build` reports zero
 missing-image warnings.
 
+## Sync v2026.12.6 → v2026.12.7 — nothing to capture by hand
+
+Reviewed on 19 December 2026 for **v2026.12.7**, in production (`origin/main` `5118c17`). The release changes how the
+backend publishes and how CI runs; no screen changed. The five scripted pictures were taken that day from production,
+build `5118c17 · #22`, which closes the open rows for the phase marker picker and the Form Editor.
+
 ## Sync v2026.12.3 → v2026.12.6 — nothing to capture
 
 Reviewed on 17 December 2026 for **v2026.12.6**, in production (`origin/main` `99aa4fa`). No capture is requested. The
@@ -45,7 +52,7 @@ before; the *no TriplyDB configured* notice and the *explorer is not configured*
 without those settings, and the pages describe them in text. The container images, the compose stack, the readiness
 route and the end-to-end suite have no screen. Row 1 of v2026.12.3 below stays open.
 
-## Sync v2026.12.2 → v2026.12.3 — one REPLACE, open
+## Sync v2026.12.2 → v2026.12.3 — one REPLACE, captured 19 December 2026
 
 Reviewed on 12 December 2026 for **v2026.12.3**, in production (`origin/main` `dee6649`). The Modeler's properties panel
 is English throughout (#300): *Start van fase* is now **Starts phase**, *(erft over)* **(inherits)**, and the line below
@@ -56,7 +63,7 @@ captured view changed: the e2e-fixtures sync, the removed worker and the auth an
 
 | # | Status | File | Embedding page(s) | What it must show | Trigger |
 |---|---|---|---|---|---|
-| 1 | **REPLACE** | `linked-data-explorer-bpmn-phase-marker-picker.png` | `features/bpmn-modeler.md`, `user-guide/bpmn-modeler.md` | The same framing: a selected task's properties panel under **Starts phase**, the select on **(inherits)** and the line below it naming the inherited phase | v2026.12.3, e00728a (#300): the panel's Dutch labels became English |
+| 1 | ✅ **DONE** 19 December 2026, by the script (was REPLACE) | `linked-data-explorer-bpmn-phase-marker-picker.png` | `features/bpmn-modeler.md`, `user-guide/bpmn-modeler.md` | The same framing: a selected task's properties panel under **Starts phase**, the select on **(inherits)** and the line below it naming the inherited phase | v2026.12.3, e00728a (#300): the panel's Dutch labels became English |
 
 ## Sync v2026.12.1 → v2026.12.2 — nothing to capture this pass
 
@@ -154,7 +161,7 @@ fixed in #270). Re-shoot them if convenient.
 
 ---
 
-## Sync v2026.10.0 → v2026.10.1 — two REPLACE, open
+## Sync v2026.10.0 → v2026.10.1 — two REPLACE, one open
 
 Reviewed on 6 October 2026 for **v2026.10.1**, in production. Screenshots were skipped
 in this sync by decision, so the pages describe what the current images show and these
@@ -163,7 +170,7 @@ rows stay open:
 | # | Status | File | Embedding page | What it must show | Trigger |
 |---|---|---|---|---|---|
 | 1 | **REPLACE** (open) | `linked-data-explorer-bpmn-deploy-modal.png` | `features/bpmn-modeler.md`, `user-guide/bpmn-modeler.md` | The deploy dialog for `AwbShellProcess` with its seven resources and **no** language warning — the Kapvergunning bundle is Dutch throughout since v2026.10.1. The current capture (3 October) still shows the amber *Bundle mixes languages: en, nl* | v2026.10.1 — Dutch Kapvergunning bundle |
-| 2 | **REPLACE** (open) | `linked-data-explorer-form-editor-overview.png` | `features/form-editor.md` | The Form Editor with Kapvergunning Start open, its labels now Dutch | v2026.10.1 — Dutch Kapvergunning forms |
+| 2 | ✅ **DONE** 19 December 2026, by the script (was REPLACE) | `linked-data-explorer-form-editor-overview.png` | `features/form-editor.md` | The Form Editor with Kapvergunning Start open, its labels now Dutch | v2026.10.1 — Dutch Kapvergunning forms |
 
 **Check when capturing:** `linked-data-explorer-form-editor-list.png`
 (`user-guide/form-editor.md`) — two list names changed to *Kapvergunning Beoordeling

@@ -138,13 +138,13 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 
 <div class="grid cards whats-new-cards" markdown>
 
--   **⚙️ RONL Business API — v2026.12.2** · *December 2026*
+-   **⚙️ RONL Business API — v2026.12.3** · *December 2026*
 
     ---
 
-    **Container images, addresses read at start-up, and pull requests gated on the E2E suite**
+    **The public site shows which version of the rules it describes**
 
-    The backend and frontend are now published to GHCR as `rba-backend` and `rba-frontend`, each with an SBOM and a signed build-provenance attestation; the Azure tiers keep their own builds. The frontend no longer builds its backend, Keycloak and Linked Data Explorer addresses into the JavaScript: it reads them from `config.js` at start-up, so one build serves any environment ([frontend deployment](ronl-business-api/developer/deployment/frontend.md)). The backend names no tier host by default: `LDE_API_URL`, and `CPRMV_URL` when the CPRMV assistant is on, must be set, and `/v1/openapi.json` lists only its own server. Every pull request into `acc` now runs the frontend's Playwright suite on a stack started on the runner, as a required check ([E2E](ronl-business-api/developer/testing/e2e.md)). The release also adds `OB_SRU_BASE`, refuses incomplete lockfiles and moves to Node 24.23.0. The [suites](ronl-business-api/developer/testing/overview.md) stand at 5,810 tests in 364 files, all passing.
+    A service on the [public site](ronl-business-api/user-guide/public-site.md#versions-of-a-services-rules) can now show the versions of its rules: the current version and its date under the title, and a table with every version, what changed and which ones are examples. The catalogue API gives the same list in the new field `versies`. Of an earlier version only this record is published, not its rules. The versions come from the CPSV Editor, which writes them when a service is published ([rule catalogue](ronl-business-api/features/regelcatalogus.md#the-versions-of-a-services-rules)). The [suites](ronl-business-api/developer/testing/overview.md) stand at 5,840 tests in 365 files, all passing.
 
     [:octicons-arrow-right-24: Full changelog](ronl-business-api/developer/changelog-roadmap.md)
 
@@ -158,23 +158,23 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 
     [:octicons-arrow-right-24: Full changelog](norm-editor/developer/changelog-roadmap.md)
     
--   **✏️ CPSV Editor — v2026.12.4** · *December 2026*
+-   **✏️ CPSV Editor — v2026.12.5** · *December 2026*
 
     ---
 
-    **One build for every environment, published as a container image**
+    **A service keeps a list of the versions of its rules**
 
-    The editor no longer has its backend, Keycloak and Operaton addresses built in: it reads them at start-up from `config.js`, and refuses to start, naming what is missing, when one is absent. It loads the RONL concepts from whichever TriplyDB the backend is configured for. A container image, `ghcr.io/open-regels/ttl-editor`, is now published with an SBOM and signed provenance, so an organisation can run the editor itself alongside the Linked Data Explorer ([deployment](cpsv-editor/developer/deployment.md), [Run IOU Yourself](run-iou-yourself/index.md)). Before every deploy the end-to-end journeys run against the build about to ship and against a throwaway LDE stack, and with the preview open the header stays usable below 1600 px. The [suites](cpsv-editor/developer/testing.md) stand at 933 tests in 78 files, all passing.
+    The version number comes from the DMN's `camunda:versionTag`; the author adds what changed and can mark a version as an example ([the DMN tab](cpsv-editor/user-guide/dmn-tab.md#the-version-of-the-rules)). Publishing makes that version the current one and keeps the earlier ones in the list. It stops before anything is sent when a version would be lost or would point at another deployment ([publishing](cpsv-editor/user-guide/publishing-to-triplydb.md#versions-of-the-rules)). Uploading another DMN now clears the old deployment and test result, and objects and lists as example values are valid Turtle. The [suites](cpsv-editor/developer/testing.md) stand at 1,006 tests in 82 files, all passing.
 
     [:octicons-arrow-right-24: Full changelog](cpsv-editor/developer/changelog-roadmap.md)
 
--   **🔍 Linked Data Explorer — v2026.12.6** · *December 2026*
+-   **🔍 Linked Data Explorer — v2026.12.7** · *December 2026*
 
     ---
 
-    **Run the Linked Data Explorer yourself, from published container images**
+    **Publishing a service again replaces what was published**
 
-    The backend and frontend are now container images on GHCR, each with an SBOM and build provenance, and a compose stack with an organisation guide lets an organisation run the explorer and the CPSV Editor itself, with its own or our Keycloak, Operaton and PostgreSQL ([Run IOU Yourself](run-iou-yourself/index.md)). The frontend reads its settings from a runtime `config.js` (`VITE_API_BASE_URL` is now `VITE_BACKEND_URL`) and takes its TriplyDB presets from the new public `GET /v1/triplydb/read-target`. Each backend's OpenAPI document lists only its own server; `/v1/health` checks every TriplyDB endpoint, and a TriplyDB outage no longer stops a deploy ([backend](linked-data-explorer/developer/backend.md)). A Playwright suite with its own Keycloak, Operaton and database is now a required check on `acc`. The [suites](linked-data-explorer/developer/testing.md) stand at 4,220 unit tests in 200 files and 20 end-to-end journeys, all passing.
+    TriplyDB stored a second publication of a service as a numbered copy, so queries found the service twice. The backend now replaces the earlier graph once the new one is in, and leaves it in place when something fails before that ([backend](linked-data-explorer/developer/backend.md#replacing-the-earlier-publication)). The CPSV Editor's journeys run against every pull request's backend as a required check on `acc` ([deployment](linked-data-explorer/developer/deployment.md#the-rulesets)), and the reusable CI stack starts the released backend image and accepts a consumer's own Keycloak realm and themes. The [suites](linked-data-explorer/developer/testing.md) stand at 4,241 unit tests in 201 files and 20 end-to-end journeys, all passing.
 
     [:octicons-arrow-right-24: Full changelog](linked-data-explorer/developer/changelog-roadmap.md)
 

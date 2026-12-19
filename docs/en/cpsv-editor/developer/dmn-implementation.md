@@ -46,6 +46,7 @@ dmnData: {
   deployed: boolean,
   deploymentId: string | null,
   deployedAt: string | null,
+  deploymentTenant: string | null, // Set for a test deployment, which is deleted after a while
 
   // API
   apiEndpoint: string,
@@ -68,9 +69,10 @@ dmnData: {
 ```
 
 The empty shape is a single constant, `EMPTY_DMN_DATA` in `src/utils/constants.js`,
-holding all sixteen fields. All three places that clear DMN data spread it: the
-**Clear** button on an uploaded file (`handleClearFile`), the **Clear Imported DMN
-Data** button on a TTL that arrived carrying a DMN block (both in `DMNTab.jsx`), and
+holding all seventeen fields. All three places that clear DMN data spread it: the
+**Clear** button on an uploaded file, the **Clear Imported DMN
+Data** button on a TTL that arrived carrying a DMN block (both call `handleClearFile` in
+`DMNTab.jsx`), and
 **Clear All** (`clearAllData` in `src/hooks/useEditorState.js`), which overrides
 `apiEndpoint` with `` `${getConfig().operatonUrl}/engine-rest` `` — the `operatonUrl`
 setting from `config.js` — to return the tab to its first-run default rather than to
@@ -80,6 +82,24 @@ since its concepts were generated from the DMN being cleared.
 **Clear All** also remounts the DMN tab. The tab stays mounted while hidden and keeps an
 uploaded file in its own state, so clearing `dmnData` alone left the file showing.
 `App.jsx` gives the tab a `key` that Clear All increments (v2026.11.1, ttl-editor#87).
+
+Uploading a DMN, or loading the example, spreads `NOT_DEPLOYED` into `dmnData`: the
+deployment and the test result belong to the file before it (v2026.12.5).
+
+### The versions of the rules
+
+The version list is state of its own, `ruleVersions` in `useEditorState`:
+`{ current, versions, draft }`. `versions` is the list as imported or last published;
+`draft` holds what the user filled in, with the number it was filled in for, so another
+DMN starts with empty fields. `RuleVersionSection.jsx`, embedded in `DMNTab.jsx`, shows
+and edits it. The number itself is never stored by the user: `src/utils/ruleVersions.js`
+reads `versionTag` from the entry decision, by local name, so Operaton's own namespace
+counts too.
+
+The two clear buttons on the DMN tab leave `ruleVersions` alone, so a new DMN continues the
+list; **Clear All** empties it. On import, `splitRuleVersions` takes the version
+statements out of the file before the parser sees it, which keeps them out of the preserved
+DMN blocks.
 
 ---
 

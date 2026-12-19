@@ -497,7 +497,9 @@ in `docs/assets/screenshots/` (language-neutral assets served at the site root;
     of the ten the release touches. Every other picture keeps its manifest row, as below.
 
     - Steps: `open`, `click`, `fill`, `choose`, `select`, `upload`, `node` (an element on
-      the BPMN canvas, by id) and, always last, `see`. A name ending in `…` matches by
+      the BPMN canvas, by id), `gone` (wait until a text has left the page) and, always last, `see`. Every shot starts in an
+      empty browser: visit the screen that loads the examples first when a later screen
+      needs them, and `select` the empty choice of a list to wait until it has loaded. A name ending in `…` matches by
       its start. Uploads name a file in the component's repository; the script reads it
       at the recorded commit.
     - `region` is `"page"`, a CSS selector or `[x, y, width, height]`; without it the

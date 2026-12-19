@@ -15,10 +15,11 @@ Since v2026.12.4 a fourth workspace, `packages/e2e`, holds **Playwright browser 
 
 !!! info "Figures on this page are measured, not estimated"
     The headline counts, the coverage totals, the runner times and the script
-    harness counts below were produced by running the suites against **v2026.12.6**
-    on **17 December 2026**: `99aa4fa` on `main`, run from a git archive of
-    `origin/main` with the installed `node_modules`. The run used **Node 24.23.0**,
-    the version `.nvmrc` names.
+    harness counts below were produced by running the suites against **v2026.12.7**
+    on **19 December 2026**, in a checkout that differs from `main` (`5118c17`) only in
+    the stack action's `action.yml` and the compose stack's `.env.example`, which no unit
+    test of the three packages covers. The run used **Node 24.23.0**, the version
+    `.nvmrc` names.
 
     The three packages ran **one after the other, each on its own**, with
     coverage: `npx jest --coverage` in the backend and the package's `npm test`
@@ -26,26 +27,25 @@ Since v2026.12.4 a fourth workspace, `packages/e2e`, holds **Playwright browser 
     package. The browser journeys were not run locally: their figures are from CI,
     see [End-to-end journeys](#end-to-end-journeys).
 
-    The per-area tables further down are of **v2026.12.3**, 12 December 2026: the
-    17 December run kept per-file counts only for the new test files. The per-file
-    coverage figures, where they name a date, are of that date and were not read
-    again.
+    The backend's per-area table further down is of the same run. The frontend's is of
+    **v2026.12.3**, 12 December 2026. The per-file coverage figures, where they name a
+    date, are of that date and were not read again.
 
-**At a glance:** 200 test files · **4220 tests**, all passing · backend 98.60%
+**At a glance:** 201 test files · **4241 tests**, all passing · backend 98.48%
 statements, frontend 95.87%, DSO map site 97.92% · and, in CI, 20 browser journeys
 in 13 files, all passing.
 
 | Package | Runner | Files | Tests | Runner time | Statements | Branches | Functions | Lines |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `packages/backend` | Jest + ts-jest | 94 | 2483 | 50.39 s (73 s wall) | 98.60% | 93.04% | 98.27% | 99.16% |
-| `packages/frontend` | Vitest + RTL | 98 | 1675 | 50.43 s (52 s wall) | 95.87% | 93.02% | 94.41% | 96.90% |
-| `packages/dso-map-site` | Vitest | 8 | 62 | 8.04 s (9 s wall) | 97.92% | 93.43% | 98.24% | 98.15% |
-| `packages/e2e` | Playwright (Chromium) | 13 | 20 | 19.7 s (CI, 16 December) | – | – | – | – |
+| `packages/backend` | Jest + ts-jest | 95 | 2504 | 44.13 s (63 s wall) | 98.48% | 92.53% | 98.19% | 99.02% |
+| `packages/frontend` | Vitest + RTL | 98 | 1675 | 66.19 s | 95.87% | 93.02% | 94.41% | 96.90% |
+| `packages/dso-map-site` | Vitest | 8 | 62 | 39.05 s | 97.92% | 93.43% | 98.24% | 98.15% |
+| `packages/e2e` | Playwright (Chromium) | 13 | 20 | 17.9 s (CI, 19 December) | – | – | – | – |
 
 The frontend's `npm test` runs two Node harnesses before Vitest,
 `scripts/runtime-config.app.test.mjs` (10 checks) and `scripts/serve.test.mjs`
 (74 checks); both passed, and neither is in the 1675. The 1675 are from a clean
-run: the first full run had one import timeout under load, see
+run: two earlier full runs each had one timeout under load, see
 [When the frontend suite fails only in parallel](#when-the-frontend-suite-fails-only-in-parallel).
 
 `packages/ropa-site` has no `package.json` and is not an npm workspace member, so
@@ -54,7 +54,15 @@ script, so `npm test` skips it too. Twelve further test files live in `scripts/`
 outside the packages and outside the total above — see
 [Script harnesses outside `npm test`](#script-harnesses-outside-npm-test).
 
-**Against v2026.12.3 that is 10 more files and 182 more tests**, for v2026.12.4,
+**Against v2026.12.6 that is 1 more file and 21 more tests**, all in the backend.
+New is `services/triplydb.replaceGraph.test.ts` (19): a republished service replaces its
+earlier graph, and the earlier graph stays when anything fails before the new one is in.
+`example-fixture-parity.test.ts` went from 9 to 11 for the mirrored R2.4 bundle. The
+backend's statements moved 98.60% → **98.48%**, branches 93.04% → **92.53%**, functions
+98.27% → **98.19%** and lines 99.16% → **99.02%**. The frontend and the DSO map site have
+the same tests and the same coverage.
+
+**Against v2026.12.3, v2026.12.6 had 10 more files and 182 more tests**, for v2026.12.4,
 v2026.12.5 and v2026.12.6 together.
 
 - **Backend, +5 files and +103 tests.** New: `openapi/servers.test.ts` (14), the
@@ -443,16 +451,16 @@ the three workspaces with `--workspaces --if-present`.
 
 | Command | Scope | Files | Tests | Time |
 |---|---|---:|---:|---:|
-| `npm test` | All three packages | 200 | 4220 | not timed as one command |
-| `npm test -w packages/backend` | Backend only (Jest, with coverage) | 94 | 2483 | 50.39 s |
-| `npm test -w packages/frontend` | Frontend only (two Node harnesses, then Vitest with coverage) | 98 | 1675 | 50.43 s |
-| `npm test -w packages/dso-map-site` | DSO map site only (Vitest, with coverage) | 8 | 62 | 8.04 s |
-| `npm run test:contract -w packages/backend` | `src/openapi` and `src/routes`, without coverage | 36 | not counted at v2026.12.6 (918 at v2026.12.3) | 21.3 s (4 December) |
+| `npm test` | All three packages | 201 | 4241 | not timed as one command |
+| `npm test -w packages/backend` | Backend only (Jest, with coverage) | 95 | 2504 | 44.13 s |
+| `npm test -w packages/frontend` | Frontend only (two Node harnesses, then Vitest with coverage) | 98 | 1675 | 66.19 s |
+| `npm test -w packages/dso-map-site` | DSO map site only (Vitest, with coverage) | 8 | 62 | 39.05 s |
+| `npm run test:contract -w packages/backend` | `src/openapi` and `src/routes`, without coverage | 36 | 960 | 21.3 s (4 December) |
 | `npm run test:dso-map-smoke -w packages/backend` | The DSO map's SQL against a real scratch database — **not** part of `npm test`, and not run for this page | 1 | — | — |
 | `npm run test:shacl-smoke -w packages/backend` | The four SHACL smoke scripts against the real shapes — **not** part of `npm test` | 4 | 4 checks | — |
 | `npm run test:scripts` | Eight of the twelve script harnesses in `scripts/` — **not** part of `npm test` | 8 | 26 + 24 + 5 + 34 + 22 checks, and three that print `ok` | — |
-| `npm run test:support -w @linked-data-explorer/e2e` | The E2E harness's own checks, with `node --test`, no browser | 8 | 40 | — |
-| `npm run test:e2e -w @linked-data-explorer/e2e` | The browser journeys — **not** part of `npm test`; needs Operaton, Keycloak and Postgres on this machine | 13 | 20 | 19.7 s (CI, 16 December) |
+| `npm run test:support -w @linked-data-explorer/e2e` | The E2E harness's own checks, with `node --test`, no browser | 9 | 63 | — |
+| `npm run test:e2e -w @linked-data-explorer/e2e` | The browser journeys — **not** part of `npm test`; needs Operaton, Keycloak and Postgres on this machine | 13 | 20 | 17.9 s (CI, 19 December) |
 | `node scripts/promotion-targets.test.mjs` | The promotion decision script alone | 1 | 26 checks | — |
 | `node scripts/dso-dossier.test.mjs` | The dossier renderer alone | 1 | 24 checks | — |
 | `node scripts/lockfile-diff.test.mjs` | The lockfile review script — in no npm script; CI runs it | 1 | 84 checks | — |
@@ -460,21 +468,17 @@ the three workspaces with `--workspaces --if-present`.
 | `node scripts/write-sbom.test.mjs` | The SBOM generator's production filter and `--check` comparison — in no npm script; CI runs it | 1 | 12 checks | — |
 | `node scripts/dependency-review.test.mjs` | The quarterly dependency review script — in no npm script; CI runs it | 1 | 49 checks | — |
 
-Times are the runners' own figures from the 17 December 2026 runs, one package at
+Times are the runners' own figures from the 19 December 2026 runs, one package at
 a time, each with its runner's default parallelism. They depend on the machine's load
-and are not comparable across measurements: on 12 December the same three runs took
-44.37 s, 58.39 s and 9.84 s. The journeys' 19.7 s is Playwright's own figure in CI.
-The contract subset last ran on its own on 4 December. Its 918 at v2026.12.3 was the
-sum of the full run's counts for `src/routes` and `src/openapi`; v2026.12.4 to
-v2026.12.6 added three files to it, `openapi/servers.test.ts` (14),
-`routes/triplydb.read-target.test.ts` (3) and `routes/triplydb.readTarget.routes.test.ts`
-(3), and grew existing route files by an amount the 17 December run did not split, so
-its total is not given. `test:shacl-smoke` was not run for this page; it last printed a
+and are not comparable across measurements: on 17 December the same three runs took
+50.39 s, 50.43 s and 8.04 s. The journeys' 17.9 s is Playwright's own figure in CI.
+The contract subset last ran on its own on 4 December. Its 960 is the sum of the full
+run's counts for `src/routes` (899) and `src/openapi` (61). `test:shacl-smoke` was not run for this page; it last printed a
 `PASS` line for each of its four scripts on 12 December.
 
-On 17 December 2026 `npm run test:scripts` passed on Windows: 26, 24, 5, 34 and 22
+On 19 December 2026 `npm run test:scripts` passed on Windows: 26, 24, 5, 34 and 22
 checks, and `ok` from `wake-deploy-service.test.mjs`, `wait-for-fixtures.test.mjs` and
-`triplydb-health-warnings.test.mjs`. `test:support` passed 40 of 40. The four CI-only
+`triplydb-health-warnings.test.mjs`. `test:support` passed 63 of 63. The four CI-only
 harnesses were last run locally on 4 December. Each figure is the `PASS: <n> checks`
 line a harness printed; the three that print `ok` give no count. Until v2026.11.3 the
 CI-only harnesses were not run locally, and their figures were counts of the `check`
@@ -588,7 +592,7 @@ built — but none of those workflows is a required check. The dossier, boundari
 fixtures-wait and TriplyDB-warning harnesses protect their scripts only when someone runs
 them — by hand, or through `test:scripts`.
 
-The eight in `test:scripts` were run for the 17 December measurement and the four
+The eight in `test:scripts` were run for the 19 December measurement and the four
 CI-only ones for the 4 December measurement, and all passed. Most are hand-rolled ESM
 harnesses, not `node:test`, that count passing checks, print `PASS: <n> checks`, and
 call `process.exit(1)` naming any check that failed.
@@ -601,14 +605,14 @@ uses `fileURLToPath`, and stops with a named failure if the resolved path does
 not exist, so a regression reports its cause instead of four unexplained
 command-line failures.
 
-**Their checks are deliberately excluded from the 4220.** They are not
+**Their checks are deliberately excluded from the 4241.** They are not
 comparable to a Jest or Vitest test: they have no per-case isolation, no setup or
 teardown, no reporter and no coverage instrumentation. Folding them into the
 headline would inflate it with a different unit of measurement. Counted as files
-rather than tests, the repository has **235** executable test files — 94 in the
+rather than tests, the repository has **237** executable test files — 95 in the
 backend, 98 Vitest files and 2 Node harnesses in the frontend, 8 in the DSO map site,
-12 in `scripts/`, and in `packages/e2e` 13 journeys and 8 support checks — of which
-`npm test` runs 202: the 200 counted above and the frontend's two Node harnesses.
+12 in `scripts/`, and in `packages/e2e` 13 journeys and 9 support checks — of which
+`npm test` runs 203: the 201 counted above and the frontend's two Node harnesses.
 
 ### Linting and formatting
 
@@ -732,14 +736,16 @@ script's harness first, on their own triggers:
 | `zizmor.yml` · `audit` | Among its steps, `npm run audit:signatures` (since v2026.10.2) — the registry signature of every installed package, and the provenance attestation of those that have one — and `npm run check-rip-bpmn` (since v2026.10.1) | ✅ |
 | `zizmor.yml` · `lockfile-review` | `node scripts/lockfile-diff.test.mjs`, then `node scripts/dependency-gate.test.mjs` and `dependency-gate.mjs --check-register` (since v2026.11.4) and `node scripts/check-lockfile-complete.test.mjs` (since v2026.12.5), then the lockfile review, the completeness check and the dependency gate — it blocks on a package from a non-npmjs origin or without an integrity hash, a lockfile it cannot read, a new direct dependency without a valid register entry, or a version younger than 14 days without a logged exception, and succeeds at once when the lockfile is unchanged and the register parses | ✅ |
 | `e2e.yml` · `E2E` | `npm run test:support`, then the [browser journeys](#end-to-end-journeys) against the job's own Operaton, Keycloak and Postgres (since v2026.12.4) | ✅ |
-| `e2e.yml` · `Stack action (backend)` | The stack action with its backend, then an author's deploy and evaluate of a DMN against it (since v2026.12.4) | – |
+| `e2e.yml` · `TTL editor journeys` | The CPSV Editor's own journeys, at a pinned commit of its repository, against a backend built from the pull request (since v2026.12.7) | ✅ |
+| `e2e.yml` · `Stack action (backend)` | The stack action with the released backend image, then an author's deploy and evaluate of a DMN against it (since v2026.12.4) | – |
 | `images.yml` · `build (lde-backend)`, `build (lde-frontend)` | `node scripts/image-tags.test.mjs` and the frontend's `serve.test.mjs`, then a smoke test of each image (since v2026.12.6) | – |
 | `sbom.yml` · `release-sbom` | `node scripts/write-sbom.test.mjs` (since v2026.10.2), before the SBOM checks and the generation — on a push to `main`, by hand, and on a pull request touching the SBOM tooling or `docs/sbom/` | – |
 | `dependency-review.yml` · `dependency-review` | `node scripts/dependency-review.test.mjs` (since v2026.10.2), before the review gathers its evidence — once a quarter, by hand, and on a pull request touching the workflow, `dependency-review.mjs`, `lockfile-diff.mjs`, `dependency-gate.mjs` or `dependency-register.json` | – |
 
 The `acc supply-chain gate` ruleset requires `audit`, `scan`, `deploy`,
 `Build and Deploy Frontend`, `Build and Deploy ROPA Site`, `Build and Deploy DSO Map
-Site`, `lockfile-review` and, since 14 December 2026, `E2E`; `main` requires `audit`
+Site`, `lockfile-review`, `E2E` since 14 December 2026 and `TTL editor journeys` since
+17 December 2026; `main` requires `audit`
 and `scan`. See [Deployment — the rulesets](deployment.md#the-rulesets).
 
 !!! note "Fixture-only and example-only pull requests run the backend suite"
@@ -809,26 +815,21 @@ the DSO map in v2026.12.0 and v2026.12.1: two route files, five services and two
 v2026.12.3 added three services — `e2eFixtures.sync.ts`, `e2eFixtures.units.ts` and
 `processBundleDeploy.ts` — and removed one, `externalTaskWorker.service.ts`.
 
-The table below is of v2026.12.3, from the 12 December run, and sums to 2380 in 89
-files. At v2026.12.6 the backend holds 94 files and 2483 tests: the five new files are
-`openapi/servers` (14), `utils/triplydbAssets` (15), `db/migrateOrExit` (6),
-`routes/triplydb.read-target` (3) and `routes/triplydb.readTarget.routes` (3), and the
-other 62 tests grew existing files. The coverage table of 17 December instruments
-**81 backend files**; the new sources read 100% of their branches except
-`openapi/servers.ts` (90.9%), and `routes/health.routes.ts`, which v2026.12.6 changed,
-reads 90.62%.
+The table below is of v2026.12.7, from the 19 December run, and sums to 2504 in 95
+files. The coverage table of that run instruments **81 backend files**;
+`services/triplydb.service.ts`, which v2026.12.7 changed, reads 92.98% of its branches.
 
 | Area | Files | Tests | Covers |
 |---|---:|---:|---|
-| `src/services` | 28 | 1004 | Every service: operaton, sparql, dso (103), the DSO map — mapCell 48, dsoMap 28, its store 19 and its timer 11 — dossier, quality, ozon, norms, edocs, ropa, vendor, assets, template, triplydb, orchestration, shacl-validation, dmn-validation, testDeploy, and the e2e-fixtures sync — `e2eFixtures.sync` 23, `e2eFixtures.units` 20, `processBundleDeploy` 4. `operaton.service` is 90, `sparql.service` 75, `norms.service` 62, `triplydb.service` 58, `assets.service` 31, `testDeploy.service` 24 |
-| `src/routes` | 29 | 871 | Every route module plus `routes/index` and `routes/registry`, each mounted in isolation (a fresh `express()` app per file, not the full `index.ts`) with the service layer mocked and supertest driving requests — and each response validated against the OpenAPI document of its major version. `dmn.routes` 115, `triplydb.routes` 87, `assets.routes` 85, `norms.routes` 37, `norms.v2.routes` 35, `dsoMap.public.routes` 26, `dsoMap.routes` 17. `write-auth` (32) checks every state-changing route on every mount for its sign-in, `dmn.testdeploy.routes` (19) the anonymous test deploy and its cap of 25 decisions, `health.routes` (23) the health document with its `e2eFixtures` block, and `triplydb.publish.transport` (2) that a real error keeps the TriplyDB token out of every answer and log line |
-| `src/utils` | 16 | 331 | `outboundUrl` 62, `config` 55, `amsterdamDate` 23, `outboundHttp` 23, `errors` 23, `dsoMapConfig` 22, `publicPaths` 18, `dsoPace` 17, `etag` 15, `ttl-cache` 13, `rootViews` 13, `buildInfo` 13, `logger` 11, `problem` 10, `engine-segment` 8, `operaton-auth` 5 |
-| `src/openapi` | 4 | 47 | The conformance helpers routes are checked with (16), route-to-operation matching per major version (13), the two served documents (12), and the coverage rule that fails when a `/v1` or `/v2` route is undocumented, or a documented operation is not served (6) |
+| `src/services` | 29 | 1049 | Every service: operaton, sparql, dso (103), the DSO map — mapCell 48, dsoMap 28, its store 19 and its timer 11 — dossier, quality, ozon, norms, edocs, ropa, vendor, assets, template, triplydb, orchestration, shacl-validation, dmn-validation, testDeploy, and the e2e-fixtures sync — `e2eFixtures.sync` 23, `e2eFixtures.units` 20, `processBundleDeploy` 4. `operaton.service` is 90, `sparql.service` 81, `norms.service` 62, `triplydb.service` 69, `triplydb.replaceGraph` 19, `assets.service` 31, `testDeploy.service` 24 |
+| `src/routes` | 31 | 899 | Every route module plus `routes/index` and `routes/registry`, each mounted in isolation (a fresh `express()` app per file, not the full `index.ts`) with the service layer mocked and supertest driving requests — and each response validated against the OpenAPI document of its major version. `dmn.routes` 115, `triplydb.routes` 90, `assets.routes` 85, `norms.routes` 37, `norms.v2.routes` 35, `dsoMap.public.routes` 26, `dsoMap.routes` 17. `write-auth` (32) checks every state-changing route on every mount for its sign-in, `dmn.testdeploy.routes` (19) the anonymous test deploy and its cap of 25 decisions, `health.routes` (34) the health document with its `e2eFixtures` block, and `triplydb.publish.transport` (2) that a real error keeps the TriplyDB token out of every answer and log line |
+| `src/utils` | 17 | 360 | `config` 69, `outboundUrl` 62, `triplydbAssets` 15, `amsterdamDate` 23, `outboundHttp` 23, `errors` 23, `dsoMapConfig` 22, `publicPaths` 18, `dsoPace` 17, `etag` 15, `ttl-cache` 13, `rootViews` 13, `buildInfo` 13, `logger` 11, `problem` 10, `engine-segment` 8, `operaton-auth` 5 |
+| `src/openapi` | 5 | 61 | The server each document lists (14), the conformance helpers routes are checked with (16), route-to-operation matching per major version (13), the two served documents (12), and the coverage rule that fails when a `/v1` or `/v2` route is undocumented, or a documented operation is not served (6) |
 | `src/middleware` | 4 | 53 | `error.middleware` 22, `auth.middleware` 19, `cors.middleware` 8, `version.middleware` 4 |
-| `src/db` | 3 | 31 | `mappers` 15, `migrate` 13, `pool` 3 |
+| `src/db` | 4 | 37 | `mappers` 15, `migrate` 13, `migrateOrExit` 6, `pool` 3 |
 | `src/e2e-fixtures.test.ts` | 1 | 5 | The `e2e-fixtures/` bundle consumed by the RONL Business API's E2E suite — manifest parses, every declared file exists, each BPMN's process id matches its `processDefinitionKey`, each shell's `calledElement` references resolve, and every process keeps its artifacts after its flow elements |
 | `src/e2e-fixture-decisions.test.ts` | 1 | 5 | The bundle's **DMN dependencies**, which the manifest used to omit entirely: every declared decision file ships, each provides exactly the decisions it claims, those match the `decisionRef`s in its BPMN, every decision any fixture calls is shipped or declared external, and every `businessRuleTask` resolves the untenanted decision |
-| `src/example-fixture-parity.test.ts` | 1 | 9 | Every file in a mirrored bundle is byte-identical to its twin in `e2e-fixtures/` — the two RIP bundles `examples/organizations/flevoland/rip-phase-21/` and `rip-phase-22/` against `e2e-fixtures/flevoland/`, and since v2026.10.2 the Heusden swimlane bundle and three Heusden DMNs against `e2e-fixtures/heusden/`. Bundles opt in through `src/__fixtures__/mirrored-bundles.json`, which the looser parity test reads too; an entry with `files` mirrors only those files. A second `describe`, new in v2026.10.2, requires every file under `packages/frontend/public/examples/flevoland/` to have exactly one authored copy under `examples/organizations/flevoland/`, byte-identical — matched by file name, since the authored tree groups bundles in folders the public tree keeps flat |
+| `src/example-fixture-parity.test.ts` | 1 | 11 | Every file in a mirrored bundle is byte-identical to its twin in `e2e-fixtures/` — the RIP bundles under `examples/organizations/flevoland/`, since v2026.12.7 R2.4 too, against `e2e-fixtures/flevoland/`, and since v2026.10.2 the Heusden swimlane bundle and three Heusden DMNs against `e2e-fixtures/heusden/`. Bundles opt in through `src/__fixtures__/mirrored-bundles.json`, which the looser parity test reads too; an entry with `files` mirrors only those files. A second `describe`, new in v2026.10.2, requires every file under `packages/frontend/public/examples/flevoland/` to have exactly one authored copy under `examples/organizations/flevoland/`, byte-identical — matched by file name, since the authored tree groups bundles in folders the public tree keeps flat |
 | `src/public-example-fixture-parity.test.ts` | 1 | 4 | The *looser* parity rule for the pair the Modeler serves against the one LDE deploys — `packages/frontend/public/examples/` against `e2e-fixtures/` — which must match once four sanctioned labels are stripped, and where the fixtures copy must actually carry the labels it is allowed to carry. Since v2026.10.1 also that every subprocess a fixture calls has an E2E key no example uses — a rule from which v2026.10.2 exempts the bundles in `mirrored-bundles.json`, whose copies cannot differ |
 | `src/besluitvorming-gedelegeerd-bundle.test.ts` | 1 | 20 | The hand-written Besluitvorming bundle under `packages/frontend/public/examples/flevoland/besluitvorming-gedelegeerd/` agrees with itself: the FIRST-hit `GedelegeerdBesluitRoute` decision and its five inputs, the twelve forms, the six lanes and six declared phases, the untenanted DMN call, the signed besluit document and its bindings, the escalation of a declined signature, and schema element order — and, since v2026.10.2, the bestuur besluit `besluit-gb-besluit-bestuur` that Neem besluit attaches: the same process, the besluitnemer rather than the gemachtigde ondertekenaar, and only variables a form writes |
 
@@ -869,7 +870,7 @@ a DOM. Uses `@testing-library/react`, `jest-dom`, `user-event`, `jsdom` and
 `msw`.
 
 The table below is of v2026.12.3, from the 12 December run, and sums to 1596 in 93
-files. At v2026.12.6 the frontend holds 98 files and 1675 tests: the five new files are
+files. Since v2026.12.6 the frontend holds 98 files and 1675 tests: the five new files are
 `src/config.readers.test.ts` (23), `src/readTarget.test.ts` (12), `src/config.test.ts`
 (8), `src/startApp.test.tsx` (6) and `vite/renamedSettings.test.ts` (3), and the other
 27 tests grew existing files. The coverage figures run in the same direction as the
@@ -1180,6 +1181,12 @@ passed 98 of 98 files and 1675 tests. So the v2026.12.6 figures are 98/98 on a c
 run; one 30 s import timeout under load in the first full run, 23/23 in isolation.
 Load contention, not a defect.
 
+**It recurred twice at v2026.12.7, once in each file.** On 19 December the first full run
+timed out on the same `./App.tsx` import, and the second, run beside another suite, on
+*Authority option labels carry no level prefix…* in `DsoExplorer.test.tsx` at 5000 ms.
+Run alone, the files passed 23 of 23 and 91 of 91, and a third full run with nothing
+beside it passed 98 of 98 files and 1675 tests.
+
 ---
 
 ## Defects the tests found
@@ -1344,14 +1351,19 @@ commit, because the fixture bundle reads one decision from it. It runs
 failure.
 
 A second job, **`Stack action (backend)`**, runs the stack action as the CPSV Editor
-and the RONL Business API use it, with the backend built from the action's own commit,
-and then deploys and evaluates a DMN as an author against that backend. It guards the
-action for its consumers and is not a required check.
+and the RONL Business API use it, with the released `lde-backend` image, pinned by
+version and digest, and then deploys and evaluates a DMN as an author against that
+backend. It guards the action for its consumers and is not a required check.
 
-**Measured.** The E2E run on the v2026.12.6 release pull request
-(run 49879970603, head `1df9222`, whose tree is identical to `main` at `99aa4fa`,
-16 December 2026): both jobs succeeded, and Playwright reported
-*Running 20 tests using 1 worker … 20 passed (19.7s)*. The journeys were not run
+A third job, **`TTL editor journeys`**, runs the CPSV Editor's own journeys, at a pinned
+commit of its repository, against a backend built from the pull request. It stops a
+backend change that would break the editor before it merges, and is a required check on
+`acc` since 17 December 2026.
+
+**Measured.** The E2E run on the v2026.12.7 release pull request
+(run 50495795361, head `70cb882`, whose tree is identical to `main` at `5118c17`,
+19 December 2026): Playwright reported 20 passed (17.9s) in `E2E` and 3 passed (13.1s)
+in `TTL editor journeys`. The journeys were not run
 locally for this page.
 
 ### Locally
@@ -1372,18 +1384,18 @@ one-time setup is in `packages/e2e/README.md`; see also
 
 **`npm run test:support`** runs the harness's own checks with `node --test`, no
 browser: the database, Keycloak, Operaton, realm, stack-action, trace and wait rules,
-40 tests in 8 files. On 17 December 2026 all 40 passed.
+63 tests in 9 files. On 19 December 2026 all 63 passed.
 
 ### `e2e-fixtures/` is not this suite
 
-**`e2e-fixtures/` is a deployable bundle, not a test suite.** It holds **68 files** —
-38 `.form`, 10 `.bpmn`, 9 `.dmn`, 9 `.document`, `manifest.json` and a `README.md` — and
+**`e2e-fixtures/` is a deployable bundle, not a test suite.** It holds **94 files** —
+56 `.form`, 16 `.document`, 11 `.bpmn`, 9 `.dmn`, `manifest.json` and a `README.md` — and
 no spec of any kind. The directory name describes *what the fixtures represent*, a
 deployable end-to-end bundle, not a runner that lives there.
 
 Four **backend Jest tests** parse and cross-check the bundle as data —
 `e2e-fixtures.test.ts`, `e2e-fixture-decisions.test.ts`,
-`example-fixture-parity.test.ts` and `public-example-fixture-parity.test.ts`, 23
+`example-fixture-parity.test.ts` and `public-example-fixture-parity.test.ts`, 25
 tests between them. The bundle is *executed* by the RONL Business API's E2E suite, in
 that repository, and since v2026.12.4 also by this repository's own
 `deploy-fixtures.spec.ts`, which deploys it to the run's engine through the run's
@@ -1412,11 +1424,11 @@ version.
 
 Three gaps, named so that nobody reads a figure here as covering them:
 
-**Runner times that carry across.** The 17 December run took each package on its own
-on a workstation, so its 50.39 s, 50.43 s and 8.04 s say nothing about how long the CI
+**Runner times that carry across.** The 19 December run took each package on its own
+on a workstation, so its 44.13 s, 66.19 s and 39.05 s say nothing about how long the CI
 step takes. The counts and coverage are unaffected.
 
-**The browser journeys on a workstation.** Their 20 tests and 19.7 s are CI's, on the
+**The browser journeys on a workstation.** Their 20 tests and 17.9 s are CI's, on the
 job's own services; this page did not run them locally.
 
 **Per-test-file coverage attribution on the frontend.** Vitest's v8 coverage is
@@ -1426,7 +1438,7 @@ test file with a coverage figure, it is pairing a file with *its obvious
 subject*, which is an editorial judgement, not a measurement. Two test files
 touching the same module cannot be told apart by these numbers.
 
-**Deltas before v2026.10.1.** The v2026.12.6 delta at the top compares the 17 December totals and the new files' counts with the per-file counts this page gave at v2026.12.3; growth inside existing files is given only as a remainder. The v2026.12.3 delta compares the 12 December
+**Deltas before v2026.10.1.** The v2026.12.7 delta compares the totals and the new file of 19 December with those of 17 December, and the changed file with the count this page gave before. The v2026.12.6 delta compares the 17 December totals and the new files' counts with the per-file counts this page gave at v2026.12.3; growth inside existing files is given only as a remainder. The v2026.12.3 delta compares the 12 December
 runner reports with the per-file counts this page gave at v2026.12.2. The v2026.12.0
 and v2026.12.1 delta compares the 4 December runner reports with the per-file and
 per-area counts this page gave at v2026.11.4.
