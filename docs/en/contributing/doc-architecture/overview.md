@@ -5,7 +5,7 @@ scope: cross-cutting
 # Documentation Architecture
 
 This site is a MkDocs build of this repository (`sgort/iou-architectuur`). Markdown under `docs/en/` and `docs/nl/`,
-three data files and four build hooks go in; Material for MkDocs renders them into a static site; Azure Static Web
+its data files and four build hooks go in; Material for MkDocs renders them into a static site; Azure Static Web
 Apps serves it, acceptance from `acc` and production from `main`. This page covers the stack, the layout of the
 source tree, the metadata header every page carries, how the site is built and deployed, and how its content is
 kept in step with the components.
@@ -95,12 +95,13 @@ Only `click` is pinned; every other package is a lower bound, so each CI run ins
 
 ## Structure and navigation
 
-The nav in `mkdocs.yml` has eight top-level tabs:
+The nav in `mkdocs.yml` has nine top-level tabs:
 
 | Tab | Folder |
 |---|---|
 | Home | `index.md` |
 | 🧭 Project Start Architecture | `psa/` |
+| 🏗️ Run IOU Yourself | `run-iou-yourself/` |
 | ⚙️ RONL Business API | `ronl-business-api/` |
 | 🖍️ Norm Editor | `norm-editor/` |
 | ✏️ CPSV Editor | `cpsv-editor/` |
@@ -137,6 +138,8 @@ deck pages, and the Dutch-only `nl/contributing/documentation-guide.md`.
 
 - `screenshot-manifest/<component>-screenshots-todo.md` — screenshots a sync introduced or invalidated, with the
   embedding page and framing, until they are captured.
+- `docs/data/screenshots.json` — the one such file inside `docs/`: the screenshots a script can take, with the steps for
+  each. `screenshots.py`, in the skill's `scripts/`, takes them from the component's own site, for the build this site records.
 - `cross-cutting-queue.md` — what a component sync noticed about the contributing pages, waiting for the weekly
   pass.
 
@@ -149,7 +152,7 @@ built from its English source.
 
 Most Dutch pages are placeholders: a "Documentatie in ontwikkeling" admonition linking to the English page, then
 `**Status:** Concept`, `**Engelstalige bron:**` with the source path, and the English page's section headings left
-empty. The PSA is the exception: it is complete in both languages. A page that exists only in Dutch still needs an
+empty. The PSA and Run IOU Yourself are the exceptions: they are complete in both languages. A page that exists only in Dutch still needs an
 English stub, because nav paths resolve against `en/` first.
 
 ## The page metadata header
@@ -238,7 +241,7 @@ flowchart TD
     CS --> Q["cross-cutting-queue.md"]
     SUN["Every Sunday"] --> WP["Weekly pass"]
     Q --> WP
-    WP --> CT["contributing pages, PSA pages, ictu-assessments.yml, process-control.yml, verified stamps"]
+    WP --> CT["contributing pages, PSA pages, Run IOU Yourself, home page, ictu-assessments.yml, process-control.yml, verified stamps"]
     CP --> PR["PR into acc, then promotion to main"]
     CT --> PR
 ```
@@ -247,7 +250,7 @@ flowchart TD
   pages, the home page card and `repo-versions.json`. What it notices about the contributing pages goes into
   `cross-cutting-queue.md`; it never edits a contributing page or a `verified` stamp.
 - **Weekly pass** — reads the repositories' `acc` heads (the `main` heads for the PSA) and the queue, re-checks the
-  contributing and PSA pages against source, re-scores the ICTU assessment, and drains the queue.
+  contributing pages, the PSA, Run IOU Yourself and the home page outside its What's New cards against source, re-scores the ICTU assessment, and drains the queue.
 
 ## Where it lives
 

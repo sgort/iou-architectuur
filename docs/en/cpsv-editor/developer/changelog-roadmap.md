@@ -8,6 +8,28 @@ component: CPSV Editor
 
 ## Changelog
 
+### v2026.12.5 — A Service Keeps a List of the Versions of Its Rules (December 2026)
+
+> Authoring a version: [The DMN Tab](../user-guide/dmn-tab.md#the-version-of-the-rules). The check before publishing: [Publishing to TriplyDB](../user-guide/publishing-to-triplydb.md#versions-of-the-rules) and [its implementation](triplydb-publish-implementation.md#the-version-list). The Turtle: [Namespace & property reference](../reference/namespace-property-reference.md#versions-of-a-services-rules). Measured suites: [Testing](testing.md).
+
+**A published service carries a list of the versions of its rules** ([ttl-editor#339](https://github.com/open-regels/ttl-editor/pull/339)). The version number is the `camunda:versionTag` of the DMN's main decision, so nobody types it. The service gets `dcat:hasCurrentVersion` and `dcat:hasVersion`; each version is a `dcat:Resource` of its own with its number, publication date, what changed, whether it is an example, its decision key, its deployment and the version before it. Of an earlier version only this record stays published, not its rules. The RONL Business API's public site shows the list from [its v2026.12.3](../../ronl-business-api/user-guide/public-site.md#versions-of-a-services-rules).
+
+**The DMN tab shows the version.** A new section gives the number, a field for what changed and a mark for an example, and lists the other versions read only. An uploaded DMN without a version tag gets a line on how to add one. The preview and the download hold the list as soon as the DMN is deployed.
+
+**Publishing never loses a version silently.** A publish replaces the service's whole graph, so the editor first reads the published versions from the chosen dataset and sends them along. It stops, with a message and before anything is sent, when that would lose or falsify a version: a number already used for another deployment, a DMN without a number for a service that has published versions, the CPRMV 0.3.2 export, a DMN that is not deployed or only test-deployed, or a published list that cannot be read or is damaged.
+
+**A new DMN starts clean.** Uploading a DMN over another one, or loading the example over it, clears the old deployment and test result; they used to stay and could be published for the new file. **Clear Imported DMN Data** now empties the tab as **Clear** does.
+
+**Objects and lists as example values are valid Turtle.** A decision that takes or returns a context or a list produced `schema:value [object Object]`, which no parser accepts. Such a value is now written as its JSON text.
+
+**Also in this release.** Links to the repositories name the `open-regels` organisation. Lockfile maintenance updated 53 packages and added one ([#284](https://github.com/open-regels/ttl-editor/pull/284)); lucide-react 1.88.0 ([#340](https://github.com/open-regels/ttl-editor/pull/340)) and Prettier 3.10.2 ([#335](https://github.com/open-regels/ttl-editor/pull/335)).
+
+The [unit suites](testing.md) stand at 1,006 tests in 82 files, all passing.
+
+**Shipped.** Promotion [#342](https://github.com/open-regels/ttl-editor/pull/342) on 19 December. Production runs build `f0aea8a` · #130.
+
+---
+
 ### v2026.12.4 — A Promotion Must Pass the PROD Build, and the DMN Journeys Run Against LDE's Released Image (December 2026)
 
 > The gate and the journeys before Deploy: [Deployment](deployment.md#what-a-deploy-runs) and [Testing](testing.md#end-to-end-journeys-need-a-live-stack). The container image: [Deployment](deployment.md#container-image) and [Run IOU Yourself](../../run-iou-yourself/index.md). Measured suites: [Testing](testing.md).
@@ -808,6 +830,7 @@ Initial release. React + Tailwind CSS web application. Five-tab interface: Servi
 | [Journeys before every deploy](testing.md#end-to-end-journeys-need-a-live-stack): stack-free on the `dist/` about to ship, the DMN journeys against the job's own LDE stack | v2026.12.1 |
 | [Runtime configuration (`config.js`)](local-development.md#environment-variables): one build serves any environment, no hostname in the bundle | v2026.12.2 |
 | [Container image on GHCR](deployment.md#container-image), with an SBOM and signed provenance | v2026.12.3 |
+| [A version list for a service's rules](../user-guide/dmn-tab.md#the-version-of-the-rules), numbered by the DMN's version tag and kept across publishes | v2026.12.5 |
 
 ---
 

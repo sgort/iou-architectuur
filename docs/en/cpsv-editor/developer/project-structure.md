@@ -4,7 +4,7 @@ component: CPSV Editor
 
 # Project Structure
 
-**Version:** CalVer, `YYYY.MM.N` (2026.12.4 at the time of writing)  
+**Version:** CalVer, `YYYY.MM.N` (2026.12.5 at the time of writing)  
 **Framework:** React 19, built with Vite and tested with Vitest
 
 ---
@@ -80,6 +80,7 @@ ttl-editor/
 │   │       ├── ParametersTab.jsx   # RPP: Parameters
 │   │       ├── CPRMVTab.jsx        # RPP: Policy (lazy-loaded)
 │   │       ├── DMNTab.jsx          # DMN upload, deploy, test (lazy-loaded)
+│   │       ├── RuleVersionSection.jsx # Embedded in DMNTab — the version of the rules
 │   │       ├── ConceptsTab.jsx     # NL-SBB concept definitions
 │   │       ├── VendorTab.jsx       # Vendor integration, hosts the iKnow UI (lazy-loaded)
 │   │       ├── IKnowMappingTab.jsx # iKnow mapping config (rendered inside VendorTab)
@@ -104,6 +105,8 @@ ttl-editor/
 │   │   ├── dmnHelpers.js           # DMN-specific utilities
 │   │   ├── validators.js           # Form validation
 │   │   ├── triplydbHelper.js       # Publishing through the LDE backend, buildGraphIRI, the read and publish targets
+│   │   ├── ruleVersions.js         # The version list: read the tag, merge, write, import, fetch
+│   │   ├── publishRuleVersions.js  # The check of published versions before a publish
 │   │   ├── ronlHelper.js           # RONL vocabulary SPARQL queries
 │   │   ├── serviceCatalogHelper.js # Published services in the dataset, for dct:requires
 │   │   ├── iknowParser.js          # iKnow XML parser

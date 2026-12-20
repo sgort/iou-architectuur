@@ -1,11 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-13
+  date: 2026-12-20
   against:
-    CPSV Editor: "217219c"
-    Linked Data Explorer: "b83fc59"
-    RONL Business API: "7f34c5c"
+    CPSV Editor: "d8d97d4"
+    Linked Data Explorer: "5867e47"
+    RONL Business API: "baa600e"
 ---
 
 # Working with Claude Code
@@ -44,7 +44,7 @@ All five plugins are installed at user scope, from two marketplaces. Installed i
 | `claude-mem` | `thedotmack` | 13.12.1 | user | yes | Memory across sessions: observations captured as work proceeds, searchable later; also planning and execution skills (`make-plan`, `do`) |
 | `superpowers` | `claude-plugins-official` | 7.0.2 | user | yes | Skills for the working method: brainstorming a spec, writing a plan, executing it task by task with subagents and review, test-driven development, systematic debugging |
 | `semgrep` | `claude-plugins-official` | 2.7.0 | user | yes | Semgrep Guardian: scans code the assistant writes for security findings (code, secrets, supply chain) and manages custom rules |
-| `github` | `claude-plugins-official` | `c976f697a0dd` | user | no | The GitHub MCP server; disabled, so GitHub work goes through the `gh` CLI |
+| `github` | `claude-plugins-official` | `c9308d8f85c0` | user | no | The GitHub MCP server; disabled, so GitHub work goes through the `gh` CLI |
 | `typescript-lsp` | `claude-plugins-official` | 1.0.0 | user | no | TypeScript language server for navigation and diagnostics; disabled |
 
 No repository enables or disables a plugin in its own settings, so the user-level entries are the whole picture.
@@ -57,7 +57,7 @@ No repository enables or disables a plugin in its own settings, so the user-leve
 | `linked-data-explorer` | `/bump-release` | command | The same for a workspaces repository: versions only the packages the release changed, changelog in `packages/frontend/src/changelog.json`, SBOM, pull request into `acc` |
 | `ronl-business-api` | `/bump-release` | command | The same for four deployables: per-scope versions, the typed `changelog-data.ts`, the root endpoint map, SBOM generated with the npm CI uses, pull request into `acc` |
 | `cprmv` | `/bump-release` | command | Writes the release number (`vYYYY.MM.N`) to `serve_api/RELEASE`, generates the release SBOM, opens the pull requests through `acc` to `main` and pushes the GitLab mirror; never merges |
-| `iou-architectuur` (this site) | `/iou-document-patch` | skill | Two modes: a component sync brings one component's pages in line with its latest release; the weekly pass re-checks the contributing pages, the PSA pages and the ICTU assessment against the repositories |
+| `iou-architectuur` (this site) | `/iou-document-patch` | skill | Two modes: a component sync brings one component's pages in line with its latest release; the weekly pass re-checks the contributing pages, the PSA pages, the Run IOU Yourself guide, the home page and the ICTU assessment against the repositories |
 | `editor` (Norm Editor) | none | | not in place |
 
 Other project-level files: `ronl-business-api` has a root `CLAUDE.md` (never merge without approval in the moment,
@@ -66,7 +66,7 @@ test and `deps:check` scripts.
 
 ## Working boundaries
 
-`~/.claude/CLAUDE.md` holds **17 rules** (its `## ` sections). They apply in every repository unless a repository's
+`~/.claude/CLAUDE.md` holds **18 rules** (its `## ` sections). They apply in every repository unless a repository's
 own `CLAUDE.md` adds to them. Grouped by theme:
 
 ### Language
@@ -79,6 +79,8 @@ own `CLAUDE.md` adds to them. Grouped by theme:
 
 - **Ask before every commit.** Stage the work, report it, stop. Approval never carries over from an earlier commit;
   where tests are involved, the user runs the full suite and says "green" first.
+- **Never commit without a descriptive body.** The body says what changed and for whom, why, and what a release note must
+  mention; `/bump-release` writes the changelog from it. The user approves subject and body together.
 - **Never merge or force-push a shared branch unasked.** Committing on a working branch is fine; integrating branches,
   or a push that fast-forwards or deploys a shared branch, needs an explicit go-ahead each time.
 - **`acc` and `main` change only through a pull request** in `ronl-business-api`, `linked-data-explorer`,

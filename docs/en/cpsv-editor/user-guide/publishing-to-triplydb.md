@@ -37,6 +37,28 @@ Ensure:
 
 ---
 
+## Versions of the rules
+
+When the DMN has a [version number](dmn-tab.md#the-version-of-the-rules), publishing makes that version the current one and keeps every version published before in the list. The editor reads the published versions from the dataset first, so this also works when you did not import the published file.
+
+Publishing a version again with the same deployment updates its text and example mark and keeps its first publication date.
+
+Publishing stops, and nothing is sent, when a version would be lost or would no longer be true:
+
+| Message | What to do |
+|---|---|
+| *Version … is already published with another deployment.* | Give the changed DMN a new version number, or import the published `.ttl` to publish that version again |
+| *This service has published versions, but the DMN has no version number.* | Add `camunda:versionTag` to the main decision |
+| *Deploy the DMN before you publish version …* | Deploy it on the DMN tab |
+| *Version … is a temporary test deployment.* | Sign in as an author and deploy it again |
+| *Versions can only be published with CPRMV 0.4.1.* | Set the CPRMV version selector to `0.4.1` |
+| *The version number "…" in the DMN is not valid.* | Use letters, digits, dots and hyphens, at most 31 characters |
+| *The published versions could not be read, so nothing was published.* | Try again later |
+
+A published list that is damaged, or that stands in two graphs, also stops the publish, with a message that says so. For a service without versions, versions that cannot be read do not stop anything: the publish goes through and ends in a warning.
+
+---
+
 ## Progress tracking
 
 The dialog lists three steps:
@@ -45,7 +67,7 @@ The dialog lists three steps:
 2. Generating TTL
 3. Publishing to TriplyDB
 
-The editor validates the form and generates the Turtle itself. The third step is one call to the backend, which uploads the Turtle and any logos and syncs the dataset's service. The step under way is shown in bold with a filled dot, finished steps get a tick, and steps still to come an open circle.
+The editor validates the form and generates the Turtle itself. Between the two it reads the published versions of the rules, and the line above the progress bar says *Checking published versions...* The third step is one call to the backend, which uploads the Turtle and any logos and syncs the dataset's service. The step under way is shown in bold with a filled dot, finished steps get a tick, and steps still to come an open circle.
 
 On success the dialog says **Published successfully!** and closes after two seconds. A green message under the page title gives the dataset's URL and disappears after ten seconds.
 
@@ -78,4 +100,4 @@ The role says that you may publish, not on whose behalf: an author can publish a
 
 ## Per-service graphs
 
-Each service is published to its own stable named graph (`…/graphs/{org-local}/{service-id}`). Republishing the same service **overwrites** that graph, so it always holds the latest version — no auto-numbered duplicates accumulate. Different services live in separate graphs within the same dataset, and the backend's unified SPARQL endpoint reflects the current state across all of them.
+Each service is published to its own stable named graph (`…/graphs/{org-local}/{service-id}`). Republishing the same service **replaces** that graph, so it always holds the latest publication — no auto-numbered duplicates accumulate. If replacing fails, the earlier publication stays, or the error says what TriplyDB holds and what to do. Different services live in separate graphs within the same dataset, and the backend's unified SPARQL endpoint reflects the current state across all of them.

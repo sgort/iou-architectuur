@@ -8,9 +8,9 @@ component: RONL Business API
 Vitest + jsdom, plus a Playwright suite that runs in CI — one of two in this
 repository, beside the frontend suite's `E2E` gate since v2026.12.2.
 
-**17 December 2026, v2026.12.2, Node 24.23.0:** 19 files · 109 tests · all
-passing, `Duration 9.12s` with the workspace's default `npm test`, coverage
-**93.75 / 96.15 / 85.00 / 93.10**, every figure as on 13 December. The
+**19 December 2026, v2026.12.3, Node 24.23.0:** 19 files · 109 tests · all
+passing, `Duration 13.09s` with the workspace's default `npm test`, coverage
+**93.75 / 96.15 / 85.00 / 93.10**, every figure as on 13 and 17 December. The
 Playwright suite was not re-run: its figures are carried forward from
 14 November.
 

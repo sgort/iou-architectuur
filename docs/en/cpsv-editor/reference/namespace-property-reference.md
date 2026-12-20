@@ -13,7 +13,7 @@ component: CPSV Editor
 ## Namespace prefix table
 
 These prefixes are emitted verbatim in every exported file (see `TTL_NAMESPACES`
-in `src/utils/constants.js`).
+in `src/utils/constants.js`), except `adms`.
 
 | Prefix | Namespace URI | Standard |
 |---|---|---|
@@ -30,6 +30,7 @@ in `src/utils/constants.js`).
 | `xsd` | `http://www.w3.org/2001/XMLSchema#` | XML Schema |
 | `prov` | `http://www.w3.org/ns/prov#` | PROV-O |
 | `cprmv` | `https://standaarden.open-regels.nl/standards/cprmv/0.4.1#` | CPRMV |
+| `adms` | `http://www.w3.org/ns/adms#` | ADMS — only in a file that holds a [version list](#versions-of-a-services-rules) |
 
 !!! note "CPRMV namespace bump (v1.10.0)"
     The canonical CPRMV namespace changed from `https://cprmv.open-regels.nl/0.3.0/`
@@ -194,6 +195,24 @@ in `src/utils/constants.js`).
 | `cprmv:note` | DecisionRule | Literal | 0..1 | `@nl` |
 
 `cprmv:RuleSet` nodes also carry a `prov:wasDerivedFrom` link to their legal source.
+
+---
+
+## Versions of a service's rules
+
+Since v2026.12.5 a service whose DMN has a version number carries a list of versions. Only the `0.4.1` export target holds it. Each version is a resource of its own at `{service URI}/versions/{number}`, typed `dcat:Resource`. It is deliberately not a `cprmv:DecisionModel`: the Linked Data Explorer would otherwise list every version as a separate decision.
+
+| Property | Domain | Range | Cardinality | Notes |
+|---|---|---|---|---|
+| `dcat:hasCurrentVersion` | PublicService | version URI | 0..1 | The version published last; the rules, concepts and DMN in the file are this version's |
+| `dcat:hasVersion` | PublicService | version URI | 0..* | Every version, the current one included |
+| `dcat:version` | Version | Literal | 1..1 | The `camunda:versionTag` of the DMN's main decision |
+| `dcat:previousVersion` | Version | version URI | 0..1 | The version before it; this chain gives the order, because versions can share a date |
+| `dct:issued` | Version | `xsd:date` | 1..1 | The day the version was first published |
+| `adms:versionNotes` | Version | Literal | 0..1 | What changed, `@nl` |
+| `adms:status` | Version | URI | 1..1 | `http://purl.org/adms/status/Completed`, or `…/UnderDevelopment` for an example |
+| `dct:identifier` | Version | Literal | 1..1 | The decision key that carries the version tag |
+| `cprmv:deploymentId` | Version | Literal | 1..1 | The deployment this version was published with |
 
 ---
 

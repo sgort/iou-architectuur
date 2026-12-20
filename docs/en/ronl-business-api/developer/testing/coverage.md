@@ -5,14 +5,12 @@ component: RONL Business API
 # Coverage
 
 The package totals of all five packages were measured again on
-**17 December 2026** for **v2026.12.2** (`main` at `488f184`, a tree identical
-to `acc` at `ff45711`), on Node 24.23.0 and npm 11.21.3, each workspace on its
+**19 December 2026** for **v2026.12.3** (`main` at `c96a905`, a tree identical
+to `acc` at `baa600e`), on Node 24.23.0 and npm 11.21.3, each workspace on its
 own with its default `npm test` — the backend's `jest --coverage`, each Vitest
-workspace's `vitest run --coverage` — not serially, as on 13 December. The
-figures are the *All files* rows of each run's console coverage table. See
-*What moved in v2026.12.2* below. **The per-area tables are those of
-27 November** and were not re-derived, and the **repository-wide figure is
-that of 13 December**: no coverage map was kept on 17 December to sum.
+workspace's `vitest run --coverage`. The repository-wide figure was summed from
+the coverage maps of the same runs. See *What moved in v2026.12.3* below. **The
+per-area tables are those of 27 November** and were not re-derived.
 
 The per-area tables were measured on **27 November 2026** against **v2026.11.6** (`main` at
 `7416c65`), at `aa68931` — a tree identical to `7416c65` — on **Node
@@ -32,7 +30,16 @@ the coverage map each run wrote (`coverage-final.json`), truncated to two
 decimals as istanbul truncates; the five totals match the *All files* row of
 their run's console table.
 
-!!! info "Re-measured at v2026.12.2: pa-demo and the public site reproduced, three packages rose"
+!!! info "Re-measured at v2026.12.3: the public site rose, the rest held"
+    All five packages were run on 19 December. The frontend, pa-cockpit and
+    pa-demo reproduced all four figures to the decimal. The **public site** rose
+    on all four with its new version table, 96.68 → **96.75**, 97.41 →
+    **97.51**, 95.09 → **95.23**, 97.23 → **97.28**. The **backend** moved by
+    hundredths: 98.92 → **98.93**, 94.85 → **94.83**, 98.18 → **98.19**, lines
+    held at 99.32. No file is below 80% branches, and the same three are below
+    85 as on 17 December.
+
+!!! note "History: re-measured at v2026.12.2: pa-demo and the public site reproduced, three packages rose"
     All five packages were run on 17 December. pa-demo and the public site
     reproduced all four figures to the decimal. The **backend** rose by a
     hundredth on three measures and held on statements: **98.92** / 94.84 →
@@ -123,14 +130,14 @@ their run's console table.
 
 | Package | Statements | Branches | Functions | Lines | Δ branches since v2026.08.36 |
 |---|---:|---:|---:|---:|---|
-| Backend | 98.92% | 94.85% | 98.18% | 99.32% | **+4.84** |
+| Backend | 98.93% | 94.83% | 98.19% | 99.32% | **+4.82** |
 | Frontend | 95.71% | 93.49% | 92.28% | 96.16% | **+13.16** |
 | pa-cockpit | 92.62% | 94.02% | 89.59% | 93.14% | **+18.47** |
 | pa-demo | 93.75% | 96.15% | 85.00% | 93.10% | **+9.20** |
-| Public site | 96.68% | 97.41% | 95.09% | 97.23% | **+27.02** |
+| Public site | 96.75% | 97.51% | 95.23% | 97.28% | **+27.12** |
 
-All five rows are the `npm test` runs of 17 December; the comparison with
-v2026.12.1 is under *What moved in v2026.12.2* below, and the one with
+All five rows are the `npm test` runs of 19 December; the comparison with
+v2026.12.2 is under *What moved in v2026.12.3* below, and the one with
 v2026.12.0 under *What moved in v2026.12.1*. The comparison that
 follows is the one made on 27 November, for v2026.11.6.
 Against the reading of v2026.11.5 plus hot fix #473 on 18 November,
@@ -208,23 +215,26 @@ packages/pa-cockpit packages/public-site packages/pa-demo` is empty. That
 hundredth is the noise the *last two decimals* warning below describes.
 
 !!! info "The repository-wide figure, and why it is not an average of that column"
-    Across all five workspaces together, as summed on 13 December for
-    v2026.12.1 — not re-summed for v2026.12.2:
-    **96.75% statements · 94.19% branches · 93.50% functions · 97.23% lines**.
+    Across all five workspaces together, as summed on 19 December for
+    v2026.12.3:
+    **96.83% statements · 94.24% branches · 93.64% functions · 97.30% lines**.
 
     Those come from **summing the covered and total counts** across the five
-    workspaces' coverage reports and dividing once — 16139/16680 statements,
-    10592/11245 branches, 3756/4017 functions, 14510/14923 lines — not from
+    workspaces' coverage reports and dividing once — 16260/16792 statements,
+    10676/11328 branches, 3788/4045 functions, 14616/15021 lines — not from
     averaging the five percentages in the table. Averaging the column would
-    weight pa-demo's 96 statements exactly as heavily as the backend's 7591 and
-    give a repository-wide branch figure of 95.14% instead of 94.17%: nearly a
+    weight pa-demo's 96 statements exactly as heavily as the backend's 7775 and
+    give a repository-wide branch figure of 95.20% instead of 94.24%: nearly a
     point of pure arithmetic error, in the flattering direction. The
     denominators differ by two orders of magnitude here, so the distinction is
     not academic. On 27 November, as on 7, 12, 14 and 18 November, the counts were
     summed from each workspace's coverage map, which every one of the five
     runs reports; each workspace's own total reproduces the table row above.
 
-    Against the v2026.11.6 sum of 27 November the repository-wide figures
+    Against the v2026.12.1 sum of 13 December the repository-wide figures rose by
+    five to fourteen hundredths, on 112 more statements and 83 more branches.
+
+    History, 13 December: against the v2026.11.6 sum of 27 November the repository-wide figures
     moved by one to five hundredths: 96.74 → 96.75, 94.17 → 94.19,
     93.45 → 93.50, 97.22 → 97.23, on a body of code that grew by
     123 statements and 65 branches, nearly all of it the backend's.
@@ -528,6 +538,18 @@ figures previously spanned a byte-identical copy of the cockpit with
 `src/vendor/**` excluded by hand; the fork was deleted in v2026.08.28 and the
 package is now a thin host adapter over `@ronl/pa-cockpit`. There is nothing
 left to exclude — see [pa-demo by area](#pa-demo-by-area) below.
+
+**What moved in v2026.12.3** — measured 19 December, against 17 December,
+each workspace with its default `npm test`.
+
+- **Backend: +11 tests, 3010 → 3021**, for the versions of a service's rules.
+  `services/regelcatalogus.service.ts` reads **100%** statements and **93.83%**
+  branches, `services/search.service.ts` 100 on both. Package figures 98.92 →
+  **98.93**, 94.85 → **94.83**, 98.18 → **98.19**, lines unchanged at 99.32.
+- **Public site: +1 test file, +19 tests, 276 → 295.** The new
+  `components/RuleVersions.tsx` is at 100% statements and branches. 96.68 →
+  **96.75**, 97.41 → **97.51**, 95.09 → **95.23**, 97.23 → **97.28**.
+- **The frontend, pa-cockpit and pa-demo** reproduced their figures.
 
 **What moved in v2026.12.2** — measured 17 December, against 13 December,
 each workspace with its default `npm test`.

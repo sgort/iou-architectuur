@@ -7,8 +7,8 @@ component: Linked Data Explorer
 The BPMN Modeler is a full BPMN 2.0 process editor integrated into the Linked Data Explorer. It lets you design government service workflows visually, link `BusinessRuleTask` elements to DMN decision models or DRD chains, link `UserTask` and `StartEvent` elements to Camunda Forms authored in the Form Editor, link `UserTask` elements to document templates authored in the Document Composer, and deploy the complete bundle — BPMN, subprocess BPMNs, forms and document templates — to Operaton in a single operation.
 
 <figure markdown style="width:100%; margin:0;">
-  ![Screenshot: BPMN Modeler showing the Tree Felling Permit example — the Kapvergunning subprocess drawn in the pool Kapvergunning - Behandeling en besluit, with the lanes Behandelaar and Systeem and Dutch element names such as Kapvergunning beoordelen (APV) and Herplantplicht beoordelen — with the properties panel open](../../assets/screenshots/linked-data-explorer-bpmn-modeler.png)
-  <figcaption>BPMN Modeler showing the Kapvergunning subprocess in its Behandelaar and Systeem lanes, with the properties panel open</figcaption>
+  ![Screenshot: BPMN Modeler showing the Tree Felling Permit example — the Kapvergunning subprocess drawn in the pool Kapvergunning - Behandeling en besluit, with Dutch element names such as Kapvergunning beoordelen (APV) and Herplantplicht beoordelen, and the caseworker's task selected — with the properties panel open on its linked form](../../assets/screenshots/linked-data-explorer-bpmn-modeler.png)
+  <figcaption>BPMN Modeler showing the Kapvergunning subprocess, with the properties panel open on the caseworker's task</figcaption>
 </figure>
 
 ---

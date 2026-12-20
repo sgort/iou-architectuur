@@ -1,10 +1,10 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-17
+  date: 2026-12-20
   against:
-    CPSV Editor: "e8eeda2"
-    Linked Data Explorer: "99aa4fa"
+    CPSV Editor: "f0aea8a"
+    Linked Data Explorer: "5118c17"
 ---
 
 # IOU zelf draaien
@@ -106,7 +106,7 @@ openbaar: voor het ophalen is geen account nodig.
 
 **Tags.** Elke image krijgt:
 
-- `<versie>`, zoals `2026.12.6`: een release. Een versietag verschuift nooit.
+- `<versie>`, zoals `2026.12.7`: een release. Een versietag verschuift nooit.
 - `sha-<volledige commit-sha>`: één commit.
 - `stable` en `acc`: de nieuwste release en de nieuwste acceptatiebuild. Deze
   verschuiven; draai ze niet.

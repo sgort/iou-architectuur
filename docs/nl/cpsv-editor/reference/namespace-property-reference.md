@@ -1,3 +1,7 @@
+---
+component: CPSV Editor
+---
+
 # Namespace & Property Reference
 
 !!! info "Documentatie in ontwikkeling"
@@ -48,6 +52,10 @@
 ### Classes
 
 ### Properties
+
+---
+
+## Versions of a service's rules
 
 ---
 

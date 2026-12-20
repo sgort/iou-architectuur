@@ -9,7 +9,7 @@
 | Author | […] |
 | Approved by | […] |
 
-Based on the IOU PSA guide, verified on 2026-12-13 against CPSV Editor ae39d11, Linked Data Explorer dee6649, RONL Business API a856500, Norm Editor bc3dad4, CPRMV 17cfe59.
+Based on the IOU PSA guide, verified on 2026-12-20 against CPSV Editor f0aea8a, Linked Data Explorer 5118c17, RONL Business API c96a905, Norm Editor 950bbb1, CPRMV 17cfe59.
 
 ## About this template
 
@@ -683,8 +683,9 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/08-security
 - **Reproducible builds** (AB-28): everything a build fetches is pinned, every
   release has an SBOM, and updates wait a fixed period. This applies to the CPSV
   Editor, the Linked Data Explorer, the RONL Business API and CPRMV; the Norm Editor does not
-  meet it yet (risk R-07). IOU does not sign its own releases. It does verify what
-  it pulls in: by signature or by a recorded hash.
+  meet it yet (risk R-07). The container images IOU publishes carry signed provenance;
+  what IOU itself runs on Azure does not. IOU also verifies what it pulls in: by
+  signature or by a recorded hash.
 
 #### What IOU does not arrange
 
@@ -959,7 +960,7 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/11-decision
 | AB-07 | Rules are recorded in CPRMV: a rule set belongs to a public service, refers to the law it is based on, and has a validity period. | Core | partly | The CPSV Editor links a rule set to the law with a different relation than CPRMV prescribes. CPRMV is still a first public working draft. |
 | AB-08 | Processes are designed in the Linked Data Explorer and deployed only through its backend, as one bundle of process, forms and document templates. | Core | partly | This is how the Linked Data Explorer deploys, and only a staff member with the author role may do so; without signing in, only a decision model can be test-deployed outside production, into a separate test environment. Deploying around the Linked Data Explorer requires a login on the engine, but the backends sign in with full administrative rights (see AB-13). |
 | AB-09 | Decision models are found with standard SPARQL; rules are consumed through the version-2 norms API, under a fixed stability promise. | Core | realised | The version-1 API is deprecated and is removed on 1 November 2028. |
-| AB-10 | Every published service lives in its own graph per organisation and service, at a fixed address. | Core | realised | Republishing overwrites the graph; no history is kept (risk R-06). |
+| AB-10 | Every published service lives in its own graph per organisation and service, at a fixed address. | Core | realised | Republishing replaces the graph. A list names the earlier versions of the rules; their description is not kept (risk R-06). |
 | AB-11 | Shared artefacts are validated against the SHACL shapes of CPSV-AP, CPRMV and RONL before publication; an error blocks publication. While drafting, the check is advisory. | Core | not yet | The check exists, but never blocks. |
 | AB-12 | Legal interpretation is recorded in FLINT, linked to the source text. The Norm Editor is IOU's tool for it. | Replaceable | partly | Two of the Norm Editor's six parts are not yet built, and no other component reads FLINT yet. |
 | AB-13 | A Business API stands between every portal and the process engine; the engine is never reachable from outside. | Core | partly | The portals go through the RONL Business API. The engine itself is still reachable from outside. Changing or starting anything now requires a login; reading and evaluating published decision rules stays open on purpose, through a read-only account. |
@@ -998,14 +999,14 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/11-decision
 | R-03 | Access for residents and businesses does not really work yet: DigiD and eIDAS are switched off, eHerkenning is missing, the BRP is a test service. Until DigiD is active, the citizen service number in the token is a test value set on test accounts. | AB-19, AB-26 | Limit adoption to phase 1. Plan the connection to DigiD, eHerkenning and the BRP as a project of its own before phase 2. | — | […] | […] |
 | R-04 | What the CPSV Editor writes differs from CPRMV 0.4.3, and CPRMV itself is still a working draft. That is part of how IOU and CPRMV grow together, but it means shared rules can differ between versions. | AB-03, AB-07 | Validate published rules against the CPRMV shapes, follow CPRMV's development, and feed what you find back to IOU. | — | […] | […] |
 | R-05 | SHACL validation is advisory only; an artefact with errors can be published. | AB-11 | Agree that nobody publishes while validation reports errors. | — | […] | […] |
-| R-06 | A published service description keeps no history: republishing overwrites the previous version. This affects the Archiefwet (Public Records Act). | AB-10 | Archive every published version yourself, with its date, in your archive system. | — | […] | […] |
+| R-06 | A published service description keeps no history: republishing replaces the previous version. What stays is a list of the versions of the rules, with number, date and deployment. This affects the Archiefwet (Public Records Act). | AB-10 | Archive every published version yourself, with its date, in your archive system. | — | […] | […] |
 | R-07 | Not every component meets the build and API agreements, and there is no standard delivery pipeline yet. | AB-05, AB-28, AB-29, AB-30 | Include CPRMV and the Norm Editor in your own acceptance test; take no release into production without that test. | — | […] | […] |
 | R-08 | The RONL Business API requires a closed language-model service in every environment. | AB-04, AB-31 | Assess the service against the GDPR and a processing agreement, or wait until it is optional. | — | […] | […] |
 | R-09 | One component reads another's database directly; changes to that database can break it. | AB-25 | Always include both components together in your acceptance test. | — | […] | […] |
 | R-10 | No retention period is applied to audit data. | AB-23 | Set your retention period and arrange the clean-up yourself. | — | […] | […] |
 | R-11 | The legal interpretation is carried into the service description by hand, and the Norm Editor is not yet complete. | AB-02, AB-12 | Record who checks the transfer, and how. | — | […] | […] |
 | R-12 | The process engine has no production instance of its own yet: acceptance and production share one engine. The Linked Data Explorer's acceptance environment also deploys test models into it by itself. No back-up is set up for the engine or the Linked Data Explorer's database. | — | Set up a separate engine per environment in your own environment, with a production database, back-up and a tested restore procedure. | Filed with the component; link follows once fixed | […] | […] |
-| R-13 | Moving to another triple store or hosting requires code changes; not every address is configurable. | AB-16 | With another triple store or hosting, expect development work and plan for it. | — | […] | […] |
+| R-13 | Moving to another triple store or hosting requires code changes. The CPSV Editor and the Linked Data Explorer read the addresses of their services from settings; in the RONL Business API a few are still fixed in the code. | AB-16 | With another triple store or hosting, expect development work and plan for it. | — | […] | […] |
 | R-14 | On test and acceptance the chain breaks: the existing systems IOU connects to (for example document management, signing, identity management, finance) often have only a production environment. Acceptance then tests an imitation, or touches production data. | — | Have administrators and suppliers set up a test and acceptance environment for every connected system (route 3 in [chapter 7](https://iou-architectuur.open-regels.nl/psa/07-integration-architecture/)). Until then: test against stubs, and record that the real connection is first used in production. | — | […] | […] |
 | R-15 | A decision model can pass every check and still never give the right outcome: DMN does not require a model to prove that it works, nor say how it refers to the law. | AB-03 | Test every decision model with test cases before deployment, including the outcomes it must be able to give. Follow the development of [DMN-AP NL](https://github.com/open-regels/ttl-editor/blob/main/docs/dmn-ap-nl-proposal.md). | — | […] | […] |
 | R-16 | The token with which the RONL Business API calls a connected service on a staff member's behalf is not yet shielded from that staff member's browser. Actions at that service can therefore bypass the audit store, within the rights the staff member has there. IOU has chosen the fix; it is not built yet. | AB-23 | Have the connected service record who does what itself, and give the connection no more rights than it needs. | Filed with the component; link follows once fixed | […] | […] |

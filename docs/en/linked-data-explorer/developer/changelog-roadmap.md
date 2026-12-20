@@ -8,6 +8,24 @@ component: Linked Data Explorer
 
 ## Changelog
 
+### v2026.12.7 — Publishing a Service Again Replaces What Was Published (December 2026)
+
+> The publish route: [Backend](backend.md#publishing-v2026112). The required checks: [Deployment](deployment.md#the-rulesets). The stack action and the journeys: [Testing](testing.md#in-ci).
+
+**A service that is published again replaces its earlier publication** ([#481](https://github.com/open-regels/linked-data-explorer/pull/481), closes [#480](https://github.com/open-regels/linked-data-explorer/issues/480)). TriplyDB does not overwrite a graph: an upload under a name that is taken is stored as a second graph with `-1` behind it, then `-2`, and every query over the dataset then finds the service twice. These pages said before this release that publishing again overwrites the graph; from this release that is true. The backend uploads first, waits until TriplyDB has finished the import, deletes the old graph and gives the new one its name. A failure up to the delete leaves the earlier publication in place; a later one says under which name the new publication stands and what to do. Other graphs in the dataset are never touched.
+
+**The CPSV Editor's journeys guard the backend** ([#465](https://github.com/open-regels/linked-data-explorer/pull/465), [#460](https://github.com/open-regels/linked-data-explorer/issues/460)). A new job, *TTL editor journeys*, runs the editor's journeys, from a pinned commit of the editor, against a backend built from the pull request. It is the ninth required check on `acc`, since 17 December.
+
+**The stack action starts the released backend and fits a consumer's sign-in** ([#425](https://github.com/open-regels/linked-data-explorer/issues/425), [#470](https://github.com/open-regels/linked-data-explorer/pull/470), [#471](https://github.com/open-regels/linked-data-explorer/pull/471)). With `backend: 'true'` it runs the published `lde-backend` image, pinned by digest, instead of building one. A consumer can import its own realm (`realm`) and mount its own Keycloak themes (`themes`). The images CI needs no longer come from Docker Hub directly ([#459](https://github.com/open-regels/linked-data-explorer/issues/459)): Operaton and Postgres come from copies on GHCR, and the rest through `mirror.gcr.io`.
+
+**Also in this release.** The e2e fixtures deploy `RipR24Process` too ([#472](https://github.com/open-regels/linked-data-explorer/pull/472)). The compose stack pins the images of v2026.12.6 and the CPSV Editor's v2026.12.4. The `tar` override is raised to `^8.1.2` ([#475](https://github.com/open-regels/linked-data-explorer/pull/475)); axios 1.22.0, concurrently 10.1.0 and Prettier 3.10.2.
+
+The [suites](testing.md) stand at 4,241 tests in 201 files, all passing: 2,504 in the backend, 1,675 in the frontend and 62 in the map site.
+
+**Shipped.** Release [#482](https://github.com/open-regels/linked-data-explorer/pull/482) and promotion [#483](https://github.com/open-regels/linked-data-explorer/pull/483), both on 19 December. Production reports version 2026.12.7, build `5118c17` · #22.
+
+---
+
 ### v2026.12.6 — Container Images, a Stack to Run Them, and a TriplyDB Outage That No Longer Stops a Deploy (December 2026)
 
 > The images and the stack: [Deployment](deployment.md#container-images-ghcr) and the site's [Run IOU Yourself](../../run-iou-yourself/index.md) guide. The health document and the OpenAPI servers: [Backend](backend.md#health). Measured suites: [Testing](testing.md).

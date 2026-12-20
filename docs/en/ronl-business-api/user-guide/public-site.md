@@ -78,6 +78,28 @@ before.
     tier that has not yet been updated shows the single undivided row it always
     did.
 
+## Versions of a service's rules
+
+A service in the Rule catalogue can have more than one version of its rules. When it does, its page says which one it describes: *Versie 2026.2* with its date under the title, and the sentence that the rules, concepts and DMN file on the page belong to that version.
+
+<figure markdown style="width:100%; margin:0;">
+  ![Screenshot: the page of the service Prognose inkomstenbelasting 2026 voor AOW-gerechtigden on the public site, with Versie 2026.2 and the date 2026-12-19 under the title, and the sentence that the rules, concepts and DMN file on the page belong to this version](../../assets/screenshots/ronl-business-api-public-site-versies-title.png)
+  <figcaption>The current version and its date, under the title</figcaption>
+</figure>
+
+Below it, the table **Versies** lists every version, the current one first:
+
+- **Versie** — the number, marked *Huidige versie* for the one in use and *Voorbeeld* for a version that is an example and not for real use.
+- **Datum** — the day it was first published.
+- **Wat is er veranderd** — a short note by the people who maintain the rules. It is in Dutch, also when the site is in English.
+
+<figure markdown style="width:100%; margin:0;">
+  ![Screenshot: the Versies table lower on the same page, with version 2026.2 marked Huidige versie and version 2026.1 marked Voorbeeld, each with its date and what changed](../../assets/screenshots/ronl-business-api-public-site-versies-table.png)
+  <figcaption>The versions of a service's rules, the current one first</figcaption>
+</figure>
+
+The rules of an earlier version are not on the site; the table says only that it existed and what changed after it. The services tab of the Rule catalogue shows the current version beside each service that has one.
+
 ## Further sections
 
 The top navigation also has **Data dictionary** and **Provenance**, alongside an **NL/EN** language toggle and a **Staff login** link across to the werkomgeving.

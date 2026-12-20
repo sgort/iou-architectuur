@@ -23,7 +23,7 @@ The Linked Data Explorer has seventeen GitHub Actions workflows. Eight deploy �
 | `azure-dso-map-site-prod.yml` | called by the promotion; pull requests into `main` (production preview) | Azure Static Web Apps — public DSO quality map (production) |
 | `semgrep.yml` | every pull request; push to `acc` and `main` | — (Semgrep Code and Supply Chain, job `scan`) |
 | `zizmor.yml` | every pull request; push to `acc` and `main` | — (supply-chain audit: jobs `audit`, and on pull requests `lockfile-review` and `lockfile-review-comment`) |
-| `e2e.yml` | every pull request into `acc`, no path filter | — (the [browser journeys](testing.md#end-to-end-journeys), job `E2E`, and the stack action's own check, job `Stack action (backend)`) |
+| `e2e.yml` | every pull request into `acc`, no path filter | — (the [browser journeys](testing.md#end-to-end-journeys), job `E2E`; the CPSV Editor's journeys against this backend, job `TTL editor journeys`; and the stack action's own check, job `Stack action (backend)`) |
 | `images.yml` | every pull request and push to `acc` and `main` | GHCR — the [container images](#container-images-ghcr), published on a push only |
 | `sbom.yml` | push to `main`; manual; pull requests touching the SBOM tooling or `docs/sbom/**` (the release pull request) | — (release SBOM) |
 | `dependency-audit.yml` | daily at 05:17 UTC; manual; pull requests touching the audit | — (audits `acc` and `main`) |
@@ -270,14 +270,14 @@ The site jobs are named **Build and Deploy Production Frontend**, **Build and De
 
 | Ruleset | Branch | Pull request | Required checks |
 |---|---|---|---|
-| `acc supply-chain gate` | `acc` | required, 0 approvals, merge commits only | `audit`, `scan`, `deploy`, `Build and Deploy Frontend`, `Build and Deploy ROPA Site`, `lockfile-review`, `Build and Deploy DSO Map Site`, `E2E` |
+| `acc supply-chain gate` | `acc` | required, 0 approvals, merge commits only | `audit`, `scan`, `deploy`, `Build and Deploy Frontend`, `Build and Deploy ROPA Site`, `lockfile-review`, `Build and Deploy DSO Map Site`, `E2E`, `TTL editor journeys` |
 | `main promotion gate` | `main` | required, 0 approvals, merge commits only | `audit`, `scan` |
 
 Both also block deleting the branch and non-fast-forward pushes.
 
 The map site's ACC build, `Build and Deploy DSO Map Site`, is required (read on 8 December 2026), so a pull request that breaks the map site's lint, types, tests or build cannot be merged into `acc`. A pull request that does not touch the map reports the check as skipped, which passes.
 
-`E2E`, the browser journeys of `e2e.yml`, was added on 14 December 2026, as `E2E (signed out)`, and renamed `E2E` on 15 December when the journeys began to sign in; `SECURITY-PIPELINE.md` records both. It runs on every pull request into `acc` with no path filter, so it cannot go missing there. The workflow's second job, `Stack action (backend)`, is not required. `acc` now requires eight checks.
+`E2E`, the browser journeys of `e2e.yml`, was added on 14 December 2026, as `E2E (signed out)`, and renamed `E2E` on 15 December when the journeys began to sign in; `SECURITY-PIPELINE.md` records both. It runs on every pull request into `acc` with no path filter, so it cannot go missing there. `TTL editor journeys`, from the same workflow, was added on 17 December 2026 ([#460](https://github.com/open-regels/linked-data-explorer/issues/460)): it runs the CPSV Editor's journeys against the backend of the pull request, so a backend change that breaks the editor cannot be merged. The workflow's third job, `Stack action (backend)`, is not required. `acc` requires nine checks (read on 19 December 2026). Neither ruleset has a bypass actor, administrators included; if the editor's journeys turn out flaky, `SECURITY-PIPELINE.md` says the check comes off the ruleset, not that somebody merges past it.
 
 ### Supporting workflows
 

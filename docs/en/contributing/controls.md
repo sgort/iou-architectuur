@@ -1,11 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-13
+  date: 2026-12-20
   against:
-    CPSV Editor: "217219c"
-    Linked Data Explorer: "b83fc59"
-    RONL Business API: "7f34c5c"
+    CPSV Editor: "d8d97d4"
+    Linked Data Explorer: "5867e47"
+    RONL Business API: "baa600e"
 ---
 
 # Controls at a Glance
@@ -18,10 +18,10 @@ mechanism, names its files and lists its limits; a cell says only whether and wh
 | Control | CPSV Editor | Linked Data Explorer | RONL Business API | CPRMV | Norm Editor |
 |---|---|---|---|---|---|
 | [Pull request required into `acc` and `main`](branch-protection.md#what-blocks-a-merge) | required | required | required | required | not in place |
-| [Required checks on `acc`](branch-protection.md#what-blocks-a-merge) | 4, with build | 7, with builds | 7, with builds | 6, with test | no `acc` |
-| [Required checks on `main`](branch-protection.md#what-blocks-a-merge) | audit, scan | audit, scan | audit, scan | audit, scan, requirements-review, test, build | not in place |
+| [Required checks on `acc`](branch-protection.md#what-blocks-a-merge) | 4, with build | 9, with builds | 8, with builds | 6, with test | no `acc` |
+| [Required checks on `main`](branch-protection.md#what-blocks-a-merge) | audit, scan, build and tests | audit, scan | audit, scan | audit, scan, requirements-review, test, build | not in place |
 | [Actions pinned by hash](supply-chain.md#what-is-pinned-per-repository) | all | all | all | all | no Actions |
-| [Images by digest](supply-chain.md#what-is-pinned-per-repository) | none built | none built | mostly | all | by tag |
+| [Images by digest](supply-chain.md#what-is-pinned-per-repository) | all | all | mostly | all | by tag |
 | [Lockfile with integrity or hashes](supply-chain.md#how-it-works) | npm integrity | npm integrity | npm integrity | pip hashes | partial |
 | [Renovate, 14-day minimum age](supply-chain.md#renovate-per-repository) | 14 days | 14 days | 14 days | 14 days | not in place |
 | [Package-manager cooldown (`.npmrc`, pip)](supply-chain.md#the-cooldown-stops-at-the-manifest) | 14 days | 14 days | 14 days | `make deps-linux` | not in place |
@@ -33,12 +33,12 @@ mechanism, names its files and lists its limits; a cell says only whether and wh
 | [Semgrep](dependency-scanning.md#when-the-scans-run) | required, both | required, both | required, both | required, both | not in place |
 | [Per-file coverage floor](coverage-floor.md#coverage-floors) | 80% branches | 80% branches | 80% branches | 90% branches, `acc` only | no coverage |
 | [Tests before deploy](coverage-floor.md#per-repository) | ACC and PROD | ACC and PROD | ACC and PROD | ACC and stable | before image build |
-| [End-to-end tests in CI](coverage-floor.md#per-repository) | by hand | none | PA demo only | `acc` only | none |
+| [End-to-end tests in CI](coverage-floor.md#per-repository) | before ACC and PROD deploy | required on `acc` | required on `acc`; public site by hand | `acc` only | none |
 | [Lint, format, type check in CI](code-standards.md#per-repository) | lint, format | all three | all three | shellcheck only | not in place |
 | [Git hooks](code-standards.md#per-repository) | Husky | Husky | Husky | not in place | opt-in, commit messages |
 | [Build id on the running app](build-provenance.md#per-repository) | changelog tab | changelog | changelog, footer | no frontend | not in place |
 | [`/health` build stamp](build-provenance.md#per-repository) | no backend | deploy waits | deploy waits | deploy waits | not in place |
-| [Provenance attestation](build-provenance.md#cprmvs-image) | not in place | not in place | not in place | image, in GHCR | not in place |
+| [Provenance attestation](build-provenance.md#the-applications-images) | image, in GHCR | images, in GHCR | images, in GHCR | image, in GHCR | not in place |
 | [Release SBOM](build-provenance.md#release-sboms) | every release | every release | every release | every release | not in place |
 | [GitLab mirror](the-gitlab-mirror.md#per-repository) | at a release | at a release | at a release | `main`, publishes | GitLab is home |
 
@@ -55,15 +55,16 @@ mechanism, names its files and lists its limits; a cell says only whether and wh
 | daily, quarterly | a scheduled workflow that opens or updates an issue; it does not block a merge |
 | mostly, partial | in place for some inputs and not for others; the row's page names which |
 | by hand | the suite exists and is run by a person, not by CI |
+| image, in GHCR | the published container image is attested; the bundle or package on Azure is not |
 | not in place | no such mechanism at the verified head |
-| no `acc`, no Actions, none built, no frontend, no backend | the control has nothing to apply to |
+| no `acc`, no Actions, no frontend, no backend | the control has nothing to apply to |
 
 ## What none of these cover
 
 - **No one else has to look.** Every ruleset requires 0 approvals, so the author can merge their own pull request
   once the checks pass ([Branches & Promotion](branch-protection.md#what-it-does-not-cover)).
-- **`main` takes the scanners' word.** In the three applications the promotion pull request requires `audit` and
-  `scan` only; the production build and its tests run after the merge, and a red run stops the deploy without
+- **`main` takes the scanners' word.** In the Linked Data Explorer and the RONL Business API the promotion pull request
+  requires `audit` and `scan` only; the production build and its tests run after the merge, and a red run stops the deploy without
   undoing the merge ([Tests & Coverage Gates](coverage-floor.md#what-it-does-not-cover)).
 - **A green check on a stale base.** No ruleset requires a branch to be up to date, so two pull requests that each
   pass can combine into a state neither was checked in ([Dependencies](dependency-scanning.md#what-it-does-not-cover)).

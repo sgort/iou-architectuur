@@ -33,6 +33,29 @@ On upload, the editor:
 
 If you do not have a DMN file yet, click **Load Example** to use the provided AOW example.
 
+Uploading a file over another one, or loading the example over it, starts clean: the deployment and the test result of the earlier file are cleared, because they do not belong to the new one.
+
+### The version of the rules
+
+Below the tab's header the editor shows which version of the rules the DMN is, for example **Version 2026.2**. You do not type this number: it is the `camunda:versionTag` of the DMN's main decision, the one no other decision requires. A number may hold letters, digits, dots and hyphens, starts with a letter or digit, and is at most 31 characters long.
+
+<figure markdown style="width:100%; margin:0;">
+  ![Screenshot: The version section of the DMN tab for a DMN with a version tag: the heading Version with the number, the sentence that the number comes from the DMN, the What changed field, the checkbox Example, not for real use, and the list Other versions in this file](../../assets/screenshots/cpsv-editor-dmn-version.png)
+  <figcaption>The version section: the number comes from the DMN, what changed and the example mark are yours to fill in</figcaption>
+</figure>
+
+- **What changed** — a short text for the people who read the rules. It is published as Dutch text, so write it in Dutch.
+- **Example, not for real use** — marks a version that is published to show how the rules work, not to apply them.
+- **Other versions in this file** — the versions published earlier, as far as this file holds them, with their dates. They are read only.
+
+What you fill in belongs to this number. Upload a DMN with another version tag and the fields start empty.
+
+A DMN without a version tag shows *No version number* instead. Add the tag to the main decision to publish the model as a version; without one you can still publish, unless the service already has published versions (see [Publishing to TriplyDB](publishing-to-triplydb.md#versions-of-the-rules)):
+
+```xml
+<decision id="my_main_decision" name="…" camunda:versionTag="2026.2">
+```
+
 ---
 
 ## Step 2: Review the syntactic validation result
@@ -106,6 +129,7 @@ Click **Download TTL**. The exported file includes:
 
 - The `cprmv:DecisionModel` entity with deployment ID (`cprmv:deploymentId`) and API endpoint (`cprmv:implementedBy`)
 - All input variables as `cpsv:Input` entities and output variables as `cpsv:Output` entities
+- When the DMN has a version tag and is deployed, the list of versions of the rules
 - All extracted decision rules as `cpsv:Rule, cprmv:DecisionRule` entities (with `dct:title`/`dct:description`), each linked to the relevant legal article via `cprmv:isBasedOn` and, when a legal resource is set, to the `eli:LegalResource` via `cpsv:implements`
 
 The DMN section is appended after the core service metadata.

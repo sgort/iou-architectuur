@@ -1,11 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-13
+  date: 2026-12-20
   against:
-    CPSV Editor: "217219c"
-    Linked Data Explorer: "b83fc59"
-    RONL Business API: "7f34c5c"
+    CPSV Editor: "d8d97d4"
+    Linked Data Explorer: "5867e47"
+    RONL Business API: "baa600e"
 ---
 
 # The Method
@@ -77,8 +77,8 @@ The steps lean heavily towards security, maintainability and correctness. The ot
 |---|---|---|
 | Functional suitability | Specs, unit and contract tests, the check on ACC | Requirements from a client; see [the trace below](#from-requirement-to-test) |
 | Performance efficiency | The RONL Business API's frontend has a performance test that runs before each deploy | Any target or test in the other components |
-| Compatibility | The backends of the Linked Data Explorer and the RONL Business API test their answers against their own OpenAPI description | Tests between components, outside the end-to-end runs done by hand |
-| Interaction capability | Accessibility checks with axe in the RONL Business API's end-to-end suites; accessibility lint rules in the CPSV Editor | A gate: those end-to-end checks are run by hand |
+| Compatibility | The backends of the Linked Data Explorer and the RONL Business API test their answers against their own OpenAPI description; end-to-end journeys run the applications against each other before a merge, among them the CPSV Editor's against a changed Linked Data Explorer | Such a test for CPRMV and the Norm Editor |
+| Interaction capability | Accessibility checks with axe in the RONL Business API: its frontend's are part of a required check, its public site's are run by hand; accessibility lint rules in the CPSV Editor | Such checks in the other interfaces, and a check with users |
 | Reliability | Tests before every deploy; health checks that confirm the new version runs | Targets for availability or recovery |
 | Security | Audit, Semgrep, pinning, register, cooldown | An independent review |
 | Maintainability | Coverage floor, lint, types, documentation checked against source | The same floor for CPRMV and the Norm Editor |
@@ -105,7 +105,7 @@ identical to the original in the Linked Data Explorer.
 
 | # | What the model demands | Test that would notice | Covered |
 |--:|---|---|---|
-| 1 | The phase can be worked from start to end | `rip-r21-journey.spec.ts` starts it and works its tasks, with every decision answered favourably | **Partly:** run by hand, not in CI or on a schedule; it passed against a local stack ([ronl-business-api#518](https://github.com/open-regels/ronl-business-api/pull/518)) |
+| 1 | The phase can be worked from start to end | `rip-r21-journey.spec.ts` starts it and works its tasks, with every decision answered favourably | **Yes**, in the required `E2E` check, on a stack of its own |
 | 2 | An intake that is not accepted goes back for improvement | None: the journey leaves this route out | **No** |
 | 3 | A rejected intake report goes back to the project leader | `bpmn-swimlane.test.ts` checks that the diagram draws the route; no test takes it | **Partly** |
 | 4 | Rejected starting points for the design phase go back to the project leader | The same diagram check, and `validsignCompletion.service.test.ts`: a signer who declines gives a rejection. No test follows it back | **Partly** |
@@ -115,18 +115,18 @@ identical to the original in the Linked Data Explorer.
 | 8 | The starting points are approved by signature | `operaton.service.test.ts` finds the signature demand; `validsignCompletion.service.test.ts` completes the task once signed | **Yes**, against a stand-in for ValidSign |
 | 9 | A Relatics workspace is created | `externalTaskWorker.service.test.ts` tests a simulation: the product does not create one yet | **No** |
 | 10 | The project folder in eDOCS is found or created, and a failure there does not stop the process | `externalTaskWorker.service.test.ts`, six cases | **Yes**, against a stand-in for eDOCS |
-| 11 | Finishing R2.1 makes the project ready for R2.2 | `rip-phase-counts.test.ts` for the calculation; the journey of row 1 for the whole | **Partly** |
+| 11 | Finishing R2.1 makes the project ready for R2.2 | `rip-phase-counts.test.ts` for the calculation; the journey of row 1 ends by checking that R2.2 gained one | **Yes** |
 
-**Three of eleven demands are covered, six partly and two not.** The pattern is clear: the parts are tested well and the
-process as a whole is not. The favourable route depends on one test that a person has to run. The unfavourable routes,
-where a project is sent back, are not taken by any test.
+**Five of eleven demands are covered, four partly and two not.** The favourable route is tested as a whole: a pull
+request that changes the frontend, the backend or the stack cannot merge into `acc` when it breaks. The unfavourable
+routes, where a project is sent back, are not taken by any test.
 
 The models that declare the documents of row 7 are deployed on the acceptance and production engines.
 
 **Would improve it:**
 
 - a test for each route on which a project is sent back (rows 2, 3 and 4);
-- the R2.1 journey run on a schedule and on acceptance, not only by hand (rows 1 and 11);
+- the R2.1 journey run on the acceptance environment as well, where the real engine and settings are (rows 1 and 11);
 - the process model accepted by the province, with a date, so that the trace starts from something agreed;
 - the same trace for the other phases and boards.
 

@@ -17,12 +17,13 @@ and the only board with its own end-to-end suite.
 **Package: 43 files · 522 tests.** **Backend: 15 files · 551 tests** in
 `src/pa-monitoring` — since v2026.10.1 the third-largest area in the backend,
 after `src/routes` and `src/services`. **E2E: 2 specs · 7 tests**, still in
-the frontend package, and since v2026.12.2 in its `E2E` run in CI on
-17 December: `pa-mock-journey` 5 passed and `pa-live-authoring` 2 passed.
+the frontend package, and since v2026.12.2 in its `E2E` run in CI,
+read on 17 December: `pa-mock-journey` 5 passed and `pa-live-authoring` 2 passed.
 
-**Re-measured on 17 December 2026 for v2026.12.2** (`main` at `488f184`),
+**Re-measured on 19 December 2026 for v2026.12.3** (`main` at `c96a905`),
 with the workspace's default `npm test` on Node 24.23.0: **43 files ·
-522 tests · all passing**, `Duration 23.34s`, coverage **92.62 / 94.02 /
+522 tests · all passing**, `Duration 38.54s`, the same counts and coverage as on
+17 December for v2026.12.2, coverage **92.62 / 94.02 /
 89.59 / 93.14**. v2026.12.2 added six tests: pa-cockpit now takes its API
 URL from its host rather than from the build (#552). The per-area rows below
 were not re-derived.

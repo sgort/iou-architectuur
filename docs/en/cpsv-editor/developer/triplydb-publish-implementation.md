@@ -25,6 +25,8 @@ User checks the dataset name → optional Test Connection
         ↓
 handlePublish() in App.jsx:
     10%  — Validate form
+    20%  — prepareRuleVersions(): read the published versions, merge, or stop
+           → POST {backendUrl}/v1/triplydb/query   (no sign-in needed)
     30%  — Generate TTL (ttlGenerator.js)
            Compute graph IRI (buildGraphIRI); collect logos as data URLs
     60%  — publishToTriplyDB(): one call to the backend
@@ -37,7 +39,7 @@ publishToTriplyDB() in triplydbHelper.js:
          { dataset, graph, filename, ttl, organization, service, logos[] }
         ↓
 LDE backend (requireAuthor, requirePublishTarget):
-    upload the TTL into the graph → upload each logo as an asset
+    upload the TTL, replacing the service's earlier graph → upload each logo as an asset
     → sync the dataset's service → log who published what, and the outcome
 ```
 
@@ -56,6 +58,8 @@ src/
 └── utils/
     ├── auth.js                 # authHeaders(): the author's bearer token
     ├── triplydbHelper.js       # Backend calls, buildGraphIRI, the stored dataset name
+    ├── ruleVersions.js         # The version list: tag, merge, write, import, fetch
+    ├── publishRuleVersions.js  # prepareRuleVersions: the list to publish, or why not
     ├── shaclHelper.js          # validateTtl — advisory pre-publish SHACL validation
     └── dmnHelpers.js           # sanitizeServiceIdentifier (used by buildGraphIRI)
 ```
@@ -74,6 +78,46 @@ neutral `{ unavailable: true }` shape and the panel shows a distinct amber state
 **advisory only** — it never blocks `handlePublish`. Because it validates the editor's
 *regenerated* output, an imported legacy file that fails on its own may pass here (import
 normalises to CPRMV 0.4.1 / CPSV-AP 3.2.0).
+
+---
+
+## The version list
+
+A publish replaces the service's whole graph, so a version that is not sent along is gone.
+`prepareRuleVersions` in `src/utils/publishRuleVersions.js` therefore decides, before any
+Turtle is generated, which list goes into the file. It runs for **every** service, because a
+service with published versions can be open in the editor without them.
+
+1. `fetchRuleVersions` asks the chosen dataset for the service's versions, through the
+   backend's read route `/v1/triplydb/query`.
+2. `ownRuleVersion` gives the version this file publishes: from an uploaded DMN, its tag and
+   its own deployment; from an imported file, the record of the current version. Without a
+   tag there is none.
+3. `mergeRuleVersions` puts that version on top of the published list and leaves the other
+   records as they were. A number published before keeps its first date and its place in the
+   chain of previous versions.
+
+| What it finds | Result |
+|---|---|
+| No versions published, no number in the DMN | Published as it always was, without a list |
+| The list cannot be read, and neither the DMN nor the file has a version | Published, with the warning *The published versions could not be read* |
+| The list cannot be read, and there is a version | Stops |
+| A version without its number, deployment, decision key or date; a version that stands there twice; or no current version (`DamagedVersionListError`) | Stops, also for a file without versions |
+| Versions published, no number in the DMN | Stops |
+| The `0.3.2` export target | Stops |
+| An invalid number, no deployment, or a deployment that has a tenant (a test deployment) | Stops |
+| A number published before with another deployment | Stops |
+
+When it stops, nothing has been sent to the publish route. The messages are on
+[Publishing to TriplyDB](../user-guide/publishing-to-triplydb.md#versions-of-the-rules). After
+a publish the editor keeps the list it published, so a later download or a publish to another
+dataset holds the same versions.
+
+The dialog shows this step only in the status line above the progress bar
+(*Checking published versions...*); its list of steps stays at three.
+
+Two authors who publish a version of the same service at the same moment are not guarded
+against each other here: both read the same list first.
 
 ---
 
@@ -201,7 +245,7 @@ https://regels.overheid.nl/graphs/Sociale_Verzekeringsbank/aow-leeftijd
 
 The IRI is computed by `buildGraphIRI` in `handlePublish` and sent as `graph` in the publish call. The backend uploads the Turtle into that graph and names it when it syncs the dataset's service, and its publish log line records it.
 
-**Effect on republishing.** Because the graph IRI is deterministic, republishing the same service overwrites the previous graph rather than creating an incremented `graph:default-N`. The TriplyDB UI shows one graph per service, named after the service.
+**Effect on republishing.** Because the graph IRI is deterministic, republishing the same service replaces the previous graph rather than creating an incremented `graph:default-N`. TriplyDB itself cannot replace one graph: an upload under a name that is taken gets `-1`, `-2` and so on. Since the Linked Data Explorer's v2026.12.7 the backend uploads first, deletes the old graph when the import has finished, and gives the new one its name; see [its backend page](../../linked-data-explorer/developer/backend.md). Numbered copies from before that release stay until somebody deletes them in TriplyDB. The TriplyDB UI shows one graph per service, named after the service.
 
 **Effect on multi-service datasets.** A single TriplyDB dataset (e.g. `DMN-discovery`) can host many services, each in its own graph. The dataset's SPARQL service spans all of them, so cross-service queries continue to work without additional configuration.
 

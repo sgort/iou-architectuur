@@ -4,18 +4,25 @@ component: RONL Business API
 
 # Backend suite
 
-`packages/backend`, Jest with the `ts-jest` preset. **118 files · 3010 tests ·
-all passing · nothing skipped · `Time: 84.313 s`**, followed by *"✓ all 141
+`packages/backend`, Jest with the `ts-jest` preset. **118 files · 3021 tests ·
+all passing · nothing skipped · `Time: 98.718 s`**, followed by *"✓ all 141
 documented operations were checked against a real response"*. Coverage is on
-by default — **98.92% statements, 94.85% branches, 98.18% functions, 99.32%
+by default — **98.93% statements, 94.83% branches, 98.19% functions, 99.32%
 lines** for all files; see [Coverage](coverage.md#backend-by-area) for the
 per-area figures, which are those of 13 December.
 
-Measured on **17 December 2026** for v2026.12.2 (`main` at `488f184`, a tree
-identical to `acc` at `ff45711`), with the workspace's own `npm test` — Jest
+Measured on **19 December 2026** for v2026.12.3 (`main` at `c96a905`, a tree
+identical to `acc` at `baa600e`), with the workspace's own `npm test` — Jest
 at its default parallelism with coverage, then
 `node scripts/check-conformance-coverage.cjs` — on Node 24.23.0 and
-npm 11.21.3, the workspace alone. v2026.12.2 added one file and 20 tests: the
+npm 11.21.3, the workspace alone. v2026.12.3 added 11 tests in existing files,
+for the versions of a service's rules: `services/regelcatalogus.service.test.ts`
+23 → **31**, `routes/public.routes.test.ts` 60 → **62** and
+`services/search.service.test.ts` 23 → **24**. `regelcatalogus.service.ts` reads
+100% statements and 93.83% branches.
+
+**History.** On 17 December for v2026.12.2 the suite was 118 files and 3010 tests
+in `Time: 84.313 s`. v2026.12.2 added one file and 20 tests: the
 new `openapi/servers.test.ts`, **15 tests**, for the server and Keycloak token
 URL each instance now names in `/v1/openapi.json` — `PUBLIC_URL` before the
 request's Host, the first `X-Forwarded-Proto` value, a Compose service name as
@@ -23,9 +30,9 @@ Host, no Host, and a document left unchanged — and the rest in existing files:
 `LDE_API_URL` and `CPRMV_URL` required in `utils/config.test.ts`, the
 per-instance document in `routes/openapi.routes.test.ts`; and
 `pa-monitoring/sources/ob.client.test.ts` was edited for `OB_SRU_BASE`. Their
-per-file counts were not read for this pass.
+per-file counts were not read for that pass.
 
-**History.** On **13 December 2026** for v2026.12.1 (`main` at `a856500`) the
+On **13 December 2026** for v2026.12.1 (`main` at `a856500`) the
 suite was 117 files and 2990 tests in `Time: 79.294 s`, run the way
 `npm run test:serial` runs it — `npx jest --coverage --runInBand`, then
 `node scripts/check-conformance-coverage.cjs` — on Node 24.22.3 and
@@ -96,14 +103,16 @@ runner's 2633 exactly at `ebec288`, and 2457 and every per-area figure the
     [Overview](overview.md). Quoting the backend's count as a repository total
     understates the suite by over two thousand tests.
 
-!!! note "2011 → 2008 → 2028 → 2072 → 2198 → 2202 → 2370 → 2457 → 2633 → 2638 → 2681 → 2737 → 2753 → 2754 → 2932 → 2954 → 2990, and nothing was lost on the way"
+!!! note "2011 → 2008 → 2028 → 2072 → 2198 → 2202 → 2370 → 2457 → 2633 → 2638 → 2681 → 2737 → 2753 → 2754 → 2932 → 2954 → 2990 → 3010 → 3021, and nothing was lost on the way"
     The suite reported **2011** for several releases, of which 2008 ran and
     **three were permanently skipped**. Those three guarded the
     `PHASE_NOT_MODELLED` branch of the RIP phase model. v2026.09.7 made an
     unmodelled phase unrepresentable (issue #85), the branch went, and the
     three skipped cases went with it — a deletion of dead tests rather than a
-    regression. The **3010** measured here is growth on that 2008 base. No
+    regression. The **3021** measured here is growth on that 2008 base. No
     workspace in this repository skips anything.
+
+    **v2026.12.3 added +11 tests**, against 17 December, as described above.
 
     **v2026.12.2 added +20 tests and one file**, against 13 December:
     `openapi/servers.test.ts`, **15** (new), and five in existing files, as

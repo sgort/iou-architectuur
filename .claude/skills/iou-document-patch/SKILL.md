@@ -489,6 +489,29 @@ a `<figure markdown>` block with a matching `<figcaption>`. The real files live
 in `docs/assets/screenshots/` (language-neutral assets served at the site root;
 **not** `docs/en/assets/screenshots/`, which holds unrelated placeholders).
 
+!!! important "Ten pictures are scripted (pilot since 19 December 2026)"
+    `docs/data/screenshots.json` holds five pictures of the CPSV Editor and five of the
+    Linked Data Explorer, with the steps to take each one. `scripts/screenshots.py`
+    replays them (Stage 3). For these ten, **change the list, not the manifest**: adjust
+    the steps when the release changed the way to a screen, and name in the plan which
+    of the ten the release touches. Every other picture keeps its manifest row, as below.
+
+    - Steps: `open`, `click`, `fill`, `choose`, `select`, `upload`, `node` (an element on
+      the BPMN canvas, by id), `gone` (wait until a text has left the page) and, always last, `see`. Every shot starts in an
+      empty browser: visit the screen that loads the examples first when a later screen
+      needs them, and `select` the empty choice of a list to wait until it has loaded. A name ending in `…` matches by
+      its start. Uploads name a file in the component's repository; the script reads it
+      at the recorded commit.
+    - `region` is `"page"`, a CSS selector or `[x, y, width, height]`; without it the
+      picture is the window, 1440 × 900 unless `viewport` says otherwise.
+    - `allow_post` is **only** for calls that read or validate. Never add a path that
+      stores, deploys or publishes something.
+    - A picture the script cannot take gets `"manual": "<reason>"` instead of steps, and
+      `"todo"` while a new one is owed.
+
+    Design, pilot criteria and what happens afterwards:
+    `specs/2026-12-19-screenshot-capture-design.md`.
+
 Determine, for the gap:
 - **NEW** — a change introduces UI the docs will describe but no screenshot yet
   exists for (a new tab control, dialog, panel, badge). Propose a filename slug
@@ -919,6 +942,21 @@ Work in this order so a failure leaves the docs in an obvious half-state:
 10. **`repo-versions.json`** — set the component's `version`/`commit`/
     `commit_date`/`environment`/`repo_url`, its `build` where it has one, and
     the top-level `docs_built` to the user-confirmed values.
+    **Then, for the CPSV Editor and the Linked Data Explorer, take the scripted
+    screenshots.** The script compares the running site with the record you just wrote,
+    so it comes after it, never before:
+
+    ```
+    venv/Scripts/python.exe .claude/skills/iou-document-patch/scripts/screenshots.py "<Component>" --dry-run
+    venv/Scripts/python.exe .claude/skills/iou-document-patch/scripts/screenshots.py "<Component>"
+    ```
+
+    It uses the site of the recorded `environment` (`acc` or `prod`). If it says the
+    site runs another build, the record or the deploy is wrong: find out which, and do
+    not change the record to please the script. A failed step leaves that picture as it
+    was; correct the step from the component's source at the recorded commit. A line
+    `refused, could write:` names a request the script stopped: read in the source what
+    it does before you consider `allow_post`.
 11. **`last_patch` in `repo-versions.json`** — the record behind the home page's
     *Last documentation patch* box (rendered by `docs/javascripts/doc-status.js`
     into `<div id="last-patch">` under the subtitle). Move the current record into
@@ -957,6 +995,11 @@ Work in this order so a failure leaves the docs in an obvious half-state:
 
    Every row must report ≥ 1. A `0` means a NEW entry has no `<figure>` — add the
    figure or drop the row.
+   **Scripted screenshots**: run `screenshots.py --check`, and **look at every
+   picture that changed** (`git status --short docs/assets/screenshots/`). The script
+   proves that the steps worked, not that the picture is right. Compare it with its
+   caption, its alt text and the text around it on every page that embeds it, and
+   correct those where the screen has changed. Name each changed picture in the report.
 3. **Metadata header** — confirm the header rendered and the bottom aside did
    not survive on an opted-in page, and that a page you did *not* touch still
    renders the stock bottom dates:
@@ -1444,6 +1487,12 @@ and which remain, and the three heads everything was read at.
   Slice at `indexOf` and concatenate, or pass a function (`() => text`), and compare
   line counts before and after every splice.
 
+- **The capture script is the only browser use this skill allows.** The user's general
+  rule is that the assistant does not drive a browser. On 19 December 2026 they made one
+  exception: running `scripts/screenshots.py` as part of an `/iou-document-patch` run.
+  Starting the skill is the approval for exactly that. It does not cover another script,
+  another site, signing in, checking a UI change, or running it outside a run of this
+  skill. The script never starts a server.
 - **Sweep for new screenshots before every push** (Stage 4 step 9). Captures arrive
   while the run is under way and after the commit that the manifest rows belong to;
   a commit staged path by path leaves them untracked, and the ACC site then shows a

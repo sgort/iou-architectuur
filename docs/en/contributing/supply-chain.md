@@ -1,11 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-13
+  date: 2026-12-20
   against:
-    CPSV Editor: "217219c"
-    Linked Data Explorer: "b83fc59"
-    RONL Business API: "7f34c5c"
+    CPSV Editor: "d8d97d4"
+    Linked Data Explorer: "5867e47"
+    RONL Business API: "baa600e"
 ---
 
 # Pinning
@@ -41,9 +41,13 @@ flowchart LR
    every action, first-party included, and the `audit` job runs zizmor on every pull request.
 2. **Pin truth.** zizmor checks the format of a pin, not that it is the right commit. In the three applications,
    `npm run check-supply-chain` (in `audit`) resolves every SHA through the GitHub API and compares the workflows
-   with the register in `SECURITY-PIPELINE.md`: digests, versions, counts.
+   with the register in `SECURITY-PIPELINE.md`: digests, versions, counts. One action is pinned by a commit on a branch:
+   the Linked Data Explorer's `lde-stack`, which the other two applications use and which has no release tags. For it the
+   check asks that the commit is in the history of the Linked Data Explorer's `acc`.
 3. **Images.** Images are written `name:tag@sha256:…` (index digests, so the pin holds on amd64 and arm64).
-   Renovate's `docker:pinDigests` keeps them current where it is enabled.
+   Renovate's `docker:pinDigests` keeps them current where it is enabled. The images that CI pulls in the three
+   applications do not come from Docker Hub directly: BuildKit pulls through `mirror.gcr.io`, with Docker Hub as the
+   fallback, and Operaton and PostgreSQL come from copies with the same digest on `ghcr.io/open-regels`.
 4. **npm.** `package-lock.json` (lockfileVersion 3) records a `sha512` integrity and a registry origin for every
    package. CI and every deploy install with `npm ci`, which installs exactly the lockfile. The `audit` job also
    runs `npm ci --dry-run --ignore-scripts`, so a lockfile that does not match `package.json` fails under its own
@@ -60,13 +64,13 @@ flowchart LR
 
 | Component | Workflow actions | Runner | Node | Python | Packages | Container images |
 |---|---|---|---|---|---|---|
-| CPSV Editor | 21 `uses:` in 8 workflows, all SHA | `ubuntu-24.04` | `.nvmrc` 24.22.3 | — | `package-lock.json`, integrity | none built |
-| Linked Data Explorer | 43 in 15 workflows, all SHA | `ubuntu-24.04` | `.nvmrc` 24.22.3; `engines.node` `>=24.22.1` | — | root `package-lock.json` (workspaces) | none built |
-| RONL Business API | 47 in 16 workflows, all SHA | `ubuntu-24.04` | `.nvmrc` 24.22.3; `engines` node `>=24.22.1`, npm `>=11.10.0` | — | root `package-lock.json` (workspaces) | `docker-compose.yml`: six images, tag and digest; `deployment/vm/`: see below |
+| CPSV Editor | 35 `uses:` in 9 workflows, all SHA | `ubuntu-24.04` | `.nvmrc` 24.23.0 | — | `package-lock.json`, integrity | base image `node:24.23.0-slim` by digest |
+| Linked Data Explorer | 63 in 17 workflows, all SHA | `ubuntu-24.04` | `.nvmrc` 24.23.0; `engines.node` `>=24.22.1` | — | root `package-lock.json` (workspaces) | the same base image; `lde-stack` and `deploy/compose/`: every image, tag and digest |
+| RONL Business API | 66 in 18 workflows, all SHA | `ubuntu-24.04` | `.nvmrc` 24.23.0; `engines` node `>=24.22.1`, npm `>=11.10.0` | — | root `package-lock.json` (workspaces) | the same base image; `docker-compose.yml`: six images, tag and digest; `deployment/vm/`: see below |
 | CPRMV | 26 in 6 workflows, all SHA; `bats-core` checked out at a SHA | `ubuntu-24.04` | `24.22.2` literal, for the Renovate validator only | CI `python-version: '3.14'`; image `python:3.14-bookworm@sha256:…` | `requirements*.txt` with hashes | API image, Caddy and the GitLab Pages `node:26-alpine`, all by digest |
 | Norm Editor | no GitHub Actions; GitLab CI jobs | GitLab CI images by tag (`docker:latest`, `node:24`, `python:3.14.6`) | Dockerfiles `node:24.13.0`, by tag | Dockerfiles `python:3.11-alpine`, `python:3.14`, by tag | `backend` `npm ci`; `gui` has `package-lock.json` and `yarn.lock` and installs with `npm install`; Python `requirements.txt` exact versions, no hashes | by tag, several `:latest`; no digests |
 
-Workflows set Node either from `.nvmrc` (`node-version-file`) or as the literal `'24.22.3'`; the literal is used by
+Workflows set Node either from `.nvmrc` (`node-version-file`) or as the literal `'24.23.0'`; the literal is used by
 jobs that run tools rather than the application (the audit, the config validator, the daily audit, which reads
 both branches). Renovate maintains both.
 
@@ -86,6 +90,9 @@ Renovate does not parse a version inside a `run:` block or an `npx` argument, so
 | Tool | Pin | Where |
 |---|---|---|
 | Renovate config validator | `npx --package renovate@44.50.3` | `zizmor.yml`, all four GitHub repositories |
+| BuildKit | `mirror.gcr.io/moby/buildkit:v0.35.2@sha256:…`, in `driver-opts` | `images.yml`, the three applications |
+| The LDE stack action, and the repositories checked out beside it | a commit SHA; Renovate is off for it | CPSV Editor deploy workflows; `e2e.yml` in the Linked Data Explorer and the RONL Business API |
+| The stack's Keycloak, Operaton, PostgreSQL and `lde-backend` images | tag and digest | `lde-stack/action.yml` in the Linked Data Explorer |
 | Semgrep | `pip install semgrep==1.176.1` into a venv | `semgrep.yml`, all four |
 | pip-tools | `pip-tools==7.6.2` (also `constraints.pipTools` in `renovate.json`) | CPRMV `zizmor.yml`, `serve_api/Makefile` |
 | pip-audit | `pip-audit==2.10.1` | CPRMV `dependency-audit.yml`, `ci.yml` |
@@ -107,7 +114,7 @@ Linked Data Explorer and RONL Business API also name it in `baseBranchPatterns`)
 | Component | Extra extends | Majors | `0.x` minors | Groups | PR limits | Holds |
 |---|---|---|---|---|---|---|
 | CPSV Editor | — | Dashboard approval; never `X.0.0` (npm) | routine | none | 5 open, 2 per hour | `tailwindcss` major, `eslint` major, `ubuntu` major, `Azure/static-web-apps-deploy` |
-| Linked Data Explorer | `:dependencyDashboard` | Dashboard approval; never `X.0.0` (npm) | Dashboard approval | github actions; backend, frontend, ropa-site, dso-map-site | 5 open, 2 per hour | `ubuntu` major, `Azure/static-web-apps-deploy` |
+| Linked Data Explorer | `:dependencyDashboard` | Dashboard approval; never `X.0.0` (npm) | Dashboard approval | github actions; backend, frontend, ropa-site, dso-map-site; container base image with `.nvmrc` | 5 open, 2 per hour | `ubuntu` major, `Azure/static-web-apps-deploy` |
 | RONL Business API | `:dependencyDashboard`, `docker:pinDigests` | Dashboard approval; never `X.0.0` (npm) | Dashboard approval | github actions; backend, frontend, pa-demo, public-site | 5 open, 2 per hour | `ubuntu` major, `Azure/static-web-apps-deploy`, Docker `redis` held to 7.0–7.2 |
 | CPRMV | `docker:pinDigests` | Dashboard approval; never `X.0.0` (PyPI) | routine | Python minor and major, behind approval | 2 open | `ubuntu` major |
 | Norm Editor | not in place: no Renovate configuration | — | — | — | — | — |
@@ -144,7 +151,7 @@ carries the cooldown too.
 | CPRMV | 14 days | a person's `make deps-linux`: `PIP_UPLOADED_PRIOR_TO=P14D`; Renovate's lock-file maintenance: none, its pip-compile manager passes no cutoff | the image installs the hashed requirements as they are | — |
 | Norm Editor | not in place | not in place | — | — |
 
-npm enforces `min-release-age` from 11.10; older npm ignores it without a warning. The pinned Node 24.22.3 bundles
+npm enforces `min-release-age` from 11.10; older npm ignores it without a warning. The pinned Node 24.23.0 bundles
 an npm that enforces it, and `deps:check` (`scripts/check-deps.sh`, run at dev-server start and in the pre-push
 hook) flags a workstation on an older npm. An urgent fix may pass `--min-release-age=0` on one command line,
 never in `.npmrc`, with the reason in the pull request.
@@ -168,6 +175,10 @@ requirements files the same way, and logs instead of blocking the young pins in 
   resolve the tag.
 - **The runner image.** `ubuntu-24.04` pins the Ubuntu release, not the image; GitHub rebuilds it and a hosted
   runner cannot be pinned to a digest. Renovate holds the `ubuntu` major.
+- **The browser in the end-to-end jobs.** The locked `@playwright/test` fixes which Chromium build is fetched, without a
+  checksum; the system libraries it needs come from the runner's `apt` sources, unpinned.
+- **Code from a sibling repository.** The end-to-end steps run the Linked Data Explorer's stack action at a pinned
+  commit, in the CPSV Editor inside the job that also deploys. That job removes the stack's containers before it deploys.
 - **The App Service runtime.** The Linked Data Explorer and RONL Business API backends run on Azure App Service,
   whose Node runtime is set as `NODE|<major>-lts`: a major, nothing finer.
 - **Tools and what they install.** The hand-pinned tools above fix their own version, not their transitive
@@ -199,5 +210,5 @@ requirements files the same way, and logs instead of blocking the young pins in 
 | Workstation toolchain check | `scripts/check-deps.sh` (`npm run deps:check`) |
 | Lockfiles | `package-lock.json`; CPRMV `serve_api/requirements.txt`, `serve_api/requirements-dev.txt` |
 | CPRMV base image | `serve_api/Dockerfile` line 1 and `PY_IMAGE` in `serve_api/Makefile` |
-| Images | RONL Business API `docker-compose.yml`, `deployment/vm/**/docker-compose.yml`; CPRMV `deployment/vm/{acc,stable}/compose.yml`, `.gitlab-ci.yml` |
+| Images | the applications' Dockerfiles and `images.yml`; Linked Data Explorer `.github/actions/lde-stack/action.yml`, `deploy/compose/`; RONL Business API `docker-compose.yml`, `deployment/vm/**/docker-compose.yml`; CPRMV `deployment/vm/{acc,stable}/compose.yml`, `.gitlab-ci.yml` |
 | Required checks | the `acc supply-chain gate` and `main promotion gate` rulesets; see [Branches & Promotion](branch-protection.md) |

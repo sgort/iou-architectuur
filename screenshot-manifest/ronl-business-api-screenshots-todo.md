@@ -11,7 +11,16 @@
     wait until the RIP models that declare linked documents are deployed. The sync to v2026.12.0
     (2 December 2026) requests none. The sync to v2026.12.1 (13 December 2026) adds one optional REPLACE, row 41; the RIP phase
     models are deployed, so rows 39 and 40 can be captured; the user walks through the manifests the week after.
-    The sync to v2026.12.2 (17 December 2026) requests none.
+    The sync to v2026.12.2 (17 December 2026) requests none. The sync to v2026.12.3 (19 December 2026) requested one, row 42, captured the same day as two pictures.
+
+## Sync v2026.12.2 → v2026.12.3 — one NEW, captured 19 December 2026
+
+Reviewed on 19 December 2026 for **v2026.12.3**, in production (`origin/main` `c96a905`). Rows 39–41 below are carried as
+they stand.
+
+| # | Status | File | Embedding page(s) | What it must show | Trigger |
+|---|---|---|---|---|---|
+| 42 | ✅ **DONE** 19 December 2026 (was NEW); two pictures, because the page does not fit one screen | `ronl-business-api-public-site-versies-title.png`, `ronl-business-api-public-site-versies-table.png` | `user-guide/public-site.md` (§ Versions of a service's rules) | The page of *Prognose inkomstenbelasting 2026 voor AOW-gerechtigden* on the public site, in Dutch: the current version and its date under the title, and the **Versies** table with *Huidige versie* and *Voorbeeld* | v2026.12.3 (#570): the public site shows the versions of a service's rules |
 
 ## Sync v2026.12.1 → v2026.12.2 — nothing to capture
 

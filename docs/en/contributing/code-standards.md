@@ -1,11 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-13
+  date: 2026-12-20
   against:
-    CPSV Editor: "217219c"
-    Linked Data Explorer: "b83fc59"
-    RONL Business API: "7f34c5c"
+    CPSV Editor: "d8d97d4"
+    Linked Data Explorer: "5867e47"
+    RONL Business API: "baa600e"
 ---
 
 # Code Standards & Hooks
@@ -36,7 +36,8 @@ flowchart TD
    `prettier --write` and fixed with ESLint's `--fix`. The results are added to the commit.
 2. **`pre-push`** runs `npm run deps:check` first. It stops with `npm ci` named when the
    install no longer matches `package-lock.json`, so the next checks run on the locked
-   tool versions. After that, it runs the repository-wide checks (table below).
+   tool versions, and it refuses a lockfile that misses an entry
+   ([Dependencies](dependency-scanning.md#how-a-lockfile-change-is-reviewed)). After that, it runs the repository-wide checks (table below).
 3. **CI.** `audit` runs `npm run check-format` on every pull request and on pushes to `acc`
    and `main`. It is required on both branches. The deploy workflows' build jobs run
    `lint` (and the type check) before the tests. They are required on `acc`
@@ -51,7 +52,7 @@ does not track.
 | | Lint | Format | Type check | `pre-commit` | `pre-push` | In CI |
 |---|---|---|---|---|---|---|
 | **CPSV Editor** | ESLint 9, `eslint .` | Prettier, `check-format` = `prettier --check .` | none (JavaScript) | `lint-staged`: `src/**` gets `prettier --write` and `eslint --fix`; `package.json` gets `prettier --write` | `deps:check`, `lint`, `check-format` | `check-format` in `audit`; `lint` in both deploy jobs |
-| **Linked Data Explorer** | ESLint 9 in the backend and frontend, ESLint 10 in the DSO map site | Prettier per workspace (backend `src/**/*.ts`, frontend and DSO map site `.`) | `typecheck` = `tsc --noEmit` per workspace | `lint-staged`: `prettier --write` and `eslint --config <workspace> --fix` for frontend files and backend `src/**/*.ts`; `prettier --write` only for the DSO map site | `deps:check`, `check-rip-bpmn`, `lint`, `check-format` | `check-format` and `check-rip-bpmn` in `audit`; `lint`, `typecheck` (and backend `lint:openapi`) in the deploy jobs, and the DSO map site's `check-format` in its own |
+| **Linked Data Explorer** | ESLint 9 in the backend and frontend, ESLint 10 in the DSO map site; none in the end-to-end workspace | Prettier per workspace (backend `src/**/*.ts`; frontend, DSO map site and end-to-end workspace `.`) | `typecheck` = `tsc --noEmit` per workspace | `lint-staged`: `prettier --write` and `eslint --config <workspace> --fix` for frontend files and backend `src/**/*.ts`; `prettier --write` only for the DSO map site and the end-to-end workspace | `deps:check`, `check-rip-bpmn`, `lint`, `check-format` | `check-format` and `check-rip-bpmn` in `audit`; `lint`, `typecheck` (and backend `lint:openapi`) in the deploy jobs, and the DSO map site's `check-format` in its own |
 | **RONL Business API** | ESLint 9 (backend), ESLint 8 (frontend, pa-cockpit, pa-demo, public-site); Stylelint, report-only | Prettier at the root, `**/*.{ts,tsx,json,md}` | `type-check` = `tsc --noEmit` per workspace | `lint-staged`: each workspace's `lint:fix` and `prettier --write`; shared and `*.{json,md}` get `prettier --write` | `deps:check`, build `@ronl/shared`, `check-swimlane-fixtures`, `type-check`, `lint`, `check-format` | `check-format`, `check-swimlane-fixtures`, `check-shared` and `test:stylelint` in `audit`; `lint` in the deploy jobs; `type-check` in the PA Demo and Public Site jobs; `tsc` in the backend and frontend builds |
 | **CPRMV** | shellcheck on tracked `*.sh` (the runner's version); no Python linter is run | none run | none run | not in place | not in place | `test` job: `py_compile`, import check, shellcheck |
 | **Norm Editor** | gui: `npm run lint` (ESLint 9, Vue and Quasar presets); backend: none | gui: `npm run format` (writes, no check); `gui/.editorconfig` | none (JavaScript) | regenerates `gui/public/changelog.json` | Conventional Commit subjects | not in place: the pipeline runs tests only |
@@ -62,10 +63,26 @@ does not track.
 |---|---|---|---|
 | CPSV Editor | `eslint.config.mjs` (flat; React, hooks, jsx-a11y, import, simple-import-sort, Vitest, Testing Library; `eslint-plugin-prettier` last) | `.prettierrc`: single quotes, width 100, `es5` commas, `endOfLine: auto` | `eslint .` also covers `e2e/`, config files and `scripts/` |
 | Linked Data Explorer | `packages/{backend,frontend,dso-map-site}/eslint.config.js` (flat, `typescript-eslint`, type-aware via `tsconfig`; `eslint-config-prettier`) | `packages/backend/.prettierrc`, `packages/{frontend,dso-map-site}/.prettierrc.json`: single quotes, width 100, `es5` commas, `lf` | backend lint also gates `eqeqeq`, `prefer-const`, `no-var` |
-| RONL Business API | `packages/backend/eslint.config.mjs` (flat, `typescript-eslint`); `packages/*/.eslintrc.cjs` elsewhere | root `.prettierrc`: single quotes, width 100, `es5` commas, `lf`; Prettier pinned at `3.10.1` | `stylelint.config.mjs` sets every rule to a warning: `npm run lint:css` measures and always exits 0. The one CSS gate is `css-hex.test.ts` in the frontend suite |
+| RONL Business API | `packages/backend/eslint.config.mjs` (flat, `typescript-eslint`); `packages/*/.eslintrc.cjs` elsewhere | root `.prettierrc`: single quotes, width 100, `es5` commas, `lf`; Prettier pinned at `3.10.2` | `stylelint.config.mjs` sets every rule to a warning: `npm run lint:css` measures and always exits 0. The one CSS gate is `css-hex.test.ts` in the frontend suite |
 
 `lint-staged` in the RONL Business API calls `npm run lint:fix --workspace=…`, which is
 `eslint . --fix`. It therefore lints the whole workspace, not only the staged files.
+
+## Scripts shared by copying
+
+Four scripts are byte-identical in the three applications. A test in each repository compares
+its copy with a recorded fingerprint and fails when they differ, so a change to one means the
+same change, and a new fingerprint, in all three.
+
+| Script | What it does |
+|---|---|
+| `check-lockfile-complete.mjs` | refuses a `package-lock.json` that misses an entry |
+| `runtime-config.mjs` | writes `config.js`, the frontend's settings, from the environment |
+| `serve.mjs` | the static server in the frontend images |
+| `image-tags.mjs` | decides the tags of a published image |
+
+Other gate scripts, such as `lockfile-diff.mjs` and `dependency-gate.mjs`, are copied without
+such a test and differ in detail per repository.
 
 ## The Norm Editor is shaped differently
 

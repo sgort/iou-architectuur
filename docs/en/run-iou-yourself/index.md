@@ -1,10 +1,10 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-17
+  date: 2026-12-20
   against:
-    CPSV Editor: "e8eeda2"
-    Linked Data Explorer: "99aa4fa"
+    CPSV Editor: "f0aea8a"
+    Linked Data Explorer: "5118c17"
 ---
 
 # Run IOU Yourself
@@ -103,7 +103,7 @@ account.
 
 **Tags.** Each image gets:
 
-- `<version>`, such as `2026.12.6`: a release. A version tag never moves.
+- `<version>`, such as `2026.12.7`: a release. A version tag never moves.
 - `sha-<full commit sha>`: one commit.
 - `stable` and `acc`: the newest release and the newest acceptance build. These
   move; do not run them.

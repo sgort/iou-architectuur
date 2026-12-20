@@ -1,10 +1,10 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-17
+  date: 2026-12-20
   against:
-    CPSV Editor: "e8eeda2"
-    Linked Data Explorer: "99aa4fa"
+    CPSV Editor: "f0aea8a"
+    Linked Data Explorer: "5118c17"
 ---
 
 # Try it on one machine
@@ -64,9 +64,8 @@ The other defaults in `.env.example` work on one machine as they are:
 TriplyDB read account, which needs no token.
 
 !!! note "The image lines"
-    `.env.example` pins the three images by tag and digest, but the pins it
-    carries can be an acceptance build (`sha-<commit>`) or the previous release:
-    the pins for a release land after it is published. To run a particular
+    `.env.example` pins the three images by version and digest, but the version
+    can be the previous release: the pins for a release land after it is published. To run a particular
     release, read its digests as under [Upgrading](operate.md#upgrading).
 
 The profile `own` stores its passwords, accounts and realm on its **first** start

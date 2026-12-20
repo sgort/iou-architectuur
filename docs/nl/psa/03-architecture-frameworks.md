@@ -2,12 +2,12 @@
 title: "3. Architectuurkaders"
 scope: cross-cutting
 verified:
-  date: 2026-12-13
+  date: 2026-12-20
   against:
-    CPSV Editor: "ae39d11"
-    Linked Data Explorer: "dee6649"
-    RONL Business API: "a856500"
-    Norm Editor: "bc3dad4"
+    CPSV Editor: "f0aea8a"
+    Linked Data Explorer: "5118c17"
+    RONL Business API: "c96a905"
+    Norm Editor: "950bbb1"
     CPRMV: "17cfe59"
 ---
 

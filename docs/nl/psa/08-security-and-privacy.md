@@ -2,12 +2,12 @@
 title: "8. Beveiliging en privacy"
 scope: cross-cutting
 verified:
-  date: 2026-12-13
+  date: 2026-12-20
   against:
-    CPSV Editor: "ae39d11"
-    Linked Data Explorer: "dee6649"
-    RONL Business API: "a856500"
-    Norm Editor: "bc3dad4"
+    CPSV Editor: "f0aea8a"
+    Linked Data Explorer: "5118c17"
+    RONL Business API: "c96a905"
+    Norm Editor: "950bbb1"
     CPRMV: "17cfe59"
 ---
 
@@ -76,8 +76,8 @@ vervanging van.
 - **Reproduceerbaar bouwen** (AB-28): alles wat een build ophaalt is vastgepind,
   elke release heeft een SBOM, en updates wachten een vaste periode af. Dat geldt
   voor de CPSV Editor, de Linked Data Explorer, de RONL Business API en CPRMV; de Norm Editor
-  voldoet er nog niet aan (risico R-07). IOU ondertekent zijn eigen releases niet.
-  Wel controleert IOU wat het binnenhaalt: aan de handtekening of aan een
+  voldoet er nog niet aan (risico R-07). De container-images die IOU publiceert, dragen
+  een ondertekend bewijs van herkomst; wat IOU zelf op Azure draait niet. Ook controleert IOU wat het binnenhaalt: aan de handtekening of aan een
   vastgelegde hash.
 
 ### Wat IOU niet regelt

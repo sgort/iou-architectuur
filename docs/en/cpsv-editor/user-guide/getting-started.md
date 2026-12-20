@@ -29,7 +29,7 @@ Click **Sign in** at the top right of the header and choose a route:
 The sign-in opens in a popup, so the service you are editing stays where it is. When it is done the popup closes, and the header shows your name and **Sign out**. If the browser blocks the popup, the whole page goes to the sign-in and comes back. A browser that has signed in once restores the session on the next visit without asking.
 
 <figure markdown style="width:100%; margin:0;">
-  ![Screenshot: The editor header with the Sign in menu open, offering Flevoland-account and Medewerker; the menu covers the right end of the toolbar, leaving Import TTL File and the CPRMV selector in view, above the Service tab of an imported service](../../assets/screenshots/cpsv-editor-sign-in.png)
+  ![Screenshot: The editor header with the Sign in menu open, offering Flevoland-account and Medewerker, above the toolbar and the Service tab of an imported service](../../assets/screenshots/cpsv-editor-sign-in.png)
   <figcaption>The Sign in menu in the header</figcaption>
 </figure>
 

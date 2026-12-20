@@ -4,12 +4,13 @@ component: RONL Business API
 
 # Public site suite
 
-`packages/public-site`, Vitest with jsdom. **35 files · 276 tests · all
-passing · 14.89s** with the workspace's default `npm test`, measured on
-**17 December 2026** for v2026.12.2 on Node 24.23.0; coverage
-**96.68 / 97.41 / 95.09 / 97.23**, every figure as on 13 December, when the
-serial run took 40.87s. The Playwright suite was not re-run: its figures are
-carried forward from 14 November.
+`packages/public-site`, Vitest with jsdom. **36 files · 295 tests · all
+passing · 51.11s** with the workspace's default `npm test`, measured on
+**19 December 2026** for v2026.12.3 on Node 24.23.0; coverage
+**96.75 / 97.51 / 95.23 / 97.28**. v2026.12.3 added one file and 19 tests, for the
+versions of a service's rules. On 17 December, for v2026.12.2, it was 35 files and
+276 tests with coverage 96.68 / 97.41 / 95.09 / 97.23. The Playwright suite was not
+re-run: its figures are carried forward from 14 November.
 
 !!! success "Re-measured at v2026.12.1: React Router 7, and every figure held"
     Re-run on **13 December 2026** for v2026.12.1 (`main` at `a856500`),
@@ -136,17 +137,16 @@ line, and since v2026.09.15 none is below 85 either. The lowest by branches are
 
 ## Inventory
 
-**Re-read on 18 November 2026** from Vitest's JSON report of the measured run.
-The Files column accounts for all **35** files and the Tests column sums to
-**276**, the runner's total. Only `scripts/` moved since the derivation of
-9 October at `ebec288`.
+The counts of 18 November 2026, read from Vitest's JSON report, with the tests
+v2026.12.3 added to three areas. The Files column accounts for all **36** files and
+the Tests column sums to **295**, the runner's total of 19 December.
 
 | Area | Files | Tests | Covers |
 |---|---:|---:|---|
-| `src/pages` | 16 | 137 | Includes a full `herkomst/` provenance-explorer sub-area (`HerkomstExplorer`, `HerkomstTrace`, `HerkomstChip`, `HerkomstBackground`, `herkomstConcepts`, `herkomstData`, `herkomstScroll`, `herkomstTrail` — 8 files) plus the generic `SectionIndex` / `Regelcatalogus` / `Results` / **`Detail` (25)** / `Woordenboek` / static pages |
+| `src/pages` | 16 | 142 | Includes a full `herkomst/` provenance-explorer sub-area (`HerkomstExplorer`, `HerkomstTrace`, `HerkomstChip`, `HerkomstBackground`, `herkomstConcepts`, `herkomstData`, `herkomstScroll`, `herkomstTrail` — 8 files) plus the generic `SectionIndex` / `Regelcatalogus` / `Results` / **`Detail` (25)** / `Woordenboek` / static pages |
 | `src/lib` | 8 | 59 | `slug` (kept identical to the backend's slugifier by design), `useQueryState` (URL-backed filters), `search` (`highlight()`), `api` (the typed `/v1/public/*` client, 14 — three new in v2026.09.15 for its base-URL fallbacks, one in v2026.10.0), **`problem` (9, new in v2026.10.0** — reading the message from an RFC 9457 problem's `detail`, or a legacy envelope's `error.message`), `sectionHits` (`mapToHits()`), `prerenderedData` (the seeded-render reader), `buildInfo` |
-| `scripts/` | 3 | 25 | `prerender.test.ts` (14 — `escapeHtml`, `readSiteEnv` per build mode, `buildRobots`, `buildSitemap`, `injectIntoShell`), `check-bundle.test.ts` (10 — the build-time gate that fails if any auth or telemetry string ships in the bundle), **`prerender.guard.test.ts` (1, new in v2026.11.5** — importing `prerender.ts` starts nothing) |
-| `src/components` | 4 | 23 | `chrome` (7), `Footer` (7), `StatusTag` (5, new in v2026.09.9), `TechDetails` (4) |
+| `scripts/` | 3 | 31 | `prerender.test.ts` (20 — the versions of a service's rules, `escapeHtml`, `readSiteEnv` per build mode, `buildRobots`, `buildSitemap`, `injectIntoShell`), `check-bundle.test.ts` (10 — the build-time gate that fails if any auth or telemetry string ships in the bundle), **`prerender.guard.test.ts` (1, new in v2026.11.5** — importing `prerender.ts` starts nothing) |
+| `src/components` | 5 | 31 | `RuleVersions` (8, new in v2026.12.3), `chrome` (7), `Footer` (7), `StatusTag` (5, new in v2026.09.9), `TechDetails` (4) |
 | **`src/indexHtml.test.ts`** | 1 | 23 | **New in v2026.09.14.** The link-preview and robots tags in `index.html` as `vite build --mode <mode>` writes them, for production, acceptance, development and test (five tests each), plus the fixed Dutch copy, the title and the card image's size |
 | `src/App.test.tsx` | 1 | 5 | Routing shell — every route registered, `<html lang>` synced to the language switch |
 | `src/i18n` | 1 | 3 | NL/EN dictionary key parity |
@@ -155,7 +155,7 @@ The Files column accounts for all **35** files and the Tests column sums to
 !!! success "Both columns are current, and they sum"
     Earlier versions of this page carried a Files column from one date and a
     Tests column from 19 August that summed to 134 against a measured 225, with
-    a warning attached. Re-derived, the columns agree: 35 files, **276** tests.
+    a warning attached. Re-derived, the columns agreed on 18 November: 35 files, **276** tests.
     Against 14 November, only `scripts/` moved — 2 files and 24 tests to
     **3 and 25**. Against 30 September, `src/lib` had moved — 7 files and 49 tests to
     **8 and 59**, `problem.test.ts` and one case in `api.test.ts`. Between
