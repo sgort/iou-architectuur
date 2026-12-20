@@ -1,11 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-13
+  date: 2026-12-20
   against:
-    CPSV Editor: "217219c"
-    Linked Data Explorer: "b83fc59"
-    RONL Business API: "7f34c5c"
+    CPSV Editor: "d8d97d4"
+    Linked Data Explorer: "5867e47"
+    RONL Business API: "baa600e"
 ---
 
 # Process Control — an Assessment
@@ -25,7 +25,8 @@ is a judgement.
 ## The short answer
 
 - **The delivery gates around the code are largely deterministic.** A pull request into `acc` must pass audit,
-  scan, the lockfile or requirements review and the build with its tests and coverage floor, in CI, with no bypass.
+  scan, the lockfile or requirements review, the build with its tests and coverage floor and, in the three applications,
+  end-to-end journeys, in CI, with no bypass.
 - **The working method that produces the code is largely not.** It rests on written instructions to the assistant
   and on one person who approves every commit, merge and promotion.
 - **Nothing requires a second pair of eyes.** Every ruleset requires zero approvals.
@@ -61,7 +62,7 @@ The method is **assembled, not derived from a single quality approach or from cl
 | Brainstorm → spec → plan → subagent-driven execution, test-driven development | The Superpowers skills for Claude Code | Third-party working method, adopted as is |
 | Dependency management | The ICTU dependency guideline, scored weekly on [its own page](ictu-dependency-guideline.md) | External norm |
 | Architecture decisions and risks for adopters | The [Project Start Architectuur](../psa/index.md) | External frame |
-| Seventeen working rules (language, git, servers, verification gates, attribution, Azure, subagents) | `~/.claude/CLAUDE.md`, described on [Working with Claude Code](development-workflow/working-with-claude-code.md) | House rules |
+| Eighteen working rules (language, git, servers, verification gates, attribution, Azure, subagents) | `~/.claude/CLAUDE.md`, described on [Working with Claude Code](development-workflow/working-with-claude-code.md) | House rules |
 
 The house rules grew from incidents: each closes a gap that had already caused a problem. That makes the method
 **reactive by construction**. What it does not have:
@@ -114,7 +115,8 @@ It works for **one product developer with an assistant**, and has not been teste
 - **Harmonisation is by copying.** The dependency gate's script is "copied from linked-data-explorer" into the other
   repositories, and copies drift: the daily audit can accept an advisory with a reason and an end date only in the
   RONL Business API, whose `audit-tree.mjs` reads `audit-accepted.json`; the CPSV Editor's and the Linked Data
-  Explorer's copies cannot.
+  Explorer's copies cannot. Four scripts are guarded against that: a fingerprint test fails when a copy changes
+  ([Code Standards & Hooks](code-standards.md#scripts-shared-by-copying)).
 - **No review is required,** so a second developer would merge as freely as the first.
 - **What does scale** is everything inside the repositories: rulesets, workflows, the gate scripts, `/bump-release`
   and the documentation skill.

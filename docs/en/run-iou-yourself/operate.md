@@ -1,10 +1,10 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-17
+  date: 2026-12-20
   against:
-    CPSV Editor: "e8eeda2"
-    Linked Data Explorer: "99aa4fa"
+    CPSV Editor: "f0aea8a"
+    Linked Data Explorer: "5118c17"
 ---
 
 # Operate and upgrade

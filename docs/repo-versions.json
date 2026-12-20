@@ -1,13 +1,13 @@
 {
-  "docs_built": "2026-12-19",
+  "docs_built": "2026-12-20",
   "last_patch": {
-    "date": "2026-12-19",
-    "kind": "Component sync",
-    "summary": "CPSV Editor v2026.12.5, Linked Data Explorer v2026.12.7 and RONL Business API v2026.12.3, all in production: a service keeps a list of the versions of its rules, from the DMN's version tag to the public site, and publishing a service again replaces its earlier graph in TriplyDB.",
+    "date": "2026-12-20",
+    "kind": "Weekly pass",
+    "summary": "ICTU scores 45, 44, 42 and 38: the CPSV Editor has no open dependency alert. The contributing pages describe the end-to-end journeys that now guard merges into acc in the three applications, the signed container images and the check for incomplete lockfiles. The PSA notes signed provenance and the list of rule versions; no decision or risk changed status.",
     "previous": {
-      "date": "2026-12-17",
+      "date": "2026-12-19",
       "kind": "Component sync",
-      "summary": "CPSV Editor v2026.12.4, Linked Data Explorer v2026.12.6 and RONL Business API v2026.12.2, all in production: container images on GHCR with SBOMs and signed provenance, addresses read at start-up from config.js, end-to-end suites run in CI on their own stacks, and a new Run IOU Yourself section for organisations that run the Linked Data Explorer and the CPSV Editor themselves.",
+      "summary": "CPSV Editor v2026.12.5, Linked Data Explorer v2026.12.7 and RONL Business API v2026.12.3, all in production: a service keeps a list of the versions of its rules, from the DMN's version tag to the public site, and publishing a service again replaces its earlier graph in TriplyDB.",
       "open_findings": [
         {
           "label": "open-regels/cprmv#67",
@@ -28,6 +28,10 @@
         {
           "label": "iou-architectuur#155",
           "url": "https://github.com/sgort/iou-architectuur/issues/155"
+        },
+        {
+          "label": "open-regels/linked-data-explorer#485",
+          "url": "https://github.com/open-regels/linked-data-explorer/issues/485"
         }
       ]
     },

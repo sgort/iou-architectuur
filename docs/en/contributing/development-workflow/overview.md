@@ -1,11 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-13
+  date: 2026-12-20
   against:
-    CPSV Editor: "217219c"
-    Linked Data Explorer: "b83fc59"
-    RONL Business API: "7f34c5c"
+    CPSV Editor: "d8d97d4"
+    Linked Data Explorer: "5867e47"
+    RONL Business API: "baa600e"
 ---
 
 # Development Workflow

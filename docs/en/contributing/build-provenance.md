@@ -1,11 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-13
+  date: 2026-12-20
   against:
-    CPSV Editor: "217219c"
-    Linked Data Explorer: "b83fc59"
-    RONL Business API: "7f34c5c"
+    CPSV Editor: "d8d97d4"
+    Linked Data Explorer: "5867e47"
+    RONL Business API: "baa600e"
 ---
 
 # Build Provenance
@@ -23,6 +23,8 @@ flowchart LR
     B --> FE["frontend bundle: VITE_BUILD_SHA, VITE_BUILD_RUN"]
     B --> BE["backend artifact: build-info.json"]
     B --> IMG["CPRMV image: BUILD_SHA, BUILD_RUN, BUILD_RELEASE"]
+    B --> AIMG["application images: sha-commit and version tags"]
+    AIMG --> ATT
     IMG --> ATT["provenance and SBOM attestations in GHCR"]
     FE --> LINE["build line in the app"]
     BE --> H["backend health: build"]
@@ -41,7 +43,8 @@ flowchart LR
 3. **Verify the deploy.** The backend deploy workflows of the Linked Data Explorer and the RONL Business API poll the
    health endpoint until `build.sha` equals the commit they deployed, and fail if it never does. CPRMV's `ci.yml`
    smoke-tests the image's `/health` against the commit before and after pushing, then waits for the VM to report it.
-4. **Record.** CPRMV's published image carries a signed build-provenance attestation and a BuildKit SBOM attestation.
+4. **Record.** Every container image published to GHCR, CPRMV's and the applications', carries a signed
+   build-provenance attestation and a BuildKit SBOM attestation.
    Every release commits a CycloneDX SBOM under `docs/sbom/`.
 5. **Show here.** This site's page header for a component prints the build recorded for it.
 
@@ -54,9 +57,9 @@ one.
 
 | Component | Build line in the app | Health endpoint and its build field | Deploy waits for the SHA | Attestation | Release SBOM |
 |---|---|---|---|---|---|
-| CPSV Editor | changelog tab (`ChangelogTab.jsx`) | no backend | no | not in place | `docs/sbom/ttl-editor-<version>.cdx.json` |
-| Linked Data Explorer | frontend changelog (`Changelog.tsx`); the DSO map site's header; the ROPA site has none | `/v1/health` → `build`: `sha`, `shortSha`, `run`, `isTracked`, `label` | yes, backend ACC and PROD (also waits for `shacl.complete`; ACC also until `e2eFixtures` reports the engine in step) | not in place | `docs/sbom/linked-data-explorer-<version>.cdx.json` |
-| RONL Business API | frontend changelog panel; public-site footer; the PA demo has none | `/v1/health` → `data.build`: `sha`, `run`, `runId`, or `null` when not recorded | yes, backend ACC and PROD | not in place | `docs/sbom/ronl-business-api-<version>.cdx.json` |
+| CPSV Editor | changelog tab (`ChangelogTab.jsx`) | no backend | no | image `ttl-editor` in GHCR; the Azure bundle none | `docs/sbom/ttl-editor-<version>.cdx.json` |
+| Linked Data Explorer | frontend changelog (`Changelog.tsx`); the DSO map site's header; the ROPA site has none | `/v1/health` → `build`: `sha`, `shortSha`, `run`, `isTracked`, `label` | yes, backend ACC and PROD (also waits for `shacl.complete`; ACC also until `e2eFixtures` reports the engine in step) | images `lde-backend`, `lde-frontend` in GHCR; the Azure packages none | `docs/sbom/linked-data-explorer-<version>.cdx.json` |
+| RONL Business API | frontend changelog panel; public-site footer; the PA demo has none | `/v1/health` → `data.build`: `sha`, `run`, `runId`, or `null` when not recorded | yes, backend ACC and PROD | images `rba-backend`, `rba-frontend` in GHCR; the Azure packages none | `docs/sbom/ronl-business-api-<version>.cdx.json` |
 | CPRMV | no frontend | `/health` → `version` (vocabulary), `release`, `environment`, `build.sha`, `build.run`, `image.digest` | yes, via `deploy-status.json` and `/health` | build provenance (`actions/attest-build-provenance`) and BuildKit SBOM, both stored with the image in GHCR | `docs/sbom/cprmv-api-<release>.cdx.json` |
 | Norm Editor | not found in source | not found in source | no deploy job | not in place | not in place |
 
@@ -68,7 +71,8 @@ The live health endpoints:
 | RONL Business API | `https://acc.api.open-regels.nl/v1/health` | `https://api.open-regels.nl/v1/health` |
 | CPRMV | `https://acc.cprmv.open-regels.nl/health` | `https://cprmv.open-regels.nl/health`, and `/deploy-status.json` |
 
-On the verified date each of these reported the pinned `acc` or `main` head as its `build.sha`.
+On the verified date each of these reported the head of its branch, or the newest commit on it that touches the
+backend: a commit outside the workflow's paths does not deploy.
 
 In production, the Linked Data Explorer and the RONL Business API deploy every part of a promotion as jobs of one
 `Promote to Production` run ([Branches & Promotion](branch-protection.md)), so the backend and the frontends report the
@@ -83,6 +87,23 @@ re-runs the `/health` smoke test against the pushed digest, and attests build pr
 (`push-to-registry: true`). The VM's reconciler pulls `sha-<commit>`, resolves it to a digest, and passes the digest to
 the container as `CPRMV_IMAGE_DIGEST`, which `/health` returns. `deploy-status.json` reports the target and running
 SHA, the running digest and the last attempt.
+
+### The applications' images
+
+`images.yml` in each application builds its images on every pull request into `acc` and `main`, smoke-tests them and
+pushes nothing. On a push to `acc` or `main` it publishes them to `ghcr.io/open-regels`, for `linux/amd64`:
+
+| Tag | Set by | Moves |
+|---|---|---|
+| `sha-<commit>` | every push | never |
+| `acc`, `stable` | every push to `acc`; every push to `main` | to the newest |
+| `<version>` | the first push to `main` with that version | never |
+
+Each image is pushed with a BuildKit SBOM and a provenance attestation signed by
+`actions/attest-build-provenance`, then pulled back by digest and tested again. `gh attestation verify
+oci://ghcr.io/open-regels/<image>:<tag> --owner open-regels` checks that the workflow of that repository built it. The
+images name no IOU address: each reads its settings when it starts. [Run IOU Yourself](../run-iou-yourself/index.md)
+describes running them.
 
 ### Norm Editor
 
@@ -122,8 +143,8 @@ the deploy runs for that commit are listed.
 
 ## What it does not cover
 
-- **No attestations for the three applications.** Their artifacts (Static Web App bundles, App Service packages) are
-  not signed or attested; the build line and `build-info.json` are unsigned values set by the workflow.
+- **What IOU's own Azure environments run is not attested.** The Static Web App bundles and App Service packages are
+  built separately from the signed images; their build line and `build-info.json` are unsigned values set by the workflow.
 - **Pull request builds stamp a synthetic SHA.** On a pull request `github.sha` is the merge commit GitHub creates,
   not a commit on the branch.
 - **Not every surface has a build line**: the Linked Data Explorer's ROPA site and the RONL Business API's PA demo do
@@ -140,5 +161,6 @@ the deploy runs for that commit are listed.
 | Backend build | `packages/backend/src/utils/buildInfo.ts` and `routes/health.routes.ts` (LDE); `packages/backend/src/utils/build-info.ts` and `routes/health.routes.ts` (RBA) |
 | Stamping and the SHA wait | the `azure-*` deploy workflows: `VITE_BUILD_*` on the build step, "Prepare deployment package" writes `build-info.json` |
 | CPRMV | `.github/workflows/ci.yml`, `serve_api/Dockerfile`, `serve_api/src/serve.py` (`/health`), `scripts/smoke-health.sh`, `deployment/vm/reconciler/reconcile.sh` |
+| Application images | `.github/workflows/images.yml`, `scripts/image-tags.mjs`, the Dockerfiles |
 | SBOMs | `.github/workflows/sbom.yml`, `scripts/write-sbom.mjs` or `scripts/write-sbom.py`, `docs/sbom/` |
 | This site | `docs/repo-versions.json`, `hooks/repo_versions.py`, `overrides/partials/doc-meta.html` |

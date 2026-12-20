@@ -2,12 +2,12 @@
 title: "8. Security and privacy"
 scope: cross-cutting
 verified:
-  date: 2026-12-13
+  date: 2026-12-20
   against:
-    CPSV Editor: "ae39d11"
-    Linked Data Explorer: "dee6649"
-    RONL Business API: "a856500"
-    Norm Editor: "bc3dad4"
+    CPSV Editor: "f0aea8a"
+    Linked Data Explorer: "5118c17"
+    RONL Business API: "c96a905"
+    Norm Editor: "950bbb1"
     CPRMV: "17cfe59"
 ---
 
@@ -78,8 +78,9 @@ them.
 - **Reproducible builds** (AB-28): everything a build fetches is pinned, every
   release has an SBOM, and updates wait a fixed period. This applies to the CPSV
   Editor, the Linked Data Explorer, the RONL Business API and CPRMV; the Norm Editor does not
-  meet it yet (risk R-07). IOU does not sign its own releases. It does verify what
-  it pulls in: by signature or by a recorded hash.
+  meet it yet (risk R-07). The container images IOU publishes carry signed provenance;
+  what IOU itself runs on Azure does not. IOU also verifies what it pulls in: by
+  signature or by a recorded hash.
 
 ### What IOU does not arrange
 

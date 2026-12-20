@@ -27,11 +27,11 @@ guardrails:
     where: GitHub rulesets
   - id: checks-acc
     per_repo: Checks on `acc`
-    name: "Required checks on `acc`: audit, scan, lockfile or requirements review, build and tests"
+    name: "Required checks on `acc`: audit, scan, lockfile or requirements review, build and tests, end-to-end journeys"
     where: GitHub rulesets, CI
   - id: checks-main
     per_repo: Checks on `main`
-    name: "Required checks on `main`: audit and scan (CPRMV also test, build and requirements review)"
+    name: "Required checks on `main`: audit and scan (CPSV Editor also build and tests; CPRMV also test, build and requirements review)"
     where: GitHub rulesets, CI
   - id: coverage
     per_repo: Coverage floor
@@ -166,6 +166,38 @@ measurements:
     # acc for the three applications and CPRMV, main for the Norm Editor
     heads: {TTL: "217219c", LDE: "b83fc59", RBA: "7f34c5c", CPRMV: "ba31b3b", NE: "bc3dad4", DOCS: "9ff7be1"}
     note: CPRMV's acceptance branch gained a per-file 90% branch-coverage floor in its required test job; every other kind and cell re-read against source, unchanged.
+    kinds:
+      pr-only: gate
+      checks-acc: gate
+      checks-main: gate
+      coverage: gate
+      register: gate
+      cooldown: gate
+      pinning: gate
+      daily-audit: monitoring
+      weekly-pass: monitoring
+      docs-recheck: monitoring
+      guardian: local
+      permission-prompt: local
+      git-hooks: skippable
+      working-rules: instruction
+      working-method: instruction
+      human-approval: human
+      review: absent
+      protection-gap: absent
+    repositories:
+      #      PR, acc, main, coverage, register, cooldown, pinning, reviewer
+      TTL:   YYYYYYYN
+      LDE:   YYYYYYYN
+      RBA:   YYYYYYYN
+      CPRMV: YYYYYYYN
+      NE:    N-NNNNNN
+      DOCS:  NNN-NNNN
+
+  - date: 2026-12-20
+    # acc for the three applications and CPRMV, main for the Norm Editor
+    heads: {TTL: "d8d97d4", LDE: "5867e47", RBA: "baa600e", CPRMV: "ba31b3b", NE: "950bbb1", DOCS: "ffefe58"}
+    note: The CPSV Editor's `main` now also requires its full production build, and end-to-end journeys joined the required checks on `acc`; every kind and cell re-read against source, unchanged.
     kinds:
       pr-only: gate
       checks-acc: gate

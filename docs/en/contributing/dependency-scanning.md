@@ -1,11 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-13
+  date: 2026-12-20
   against:
-    CPSV Editor: "217219c"
-    Linked Data Explorer: "b83fc59"
-    RONL Business API: "7f34c5c"
+    CPSV Editor: "d8d97d4"
+    Linked Data Explorer: "5867e47"
+    RONL Business API: "baa600e"
 ---
 
 # Dependencies
@@ -29,7 +29,9 @@ flowchart TD
     C -->|no| P["Pass"]
     C -->|yes| D{"Every package from registry.npmjs.org, with integrity?"}
     D -->|no| F
-    D -->|yes| E{"New direct dependency in a manifest?"}
+    D -->|yes| L{"No entry missing from the lockfile?"}
+    L -->|no| F
+    L -->|yes| E{"New direct dependency in a manifest?"}
     E -->|no| G{"Every added or changed version 14 days old?"}
     E -->|yes| H{"Register entry that agrees with the evidence?"}
     H -->|yes| G
@@ -45,7 +47,8 @@ flowchart TD
 The `lockfile-review` job (in `.github/workflows/zizmor.yml`) runs on every pull request, whatever its base or
 paths, so it can be a required check without ever failing to report.
 
-1. **Self-test.** The job runs the tests of `scripts/lockfile-diff.mjs` and `scripts/dependency-gate.mjs`, then
+1. **Self-test.** The job runs the tests of `scripts/lockfile-diff.mjs`, `scripts/dependency-gate.mjs` and
+   `scripts/check-lockfile-complete.mjs`, then
    `dependency-gate.mjs --check-register`, before it looks at the lockfile: a broken register fails every pull
    request, not only the next one that changes dependencies.
 2. **Unchanged lockfile.** The job passes at once.
@@ -53,9 +56,12 @@ paths, so it can be a required check without ever failing to report.
    package resolved from somewhere other than `https://registry.npmjs.org/`, or recorded without an integrity hash.
    It **prompts** without failing on a licence change, a new package whose licence is not on the allow-list in
    `lockfile-review.json`, a new install script, and a downgrade.
-4. **The dependency gate.** `dependency-gate.mjs` runs whatever the diff found, and checks new direct dependencies
+4. **Completeness.** `check-lockfile-complete.mjs` fails when a package needs a version that the lockfile does not
+   hold. `npm install --package-lock-only`, which Renovate uses, can drop such a nested entry, and neither `npm ci`
+   nor `npm ls` reports it. `npm run deps:check` runs the same check, so it also stops a push and a dev-server start.
+5. **The dependency gate.** `dependency-gate.mjs` runs whatever the diff found, and checks new direct dependencies
    and the cooldown (below).
-5. **One report.** Both write to the job summary, and a second job, `lockfile-review-comment`, posts or updates a
+6. **One report.** The diff and the gate write to the job summary, and a second job, `lockfile-review-comment`, posts or updates a
    single comment on the pull request. The first job holds a read-only token; the comment job holds
    `pull-requests: write` and runs no repository code.
 
@@ -106,7 +112,9 @@ publish time fails. Two exceptions, both written into the comment's *Cooldown ex
 - **A committed override.** An entry in the register's `cooldownOverrides`: `{ package, version, reason, issue }`,
   with an open issue.
 
-There is no label a person can set and no bypass.
+There is no label a person can set and no bypass. One override is in a register: `cross-spawn` 7.1.2 in the Linked
+Data Explorer. The version is past its cooldown, so the entry has no effect; removing it is
+[linked-data-explorer#485](https://github.com/open-regels/linked-data-explorer/issues/485).
 
 **The daily proof (RONL Business API).** The `Cooldown proof` step of `dependency-audit.yml` runs
 `scripts/cooldown-proof.mjs`: it picks a version of a frequently published package (`@types/node` first) younger
@@ -205,7 +213,7 @@ pins it logged on the previous quarter's Renovate pull requests; the issue is la
 | Component | Lockfile review | Register entries | Daily audit (issue labels) | Cooldown proof | Quarterly review | `scan` | Accepted-findings table |
 |---|---|---|---|---|---|---|---|
 | CPSV Editor | `lockfile-review`, required on `acc` | 1 | npm (`security`, `ci`) | not in place | yes | required on `acc` and `main` | not in place |
-| Linked Data Explorer | `lockfile-review`, required on `acc` | 16 | npm (`dependencies`, `security`) | not in place | yes | required on `acc` and `main` | not in place |
+| Linked Data Explorer | `lockfile-review`, required on `acc` | 19 | npm (`dependencies`, `security`) | not in place | yes | required on `acc` and `main` | not in place |
 | RONL Business API | `lockfile-review`, required on `acc` | 7 | npm (`dependencies`, `security`) | daily | yes | required on `acc` and `main` | *Semgrep findings we accept, and why* |
 | CPRMV | `requirements-review`, required on `acc` and `main` | 15, every direct dependency | pip-audit (`security`, `ci`) | not in place | yes | required on `acc` and `main` | *Findings we accept, and why* |
 | Norm Editor | not in place | — | not in place | not in place | not in place | not in place | — |
@@ -241,6 +249,7 @@ lockfile review, no Semgrep.
 |---|---|
 | Lockfile review and gate (job `lockfile-review`; CPRMV `requirements-review`) | `.github/workflows/zizmor.yml` |
 | Lockfile diff | `scripts/lockfile-diff.mjs`; licence allow-list and `minReleaseAgeDays` in `lockfile-review.json`; CPRMV `scripts/requirements_review.py`, `serve_api/lockfile-review.json` |
+| Lockfile completeness | `scripts/check-lockfile-complete.mjs` (`npm run deps:lockfile`) |
 | Dependency gate | `scripts/dependency-gate.mjs` (rules in its header comment); CPRMV `scripts/dependency_gate.py`, `scripts/gate_common.py`, `scripts/pypi_evidence.py`, tests in `scripts/test/` |
 | Register | `dependency-register.json` (`dependencies`, `cooldownOverrides`); CPRMV `serve_api/dependency-register.json` |
 | Criteria | Linked Data Explorer `docs/dependency-criteria.md` |

@@ -1,11 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-13
+  date: 2026-12-20
   against:
-    CPSV Editor: "217219c"
-    Linked Data Explorer: "b83fc59"
-    RONL Business API: "7f34c5c"
+    CPSV Editor: "d8d97d4"
+    Linked Data Explorer: "5867e47"
+    RONL Business API: "baa600e"
 ---
 
 # Contributing
@@ -42,7 +42,7 @@ flowchart TD
     F --> G["Release pull request into acc (bump-release)"]
     G --> H["Promotion pull request acc to main"]
     F -.->|"promotion without a release"| H
-    H --> I{"audit and scan green?"}
+    H --> I{"Required checks green?"}
     I -->|yes| J["Merge commit on main"]
     J --> K["PROD deploy"]
     J --> L["GitLab mirror pushed, at a release"]
@@ -54,7 +54,7 @@ flowchart TD
    the supply-chain `audit`, the Semgrep `scan`, the `lockfile-review` ([Pinning](supply-chain.md),
    [Dependencies](dependency-scanning.md)) and the deploy workflows' build jobs, which run lint, type checks and the
    unit suites under a per-file coverage floor ([Tests & Coverage Gates](coverage-floor.md),
-   [Code Standards & Hooks](code-standards.md)). CPRMV requires `audit`, `scan`, `requirements-review`, `test`, `build` and `e2e`. In the three
+   [Code Standards & Hooks](code-standards.md)). End-to-end journeys on a stack of their own are required as well. CPRMV requires `audit`, `scan`, `requirements-review`, `test`, `build` and `e2e`. In the three
    applications, git hooks run lint and format before the push.
 3. **ACC deploy.** The merge pushes `acc`, which fires the acceptance deploys. Each build stamps its commit and run
    number, and the backend deploys wait until `/health` reports that commit ([Build Provenance](build-provenance.md)).
@@ -62,8 +62,8 @@ flowchart TD
    check.
 5. **Release.** `/bump-release` sets the version, writes the release SBOM and lands both through another pull request
    into `acc` ([Branches & Promotion](branch-protection.md#releases), [Build Provenance](build-provenance.md#release-sboms)).
-6. **Promotion pull request.** A pull request from `acc` into `main`, which requires `audit` and `scan` (CPRMV: also
-   `requirements-review`, `test` and `build`) ([Branches & Promotion](branch-protection.md#what-blocks-a-merge)).
+6. **Promotion pull request.** A pull request from `acc` into `main`, which requires `audit` and `scan` (CPSV Editor:
+   also its full production build with the tests; CPRMV: also `requirements-review`, `test` and `build`) ([Branches & Promotion](branch-protection.md#what-blocks-a-merge)).
 7. **PROD deploy.** The merge pushes `main`, which fires the production deploy; it runs lint and the suites again
    before it builds ([Branches & Promotion](branch-protection.md#deploys-per-branch)).
 8. **GitLab mirror.** At a release, `acc` and `main` are fast-forwarded to GitLab by hand; for CPRMV the push of

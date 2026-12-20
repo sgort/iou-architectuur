@@ -1,11 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-13
+  date: 2026-12-20
   against:
-    CPSV Editor: "217219c"
-    Linked Data Explorer: "b83fc59"
-    RONL Business API: "7f34c5c"
+    CPSV Editor: "d8d97d4"
+    Linked Data Explorer: "5867e47"
+    RONL Business API: "baa600e"
 ---
 
 # Branches & Promotion
@@ -27,20 +27,21 @@ sequenceDiagram
     F->>A: Pull request (required checks, merge commit)
     A->>AE: Push to acc fires the ACC deploy workflows
     Note over A: /bump-release lands a release through another PR into acc
-    A->>M: Promotion pull request acc to main (audit, scan)
+    A->>M: Promotion pull request acc to main (its own required checks)
     M->>PE: Push to main fires the PROD deploy
 ```
 
 1. **Branch from `acc`.** Work happens on a feature branch; nothing is committed to `acc` or `main` directly.
 2. **Pull request into `acc`.** The `acc` ruleset requires a pull request and a set of passing status checks (table
    below). The deploy workflows run on the pull request too, so their build, lint and test jobs are among the required
-   checks. No approval count is required.
+   checks, as are the end-to-end checks of the Linked Data Explorer and the RONL Business API. No approval count is
+   required.
 3. **ACC deploy.** Merging pushes `acc`, and the push fires the acceptance deploy workflows (path-filtered, see
    below). CPRMV's `ci.yml` publishes an image and waits for the acceptance VM to run it.
 4. **Release.** `/bump-release` sets the version, writes the release SBOM ([Build Provenance](build-provenance.md)) and
    lands both through a pull request into `acc` like any other change.
 5. **Promotion pull request `acc` → `main`.** The `main` ruleset requires a pull request and passing `audit` and
-   `scan` (CPRMV: also `requirements-review`, `test` and `build`).
+   `scan` (CPSV Editor: also `Build and deploy PROD`; CPRMV: also `requirements-review`, `test` and `build`).
 6. **PROD deploy.** Merging pushes `main`. The Linked Data Explorer and the RONL Business API run one
    `Promote to Production` workflow that deploys the backend first and the sites after it; the CPSV Editor runs its
    PROD Static Web App workflow; CPRMV's stable VM pulls the new image.
@@ -53,9 +54,9 @@ base (`strict_required_status_checks_policy: false`).
 
 | Component | `acc` ruleset: required checks | `main` ruleset: required checks |
 |---|---|---|
-| CPSV Editor | `audit`, `scan`, `lockfile-review`, `Build and deploy ACC` | `audit`, `scan` |
-| Linked Data Explorer | `audit`, `scan`, `lockfile-review`, `deploy`, `Build and Deploy Frontend`, `Build and Deploy ROPA Site`, `Build and Deploy DSO Map Site` | `audit`, `scan` |
-| RONL Business API | `audit`, `scan`, `lockfile-review`, `build`, `Build and Deploy ACC Frontend`, `Build and Deploy ACC PA Demo`, `Build and Deploy ACC Public Site` | `audit`, `scan` |
+| CPSV Editor | `audit`, `scan`, `lockfile-review`, `Build and deploy ACC` | `audit`, `scan`, `Build and deploy PROD` |
+| Linked Data Explorer | `audit`, `scan`, `lockfile-review`, `deploy`, `Build and Deploy Frontend`, `Build and Deploy ROPA Site`, `Build and Deploy DSO Map Site`, `E2E`, `TTL editor journeys` | `audit`, `scan` |
+| RONL Business API | `audit`, `scan`, `lockfile-review`, `build`, `Build and Deploy ACC Frontend`, `Build and Deploy ACC PA Demo`, `Build and Deploy ACC Public Site`, `E2E` | `audit`, `scan` |
 | CPRMV | `audit`, `scan`, `requirements-review`, `test`, `build`, `e2e` | `audit`, `scan`, `requirements-review`, `test`, `build` |
 | Norm Editor | no `acc` branch | none: `main` is a protected branch on GitLab, but Maintainers may push to it directly and force-push is allowed, and a merge does not need a passing pipeline |
 
@@ -66,6 +67,8 @@ Where the check names come from:
 | `audit`, `lockfile-review`, `requirements-review` (CPRMV) | `zizmor.yml` (Supply-chain audit) | [Pinning](supply-chain.md), [Dependencies](dependency-scanning.md) |
 | `scan` | `semgrep.yml` | [Dependencies](dependency-scanning.md) |
 | `Build and deploy ACC`, `deploy`, `build`, `Build and Deploy …` | the ACC deploy workflows | [Tests & Coverage Gates](coverage-floor.md) |
+| `Build and deploy PROD` (CPSV Editor) | the PROD deploy workflow | [Tests & Coverage Gates](coverage-floor.md) |
+| `E2E` (LDE, RBA), `TTL editor journeys` (LDE) | `e2e.yml` | [Tests & Coverage Gates](coverage-floor.md#end-to-end-suites-in-ci) |
 | `test`, `build`, `e2e` (CPRMV) | `ci.yml` | [Tests & Coverage Gates](coverage-floor.md) |
 
 The merge method is also a repository setting. The three applications allow merge commits only and delete the head
@@ -75,13 +78,14 @@ branch on merge. CPRMV's repository settings still allow squash and rebase, but 
 ### Path-filtered deploys as required checks
 
 A required check must report on every pull request, or a pull request that does not touch the watched paths could
-never merge. So the ACC deploy workflows of the Linked Data Explorer and the RONL Business API put **no** path filter
+never merge. So the ACC deploy workflows of the three applications, and the CPSV Editor's PROD one, put **no** path filter
 on `pull_request`: a first `changes` job compares the pull request's files with the workflow's paths, and the build
 job is skipped by its own `if:` when nothing relevant changed. A skipped job reports success. If `changes` fails, the
-build runs. The `push` trigger keeps its `paths:` filter, because nothing is required on a push.
+build runs. The `push` trigger keeps its path filter, because nothing is required on a push. The RONL Business API's
+`E2E` check decides the same way inside its job: when nothing the suite tests changed, it passes without starting a
+stack. The Linked Data Explorer's two end-to-end checks always run.
 
-The CPSV Editor's ACC workflow filters `push` with `paths-ignore` (`docs/**`, `.claude/**`, `**/*.md`) and has no path
-filter on `pull_request`. `zizmor.yml` and `semgrep.yml` have no branch or path filter on `pull_request` in any
+The CPSV Editor's deploy workflows filter `push` with `paths-ignore` (`docs/**`, `.claude/**`, `**/*.md`). `zizmor.yml` and `semgrep.yml` have no branch or path filter on `pull_request` in any
 repository, so `audit` and `scan` report on every pull request, whatever its base.
 
 ## Deploys per branch
@@ -99,6 +103,10 @@ minutes per tier) reads the head of its branch on GitHub, pulls the image tagged
 checks `/health`, and restores the previous release if that fails. The `deploy` job in `ci.yml` waits on the VM's
 `deploy-status.json` until it reports the pushed commit.
 
+Beside these deploys, a push to `acc` or `main` in the three applications publishes container images to GHCR
+(`images.yml`). The Azure environments do not run them; they are for organisations that run IOU themselves and for the
+end-to-end checks ([Build Provenance](build-provenance.md#the-applications-images)).
+
 The production promotions in the Linked Data Explorer and the RONL Business API call the individual production deploy
 workflows as reusable workflows (`workflow_call`); those workflows have no push trigger of their own. Each one has a
 `workflow_dispatch` trigger for deploying a single part by hand. In the Linked Data Explorer the `production`
@@ -109,9 +117,9 @@ other environments carry no protection rules.
 
 | Component | Release number | Where it is written | Tags |
 |---|---|---|---|
-| CPSV Editor | CalVer `YYYY.MM.N` (`2026.11.3`) | `package.json`, `package-lock.json`, `src/data/changelog.json` | none |
-| Linked Data Explorer | CalVer `YYYY.MM.N`, one sequence for all packages | the in-scope `package.json` files, the lockfile, the frontend's `changelog.json` | none |
-| RONL Business API | CalVer `YYYY.MM.N` | the in-scope `package.json` files, the lockfile, `changelog-data.ts` | none |
+| CPSV Editor | CalVer `YYYY.MM.N` (`2026.11.3`) | `package.json`, `package-lock.json`, `src/data/changelog.json` | no git tags; image tag `<version>` |
+| Linked Data Explorer | CalVer `YYYY.MM.N`, one sequence for all packages | the in-scope `package.json` files, the lockfile, the frontend's `changelog.json` | no git tags; image tag `<version>` |
+| RONL Business API | CalVer `YYYY.MM.N` | the in-scope `package.json` files, the lockfile, `changelog-data.ts` | no git tags; image tag `<version>` |
 | CPRMV | `vYYYY.MM.N` release beside a vocabulary version (`v2026.11.2`, vocabulary `0.4.3`) | `serve_api/RELEASE` (validated by `scripts/read-release.sh`); vocabulary in `serve_api/pyproject.toml` | image tags `:vYYYY.MM.N` and `:<vocabulary>` on stable; no git tags |
 | Norm Editor | git tags `YYYY.MM.N` (`2026.07.0`, `2026.07.1`) plus a SemVer version per service | tags; `versions.json`, set by `scripts/bump-version.mjs` | git tags; `scripts/generate-changelog.mjs` groups commits by tag |
 
@@ -129,14 +137,16 @@ repository the command opens pull requests and the user merges them.
 
 - **No review requirement.** Every ruleset requires 0 approvals; a pull request can be merged by its author once the
   checks pass.
-- **`main` requires the scanners only.** For the three applications no build or test is a required check on the
-  promotion pull request. Some PROD workflows build a preview on that pull request (CPSV Editor, the Linked Data
-  Explorer's frontend, ROPA site and DSO map site), but none of them is required; the production build and its tests run after the
-  merge.
+- **In the Linked Data Explorer and the RONL Business API, `main` requires the scanners only.** No build or test is a
+  required check on their promotion pull request. The Linked Data Explorer's frontend, ROPA site and DSO map site build a
+  preview on it, which is not required; the production build and its tests run after the merge.
+- **The container images are not a required check.** `images.yml` builds and tests them on every pull request, and a red
+  run does not block the merge.
 - **No up-to-date requirement.** A pull request can merge with a base that has moved since its checks ran.
 - **The GitLab side is unprotected by these rulesets.** The mirrors are pushed by hand ([The GitLab Mirror](the-gitlab-mirror.md)).
 - **Norm Editor.** Its pipeline runs on GitLab on `main`, `develop` and tags; the test jobs run on every pipeline, and
-  nothing in `.gitlab-ci.yml` gates a merge. Branch protection on GitLab was not verified.
+  nothing in `.gitlab-ci.yml` gates a merge. GitLab protects `main` against pushes by anyone below Maintainer, and no
+  more than that.
 
 ## Where it lives
 
@@ -145,6 +155,7 @@ repository the command opens pull requests and the user merges them.
 | Rulesets | GitHub → Settings → Rules → Rulesets (`acc supply-chain gate`, `main promotion gate`); `gh api repos/<owner>/<repo>/rulesets` |
 | Merge methods, branch deletion | GitHub → Settings → General → Pull Requests |
 | Environments | GitHub → Settings → Environments |
+| End-to-end checks, images | `.github/workflows/e2e.yml` (LDE, RBA), `images.yml` (the three applications) |
 | ACC / PROD deploys | `.github/workflows/azure-*.yml`, `promote-to-production.yml` (LDE, RBA); `ci.yml` and `deployment/vm/` (CPRMV) |
 | Promotion targets | `scripts/promotion-targets.mjs` (LDE), `scripts/promotion-targets.sh` (RBA) |
 | Release command | `.claude/commands/bump-release.md` in each GitHub repository |

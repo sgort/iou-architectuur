@@ -1,10 +1,10 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-17
+  date: 2026-12-20
   against:
-    CPSV Editor: "e8eeda2"
-    Linked Data Explorer: "99aa4fa"
+    CPSV Editor: "f0aea8a"
+    Linked Data Explorer: "5118c17"
 ---
 
 # Proberen op één machine
@@ -66,9 +66,8 @@ URL's op `*.localhost`, de eigen Keycloak en Operaton van het profiel, en het
 openbare TriplyDB-leesaccount van IOU, dat geen token nodig heeft.
 
 !!! note "De image-regels"
-    `.env.example` pint de drie images op tag en digest, maar de pins die het
-    bevat kunnen een acceptatiebuild zijn (`sha-<commit>`) of de vorige release:
-    de pins voor een release komen pas nadat die is gepubliceerd. Wilt u een
+    `.env.example` pint de drie images op versie en digest, maar die versie
+    kan de vorige release zijn: de pins voor een release komen pas nadat die is gepubliceerd. Wilt u een
     bepaalde release draaien, lees dan de digests ervan zoals beschreven onder
     [Upgraden](operate.md#upgraden).
 

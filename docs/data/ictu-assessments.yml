@@ -1113,6 +1113,39 @@ assessments:
           stricter reading keeps 3 until a scheduled run passes: the last one,
           on 12 December, failed before the fixes merged.
 
+  - date: 2026-12-20
+    kind: measured
+    heads:
+      TTL: d8d97d4
+      LDE: 5867e47
+      RBA: baa600e
+      CPRMV: ba31b3b
+    note: >-
+      End-to-end journeys became required checks in the Linked Data Explorer
+      and the RONL Business API and part of the CPSV Editor's deploy jobs, and
+      the CPSV Editor's main now requires its full production build. The three
+      applications publish container images with an SBOM and signed provenance
+      and refuse an incomplete lockfile. CPRMV's acceptance branch did not
+      change; its daily audit is still red on production's specification
+      toolchain.
+    scores:
+      TTL: [4, 4, 3, 4, 2, 5, 5, 5, 4, 5, 4]
+      LDE: [4, 4, 3, 4, 2, 5, 5, 5, 4, 4, 4]
+      RBA: [4, 4, 3, 4, 2, 5, 4, 4, 4, 4, 4]
+      CPRMV: [4, 4, 3, 4, 2, 4, 4, 3, 4, 3, 3]
+    changes:
+      - component: TTL
+        recommendation: R10
+        from: 4
+        to: 5
+        why: >-
+          The five development-only alerts that kept it at 4 are fixed and none
+          is open; the scheduled audit of `acc` and `main` passed every day from
+          13 to 19 December, and every release commits an SBOM. A stricter
+          reading keeps 4: the audit reports and does not block, it fails only
+          on a production high or critical advisory, and releases older than
+          `main` are not scanned.
+
 # The test work of the same period, which the guideline above barely scores.
 # Counted from the tree at each weekly commit: files whose name ends in
 # `.test.*` or `.spec.*`, end-to-end specs under an `e2e/` directory, the
@@ -1192,4 +1225,9 @@ tests:
     TTL: {files: 84, e2e: 4, ci: 5, workflows: 8, floor: true}
     LDE: {files: 199, e2e: 0, ci: 10, workflows: 15, floor: true}
     RBA: {files: 396, e2e: 20, ci: 14, workflows: 16, floor: true}
+    CPRMV: {files: 46, e2e: 0, ci: 4, workflows: 7, floor: true}
+  - date: 2026-12-20
+    TTL: {files: 96, e2e: 5, ci: 6, workflows: 9, floor: true}
+    LDE: {files: 237, e2e: 13, ci: 12, workflows: 17, floor: true}
+    RBA: {files: 408, e2e: 20, ci: 16, workflows: 18, floor: true}
     CPRMV: {files: 46, e2e: 0, ci: 4, workflows: 7, floor: true}
