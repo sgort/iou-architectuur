@@ -256,10 +256,12 @@ We welcome contributions! See the [Contributing Guide](contributing/index.md) fo
 | **CPSV Editor**          | [cpsv-editor.open-regels.nl](https://cpsv-editor.open-regels.nl)               |
 | **Linked Data Explorer** | [linkeddata.open-regels.nl](https://linkeddata.open-regels.nl)                 |
 | **DSO quality map**      | [dso.open-regels.nl](https://dso.open-regels.nl)                               |
+| **RoPA register**        | [ropa.open-regels.nl](https://ropa.open-regels.nl)                             |
 | **LDE backend API**      | [backend.linkeddata.open-regels.nl](https://backend.linkeddata.open-regels.nl) |
 | **Keycloak IAM**         | [keycloak.open-regels.nl](https://keycloak.open-regels.nl)                     |
 | **RONL Business API**    | [api.open-regels.nl](https://api.open-regels.nl)                               |
 | **Business API portal**  | [mijn.open-regels.nl](https://mijn.open-regels.nl)                             |
+| **RONL public site**     | [publiek.open-regels.nl](https://publiek.open-regels.nl)                       |
 | **Operaton**             | [operaton.open-regels.nl](https://operaton.open-regels.nl)                     |
 | **CPRMV API**            | [cprmv.open-regels.nl/docs](https://cprmv.open-regels.nl/docs)                 |
 
