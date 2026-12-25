@@ -254,6 +254,7 @@ We welcome contributions! See the [Contributing Guide](contributing/index.md) fo
 | Resource                 | Link                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------ |
 | **CPSV Editor**          | [cpsv-editor.open-regels.nl](https://cpsv-editor.open-regels.nl)               |
+| **Norm Editor**          | [norm-editor.open-regels.nl](https://norm-editor.open-regels.nl)               |
 | **Linked Data Explorer** | [linkeddata.open-regels.nl](https://linkeddata.open-regels.nl)                 |
 | **DSO quality map**      | [dso.open-regels.nl](https://dso.open-regels.nl)                               |
 | **RoPA register**        | [ropa.open-regels.nl](https://ropa.open-regels.nl)                             |
