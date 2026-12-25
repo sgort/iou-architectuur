@@ -1,11 +1,34 @@
 # Norm Editor — screenshots to capture
 
-*A running record across syncs, newest first. Last reviewed for 2026.09.15-2 on
-9 October 2026 — **nothing outstanding, and nothing requested**.*
+*A running record across syncs, newest first. Last reviewed for 2026.12.5 on
+25 December 2026 — **nothing outstanding, and nothing requested**.*
 
 Real screenshot files live in **`docs/assets/screenshots/`** (language-neutral,
 served at the site root). Docs reference them as
 `../../assets/screenshots/<file>` inside a `<figure markdown>` block.
+
+---
+
+## Sync 2026.09.15-2 → 2026.12.5 — no screenshots warranted
+
+Reviewed on 25 December 2026 for 2026.12.04 and 2026.12.5.
+
+**This gap warrants no screenshots.** The Norm Editor's pages embed none, so no existing
+picture goes stale, and the gap changes almost nothing a picture would show: 2026.12.04 is a
+restructuring behind the interface (one `rdf-api` in place of two conversion services, the
+shared `contracts/`, a split backend, one HTTP client in the GUI), and most of 2026.12.5 is
+the CI, deploy and supply-chain regime on GitHub. The two visible changes are small and
+textual — the **build line** in the top bar (`<host> · v2026.12.5 · build 62c50c1 · #75`) and
+the repository button that now reads **GitHub** — and the pages describe both in prose
+([Getting started](../docs/en/norm-editor/user-guide/getting-started.md),
+[Frontend](../docs/en/norm-editor/developer/frontend.md#the-header)). That follows the 9 October
+decision to keep the Norm Editor's documentation in prose. The new messages (the TriplyDB time
+limit, the save confirmation) are quoted as text on
+[Saving and loading](../docs/en/norm-editor/user-guide/saving-and-loading.md).
+
+The Norm Editor is not covered by the screenshot script, which serves the CPSV Editor and the
+Linked Data Explorer only. If pictures are wanted later, the four views proposed on 9 October
+remain the place to start, and a picture of the header would show the build line.
 
 ---
 

@@ -37,7 +37,7 @@ run as the unprivileged `node` user.
   `open-regels.nl` tier host: every address arrives through the environment.
 - **The frontend image** is built with `build:image`, whose addresses are
   `.invalid` placeholders. The server, `serve.mjs` (ttl-editor's), writes
-  `config.js` from `API_URL`, `KEYCLOAK_URL` and `LDE_API_URL` at start-up and
+  `config.js` from `API_URL`, `KEYCLOAK_URL`, `LDE_API_URL` and `OPERATON_URL` at start-up and
   refuses to start, naming the setting, when one is missing or not a valid
   address — see [Runtime configuration](frontend.md#runtime-configuration-configjs).
   Tenant paths such as `/amsterdam` open the right tenant, but the image serves
@@ -90,7 +90,9 @@ integration — ValidSign, eDOCS, Doccle, the MCP sources, GitLab, the media
 aggregator — stays off or runs as a stub until it is switched on. See
 [Environment variables](../../reference/environment-variables.md).
 
-**The frontend** needs `API_URL`, `KEYCLOAK_URL` and `LDE_API_URL`;
+The backend image does not create its `audit_logs` table ([#602](https://github.com/open-regels/ronl-business-api/issues/602)).
+
+**The frontend** needs `API_URL`, `KEYCLOAK_URL`, `LDE_API_URL` and `OPERATON_URL` — the process engine's base URL, without `/engine-rest`, which the *Operaton Cockpit* card opens;
 `KEYCLOAK_REALM` (default `ronl`) and `KEYCLOAK_CLIENT_ID` (default
 `ronl-business-api`) are optional.
 

@@ -4,7 +4,7 @@ component: RONL Business API
 
 # CI/CD
 
-RONL Business API runs **eighteen GitHub Actions workflows**: an
+RONL Business API runs **twenty-two GitHub Actions workflows**: an
 acceptance/production pair for each of four packages; the `E2E` gate and the
 container images (`images.yml`); two scanning workflows —
 the supply-chain `audit` gate and a Semgrep `scan`; three that watch dependencies
@@ -12,20 +12,21 @@ rather than a commit — the daily `dependency-audit`, the quarterly
 `dependency-review` and the release SBOM; two that watch what the platform
 publishes beyond its own code — the daily `upstream-certs`, for an upstream's TLS
 certificate, and the daily `security-txt`, for the platform VM's `security.txt`
-files; and the **promotion workflow** that orchestrates the four production
-deploys. They hold **thirty-two jobs**. Twenty-eight of them choose a runner, and
+files; four for the services on the ACC VM — a site check and a status check
+each for ACC Keycloak and ACC's process engine; and the **promotion workflow**
+that orchestrates the four production deploys. They hold **thirty-eight jobs**.
+Thirty-four of them choose a runner, and
 every one of those names `ubuntu-24.04`, never `ubuntu-latest`; the other four are
 the promotion's calls into the production workflows, whose own jobs are among the
-twenty-eight. That
+thirty-four. That
 label is one GitHub moves to a new Ubuntu release on its own schedule, so
 pinning it means a change of OS release arrives as a diff here rather than
 silently. The label pins the *release*, not the image — GitHub
 rebuilds the image about weekly, and a hosted runner cannot pin it by digest.
 
-!!! info "`acc` and `main` carry the same eighteen files, and deliberately different shapes"
-    Re-verified on 19 December 2026 (v2026.12.3): `origin/acc` at `baa600e`
-    and `origin/main` at `c96a905` carry an identical tree, `.github/workflows/`
-    included.
+!!! info "`acc` and `main` carry the same twenty-two files, and deliberately different shapes"
+    Re-verified on 25 December 2026 (v2026.12.5): `origin/main` at `cb8e115`
+    carries all of `origin/acc` (`4360065`), `.github/workflows/` included.
     `main` was once four workflows behind and carried none of the pinning or
     gating described below — closing that gap was a CI-alignment programme that
     finished in v2026.09.7, and `main` has its own `main promotion gate` ruleset.
@@ -50,6 +51,10 @@ rebuilds the image about weekly, and a hosted runner cannot pin it by digest.
 | `sbom.yml` | push to `main`, `workflow_dispatch`, PR touching the SBOM tooling | — | No — the `release-sbom` job |
 | `upstream-certs.yml` | schedule (05:41 UTC daily), `workflow_dispatch`, PR touching the workflow, `check-upstream-certs.mjs` or its test | — | No — the `upstream-certs` job |
 | `security-txt.yml` | schedule (05:53 UTC daily), `workflow_dispatch`, PR touching the workflow, `check-security-txt.mjs`, its test or a `security.txt` under `deployment/vm/caddy/static/` | — | No — the `security-txt` job |
+| `keycloak-acc-site.yml` | schedule (05:41 UTC daily), `workflow_dispatch`, PR and push to `acc`/`main` touching `deployment/keycloak-acc/**`, the realm export or the workflow | — | No — `keycloak-acc-reconciler` (shellcheck and the bats tests of the reconciler) and `keycloak-acc-site` (the site file validated against CPRMV's `acc` Caddyfile and pinned Caddy, then the admin gate, sign-in and headers checked on a harness); a failing daily run opens a tracking issue |
+| `keycloak-acc-status.yml` | schedule (06:17 UTC daily), `workflow_dispatch`, PR touching the workflow or its check script | — | No — `keycloak-acc-status` reads ACC Keycloak's public `deploy-status.json` and fails when its state is not `running`, the status is stale, the release `acc` defines is not running 30 minutes after `acc` changed it, or a running image digest or the installed reconciler differs from `acc`'s; one tracking issue. On a pull request only its tests decide ([#587](https://github.com/open-regels/ronl-business-api/pull/587)) |
+| `operaton-acc-site.yml` | schedule (05:53 UTC daily), `workflow_dispatch`, PR and push to `acc`/`main` touching `deployment/operaton-acc/**` or the workflow | — | No — `operaton-acc-reconciler` (shellcheck and the bats tests of the reconciler, the VM scripts and the owner's script) and `operaton-acc-site` (the site file validated together with `keycloak-acc.caddy` against CPRMV's Caddy, then what is public and what needs a login checked on a harness) |
+| `operaton-acc-status.yml` | schedule (06:29 UTC daily), `workflow_dispatch`, PR touching the workflow, its check script or the reconciler | — | No — `operaton-acc-status` reads the ACC engine's `deploy-status.json` and opens an issue when a deploy failed, the reconciler stopped, or the engine may be running without a login |
 | `e2e.yml` | PR to `acc` (**no paths filter**) | — | No — the `E2E` job, on a stack started on the runner; see [`E2E`](#e2e-the-frontend-suite-on-every-pull-request-into-acc) |
 | `images.yml` | PR and push to `acc`/`main` | `ghcr.io/open-regels` | Publishes container images on a push, not to a tier; see [Container images](#container-images-imagesyml) |
 | `promote-to-production.yml` | push to `main` (**no paths filter**), `workflow_dispatch` | — | No — it *calls* the four below |
@@ -67,8 +72,10 @@ production ones that is now the **only** manual route into Azure — and the
 escape hatch if the promotion workflow itself is broken. Neither scanning
 workflow supports it: both are meant to run from the events themselves and
 nothing else. `dependency-audit.yml`, `dependency-review.yml`, `sbom.yml`,
-`upstream-certs.yml` and `security-txt.yml` do, so an audit, a dependency review,
-an SBOM, a certificate check or a `security.txt` check can be produced on demand.
+`upstream-certs.yml`, `security-txt.yml` and the four ACC VM workflows do, so an audit, a dependency review,
+an SBOM, a certificate check, a `security.txt` check or an ACC VM check can be produced on demand.
+
+**Deploying the ACC VM's services.** No workflow deploys ACC Keycloak or ACC's engine: a reconciler on `vm-cprmv-acc` fetches `acc` and deploys what is merged (see [Keycloak](deployment/keycloak.md#acc-deployed-by-a-reconciler) and [Operaton](deployment/operaton.md#acc-deployed-by-a-reconciler)). The four workflows above test those reconcilers and check, daily, that each runs what `acc` defines. The production VM is still deployed by hand ([#196](https://github.com/open-regels/ronl-business-api/issues/196)).
 
 !!! note "The four production workflows no longer trigger on a push"
     They carry `workflow_call:` and `workflow_dispatch:` and nothing more. A
@@ -174,7 +181,7 @@ run on a pull request only when it touches their own tooling.
 
 ### `audit` — the required check
 
-`zizmor.yml` has three jobs: `audit`, and the two [`lockfile-review`](#lockfile-review-what-a-lockfile-change-contains) jobs. `audit` runs **sixteen steps, all of them blocking**:
+`zizmor.yml` has three jobs: `audit`, and the two [`lockfile-review`](#lockfile-review-what-a-lockfile-change-contains) jobs. `audit` runs **eighteen steps, all of them blocking**:
 
 | # | Step | What it does |
 |---|---|---|
@@ -183,19 +190,21 @@ run on a pull request only when it touches their own tooling.
 | 3 | Run zizmor | Workflow static analysis through `zizmorcore/zizmor-action` v0.9.2 (`1b4550e9`), which installs zizmor from the pip lock file it ships for that version, every wheel pinned by sha256; zizmor itself is pinned to `1.29.0` — maintained by Renovate, which maps the action to the image `ghcr.io/zizmorcore/zizmor`, not bumped by hand |
 | 4 | Validate `renovate.json` | `renovate-config-validator --strict` |
 | 5 | Lockfile matches `package.json` | `npm ci --dry-run --ignore-scripts` — resolves and validates without writing `node_modules` |
-| 6 | `npm ci` | So the ten steps below run *this* repository's tooling, and check its installed tree, rather than a version named in the workflow |
+| 6 | `npm ci` | So the twelve steps below run *this* repository's tooling, and check its installed tree, rather than a version named in the workflow |
 | 7 | `npm run check-format` | Prettier, via the root script the pre-push hook also runs |
 | 8 | `npm run test:stylelint` | The tests of the custom `rba/selector-root-class` rule and the lint summary (`scripts/stylelint/*.test.mjs`). They import stylelint, so they run here, after `npm ci`, rather than in `lockfile-review`, which installs nothing (since v2026.11.4) |
 | 9 | `node scripts/keycloak-add-lde-clients.test.mjs` | The production guard of `keycloak-add-lde-clients.sh`, run against the real script, which stops before any network call — see [Keycloak deployment](deployment/keycloak.md) (since v2026.11.4) |
 | 10 | `node scripts/keycloak-restrict-rba-client.test.mjs` | `keycloak-restrict-rba-client.sh` refuses a wildcard or a path in its origins, run against the real script, which stops before any network call |
 | 11 | `node scripts/keycloak-add-brp-raadpleger.test.mjs` | `keycloak-add-brp-raadpleger.sh` refuses a test BSN outside the reserved `99999xxxx` range, likewise before any network call |
-| 12 | `node scripts/promotion-targets.test.mjs` | The table of cases for `promotion-targets.sh` — see [The production filters live in a script](#the-production-filters-live-in-a-script) (since v2026.11.4) |
-| 13 | `npm run audit:signatures` | The registry signature of every installed package, and the provenance attestation of those that have one — see below |
-| 14 | `npm run check-swimlane-fixtures` | The swimlane parser fixtures against the fingerprints `linked-data-explorer` commits identically — see [Local development](local-development.md) |
-| 15 | `npm run check-shared` | [`@ronl/shared` holds declarations, not logic](shared-package.md#kept-declarations-only) |
-| 16 | `npm run check-supply-chain` | Its own 13 tests first, then every digest resolved against the GitHub API, a pin by a commit on another repository's branch verified as being in that branch's history, and the register in `SECURITY-PIPELINE.md` compared against the workflows |
+| 12 | `node scripts/keycloak-add-entra-idp.test.mjs` | `keycloak-add-entra-idp.sh` sends `hideOnLoginPage`, the key Keycloak 23 reads, so the Entra provider stays hidden on the login form; runs the script's `--dry-run`, which stops before any network call |
+| 13 | `node scripts/keycloak-compare-realms.test.mjs` | `keycloak-compare-realms.sh` finds every difference and never reports "no differences" for a side it could not read; a stub `curl` answers, no network |
+| 14 | `node scripts/promotion-targets.test.mjs` | The table of cases for `promotion-targets.sh` — see [The production filters live in a script](#the-production-filters-live-in-a-script) (since v2026.11.4) |
+| 15 | `npm run audit:signatures` | The registry signature of every installed package, and the provenance attestation of those that have one — see below |
+| 16 | `npm run check-swimlane-fixtures` | The swimlane parser fixtures against the fingerprints `linked-data-explorer` commits identically — see [Local development](local-development.md) |
+| 17 | `npm run check-shared` | [`@ronl/shared` holds declarations, not logic](shared-package.md#kept-declarations-only) |
+| 18 | `npm run check-supply-chain` | Its own 13 tests first, then every digest resolved against the GitHub API, a pin by a commit on another repository's branch verified as being in that branch's history, and the register in `SECURITY-PIPELINE.md` compared against the workflows |
 
-Steps 4 through 16 carry `if: always()`. That makes them run *after* an earlier
+Steps 4 through 18 carry `if: always()`. That makes them run *after* an earlier
 failure, so one run reports on every half of the policy instead of stopping at
 the first — it does **not** make them non-blocking. The job still fails.
 
@@ -206,13 +215,13 @@ finding appears only in the log while every check reads *success*.
 `check-supply-chain` ran that way from its adoption until v2026.09.7 promoted it
 to blocking.
 
-Steps 7, 14 and 15 are in this job rather than in a deploy workflow or a workspace
+Steps 7, 16 and 17 are in this job rather than in a deploy workflow or a workspace
 suite for one reason: `audit` has no paths filter and is the required check, so
 every pull request reaches it — a documentation-only one too, and one made with
 `--no-verify` or in the GitHub UI, which skips the pre-push hook that also runs
 the fixture check.
 
-Step 13, *Verify registry signatures*, is the provenance half of ICTU
+Step 15, *Verify registry signatures*, is the provenance half of ICTU
 recommendation 5, *verify where packages come from*
 (sgort/linked-data-explorer#249). `scripts/audit-signatures.sh` runs `npm audit
 signatures` over the tree step 6 installed — it adds no install of its own —
@@ -260,7 +269,7 @@ pull requests only:
   `dependency-gate.test.mjs`) and `dependency-gate.mjs --check-register`, so a
   malformed register fails the check even when the lockfile is unchanged. It
   then compares `package-lock.json` with the base commit's as data; it never
-  runs npm and never installs. When the lockfile is unchanged it succeeds after
+  runs npm and never installs. When the lockfile and every `package.json` are unchanged it succeeds after
   those checks. The report, with the gate's section right under the verdict,
   goes to the job summary.
 - **`lockfile-review-comment`** holds the `pull-requests: write` token and runs
@@ -269,10 +278,34 @@ pull requests only:
   repository — a fork's token is read-only — and not for a run a newer push
   superseded.
 
-Two findings of `lockfile-diff.mjs` **fail** the check, over the whole head
-lockfile however an entry arrived: a package not resolved from `https://registry.npmjs.org/`, and a
-package without an integrity hash (bundled dependencies excepted, since their
-parent's tarball carries the integrity). Everything else it finds is a **review
+**The check fails on where a package comes from and what it is**
+([#606](https://github.com/open-regels/ronl-business-api/pull/606)), over the whole
+head lockfile however an entry arrived:
+
+- a package whose `resolved` address is not the npm registry's own tarball of
+  the name and version it is listed under, or that has no integrity hash. Only a
+  package inside the tarball of another one, which lists it in
+  `bundleDependencies`, may be without both, by npm's own rule; its version gets
+  the cooldown check like any other;
+- another address, hash or `bundleDependencies` for a version that was already
+  there — a published version never changes — or a hash or
+  `bundleDependencies` of a new version that differs from what the registry
+  publishes;
+- a link to anything but a directory of this repository that the lockfile
+  describes, such as a workspace; a key that leads out of its own directory; a
+  package with a lockfile of its own;
+- dependencies in a `package.json` that differ from the lockfile's copy of
+  them — each workspace is compared with its own;
+- a second npm lockfile, or an `npm-shrinkwrap.json`, anywhere in the
+  repository;
+- a `package.json`, `package-lock.json`, `lockfile-review.json` or
+  `dependency-register.json` that is not a regular file in git, such as a
+  symbolic link.
+
+A lockfile edited by hand fails these checks; regenerate it with npm. The
+comparison runs when the lockfile **or any `package.json`** changes, since a
+dependency can be added to that file alone, and the comment says so when the
+review could not run. Everything else it finds is a **review
 prompt** in the comment, never a failure: a licence change, a new package whose licence
 is not on the allow-list in `lockfile-review.json` at the repository root, a new
 install script, and a downgrade. A lockfile or configuration the script cannot
@@ -334,11 +367,9 @@ The register started on 28 November 2026 with three entries assessed after the
 fact: `stylelint` at the root (added in #376; footprint unmet, and its
 `svg-tags` has no licence recorded, #499) and `@axe-core/playwright` in
 `packages/public-site` and `packages/frontend` (MPL-2.0, test-only, kept as
-quarterly review #362 decided). Two limits are known: the job runs the pull
+quarterly review #362 decided). One limit is known: the job runs the pull
 request's own copy of the gate, and the rulesets require no approvals, so a pull
-request can weaken the gate by editing it; and a lockfile entry hand-marked
-`"inBundle": true` skips the origin, integrity and cooldown checks. Both show in
-the diff.
+request can weaken the gate by editing it. It shows in the diff.
 
 `lockfile-review` is a **required status check on `acc`**. It can be: this
 workflow has no paths filter, so the check reports on every pull request, and an
@@ -673,8 +704,11 @@ Because LDE creates no tags, the stack action is pinned by a commit on LDE's
 history — ttl-editor's ancestor-of-branch exception, ported in the same
 release.
 
-The release pull request for v2026.12.3 ran it on 19 December 2026 (run
-50490148551): 67 tests, 61 passed and 6 skipped, in 1.4 minutes. See
+The checkout and the action are pinned to `fc75fcc` on LDE's `acc`, whose fixture bundle holds all twelve RIP phases.
+
+The release pull request for v2026.12.5 ran it on 25 December 2026 (run
+51778078884, head `8dad747`): 80 tests in 19 specs, 73 passed, 1 flaky (it
+failed and passed on retry) and 6 skipped, in 3.9 minutes. See
 [E2E tests](testing/e2e.md).
 
 ---

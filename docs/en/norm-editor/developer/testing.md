@@ -4,124 +4,106 @@ component: Norm Editor
 
 # Testing
 
-The Norm Editor is two languages in one repository — a Quasar/Vue frontend and a
-Node backend on **Vitest**, three Flask services on **pytest** — and its CI runs on
-**GitLab**, not GitHub Actions. Both facts make it the odd one out among the IOU
-components, and both shape what follows.
+The Norm Editor is two languages in one repository — a Quasar/Vue frontend and a Node backend
+on **Vitest**, two Flask services and the shared contracts on **pytest** — and its CI runs on
+**GitHub Actions** in `open-regels/norm-editor`. The tests are a gate: the required checks
+`test` and `build` stand between every pull request and `acc` or `main`.
 
-The suite arrived in one release, v2026.07.3, together with the pipeline that runs
-it. Before that the repository had no automated tests at all.
+!!! info "Where the figures on this page come from"
+    The counts below are read from the logs of two GitHub Actions runs of the `CI` workflow
+    for release **2026.12.5**, commit `62c50c1`: run **#75**
+    ([51666623134](https://github.com/open-regels/norm-editor/actions/runs/51666623134)), the
+    push to `acc` that built the images production runs, and run **#76**, the promotion pull
+    request #44. The two agree wherever they overlap. The `nlp_api` tests that run inside the
+    image run on pull requests only, so their count comes from #76. The suites were not run
+    locally for this page.
 
-!!! info "Figures on this page are measured, not estimated"
-    Every count below was produced by running each suite the way `.gitlab-ci.yml`
-    runs it, against **2026.09.15-2** on **9 October 2026**, on `main` at `c47096b`:
-    the two Vitest suites from their installed dependencies, each Python service in a
-    fresh virtual environment of its own on Python 3.14.3 (Windows). Two tests fail
-    there; see [Two failures in `wrap_up_api`](#two-failures-in-wrap_up_api).
+**At a glance:** 30 test files · **345 tests, all passing**, plus the tests of the repository's
+own scripts.
 
-**At a glance:** 16 test files · **127 tests: 125 passing, 2 failing**.
-
-| Service | Language | Runner | Files | Tests | Result |
+| Suite | Language | Runner | Files | Tests | Result |
 |---|---|---|--:|--:|---|
-| `gui` | JavaScript (Quasar/Vue) | Vitest | 8 | **46** | all pass |
-| `backend` | JavaScript (Fastify) | Vitest | 2 | **11** | all pass |
-| `wrap_up_api` | Python (Flask) | pytest | 3 | **34** | **32 pass, 2 fail** |
-| `unwrap_api` | Python (Flask) | pytest | 2 | **27** | all pass |
-| `nlp_api` | Python (Flask) | pytest | 1 | **9** | all pass |
+| `gui` | JavaScript (Quasar/Vue) | Vitest | 12 | **64** | all pass |
+| `backend` | JavaScript (Express) | Vitest | 4 | **56** | all pass |
+| `rdf_api` | Python (Flask) | pytest | 9 | **174** | all pass |
+| `nlp_api` | Python (Flask) | pytest | 3 (1 on the runner + 2 in the image) | **18** (9 + 9) | all pass |
+| `contracts` | Python | pytest | 2 | **33** | all pass |
+| **Application total** | | | **30** | **345** | all pass |
+| `scripts`, Node | JavaScript | `node --test` | 18 | **193** | all pass |
+| `scripts`, Python | Python | pytest | 6 | **505** | all pass, 1 skipped |
 
 ---
 
 ## Running the tests
 
-The commands below are exactly what CI runs, from the repository root.
+From the repository root. The commands are what `ci.yml` runs.
 
-| Service | Command |
+| Suite | Command |
 |---|---|
-| `gui` | `cd gui && npm i && npm test` |
-| `backend` | `cd backend && npm i && npm test` |
-| `wrap_up_api` | `cd wrap_up_api && pip install -r requirements.txt -r requirements-dev.txt && pytest` |
-| `unwrap_api` | `cd unwrap_api && pip install -r requirements.txt -r requirements-dev.txt && pytest` |
-| `nlp_api` | `cd nlp_api/API_NLP && pip install -r requirements.txt -r requirements-dev.txt && pytest` |
+| `gui` | `cd gui && npm ci && npm run lint && npm test` |
+| `backend` | `cd backend && npm ci && npm run lint && npm test` |
+| `rdf_api` | `cd rdf_api && pip install --require-hashes -r requirements.txt -r requirements-dev.txt && python -m pytest` |
+| `nlp_api` (runner) | `cd nlp_api/API_NLP && python -m pytest test_labeling.py` |
+| `nlp_api` (image) | `test_app.py` and `test_model_path.py`, run inside the built `nlp-api` image |
+| `contracts` | `pip install --require-hashes -r contracts/requirements.txt && python -m pytest contracts` |
+| `scripts` | `node --test scripts/*.test.mjs` and `python -m pytest scripts/test` |
 
 Both `npm test` scripts are `vitest run` — the non-watching form, so they exit.
 
-!!! warning "Use a virtual environment for the Python services"
-    Each of the three has its own `requirements.txt` and pins versions
-    independently, so installing them into one shared environment invites
-    conflicts. Create a venv per service.
+!!! warning "Use a virtual environment per Python suite"
+    `rdf_api`, `nlp_api/API_NLP` and `contracts` each have their own hashed
+    `requirements*.txt`, compiled for Linux. Create a venv per suite. On Windows the hashes
+    stop pip (see [Local Development](local-development.md#running-a-single-python-service)).
+
+**`nlp_api` is split in two.** Its full requirements pull several GB of CUDA packages, so the
+runner installs only pytest and runs `test_labeling.py`, which needs neither the model nor a
+GPU. `test_app.py` and `test_model_path.py` import `torch`; the `image` job runs them inside
+the built image, against its exact libraries.
 
 ---
 
-## Two failures in `wrap_up_api`
+## Line endings on Windows
 
-**`test_wrap_up.py::WrapTest::test_15` and `test_17` fail on a fresh install, and the
-cause is not established.** Both compare the service's output with a gold-standard
-Turtle fixture using `rdflib.compare.isomorphic`, and the printed difference is
-rdflib's own bookkeeping rather than interpretation content: the generated graph
-carries `[a rdfg:Graph; rdflib:storage [a rdflib:Store; rdfs:label 'Memory']]`
-triples the fixture does not.
-
-`rdflib` is pinned at 7.6.0 in both requirements files, so a library version
-difference does not explain it, and `wrap_up_api` did not change between the
-7 September measurement, which passed, and this one. Whether CI's
-`test_wrap_up_api` job passes is not visible from outside the GitLab project. Until
-that is known, read the two failures as unexplained, not as a conversion defect.
-
-**`nlp_api` runs on Python 3.11 or later.** Its `requirements.txt` pins
-`networkx==3.6.1`, which requires `>=3.11`. On older Pythons the install stops
-before pytest is reached. The suite itself needs neither the model nor a GPU: it
-imports `labeling.py` only, though installing `requirements.txt` still pulls the
-transformer stack.
+**Two tests in `rdf_api/tests/to_rdf/test_wrap_up.py` fail when git has checked the files out
+with Windows line endings**, because some of the expected texts contain line breaks. Clone with
+`git clone -c core.autocrlf=false <url>` to avoid that. `.gitattributes` forces LF for shell
+scripts, the git hooks and the requirements files, but not for the test fixtures.
 
 ---
 
-## What CI actually gates
+## What CI gates
 
-`.gitlab-ci.yml` defines two stages, and the test stage runs first:
+`ci.yml` runs on every pull request to `acc` or `main` and on every push to `acc`:
 
-| Stage | Jobs |
+| Job | What it runs |
 |---|---|
-| `test` | `test_gui`, `test_backend` on `node:24`; `test_wrap_up_api`, `test_unwrap_api`, `test_nlp_api` on `python:3.14.6` |
-| `build` | One job per service — `backend`, `gui`, `nlp_api`, `unwrap_api`, `wrap_up_api`, `nginx` — each building a Docker image and pushing it to Azure Container Registry |
+| `node (gui)`, `node (backend)` | `npm ci`, `npm run lint` (ESLint), `npm test` |
+| `python (rdf_api)`, `python (nlp_api/API_NLP)` | The hashed install and pytest; for `nlp_api` only `test_labeling.py` |
+| `contracts` | `pytest contracts`: the schema against every example interpretation and fixture, and the OpenAPI description |
+| `lint` | `ruff check` and `ruff format --check` over the repository, shellcheck over the shell scripts and git hooks, and the tests of the scripts |
+| `secrets` | gitleaks over the full git history |
+| `test` | The required check: green only when every job above succeeded (`scripts/all-green.mjs`) |
+| `image (…)` | Pull requests only: builds each of the five images and starts it (`scripts/smoke-image.sh`); for `nlp-api` also the tests inside the image |
+| `build` | The required check for the images: green only when every `image` job succeeded |
 
-Every service with a test suite has a job, and the build stage runs after the test
-stage, so **a failing test blocks the image build**. The build jobs are restricted
-to `main`, `develop` and tags; the test jobs are not, so they run on every branch.
+`test` and `build` are required checks on both `acc` and `main`, so a failing test blocks the
+merge. On a push to `acc` the `deploy` job runs after `test`: it builds the five images again,
+starts each before pushing it, and rolls acceptance to them (see
+[Deployment](deployment.md#deploying-from-github)).
 
-Images are tagged twice, with the commit SHA and with `latest`, and pushed to the
-registry named by `ACR_REGISTRY_USERNAME`.
-
-`build_gui` first regenerates the changelog the app displays:
-`./scripts/generate-changelog.mjs && mv ./changelog.json gui/public`, then builds the
-image.
-
-!!! warning "That step needs Node, and the job's image has none"
-    `build_gui` runs in `docker:latest`, an Alpine image with the Docker CLI and no
-    Node, while the script starts with `#!/usr/bin/env node`. Unless the runner
-    supplies Node some other way, the step fails and no GUI image is built. The
-    pipeline runs are not visible from outside the GitLab project, so this is read
-    from the source, not observed. Even where the step runs, the generator groups
-    commits by git tag, and the only tags on the remote are `2026.07.0` and
-    `2026.07.1`.
-
-!!! note "This is the only IOU component on GitLab CI"
-    The CPSV Editor, RONL Business API and Linked Data Explorer all run GitHub
-    Actions, and the supply-chain policy documented in
-    [Supply-Chain Pinning](../../contributing/supply-chain.md) is written against
-    that shape — digest-pinned `uses:` references, a zizmor audit job, an `acc`
-    branch ruleset. **None of it applies here**, because none of those mechanisms
-    exists in GitLab CI in the same form. The Norm Editor's images are also built
-    and pushed by its own pipeline rather than by a vendor action, so the container
-    exception that dominates the other three does not arise either.
+Two checks run against the deployed site, after a roll-out: a smoke test of `/` and `/api/test`
+through the Application Gateway, and, on acceptance, `scripts/check-prediction.mjs`, which
+sends one text to the real model and compares the answer with
+`nlp_api/API_NLP/prediction-baseline.json`. That comparison is the only test of the real
+model; a changed answer turns the acceptance run red until the new answer is recorded.
 
 ---
 
 ## Test inventory
 
-### `gui` — 8 files, 46 tests
+### `gui` — 12 files, 64 tests
 
-Domain logic only. The tests exercise the editor's in-memory model and its helper
-functions, not Vue components.
+Domain logic, helpers, the HTTP client and the store. No test renders a Vue component.
 
 | File | Covers |
 |---|---|
@@ -133,47 +115,73 @@ functions, not Vue components.
 | `test/unit/helpers/sourceFormatting.test.js` | Source text formatting |
 | `test/unit/helpers/utilities.test.js` | Shared utilities |
 | `test/unit/helpers/frameRelations.test.js` | Relations between frames: the frames inside a subdivision, every role of an act or claim-duty whether set or not, what a frame uses through its roles and conditions, and which acts use a fact |
+| `test/unit/helpers/repository.test.js` | The repository links and the header's build line |
+| `test/unit/services/http.test.js` | The HTTP client and its `ApiError` |
+| `test/unit/services/ApiServices.test.js` | The calls to the routed endpoints, such as `getTaskFromTriply` |
+| `test/unit/stores/regel.test.js` | The `regel` store: saving an interpretation as TriG |
 
-### `backend` — 2 files, 11 tests
+### `backend` — 4 files, 56 tests
 
-`test/unit/routes.test.js` and `test/unit/helpers.test.js`. Since v2026.07.4 the
-route tests use **`light-my-request`**, which drives Fastify's routing in-process
-rather than over a socket — faster, and with no port to collide on.
+`test/unit/routes.test.js`, `test/unit/helpers.test.js`, `test/unit/rdf.test.js` and
+`test/unit/triply.test.js`. The route tests use **`light-my-request`**, which injects requests
+into the Express app in-process rather than over a socket — faster, and with no port to
+collide on. `triply.test.js` runs the real TriplyDB client against a small TriplyDB API on
+localhost (`test/helpers/fakeTriplyDb.js`): paged graph lists, graphs that arrive in many
+pieces, a full disk, dropped connections, and the 20-second time limit for a TriplyDB that goes
+silent.
 
-### `wrap_up_api` — 3 files, 34 tests
+### `rdf_api` — 9 files, 174 tests
 
-`test_wrap_up.py`, `test_routes.py` and `test_helpers.py`. The largest suite in the
-repository, covering the service that assembles a finished interpretation. Two of its
-gold-standard comparisons fail on a fresh install; see
-[Two failures in `wrap_up_api`](#two-failures-in-wrap_up_api).
+One folder per direction. `tests/to_rdf/` (`test_wrap_up.py`, `test_routes.py`,
+`test_helpers.py`, `test_process_source.py`) compares JSON → RDF with golden `.ttl` fixtures by
+RDFLib graph isomorphism; `tests/from_rdf/` (`test_routes.py`, `test_helpers.py`) covers RDF →
+JSON. `tests/test_round_trip.py` sends every example interpretation JSON → RDF → JSON, with the
+known lossy fields normalised away (see
+[Backend & API services](backend-and-apis.md#the-conversion-round-trip)), and checks the result
+against the schema. `tests/test_vocab.py` checks the namespaces against
+`contracts/namespaces.json`, and `tests/test_app.py` the app factory and its errors. The large
+examples in `tests/manual/` are skipped.
 
-### `unwrap_api` — 2 files, 27 tests
+### `nlp_api` — 3 files, 18 tests
 
-`test_routes.py` and `test_helpers.py`, covering the inverse transformation.
+`test_labeling.py` targets the **token-merging logic** rather than the model. It covers dropping
+`[CLS]`/`[SEP]` specials, renaming raw labels to entity names, merging `##` continuation tokens
+into the preceding word, a continuation inheriting the previous token's label even when its
+own differs, a leading continuation with nothing before it, chained continuations, a realistic
+mixed sentence, and empty input. The model's predictions are not deterministic across versions
+and are not this repository's code; the reassembly of WordPiece tokens into labelled words is
+both, and it is where an off-by-one silently mislabels a word.
 
-### `nlp_api` — 1 file, 9 tests
+`test_app.py` and `test_model_path.py` run inside the image. `test_app.py` replaces the model
+with a stub and covers the app around it: that a model is loaded once per path, and the error
+answers. `test_model_path.py` runs `/api/predict` from request to answer with a small made-up
+model on disk — a one-layer BERT whose weights give each token a known label — so an update of
+transformers, tokenizers or torch that breaks loading, tokenising or inference fails there.
 
-`test_labeling.py`, and it is worth reading: every
-test targets the **token-merging logic** rather than the model. It covers dropping
-`[CLS]`/`[SEP]` specials, renaming raw labels to entity names, merging `##`
-continuation tokens into the preceding word, a continuation inheriting the previous
-token's label even when its own differs, a leading continuation with nothing before
-it, chained continuations, a realistic mixed sentence, and empty input.
+### `contracts` — 2 files, 33 tests
 
-That is the right thing to test. The model's predictions are not deterministic
-across versions and are not this repository's code; the reassembly of WordPiece
-tokens into labelled words is both, and it is where an off-by-one silently
-mislabels a word.
+`test_schema.py` validates `editor-task.schema.json` against every file in `interpretations/`
+and every `rdf_api` fixture (four 2023 files in a pre-`typeId` format are excluded, listed in
+`legacy-corpus.json`) and checks `namespaces.json`. `test_openapi.py` checks that
+`openapi.yaml` is valid and has the eight routes the GUI uses.
+
+### `scripts` — 24 files
+
+The repository's own tooling is tested too: 18 `scripts/*.test.mjs` files for the Node scripts
+(the changelog generator, the promotion check, the roll-out, the dependency gates and others)
+and 6 `scripts/test/test_*.py` files for the Python dependency and SBOM scripts.
 
 ---
 
 ## What is not covered
 
-- **No component tests.** The `gui` suite covers domain logic and helpers; nothing
-  renders a Vue component.
-- **No end-to-end tests.** There is no Playwright or Cypress suite, so no test
-  exercises the editor through a browser.
-- **No coverage measurement.** Neither Vitest run passes `--coverage`, no pytest
-  run passes `--cov`, and no threshold is configured anywhere. Coverage percentages
-  for this component do not exist — which is why this page reports counts only.
-- **The NLP model itself is untested**, deliberately. See the `nlp_api` note above.
+- **No component tests.** The `gui` suite covers domain logic, helpers, the HTTP client and
+  the store; nothing renders a Vue component.
+- **No end-to-end tests.** There is no Playwright or Cypress suite, so no test exercises the
+  editor through a browser. The smoke test after a roll-out only checks that the site and
+  `/api/test` answer.
+- **No coverage measurement.** Neither Vitest run passes `--coverage`, no pytest run passes
+  `--cov`, and no threshold is configured anywhere. Coverage percentages for this component do
+  not exist — which is why this page reports counts only.
+- **The NLP model is tested once, after deployment.** The unit tests never load it; the
+  prediction comparison on acceptance is the one check of its answers.

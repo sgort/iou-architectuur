@@ -15,7 +15,7 @@ The CPRMV API is available as a live service. No account is required, and most s
 | **Production** | [https://cprmv.open-regels.nl/docs](https://cprmv.open-regels.nl/docs) (also [https://cprmv.open-rules.eu/docs](https://cprmv.open-rules.eu/docs)) |
 | **Acceptance** | [https://acc.cprmv.open-regels.nl/docs](https://acc.cprmv.open-regels.nl/docs) |
 
-Every environment exposes FastAPI's interactive Swagger UI at `/docs`, where every endpoint can be called directly in the browser. `GET /` returns the running vocabulary and API version: `{"CPRMV Rules Serve API": "0.4.4"}` on acceptance, `"0.4.3"` on production.
+Every environment exposes FastAPI's interactive Swagger UI at `/docs`, where every endpoint can be called directly in the browser. `GET /` returns the running vocabulary and API version: `{"CPRMV Rules Serve API": "0.4.4"}` on production and acceptance alike.
 
 ---
 
@@ -93,4 +93,4 @@ Returns the Methods Knowledge Graph in Turtle format: the acknowledged method li
 GET https://acc.cprmv.open-regels.nl/0.4.4/methods/iou-norms?format=turtle
 ```
 
-narrows it to the configured IOU Norms source (see [API Endpoints](../reference/api-endpoints.md#get-versionmethodsmethod_name) for how a name is matched). `/0.4.3/methods/{method_name}` answers what 0.4.3 published.
+gives the `iou-norms` method's own specification (see [API Endpoints](../reference/api-endpoints.md#get-versionmethodsmethod_name) for how a name is matched). `/0.4.3/methods/{method_name}` answers what 0.4.3 published.

@@ -44,6 +44,26 @@ largest file an upload accepts is set by the platform, and the task's document l
 such documents are deployed on the ACC and production engines,
 [Documents at a task](../user-guide/infra-board.md#documents-at-a-task).
 
+### A case folder from a template
+
+A tenant can keep a template of the case folder its projects get in the document-management system: a
+structure of numbered folders, with the document templates filed in each, kept in numbered versions so a
+new version never changes a project that started under an earlier one. At its start a project chooses
+the template, a copy of it changed for that project only, or an existing folder by number; the choice is
+recorded with the project before its process starts.
+
+When the process step for the case folder runs, the platform looks for the project's case folder — a
+workspace first, otherwise an ordinary folder named after the project that holds the numbered main
+folders; two folders that both qualify is an error rather than a guess. Where creating folders is
+enabled, the platform creates a missing case folder with every subfolder of the chosen structure,
+records it on the project as soon as it exists, and continues a half-made one on the next run; where it
+is not enabled, the project goes on without a case folder and keeps the chosen structure. The step never
+holds the process up. An upload on a task is then filed into the subfolder its document template belongs
+to, and at the top level when there is no such subfolder. A refusal for missing rights that the document
+system answers with a partial-success status counts as a failure, so a document is never recorded as
+filed when it is not. For the Infra-board see
+[The case folder template](../user-guide/infra-board.md#the-case-folder-template).
+
 ---
 
 ## Delivering a document to a recipient

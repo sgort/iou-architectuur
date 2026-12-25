@@ -13,7 +13,8 @@ verified:
 
 ICTU publishes eleven recommendations for managing dependencies: everything a build pulls in, direct and indirect,
 including images, hooks and pipeline definitions. The three applications and CPRMV are scored against them every
-Sunday, on a 0–5 scale per recommendation. This page owns those scores; the mechanisms behind them are on the control pages, mapped
+Sunday, on a 0–5 scale per recommendation; the Norm Editor joins on 27 December 2026, its first reading in that
+week's pass. This page owns those scores; the mechanisms behind them are on the control pages, mapped
 in [Controls at a Glance](controls.md).
 
 !!! info "Sources and scope"
@@ -22,8 +23,9 @@ in [Controls at a Glance](controls.md).
     and
     [`ICTU-dependencies-assessment.md`](https://github.com/open-regels/linked-data-explorer/blob/acc/docs/ICTU-dependencies-assessment.md),
     which holds the rubric and the evidence each recommendation asks for. The weekly scores are kept in this
-    repository, in `docs/data/ictu-assessments.yml`. CPRMV is scored from 6 December 2026, each recommendation read for its Python toolchain. The Norm Editor and this
-    documentation site are not scored.
+    repository, in `docs/data/ictu-assessments.yml`. CPRMV is scored from 6 December 2026, each recommendation read for its Python toolchain. The Norm Editor is
+    scored from 27 December 2026, its first reading in that week's pass, each recommendation read for its npm and
+    Python toolchains. This documentation site is not scored.
 
 ## The eleven recommendations
 

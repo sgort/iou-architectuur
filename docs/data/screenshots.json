@@ -18,8 +18,8 @@
           ["select", "Published service", "Choose a published service"],
           ["see", "Sign in to publish"]
         ],
-        "build": "build f0aea8a · #130",
-        "date": "2026-12-19"
+        "build": "build d05e69d · #132",
+        "date": "2026-12-25"
       },
       {
         "file": "cpsv-editor-sign-in.png",
@@ -31,8 +31,8 @@
           ["click", "Sign in"],
           ["see", "Flevoland-account"]
         ],
-        "build": "build f0aea8a · #130",
-        "date": "2026-12-19"
+        "build": "build d05e69d · #132",
+        "date": "2026-12-25"
       },
       {
         "file": "cpsv-editor-service-tab.png",
@@ -44,8 +44,8 @@
           ["click", "Service"],
           ["see", "Government level providing this service"]
         ],
-        "build": "build f0aea8a · #130",
-        "date": "2026-12-19"
+        "build": "build d05e69d · #132",
+        "date": "2026-12-25"
       },
       {
         "file": "cpsv-editor-vendor-tab.png",
@@ -59,8 +59,8 @@
           ["select", "Vendor", "Blueriq"],
           ["see", "stored as a PNG of at most 512 px"]
         ],
-        "build": "build f0aea8a · #130",
-        "date": "2026-12-19"
+        "build": "build d05e69d · #132",
+        "date": "2026-12-25"
       },
       {
         "file": "cpsv-editor-dmn-deploy-locked.png",
@@ -71,8 +71,8 @@
           ["upload", ".dmn", "e2e-fixtures/toeslagen/BerekenRechtEnHoogteZorg.dmn"],
           ["see", "Sign in to deploy"]
         ],
-        "build": "build f0aea8a · #130",
-        "date": "2026-12-19"
+        "build": "build d05e69d · #132",
+        "date": "2026-12-25"
       }
     ]
   },
@@ -97,8 +97,8 @@
           ["click", "Sign in"],
           ["see", "Flevoland-account"]
         ],
-        "build": "build 5118c17 · #22",
-        "date": "2026-12-19"
+        "build": "build 34e7ce7 · #23",
+        "date": "2026-12-25"
       },
       {
         "file": "linked-data-explorer-bpmn-modeler.png",
@@ -113,8 +113,8 @@
           ["node", "Sub_CaseReview"],
           ["see", "Link to Form"]
         ],
-        "build": "build 5118c17 · #22",
-        "date": "2026-12-19"
+        "build": "build 34e7ce7 · #23",
+        "date": "2026-12-25"
       },
       {
         "file": "linked-data-explorer-bpmn-phase-marker-picker.png",
@@ -130,8 +130,8 @@
           ["node", "Task_RequestMissingInfo"],
           ["see", "Inherits Fase"]
         ],
-        "build": "build 5118c17 · #22",
-        "date": "2026-12-19"
+        "build": "build 34e7ce7 · #23",
+        "date": "2026-12-25"
       },
       {
         "file": "linked-data-explorer-form-editor-overview.png",
@@ -141,8 +141,8 @@
           ["click", "Kapvergunning Start (Example)"],
           ["see", "Stamdiameter (cm)"]
         ],
-        "build": "build 5118c17 · #22",
-        "date": "2026-12-19"
+        "build": "build 34e7ce7 · #23",
+        "date": "2026-12-25"
       },
       {
         "file": "linked-data-explorer-shacl-validator-layers.png",
@@ -155,8 +155,8 @@
           ["click", "RONL Custom…"],
           ["see", "2E"]
         ],
-        "build": "build 5118c17 · #22",
-        "date": "2026-12-19"
+        "build": "build 34e7ce7 · #23",
+        "date": "2026-12-25"
       }
     ]
   }

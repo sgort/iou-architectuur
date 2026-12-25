@@ -18,6 +18,8 @@ Rule Set IDs passed to `/rules/{rule_id_path}` are offered to each acknowledged 
 
 `na` stands for "not applicable": the `{ID}_{INDEX}` form is the CVDR form, which has no date. When the index is `latest`, the date part is used as the valid-on date if it is a valid ISO date; otherwise (`now`) the valid-on date is today. The method then looks up the version valid on that date, and the official ID of the version found replaces the shortened form in the rule ID path.
 
+The version part, `{index}`, is a number or `latest`. Any other value, such as a second date (`BWBR0015703_2025-07-01_2026-12-01`), answers `400`: `The version part "…" of … is not supported: use a number, or latest.`
+
 ---
 
 ## BWB
@@ -118,11 +120,23 @@ No SRU / date-based resolution available.
 
 Method: `operaton.open-regels.nl` (type `iou-operaton`)
 
-**Publication ID format:** `DMN1.3_{deploymentid}R{resourceid}_{date}_{index}`
+**Key-based ID format:** `DMN1.3_{key}_{date}_{index}`
+
+| Field | Meaning |
+|---|---|
+| `key` | the decision's key, the DMN's decision id; it may contain `_` and `R` |
+| `index` | Operaton's version of that key, or `latest` |
+| `date` | the day that version was deployed, in Dutch time |
+
+`DMN1.3_{key}` gives the latest version, and `DMN1.3_{key}_{date}_latest` the latest version deployed by the end of that date; the rule set carries the id of the version found, so `DMN1.3_RONL_BijstandsnormBedragen` answers with the id `DMN1.3_RONL_BijstandsnormBedragen_2026-01-15_5`. A version deployed on another date than the one given answers `404`, naming its right id. Such an id survives a redeploy of the model. Only decisions deployed without a tenant are found.
+
+The engine is the method's `cprmv-serve:operaton-engine-rest-url`. The method finds the version with `{engine}/decision-definition?key={key}&withoutTenantId=true`, then reads `{engine}/deployment/{id}` for its date and `{engine}/deployment/{id}/resources` for the DMN file.
+
+**Deployment-based ID format:** `DMN1.3_{deploymentid}R{resourceid}_{date}_{index}`
 
 **Normalised ID format (parsed):** `DMN1.3_{rulesetid}_{date}_{index}`
 
-The `{rulesetid}` field encodes `{deploymentid}R{resourceid}`; the `operaton` method module splits it on the letter `R` into `deploymentid` and `resourceid`.
+The deployment-based form is recognised by its two Operaton UUIDs; the `{rulesetid}` field encodes `{deploymentid}R{resourceid}`, which the `operaton` method module splits into `deploymentid` and `resourceid`. Its date and index are not used.
 
 **Publication URL template:**
 
@@ -159,6 +173,8 @@ https://acc.backend.linkeddata.open-regels.nl/v2/norms/?rulesetid={rulesetid}&va
 | `roo-catalogus` | `ROO_{date}_{index}` | `https://api-organisaties.overheid.nl/v1/overheidsorganisaties` |
 
 `{key}` is an identification field such as `organisatiecode` or `oin`; `{uri}` is a URL-encoded TOOI URI. The date and index must be given but are not used.
+
+The rule set of the whole register, `ROO_{date}_{index}`, names each organisation by its TOOI URI, in the order of those URIs, so `/rules/ROO_{date}_{index},<TOOI URI>` keeps meaning the same organisation; `/rules` accepts the slashes of the URI in its path. The same list, a page at a time and searchable, is `/organisations` (see [API Endpoints](api-endpoints.md#get-organisations)).
 
 ---
 

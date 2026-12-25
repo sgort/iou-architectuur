@@ -17,14 +17,31 @@ The VM *pulls*; nothing pushes to it. A push from a GitHub-hosted runner would n
 | `acc` | `acc` | `acc.cprmv.open-regels.nl` | `vm-cprmv-acc` | `deployment/vm/acc/` |
 | `stable` | `main` | `cprmv.open-regels.nl`, alias `cprmv.open-rules.eu` | `vm-cprmv-stable` | `deployment/vm/stable/` |
 
-`stable` is the released version; the API reports it as environment `stable`, and acceptance as `acceptance`. Each VM serves one tier and runs nothing else: two tiers on one VM would both need ports 80 and 443.
+`stable` is the released version; the API reports it as environment `stable`, and acceptance as `acceptance`. Each VM serves one tier: two tiers on one VM would both need ports 80 and 443. The stable VM runs nothing else; the acceptance VM's Caddy also serves other services that run on that VM (see [Other services on the acceptance VM](#other-services-on-the-acceptance-vm)).
 
 Each tier's directory holds a `compose.yml` and a `Caddyfile`, and the Compose project is named `cprmv-<tier>`. It runs two services:
 
 - **`cprmv-api`** runs the image by digest (`${CPRMV_IMAGE}`, which the reconciler writes as `ghcr.io/open-regels/cprmv-api@sha256:…`), with `CPRMV_IMAGE_DIGEST` set to that digest and `CPRMV_ENVIRONMENT` set to `acceptance` or `stable`. It publishes port 8000 on `127.0.0.1` only. Its health check requests `/health` every 30 seconds, with a 60-second start period (probing every 2 seconds during it) and 3 retries.
 - **`caddy`** (`caddy:2.11.9-alpine`, pinned by digest) starts only once the API reports healthy. It listens on ports 80 and 443, obtains a Let's Encrypt certificate for each host name, proxies to the API, and sets `Strict-Transport-Security` (with `preload`), `X-Content-Type-Options`, `X-Frame-Options: DENY`, `X-XSS-Protection` and a `Permissions-Policy` that switches off device features. It serves the reconciler's status file at `/deploy-status.json`, with `Cache-Control: no-store`, from a read-only mount of `/opt/cprmv/<tier>/www`. A plain-HTTP site on port 80 answers requests made by IP address, without redirecting, so a new VM can be checked before DNS points at it. Its certificates live in named volumes, so they survive each release.
 
-Both services restart unless stopped and keep at most three 10 MB log files. The stable Caddyfile lists `cprmv.open-rules.eu` beside `cprmv.open-regels.nl`, each with its own certificate; otherwise the two tiers' files differ only in the tier name, the status path and the host names.
+Both services restart unless stopped and keep at most three 10 MB log files. The stable Caddyfile lists `cprmv.open-rules.eu` beside `cprmv.open-regels.nl`, each with its own certificate. The acceptance files add what the other services on that VM need: the Caddyfile ends with `import /etc/caddy/sites.d/*.caddy`, Caddy mounts the host's `/etc/caddy/sites.d` read-only, and Caddy joins a second network, `edge`. Otherwise the two tiers' files differ only in the tier name, the status path and the host names.
+
+### Other services on the acceptance VM
+
+The acceptance VM's Caddy also serves other services that run on the same VM, each from its own Compose project; the first is the acceptance Keycloak of the RONL Business API ([ronl-business-api#578](https://github.com/open-regels/ronl-business-api/issues/578)).
+
+- **Site files.** Each service puts one file with its own site blocks in `/etc/caddy/sites.d` on the host, a directory owned by root; the file belongs to that service's repository. When the directory is empty or missing (Docker then creates it, empty), Caddy serves CPRMV as before.
+- **The `edge` network.** The `cprmv-acc` Compose project creates the network `edge` and attaches Caddy to it, besides its default network. Another service's Compose project joins `edge` as an external network, and its site file proxies to its container by name. The CPRMV API is not on `edge`. Compose cannot recreate a network that other containers are attached to, so its definition stays as it is.
+- **Checking a site file.** Caddy reads the site files whenever it starts, and it starts on every CPRMV deploy. The runbook in `deployment/vm/README.md` validates a file before it goes live and reloads Caddy so that it is read at once:
+
+    ```
+    sudo docker exec cprmv-acc-caddy-1 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+    sudo docker exec cprmv-acc-caddy-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+    ```
+
+    A failed `reload` leaves the running configuration in place.
+
+CI's `e2e` stack mounts an empty `sites.d` of its own, so it does not read the host's directory.
 
 ---
 
@@ -37,7 +54,7 @@ Both services restart unless stopped and keep at most three 10 MB log files. The
 
 On this page, as in the reconciler, a *release* is what the reconciler deploys: one commit's deployment directory. The release *number* (`v2026.11.2`) that `/health` reports is a different thing; see [Two version numbers](ci-cd.md#two-version-numbers).
 
-Release pull request [#53](https://github.com/open-regels/cprmv/pull/53), release v2026.11.2, merged into `main` at 18:26 UTC on 28 November 2026. CI [run 66](https://github.com/open-regels/cprmv/actions/runs/46175844677) had published `17cfe59` by 18:29:53, the stable VM reported it running at 18:31:38, and `deploy` passed at 18:32:06, 130 seconds after that job started.
+Pull request [#112](https://github.com/open-regels/cprmv/pull/112), the promotion of `acc` to `main`, merged at 07:45 UTC on 25 December 2026. CI [run 160](https://github.com/open-regels/cprmv/actions/runs/51749720336) had published `d27f726` by 07:50:26; `deploy` started at 07:50:29, polled while the stable VM still reported `17cfe59` running with state `waiting`, saw the VM report `d27f726` running at 07:51:54, and passed at 07:51:55.
 
 ---
 
@@ -107,7 +124,7 @@ If the new release does not come up healthy within the time limit, or `/health` 
 | `failed` | The target did not come up; the previous release was restored, or nothing ran before. | Read `last_attempt.error`, fix, merge a new commit. |
 | `broken` | The target failed and the restore failed. | SSH in, read the reconciler's journal and `state.json`, and bring a release up by hand. |
 
-On 28 November 2026 both stable host names reported `running` `0c4d236`, and acceptance `running` `ebf7def`, each with `matches_repo: true` and no warning.
+On 25 December 2026 both stable host names reported `running` `d27f726`, and acceptance `running` `aa70663`, each with `matches_repo: true` and no warning.
 
 ### Changing the reconciler
 
@@ -117,7 +134,7 @@ The reconciler never updates itself, so that a bad merge cannot replace what wou
 
 ## What `/health` proves
 
-`GET /health` answers `status`, `version`, `environment`, `release`, `build.sha`, `build.run` and `image.digest` ([API Endpoints](../reference/api-endpoints.md#get-health)). The release number, the commit and the run are baked into the image by CI as build arguments; the digest and the environment are set by the tier's Compose file. Only `build.sha` is checked; `release` says which release the code belongs to, and on acceptance it is the last release the code is at or after. Four checks compare `build.sha` with the commit they expect:
+`GET /health` answers `status`, `version`, `environment`, `release`, `build.sha`, `build.run` and `image.digest` ([API Endpoints](../reference/api-endpoints.md#get-health)). The release number, the commit and the run are baked into the image by CI as build arguments; the digest and the environment are set by the tier's Compose file. Only `build.sha` is checked; `release` is the release number in `serve_api/RELEASE` when the image was built: the last release the code is at or after, on both tiers, so a promotion without a release reports the previous number. Four checks compare `build.sha` with the commit they expect:
 
 | Where | Against |
 |---|---|
@@ -128,7 +145,7 @@ The reconciler never updates itself, so that a bad merge cannot replace what wou
 
 A host that reports a commit therefore runs an image built from that commit, and `deploy-status.json` names the registry digest the VM pinned. `/health` does not load a method; it proves which build runs, not that every source answers.
 
-On 2 December 2026 `cprmv.open-regels.nl` and `cprmv.open-rules.eu` reported `stable`, release `v2026.11.2`, `17cfe59` (run 66), and `acc.cprmv.open-regels.nl` reported `acceptance`, release `v2026.11.2`, `ad2fc91` (run 64), the merge of the same release into `acc`.
+On 25 December 2026 `cprmv.open-regels.nl` and `cprmv.open-rules.eu` reported `stable`, release `v2026.12.0`, `d27f726` (run 160), and `acc.cprmv.open-regels.nl` reported `acceptance`, release `v2026.12.0`, `aa70663` (run 158), with the same tree.
 
 ---
 
@@ -152,7 +169,7 @@ Outbound HTTPS is open, as on an Azure VM by default. The VM needs GitHub, GHCR 
 
 ## What the tests verify
 
-The scripts are shellchecked and tested with bats in CI's `test` job: 96 tests in ten files, all passing in CI [run 107](https://github.com/open-regels/cprmv/actions/runs/48119577419) on 8 December 2026.
+The scripts are shellchecked and tested with bats in CI's `test` job: 104 tests in eleven files, all passing in CI [run 160](https://github.com/open-regels/cprmv/actions/runs/51749720336) on 25 December 2026 (`1..104`; per file, the `@test` count at `d27f726`).
 
 | File | Tests | What they pin down |
 |---|---|---|
@@ -165,6 +182,7 @@ The scripts are shellchecked and tested with bats in CI's `test` job: 96 tests i
 | `scripts/test/e2e-caddyfile.bats` | 7 | the Caddyfile of CI's `e2e` stack: the host-name block is gone for `acc` and `stable`; the `(app)` snippet and the `:80` block are kept whole; a Caddyfile without either fails; a missing file; usage |
 | `scripts/test/live-issue-body.bats` | 6 | the body of `e2e-live`'s public tracking issue: the report's tail with the commit and the run; `DSO_API_KEY` blanked out wherever it appears, and the report unchanged without a key; only the last 40 lines; a missing report says so; missing arguments |
 | `scripts/test/audit-requirements.bats` | 9 | the [dependency audit](ci-cd.md#dependency-audit-dependency-audityml): shipped findings fail, development-only findings do not, accepted ids are ignored, a clean file is clean, tool errors and skipped shipped packages are failures |
+| `scripts/test/check-regular-files.bats` | 8 | `scripts/check-regular-files.sh`, which `requirements-review` runs on the files it compares: regular files pass; a symbolic link, an executable file, a submodule, a directory and a missing file each fail and are named; a name is not a pattern; no file is an error |
 | `scripts/test/audit-npm-lock.bats` | 6 | the [dependency audit](ci-cd.md#dependency-audit-dependency-audityml) of the ReSpec toolchain's `html/package-lock.json`: a high or critical advisory fails, a moderate one is listed and does not; a clean lockfile passes; a missing lockfile and unparsable audit output are failures, not clean; usage |
 
 The reconciler's tests run in temporary git repositories against stubbed `docker` and `curl`; they start no real containers. Nothing tests `provision.sh`, `cloud-init.yaml` or `cutover-dns.sh` beyond shellcheck.
@@ -176,7 +194,7 @@ The reconciler's tests run in temporary git repositories against stubbed `docker
 This deployment is the first implementation of the approach decided in [ronl-business-api#196](https://github.com/sgort/ronl-business-api/issues/196) for IOU's VMs: the VM reconciles itself from its repository, with no inbound access for a deploy. Its design is meant as the template for the other IOU VM deployments, with the parts that are not CPRMV-specific kept recognisable:
 
 - **Generic:** the reconciler takes the tier as its argument and the branch from `CPRMV_BRANCH`; the systemd units are templates on the tier; each repository carries its own `deployment/vm/<tier>/`, so a release stays one pull request in one repository; the status file and the `build.sha` check on `/health`; the failure handling; the provisioning and DNS scripts that take `TIER`.
-- **CPRMV-specific:** one application image, whose commit `/health` reports; a public repository and a public package, so the VM needs no credentials at all; data only from the image; and one tier per VM, on a VM that runs nothing else.
+- **CPRMV-specific:** one application image, whose commit `/health` reports; a public repository and a public package, so the VM needs no credentials at all; data only from the image; and one tier per VM. The acceptance VM shows how another service can share a VM's Caddy: a site file in `/etc/caddy/sites.d` and the `edge` network.
 
 Lifting the reconciler into a form other repositories can share is a follow-up for when a second repository uses it.
 
@@ -186,6 +204,7 @@ Lifting the reconciler into a form other repositories can share is a follow-up f
 
 - **The image is trusted by its tag.** CI attests each image's provenance, but the VM does not yet check that attestation before it applies an image; anyone with write access to the package could push a `sha-` tag. Verifying it on the VM is the design's first follow-up.
 - **The `cprmv` user is in the `docker` group**, which is root-equivalent. It is a system account without a login shell, on a VM that runs nothing else.
-- **Caddy restarts on every deploy**, because each release has its own directory and so its own Caddyfile mount: a brief connection drop per deploy.
+- **Caddy restarts on every deploy**, because each release has its own directory and so its own Caddyfile mount: a brief connection drop per deploy, on acceptance for the other services behind Caddy too.
+- **A site file can take acceptance down.** A site file with a syntax error stops Caddy from starting at the next deploy, so the deploy fails, the restore fails the same way, and the state is `broken`. The runbook's `caddy validate` catches it before that ([above](#other-services-on-the-acceptance-vm)).
 - **A changed reconciler or unit is installed by hand**, over SSH or by reprovisioning; `matches_repo` shows only the former.
 - **No image scan** yet; it is a follow-up in the design. Each release has an SBOM, and each pushed image an SBOM attestation ([Release SBOM](ci-cd.md#release-sbom-sbomyml)).

@@ -265,7 +265,7 @@ az webapp config appsettings set \
     JWT_ISSUER="https://acc.keycloak.open-regels.nl/realms/ronl" \
     JWT_AUDIENCE="ronl-business-api" \
     TOKEN_CACHE_TTL="300" \
-    OPERATON_BASE_URL="https://operaton.open-regels.nl/engine-rest" \
+    OPERATON_BASE_URL="https://acc.operaton.open-regels.nl/engine-rest" \
     OPERATON_TIMEOUT="30000" \
     DATABASE_URL="postgresql://pgadmin:<PASSWORD>@ronl-postgres-acc.postgres.database.azure.com:5432/audit_logs?sslmode=require" \
     DATABASE_POOL_MIN="2" \

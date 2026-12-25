@@ -1,6 +1,7 @@
 # CPSV Editor — screenshots to capture
 
-*A running record across syncs, newest first. Last reviewed for v2026.12.5 on
+*A running record across syncs, newest first. Last reviewed for v2026.12.6 on
+25 December 2026 — one REPLACE (item 15), captured by hand that day; the five scripted pictures were retaken by the script. Before that, v2026.12.5 on
 19 December 2026 — one NEW (item 14), captured by hand that day; item 13 was taken by the script. Before that, v2026.12.0 on
 12 December 2026 — one REPLACE (item 13). Before that, v2026.11.3 on
 28 November 2026 — nothing new to capture. Before that, v2026.11.2 on 22 November 2026 — item 11 (the publish dialog, three steps) is open, item 12 optional. Before that, v2026.11.1 on
@@ -53,6 +54,19 @@ describes. Items 5–10, from v2026.11.1, are below and done.
 - No NL screenshots are needed — the NL CPSV Editor pages are placeholders and
   embed no images. Only `developer/due-diligence.md` is a full translation, and
   it carries no figures.
+
+## Sync v2026.12.5 → v2026.12.6 — one REPLACE, captured 25 December 2026
+
+Reviewed on 25 December 2026 for **v2026.12.6**, in production (`origin/main` `d05e69d`). The release changes no file
+under `src/` besides the changelog, so the five scripted pictures stay as they are; their `f0aea8a · #130` stamps show a
+build with the same interface. Acceptance now has its own engine, and `cpsv-editor-dmn-api-configuration.png`, taken on
+acceptance in August, shows a Base URL acceptance no longer has. It stays a manual capture: it is not added to
+`docs/data/screenshots.json`. Retaken on 25 December 2026 on production: the production engine as Base URL and the
+production backend in the Evaluation URL.
+
+| # | Status | File | Embedding page(s) | What it must show | Trigger |
+|---|---|---|---|---|---|
+| 15 | ✅ **DONE** 25 Dec 2026 (was REPLACE, manual capture) | `cpsv-editor-dmn-api-configuration.png` | `user-guide/dmn-tab.md` (Step 3) | The API Configuration panel with a DMN loaded: a Base URL and an Evaluation URL from the **same** tier — production (`https://operaton.open-regels.nl`, `https://backend.linkeddata.open-regels.nl/v1/dmns/evaluate/…`) or acceptance (`https://acc.operaton.open-regels.nl`, `https://acc.backend.linkeddata.open-regels.nl/v1/dmns/evaluate/…`). The current image pairs the acceptance backend with the production engine, and predates the Sign in header. The caption names neither host and can stay | v2026.12.6 (974e584, #352): acceptance names its own engine |
 
 ## Sync v2026.12.4 → v2026.12.5 — one NEW, captured 19 December 2026
 

@@ -14,36 +14,36 @@ The testing roadmap that ran from P0 to P7 is **complete**: every phase has
 landed, and the per-file 80% branch floor is enforced natively by the runner.
 
 !!! info "Figures on this page are measured, not estimated"
-    Every unit-suite figure below was re-measured against **v2026.12.5** on
-    **19 December 2026** at `f0aea8a` on `main`, on Vitest 5 and Node
-    24.23.0, the version `.nvmrc` names. The full run with coverage
-    (`npm run test:ci`) reported **82 files and 1,006 tests, all passing, in
-    90.28 s** (Vitest's own duration; 115 s wall clock, on a machine short of
-    memory). Since v2026.12.4 four files are new, all for the versions of the
-    rules: `ruleVersions.test.js` (33), `ttlGenerator.versions.test.js` (12),
-    `App.ruleVersions.test.jsx` (10) and `RuleVersionSection.test.jsx` (5). Four
-    grew: `DMNTab.lifecycle.test.jsx` by 5, `ttlGenerator.dmn.test.js` by 4, and
-    `DMNTab.signin.test.jsx` and `importHandler.test.js` by 2 each. Each of the
-    eight phase scripts was also run on its own. `npm run lint` is
-    clean. The scripts outside Vitest have their own self-tests, all passing on
-    the same day: `test:runtime-config` (121 checks), `test:serve` (74; its
+    The unit-suite totals below were re-measured against **v2026.12.6** on
+    **25 December 2026**, on a tree equal to `main` (`d05e69d`) for the suite, on
+    Vitest 5 and Node 24.24.0, the version `.nvmrc` names and CI runs. The
+    full run with coverage (`npm run test:ci`) reported **82 files and 1,006
+    tests, all passing, in 65.67 s** (Vitest's own duration; 84 s wall clock).
+    v2026.12.6 changed no test file and no file under `src/` besides the
+    changelog, so the counts per file are those of v2026.12.5. The **per-file
+    and per-directory coverage rows are from the 19 December 2026 measurement**
+    of v2026.12.5 at `f0aea8a`; only the overall totals are from this one. The
+    scripts outside Vitest have their own self-tests, all passing on
+    19 December: `test:runtime-config` (121 checks), `test:serve` (74; its
     SIGTERM check skips on Windows), `scripts/image-tags.test.mjs` (22),
     `scripts/check-lockfile-complete.test.mjs` (34),
     `scripts/check-supply-chain.test.mjs` (13) and `e2e/localGuard.check.mjs`
-    (13). The release's SBOM is committed as
-    `docs/sbom/ttl-editor-2026.12.5.cdx.json`.
+    (13). v2026.12.6 added `scripts/check-regular-files.test.mjs` (eight tests, run by the `lockfile-review` job;
+    `node --test` passed all eight locally on 25 December 2026). The release's
+    SBOM is committed as `docs/sbom/ttl-editor-2026.12.6.cdx.json`.
     The **end-to-end journeys were not run locally**. Their figures come from CI:
-    the production deploy of v2026.12.5 (*Deploy PROD (white-sky)* run #130, head
-    `f0aea8a`, 19 December 2026) ran the stack-free journeys, **4 passed in
-    5.1 s**, and then the whole suite against the job's own LDE stack, **7 passed
-    in 16.3 s**. Rerun the commands in
+    the production deploy of v2026.12.6 (*Deploy PROD (white-sky)* run #132, head
+    `d05e69d`, 25 December 2026) ran the stack-free journeys, **4 passed in
+    5.3 s**, and then the whole suite against the job's own LDE stack, **7 passed
+    in 15.2 s**. The same run's unit suites reported 82 files and 1,006 tests, all
+    passing. Rerun the commands in
     [Running the tests](#running-the-tests) to reproduce the unit figures.
 
-**At a glance:** 82 files · **1,006 tests** · all passing · 90.28 s for a full run
-with coverage on this measurement, plus **five journey specs, seven tests**, which
-both deploy jobs run before Deploy.
+**At a glance:** 82 files · **1,006 tests** · all passing · 65.67 s for a full run
+with coverage on this measurement (v2026.12.6, 25 December 2026), plus **five
+journey specs, seven tests**, which both deploy jobs run before Deploy.
 
-Coverage: **92.65% statements · 90.24% branches · 84.23% functions · 93.36%
+Coverage: **92.60% statements · 90.24% branches · 84.09% functions · 93.31%
 lines**, with every file at or above the 80% branch floor.
 
 !!! danger "Measure after `npm ci`, never after `npm install`"
@@ -110,7 +110,8 @@ is LDE's released image, `ghcr.io/open-regels/lde-backend`, pinned by version an
 digest, with Keycloak and its CI realm, and Operaton and Postgres from copies on
 GHCR. The job runs `npm run test:e2e` against the dev server on `:3000` and that
 stack, signing in with the CI realm's throwaway user, so no secret is involved. The
-stack is never ACC or PROD: both name the engine production evaluates against. A
+stack is never ACC or PROD: each has its own engine with real deployments (separate
+since v2026.12.6). A
 failing journey stops the job before Deploy and uploads its report; *Stop the LDE
 stack* then removes every LDE container, and fails, so Deploy does not run, if one
 survives. A new journey that needs no service joins the stack-free run by carrying
@@ -244,8 +245,8 @@ Nine workflows run in this repository. Every job runs on `ubuntu-24.04`.
 | **Deploy ACC (orange-beach)** | `changes`, then `Build and deploy ACC` | `changes` decides whether a pull request touches anything outside `docs/**`, `.claude/**` and `**/*.md`; then Node from `.nvmrc` → `npm ci` → `npm run lint` → `npm run test:ci` and `scripts/runtime-config.test.mjs` → `npm run build` → *Shipped configuration* → the stack-free journeys → the LDE stack and the stack journeys → *Stop the LDE stack* → upload `dist/` to acceptance |
 | **Deploy PROD (white-sky)** | `changes`, then `Build and deploy PROD` | The same sequence, deploying production; since v2026.12.4 with its own `changes` job |
 | **Container image** (`images.yml`) | `build`, `publish` | On every pull request into `acc` or `main`: the server's and the tag rules' self-tests, an image build and its smoke test. On a push to `acc` or `main` it also publishes the image to GHCR — see [Deployment](deployment.md#container-image) |
-| **Supply-chain audit** (`zizmor.yml`) | `audit` | On Node 24.23.0: zizmor 1.29.0, `renovate-config-validator --strict`, *Lockfile matches package.json* (`npm ci --dry-run --ignore-scripts`), `npm run check-format`, `npm run check-supply-chain`, and *Verify registry signatures* (`npm run audit:signatures`) |
-| **Supply-chain audit** (`zizmor.yml`) | `lockfile-review`, `lockfile-review-comment` | On every pull request: a read-only job runs the self-tests of the lockfile diff, the dependency gate and the lockfile completeness check and checks `dependency-register.json`, so a malformed register fails even with the lockfile unchanged; when `package-lock.json` changed it then runs the lockfile diff and the dependency gate (v2026.11.3), and refuses a lockfile that lacks a dependency (*Lockfile is complete*, v2026.12.2); a separate job holding the write token posts the one review comment — no unit suites |
+| **Supply-chain audit** (`zizmor.yml`) | `audit` | On Node 24.24.0: zizmor 1.29.0, `renovate-config-validator --strict`, *Lockfile matches package.json* (`npm ci --dry-run --ignore-scripts`), `npm run check-format`, `npm run check-supply-chain`, and *Verify registry signatures* (`npm run audit:signatures`) |
+| **Supply-chain audit** (`zizmor.yml`) | `lockfile-review`, `lockfile-review-comment` | On every pull request: a read-only job runs the self-tests of the lockfile diff, the dependency gate, the lockfile completeness check and the regular-file check (v2026.12.6) and checks `dependency-register.json`, so a malformed register fails even with the lockfile unchanged; it refuses a second npm lockfile or an `npm-shrinkwrap.json`, and a reviewed file that is not a regular file in git (v2026.12.6); when `package-lock.json` or `package.json` changed it then runs the lockfile diff, which compares every locked package with the npm registry, and the dependency gate (v2026.11.3), and refuses a lockfile that lacks a dependency (*Lockfile is complete*, v2026.12.2); a separate job holding the write token posts the one review comment — no unit suites |
 | **Semgrep** (`semgrep.yml`) | `scan` | Semgrep Code and Supply Chain — see [Dependency Scanning](../../contributing/dependency-scanning.md) |
 | **Close preview environments** | `Close ACC staging environment`, `Close PROD staging environment` | Deletes a pull request's Static Web Apps preview when it closes — no tests, but see below |
 | **Dependency audit** (`dependency-audit.yml`) | `dependency-audit` | Daily at 05:17 UTC: `npm audit --package-lock-only` on both `acc` and `main`, failing on a high or critical production advisory — no tests |
@@ -494,12 +495,12 @@ the branch that requires an uploaded file, so the error it raises can never fire
 Five Playwright specs, seven tests. Three tests run against a live stack rather than
 mocks; four are `@stack-free`. Both deploy jobs run them before Deploy (see
 [above](#end-to-end-journeys-need-a-live-stack)). The figures are from CI, from the
-production deploy of v2026.12.5 (*Deploy PROD (white-sky)* run #130, head `f0aea8a`,
-19 December 2026); the journeys were not run locally for this measurement:
+production deploy of v2026.12.6 (*Deploy PROD (white-sky)* run #132, head `d05e69d`,
+25 December 2026); the journeys were not run locally for this measurement:
 
 ```
-Stack-free journeys:  Running 4 tests … 4 passed (5.1s)
-Stack journeys:       Running 7 tests … 7 passed (16.3s)
+Stack-free journeys:  Running 4 tests … 4 passed (5.3s)
+Stack journeys:       Running 7 tests … 7 passed (15.2s)
 ```
 
 The stack run is a plain `npm run test:e2e`, so it runs the four stack-free tests
@@ -518,17 +519,17 @@ is uploaded as an artifact on failure instead.
 | `e2e/amsterdam-reimport-journey.spec.js` | Reading a published file and writing it straight back changes nothing: imports the published Amsterdam export `Digital-Twin-Inkomensregelingen.ttl`, downloads it, imports that download and downloads again. Asserts the Policy tab stays empty, no `rules/incomplete_` or other fabricated rule subject appears, the cell grounding (a `cprmv:sourceQuote`, a concept's `skos:prefLabel`, a cell resource) survives both exports, and the second export equals the first once export timestamps are blanked. Calls neither Operaton nor the backend; `@stack-free`. Added in v2026.10.0 |
 | `e2e/preview-header-journey.spec.js` | With the preview open, the header stays usable: at 1280, 1440 and 1600 px, every header control takes a real click and lies wholly left of the preview panel, and **Hide Preview** closes it. Three tests, `@stack-free`. Added in v2026.12.1 |
 
-!!! danger "`E2E_BASE_URL` points the journeys at a deployed build — and at production's engine"
+!!! danger "`E2E_BASE_URL` points the journeys at a deployed build — and at that tier's engine"
     Since v2026.09.3 `E2E_BASE_URL` drives the journeys against an already-deployed
     app instead of a local dev server, and drops the `webServer` block so none is
     started. **The journeys are not read-only**: each clicks *Deploy to Operaton*
     and leaves a deployment behind, and the fixtures use real decision keys.
-    `.env.acceptance` and `.env.production` name **the same engine**,
-    `https://operaton.open-regels.nl`, so a run against acceptance deploys a real
-    version of those keys into the engine production evaluates against — and
+    Since v2026.12.6 each tier has its own engine, so a run against acceptance
+    deploys real versions of those keys into **ACC's engine**,
+    `https://acc.operaton.open-regels.nl`, which everyone on ACC uses — and
     Operaton versions a duplicate key rather than rejecting it, so a consumer that
-    evaluates *by key* then answers from the test fixture. Only a local stack,
-    `.env.development`'s `localhost:8081`, is free of that.
+    evaluates *by key* on ACC then answers from the test fixture. Only a local
+    stack, `.env.development`'s `localhost:8081`, is free of that.
 
     The app also calls the backend and the Keycloak it was **built** against:
     `E2E_BACKEND_URL` and `E2E_KEYCLOAK_URL` redirect the preflight probes, not the
@@ -564,11 +565,12 @@ gone.
 ## Coverage
 
 Measured with Vitest's `--coverage` (`npx vitest run --coverage`, what
-`npm run test:ci` runs) against v2026.12.5 on 19 December 2026, at `f0aea8a`, on
-Node 24.23.0.
+`npm run test:ci` runs). The overall line is from v2026.12.6, 25 December 2026, on a
+tree equal to `main` (`d05e69d`) for the suite; the per-directory table below is from
+v2026.12.5 on 19 December 2026, at `f0aea8a`. The 25 December run used Node 24.24.0.
 
-**Overall: 92.65% statements · 90.24% branches · 84.23% functions · 93.36%
-lines** — against 54.75% / 40.88% / 38.68% / 55.57% at v2026.09.0. The jump is
+**Overall: 92.60% statements · 90.24% branches · 84.09% functions · 93.31%
+lines** (v2026.12.6, 25 December 2026) — against 54.75% / 40.88% / 38.68% / 55.57% at v2026.09.0. The jump is
 P5, P6 and the branch-floor work landing together; v2026.09.3's two parser guards
 moved `src/utils` a little further. At v2026.10.0 `src/utils` rose again and
 `src/config` fell, to 81.13% branches. v2026.10.1 changed no source file; the
@@ -614,6 +616,10 @@ tested: `ruleVersions.js` at 100% statements and 96.55% branches,
 `publishRuleVersions.js` and `RuleVersionSection.jsx` in full. The publish tests through
 the whole app took `App.jsx` to 82.70% statements, 85.31% branches and 69.35% functions
 (43 of 62).
+v2026.12.6 changed no source or test file. Against v2026.12.5's measurement the totals
+moved by at most a seventh of a point: branches stayed at 90.24%, statements and lines
+fell by 0.05 points, functions by 0.14 points to 84.09%. The per-directory rows were not
+re-derived for this release.
 
 | Area | Statements | Branches | Functions | Lines |
 |---|---:|---:|---:|---:|

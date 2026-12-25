@@ -8,6 +8,26 @@ component: Linked Data Explorer
 
 ## Changelog
 
+### v2026.12.8 — The Cockpit Link Follows the Explorer's Own Engine, and Acceptance Gets Every RIP Phase (December 2026)
+
+> The setting: [Frontend](frontend.md#runtime-configuration-configjs) and [Deployment](deployment.md#container-images-ghcr). The lockfile check: [Deployment](deployment.md#supporting-workflows). The fixtures: [RIP Phase Ladder](../features/rip-phase-ladder.md) and [Testing](testing.md#e2e-fixtures-is-not-this-suite).
+
+**The Cockpit link opens the engine the explorer is configured for** ([#494](https://github.com/open-regels/linked-data-explorer/pull/494), [ronl-business-api#547](https://github.com/open-regels/ronl-business-api/issues/547)). *View in Operaton Cockpit* on a DRD card in the Chain Composer always opened the shared engine, whichever tier the explorer ran on. Acceptance has had an engine of its own since 25 December, so the link now reads a new setting, `operatonUrl` in `config.js`: `OPERATON_URL` in the container image, `VITE_OPERATON_URL` in a build, the engine's base URL without `/engine-rest`. It has no default. **Anyone running the `lde-frontend` image sets `OPERATON_URL` before moving to this version**: without it the container stops and names the setting. The compose stack already passes its `OPERATON_URL`, so nothing changes there. Both frontend deploys' *Shipped configuration* step now also checks the engine address, and forbids eight tier hostnames in the bundle instead of six.
+
+**The E2E fixtures hold all twelve RIP phases** ([#493](https://github.com/open-regels/linked-data-explorer/pull/493)). Acceptance's own engine is filled from `e2e-fixtures/` by the backend's [fixtures sync](backend.md#the-e2e-fixtures-sync-acc), and only three of the twelve phases were in there. The other nine — R2.3, R3.1, R3.2, R4.1, R5.1 to R5.4 and R6.1 — are added with their forms and documents, as exact copies of the bundles in `examples/`, which the parity test now checks for all twelve. A new test checks that the manifest lists the twelve phases with every form and document their models name. Production does not use the fixtures.
+
+**The lockfile review checks where every package comes from** ([#492](https://github.com/open-regels/linked-data-explorer/pull/492)). The required `lockfile-review` check now verifies that every entry in `package-lock.json` is the npm registry's own tarball of its name and version, with the hash the registry publishes; a package bundled inside another gets the 14-day cooldown too. It compares the root and every workspace `package.json` with the lockfile's copy, and fails on a second npm lockfile, an `npm-shrinkwrap.json`, or a reviewed file that is not a regular file in git. When the check cannot run, its comment on the pull request says so. This closes the route from `package.json` to the downloaded tarball for ICTU recommendations 1 and 9 ([#248](https://github.com/open-regels/linked-data-explorer/issues/248), [#250](https://github.com/open-regels/linked-data-explorer/issues/250)). A lockfile edited by hand has to be regenerated with npm.
+
+**The compose stack can run the RONL Business API** ([#488](https://github.com/open-regels/linked-data-explorer/pull/488), closes [#473](https://github.com/open-regels/linked-data-explorer/issues/473)). With the opt-in profile `rba`, `deploy/compose/` runs the RONL Business API next to the explorer and the CPSV Editor, under one sign-in, and the organisation guide covers it. See [Run IOU Yourself](../../run-iou-yourself/index.md).
+
+**Also in this release.** The compose stack pins the images of v2026.12.7 and the CPSV Editor's v2026.12.5 ([#484](https://github.com/open-regels/linked-data-explorer/pull/484)), and the stack action starts the backend of v2026.12.7 by default. `@bpmn-io/properties-panel` 3.61.0 in the BPMN Modeler ([#479](https://github.com/open-regels/linked-data-explorer/pull/479)); lint-staged 17.7.0 ([#486](https://github.com/open-regels/linked-data-explorer/pull/486)), development only.
+
+The [suites](testing.md) stand at 4,262 tests in 201 files, all passing: 2,523 in the backend, 1,677 in the frontend and 62 in the map site. The 20 browser journeys and the CPSV Editor's 3 journeys passed in CI on the release pull request (run [51781096619](https://github.com/open-regels/linked-data-explorer/actions/runs/51781096619)).
+
+**Shipped.** Release [#498](https://github.com/open-regels/linked-data-explorer/pull/498) and promotion [#499](https://github.com/open-regels/linked-data-explorer/pull/499), both on 25 December. Production reports build `34e7ce7` · #23; its backend reports version 2026.12.7.
+
+---
+
 ### v2026.12.7 — Publishing a Service Again Replaces What Was Published (December 2026)
 
 > The publish route: [Backend](backend.md#publishing-v2026112). The required checks: [Deployment](deployment.md#the-rulesets). The stack action and the journeys: [Testing](testing.md#in-ci).

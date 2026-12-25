@@ -141,6 +141,7 @@ Vite reads `packages/frontend/.env.development`, which is committed and needs no
 ```env
 VITE_BACKEND_URL=http://localhost:3001
 VITE_CPSV_EDITOR_URL=http://localhost:3002
+VITE_OPERATON_URL=http://localhost:8081
 VITE_KEYCLOAK_URL=http://localhost:8080
 ```
 
@@ -151,7 +152,7 @@ The app does not read these when it is built. The dev server turns them into `/c
     `VITE_API_BASE_URL`, Vite refuses to start, `npm run dev` included, with a message to rename it.
     Rename it to `VITE_BACKEND_URL`.
 
-`VITE_CPSV_EDITOR_URL` is the CPSV Editor that the DSO-to-DMN publish handoff opens. Run the editor on port `3002` locally, because the LDE's dev server uses `3000`. The frontend has no Operaton setting: since v2026.09.6, the deploy modal asks the backend which Operaton it deploys to.
+`VITE_CPSV_EDITOR_URL` is the CPSV Editor that the DSO-to-DMN publish handoff opens. Run the editor on port `3002` locally, because the LDE's dev server uses `3000`. `VITE_OPERATON_URL` is the engine whose Cockpit a DRD card in the Chain Composer opens; locally the RONL Business API stack's `ronl-operaton` on port 8081. Where a process is deployed is still the backend's decision: since v2026.09.6 the deploy modal asks the backend which Operaton it deploys to.
 
 ---
 
@@ -364,12 +365,12 @@ npm run lint           # ESLint in every workspace
 npm run lint:fix
 npm run format         # Prettier, writing
 npm run check-format   # Prettier, checking only
-npm run test:scripts   # eight of the twelve test harnesses in scripts/
+npm run test:scripts   # eight of the thirteen test harnesses in scripts/
 ```
 
 [Testing](testing.md) has the suites, their current counts, the contract subset and the CI gate.
 
-`npm run test:scripts` runs on Windows as well as Linux; all eight harnesses passed on Windows on 17 December 2026. The other four have no npm script, and CI runs each in the workflow that uses the script it tests: `node scripts/lockfile-diff.test.mjs` and, since v2026.11.4, `node scripts/dependency-gate.test.mjs` in the `lockfile-review` job, `node scripts/write-sbom.test.mjs` in `sbom.yml`, and `node scripts/dependency-review.test.mjs` in `dependency-review.yml`.
+`npm run test:scripts` runs on Windows as well as Linux; all eight harnesses passed on Windows on 17 December 2026. The other five have no npm script, and CI runs each in the workflow that uses the script it tests: `node scripts/lockfile-diff.test.mjs` and, since v2026.11.4, `node scripts/dependency-gate.test.mjs` and, since v2026.12.8, `node --test scripts/check-regular-files.test.mjs` in the `lockfile-review` job, `node scripts/write-sbom.test.mjs` in `sbom.yml`, and `node scripts/dependency-review.test.mjs` in `dependency-review.yml`.
 
 ### Browser journeys
 
@@ -423,7 +424,7 @@ In `packages/backend`, `docker:check`, `build:openapi`, `lint:openapi`, `test:co
 
 ## Getting a change to ACC
 
-`acc` accepts changes only through a pull request. The `acc supply-chain gate` ruleset blocks direct pushes, force-pushes and deletion. It requires a pull request, merged with a merge commit, and these status checks: `audit`, `scan`, `deploy`, `Build and Deploy Frontend`, `Build and Deploy ROPA Site`, `Build and Deploy DSO Map Site`, `lockfile-review`, `E2E`, the browser journeys, and `TTL editor journeys`, the CPSV Editor's journeys against the pull request's backend. `lockfile-review` reports what a pull request changes in `package-lock.json`. It succeeds at once when the lockfile is unchanged and the dependency register parses. It fails on a package from a non-npmjs origin or without an integrity hash. Since v2026.11.4 it also fails on a direct dependency new to a manifest that has no valid entry in `dependency-register.json`, and on a package version younger than 14 days. See [Deployment → Supporting workflows](deployment.md#supporting-workflows) for the rules and the exceptions.
+`acc` accepts changes only through a pull request. The `acc supply-chain gate` ruleset blocks direct pushes, force-pushes and deletion. It requires a pull request, merged with a merge commit, and these status checks: `audit`, `scan`, `deploy`, `Build and Deploy Frontend`, `Build and Deploy ROPA Site`, `Build and Deploy DSO Map Site`, `lockfile-review`, `E2E`, the browser journeys, and `TTL editor journeys`, the CPSV Editor's journeys against the pull request's backend. `lockfile-review` reports what a pull request changes in `package-lock.json`. It succeeds at once when the lockfile and every `package.json` are unchanged and the dependency register parses. It fails on a package that is not the npm registry's own tarball of its name and version or has no integrity hash, and since v2026.12.8 on a `package.json` that differs from the lockfile's copy, a second npm lockfile, or a reviewed file that is not a regular file. Since v2026.11.4 it also fails on a direct dependency new to a manifest that has no valid entry in `dependency-register.json`, and on a package version younger than 14 days. See [Deployment → Supporting workflows](deployment.md#supporting-workflows) for the rules and the exceptions.
 
 1. Create a branch from `acc` and push it.
 2. Open a pull request into `acc`. The backend workflow's `deploy` job runs lint, the OpenAPI lint, typecheck, the full test suite and the build on the pull request, and skips its deploy steps. It does so only when the pull request touches `packages/backend/`, the root `package.json` or `package-lock.json`, `.nvmrc`, the workflow itself, or `e2e-fixtures/`, `examples/` or `packages/frontend/public/examples/`, which the backend's fixture and bundle tests read. The frontend, RoPA site and DSO map site workflows build from the pull request.

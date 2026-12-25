@@ -13,6 +13,8 @@
 #                     individual cell is worth about ±1
 #
 # CPRMV is scored from 6 December 2026; earlier entries have no CPRMV row.
+# The Norm Editor is scored from 27 December 2026; earlier entries have no NE
+# row. It is read for its npm (`gui`, `backend`) and Python toolchains.
 #
 # `heads` names the last commit on each repository's `acc` that day, which is
 # what was read. `changes` records every cell that moved and why, so the chart
@@ -59,6 +61,9 @@ components:
   - key: CPRMV
     name: CPRMV
     repo: https://github.com/open-regels/cprmv
+  - key: NE
+    name: Norm Editor
+    repo: https://github.com/open-regels/norm-editor
 
 assessments:
   - date: 2026-08-16

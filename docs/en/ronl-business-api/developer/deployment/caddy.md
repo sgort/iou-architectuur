@@ -4,7 +4,10 @@ component: RONL Business API
 
 # Caddy Reverse Proxy
 
-Caddy handles TLS termination, automatic Let's Encrypt certificate provisioning, and reverse-proxy routing for all VM-hosted services (Keycloak ACC, Keycloak PROD, Operaton).
+Caddy handles TLS termination, automatic Let's Encrypt certificate provisioning, and reverse-proxy routing for the VM-hosted services. There are two:
+
+- **The production VM's Caddy**, configured from `deployment/vm/caddy/`, serves Keycloak PROD and Operaton PROD, with the other services on that VM (the Operaton development and documentation engines, Skosmos). This page is mostly about it.
+- **CPRMV's Caddy on `vm-cprmv-acc`** serves ACC Keycloak and ACC's engine, next to ACC CPRMV. It imports `/etc/caddy/sites.d/*.caddy`, and RBA keeps those two site files: `deployment/keycloak-acc/keycloak-acc.caddy` and `deployment/operaton-acc/operaton-acc.caddy`. See [ACC site files](#acc-site-files-on-cprmvs-caddy).
 
 ---
 
@@ -27,10 +30,6 @@ The directory is a copy of what the VM runs, taken from the VM in v2026.11.1 and
 ## Caddyfile
 
 ```
-acc.keycloak.open-regels.nl {
-    reverse_proxy keycloak-acc:8080
-}
-
 keycloak.open-regels.nl {
     reverse_proxy keycloak-prod:8080
 }
@@ -132,6 +131,17 @@ The rollout added a temporary access log of every request to the engine's REST A
 
 ---
 
+## ACC site files on CPRMV's Caddy
+
+ACC Keycloak and ACC's engine run on `vm-cprmv-acc` and are reached through CPRMV's Caddy, which loads every `/etc/caddy/sites.d/*.caddy`. The containers reach it on the Docker network `edge`. RBA's two site files are kept in this repository and placed on the VM by hand — after CI has passed — then validated and reloaded; the reconcilers never touch them.
+
+- **`keycloak-acc.caddy`** serves `acc.keycloak.open-regels.nl`: `security.txt`, the public `deploy-status.json`, and Keycloak. It gates the admin console, the admin API and the `master` realm on an allowlist kept on the VM, answers 400 to any path with a `;`, and fails closed when the list is missing or empty (see [Keycloak — the admin gate](keycloak.md#acc-deployed-by-a-reconciler)). It strips the security headers Keycloak sends itself — HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `X-XSS-Protection` and `Referrer-Policy` — and sets each once, with `Referrer-Policy: no-referrer` ([#583](https://github.com/open-regels/ronl-business-api/pull/583)). The third-party-cookie exception to `SAMEORIGIN` (below) is in it too.
+- **`operaton-acc.caddy`** serves `acc.operaton.open-regels.nl`: the same public rule paths as production's `operaton-engine-rest.caddy`, forwarded as `publicReader`, and `deploy-status.json`. Paths under `/engine-rest` with a `;`, `//`, or a `.` or `..` segment get 400.
+
+`keycloak-acc-site.yml` and `operaton-acc-site.yml` validate the site files against CPRMV's `acc` Caddyfile and its pinned Caddy, on a pull request and daily (see [CI/CD](../cicd.md)).
+
+---
+
 ## Adding a new domain
 
 To expose a new VM service through Caddy:
@@ -153,7 +163,7 @@ To expose a new VM service through Caddy:
 
 ## Docker network
 
-All VM containers communicate over a shared Docker network named `npm-network`. Caddy resolves Keycloak and Operaton by their container names (`keycloak-acc`, `keycloak-prod`, `operaton`) within this network. Ensure all containers specify `networks: npm-network` in their `docker-compose.yml`.
+On the production VM all containers communicate over a shared Docker network named `npm-network`. Caddy resolves Keycloak and Operaton by their container names (`keycloak-prod`, `operaton`) within this network. On `vm-cprmv-acc` the network is `edge`, and CPRMV's Caddy reaches `keycloak-acc:8080` and `operaton-acc:8080` there. Ensure all containers specify `networks: npm-network` in their `docker-compose.yml`.
 
 ---
 
@@ -161,7 +171,7 @@ All VM containers communicate over a shared Docker network named `npm-network`. 
 
 ### Security headers
 
-Each kind of site imports its own header snippet, defined at the top of the `Caddyfile`: `basic_security_headers` for CPRMV, `keycloak_security_headers` for both Keycloak sites, `enhanced_security_headers` for the Operaton sites, and one each for Skosmos and Nextcloud. The Keycloak snippet is the least restrictive, because OAuth and OIDC need it to be:
+Each kind of site imports its own header snippet, defined at the top of the `Caddyfile`: `basic_security_headers` for CPRMV, `keycloak_security_headers` for the Keycloak site, `enhanced_security_headers` for the Operaton sites, and one each for Skosmos and Nextcloud. The Keycloak snippet is the least restrictive, because OAuth and OIDC need it to be:
 
 ```
 (keycloak_security_headers) {
@@ -175,14 +185,14 @@ Each kind of site imports its own header snippet, defined at the top of the `Cad
     header Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
 }
 
-acc.keycloak.open-regels.nl {
+keycloak.open-regels.nl {
     # ...static files
     import keycloak_security_headers
-    reverse_proxy keycloak-acc:8080
+    reverse_proxy keycloak-prod:8080
 }
 ```
 
-`keycloak.open-regels.nl` imports the same snippet in front of `keycloak-prod:8080`.
+ACC Keycloak's headers are set by its own site file instead — see [ACC site files](#acc-site-files-on-cprmvs-caddy).
 
 **Keycloak's third-party-cookie check is the one exception to `SAMEORIGIN`** (since v2026.11.2). Before every silent `check-sso`, keycloak-js loads two pages under `/realms/<realm>/protocol/openid-connect/3p-cookies/` in a hidden frame on the application's origin. Keycloak serves them frameable on purpose — they have no UI and only test cookies — but the snippet's `SAMEORIGIN` blocked them, so the Linked Data Explorer and the ttl-editor could not pick up a session after the sign-in popup or on reload ([linked-data-explorer#163](https://github.com/open-regels/linked-data-explorer/issues/163)). Caddy defers a header deletion until the response is written, so the `-X-Frame-Options` on that path wins over the line above it; the login pages keep their framing protection.
 
@@ -197,19 +207,19 @@ curl -s -D - -o /dev/null https://acc.keycloak.open-regels.nl/realms/ronl/accoun
 
 ### Rate limiting
 
-To protect Keycloak login from brute-force attempts at the proxy level:
+An illustration of how Keycloak login could be protected from brute-force attempts at the proxy level; neither Caddy is configured this way:
 
 ```
-acc.keycloak.open-regels.nl {
+keycloak.example {
     import security_headers
     rate_limit {
-        zone acc_keycloak {
+        zone keycloak {
             key {remote_host}
             events 100
             window 1m
         }
     }
-    reverse_proxy keycloak-acc:8080
+    reverse_proxy keycloak:8080
 }
 ```
 
@@ -219,7 +229,7 @@ Note: Keycloak's built-in brute-force protection (5 failed attempts → lockout)
 
 ## security.txt
 
-Each site the VM serves publishes a `security.txt` (RFC 9116) from `deployment/vm/caddy/static/<root>/.well-known/`, where `<root>` is the Caddy `root` for that host: `operaton`, `operaton-dev`, `operaton-doc`, `skosmos`, `keycloak/prod` and `keycloak/acc`. CPRMV and Nextcloud are no longer served from this VM, so their files are gone. The repository copies are the source; copy them to `~/caddy/static/` on the VM. Operaton's reads:
+Each site the VM serves publishes a `security.txt` (RFC 9116) from `deployment/vm/caddy/static/<root>/.well-known/`, where `<root>` is the Caddy `root` for that host: `operaton`, `operaton-dev`, `operaton-doc`, `skosmos` and `keycloak/prod`. Two more are kept in the same tree for the sites on `vm-cprmv-acc`: `keycloak/acc` and `operaton/acc`, placed under `/etc/caddy/sites.d/` there. CPRMV and Nextcloud are no longer served from the production VM, so their files are gone. The repository copies are the source; copy them to `~/caddy/static/` on the production VM. Operaton's reads:
 
 ```
 Contact: mailto:info@open-regels.nl

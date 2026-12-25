@@ -32,7 +32,7 @@ ttl-editor/
 ├── dependency-register.json        # One assessment per direct dependency, read by the dependency gate
 ├── renovate.json                   # Dependency update policy
 ├── SECURITY-PIPELINE.md            # Pins, required checks, accepted risks
-├── .nvmrc                          # Exact Node version (24.23.0); CI reads it
+├── .nvmrc                          # Exact Node version (24.24.0); CI reads it
 ├── .npmrc                          # min-release-age=14 — npm's 14-day cooldown
 ├── .env.development                # Local: backend :3001, Operaton :8081, Keycloak :8080 — served as /config.js
 ├── .env.production                 # Loaded by every `vite build`, written into dist/config.js
@@ -145,7 +145,8 @@ ttl-editor/
 │   ├── check-supply-chain.mjs      # npm run check-supply-chain — pin truth and register agreement
 │   ├── audit-tree.mjs              # Daily dependency audit, grouped by advisory
 │   ├── audit-signatures.sh         # npm run audit:signatures — registry signatures and provenance
-│   ├── lockfile-diff.mjs           # Lockfile review of a pull request's package-lock.json change
+│   ├── lockfile-diff.mjs           # Lockfile review of a pull request's package-lock.json and package.json change
+│   ├── check-regular-files.sh      # lockfile-review — every reviewed file is a regular file in git (shared with LDE and RBA)
 │   ├── dependency-gate.mjs         # Register and 14-day cooldown gate, in the lockfile-review job
 │   ├── dependency-review.mjs       # Quarterly dependency review evidence, and the register's open items
 │   ├── write-sbom.mjs              # npm run sbom — CycloneDX SBOM into docs/sbom/

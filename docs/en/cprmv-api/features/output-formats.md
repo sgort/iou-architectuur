@@ -32,7 +32,9 @@ A custom recursive JSON format produced directly from rdflib's graph traversal, 
 }
 ```
 
-(Abridged: the rule set also carries `cprmv:isOutputOf` — expanded into the service object, its identifier and the authority that provides it — and source-specific identifiers.) Objects other than the `cprmv:hasPart` lists are expanded the same way into nested objects. All sub-rules contained via `cprmv:hasPart` RDF lists are recursively included. Predicate URIs are used as keys.
+(Abridged: the rule set also carries `cprmv:isOutputOf` — expanded into the service object, its identifier and the authority that provides it — and source-specific identifiers.) Objects other than the `cprmv:hasPart` lists are expanded the same way into nested objects. All sub-rules contained via `cprmv:hasPart` RDF lists are recursively included. Predicate URIs are used as keys. The rule sets of the JSON methods (ROO, IOU Norms) name their method with `cprmv:hasMethod`, as the other methods do. The source URL under `cprmv:isBasedOn` is given as the URL.
+
+Every answer also states `total`, the number of parts of the rule or rule set the path ends at. On a page (`page`, `page_size`), it also gives `page`, `page_size` and the links `first`, `previous`, `next` and `last` (`null` where there is no such page); see [API Endpoints](../reference/api-endpoints.md#get-rulesrule_id_path).
 
 !!! note
     `unformat` works with **any** output format, not only `cprmv-json`. The values extracted by the `parse` pattern are added as additional triples on the selected rule, so they also appear in the RDF serialisations (`turtle`, `n3`, `json-ld`, …). In `cprmv-json` they appear as extra keys on the rule object.
@@ -52,7 +54,7 @@ For all non-`cprmv-json` formats, the API serialises the rule set node's triples
 | `n3` | Notation3 | |
 | `xml` | RDF/XML | |
 
-The description (built by `iterative_cbd`) includes all triples directly about the rule set node and follows blank nodes, so the `cprmv:hasPart` RDF lists and the blank-node rules they contain are included.
+The description (built by `iterative_cbd`) includes all triples directly about the rule set node and follows blank nodes, so the `cprmv:hasPart` RDF lists and the blank-node rules they contain are included. A source URL under `cprmv:isBasedOn` that is not a RuleSet is typed `frbr:Item`, the file the rule set was published as. The rule states its number of parts with `hydra:totalItems`, and on a page it has a `hydra:view` (`hydra:PartialCollectionView`) with `hydra:first`, `hydra:previous`, `hydra:next` and `hydra:last`.
 
 The API also adds the rule set's `cprmv:RuleMethod`. For each `cprmv:hasMethod` object it copies the method's `rdf:type` and `cprmv:id` from the Methods Knowledge Graph, asserts `rdf:type cprmv:RuleMethod`, and names every kind the method has with `cprmv:methodKind` — the kinds it states, those of the method nodes it is `a`, less a kind that is only broader than another it names. It adds the SKOS description of those kinds and of their broader kinds. The output thus validates against the SHACL `RuleSetShape`, `RuleMethodShape` and `MethodKindShape` on its own, without `cprmv.ttl`. For `BWBR0015703_2025-07-01_0, Artikel 20, onderdeel a.` with `format=turtle` (`acc.cprmv.open-regels.nl`, prefixes renamed for reading):
 
@@ -89,4 +91,4 @@ Here `cprmv:` is `https://standaarden.open-regels.nl/standards/cprmv/0.4.4#`, `c
 
 ## Methods endpoint format
 
-The `/methods` endpoint accepts the RDF format strings `json-ld` (default), `xml`, `turtle`, `ttl`, `n3` and `turtle2`, and serialises the entire Methods Knowledge Graph, loaded from `data/cprmvmethods.ttl` and `data/cprmv.ttl`. For any other value it returns `null` with status `200`. `/{version}/methods/{method_name}` takes the same values and returns only the description of a node typed by that method (see [API Endpoints](../reference/api-endpoints.md#get-versionmethodsmethod_name)).
+The `/methods` endpoint accepts the RDF format strings `json-ld` (default), `xml`, `turtle`, `ttl`, `n3` and `turtle2`, and serialises the entire Methods Knowledge Graph, loaded from `data/cprmvmethods.ttl` and `data/cprmv.ttl`. Any other value answers `400`. `/{version}/methods/{method_name}` takes the same values and returns only that method's own specification (see [API Endpoints](../reference/api-endpoints.md#get-versionmethodsmethod_name)).

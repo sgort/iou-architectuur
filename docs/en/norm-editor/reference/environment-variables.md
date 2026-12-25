@@ -16,9 +16,11 @@ placeholders.
 
 ## Shared / backend variables
 
-`docker-compose.yml` sets these on every service (`TRIPLY_KEY_R` comes from `.env`); in Azure,
-`resources.bicep` sets them on every Container App, with the internal URLs pointing at
-`http://<service>.internal.<environment default domain>`.
+`docker-compose.yml` sets these on every service except `rdf-api` (`TRIPLY_KEY_R` comes from
+`.env`); in Azure, `resources.bicep` sets them on every Container App, with the internal URLs
+pointing at `http://<service>.internal.<environment default domain>`. The Triply key reaches the
+`backend` only: in Azure, `rdf-api`, `nlp-api` and `web` get neither `TRIPLY_KEY_R` nor its
+secret.
 
 | Variable | Example (placeholder) | Purpose |
 |---|---|---|
@@ -27,40 +29,30 @@ placeholders.
 | `TRIPLY_URL` | `https://open-regels.triply.cc/` | TriplyDB web URL |
 | `TRIPLY_DATASET` | `datasets/TNO/editor/sparql` | Dataset path used for SPARQL |
 | `INT_BACKEND_URL` | `http://backend:3000` | Internal backend URL |
-| `UNWRAP_BACKEND_URL` | `http://unwrap-api:5001` | Internal unwrap service URL |
 | `NLP_BACKEND_URL` | `http://nlp-api:8081` | Internal NLP service URL |
-| `WRAP_UP_BACKEND_URL` | `http://wrap-up-api:5002` | Internal wrap-up service URL |
-| `MODEL_PATH` | `/mnt/models` | Directory holding the NLP model directories; nlp-api falls back to `./` when unset. Compose sets it on every service, Azure on `nlp-api` only |
+| `MODEL_PATH` | `/mnt/models` | Directory holding the NLP model directories; nlp-api falls back to `./` when unset. Compose sets it on every service but `rdf-api`, Azure on `nlp-api` only |
 
 In Azure the Container Apps also get `VERSION` (the image tag), `REPOSITORY_URL` and `BRANCH`;
-no service reads them at this release. The nginx sidecar gets only `ACA_DOMAIN` (the
+no service reads them. The nginx sidecar gets only `ACA_DOMAIN` (the
 environment's internal domain), which `nginx/docker-entrypoint.sh` substitutes into
 `aca.conf` at start-up.
 
 ---
 
-## Frontend `config.json`
+## Service variables
+
+Read by the services themselves; Docker Compose passes `ALLOWED_ORIGINS` from `.env` to
+`rdf-api` only, so add the others to `docker-compose.yml` to set them locally.
+
+| Variable | Read by | Default | Purpose |
+|---|---|---|---|
+| `ALLOWED_ORIGINS` | backend, nlp-api, rdf-api | `http://localhost:8080` | Comma-separated CORS origins; empty means the default |
+| `FLASK_DEBUG` | nlp-api, rdf-api | unset | `1` runs Flask in debug mode |
+| `TRIPLY_ACCOUNT` | backend | `TNO` | The Triply account the backend reads and writes through the TriplyDB client |
+| `TRIPLY_DATASET_NAME` | backend | `editor` | The dataset in that account. `TRIPLY_DATASET` (the SPARQL path) must point at the same dataset |
 
 The frontend calls the services on relative `/api/*` paths through nginx, so it needs no
-endpoint configuration. Docker Compose provides no `config.json`. In Azure, `resources.bicep`
-still mounts one as a secret volume at `/data/config.json` in the `web` container, with this
-shape:
-
-```json
-{
-  "triply_endpoint": "https://api.open-regels.triply.cc/",
-  "triply_url": "https://open-regels.triply.cc/",
-  "triply_key_r": "<TRIPLY_KEY_R>",
-  "triply_dataset": "datasets/tno/editor/sparql",
-  "int_backend_url": "http://backend.<domain>",
-  "ext_backend_url": "http://backend.<domain>",
-  "unwrap_backend_url": "http://unwrap-api.<domain>",
-  "nlp_backend_url": "http://nlp-api.<domain>",
-  "wrap_up_backend_url": "http://wrap-up-api.<domain>"
-}
-```
-
-The SPA does not read it.
+endpoint configuration.
 
 ---
 
@@ -76,7 +68,7 @@ The SPA does not read it.
 | `DNS_ZONE_NAME` | yes, in practice | empty | DNS zone (domain) to create; passed as `dnsZoneName` only when set, and `main.bicep` has no default for it |
 | `APP_NAME` | no | `regels` | Bicep `name`: prefix of both resource groups and of the resource names |
 | `ENVIRONMENT` | no | `acceptance` | Bicep `environment`: the environment resource group `{APP_NAME}-{ENVIRONMENT}-rg`; `production` puts the site on the zone apex, anything else on `acc.<zone>` |
-| `IMAGE_TAG` | no | `git rev-parse --short HEAD` | Image tag to deploy |
+| `IMAGE_TAG` | no | `git rev-parse HEAD` (the full sha of the checked-out commit) | Image tag to deploy; images exist only under the full sha of a commit of `acc` |
 | `REVISION_SUFFIX` | no | deployment timestamp (set in Bicep) | Container App revision suffix, passed as `revisionSuffix` only when set |
 | `LOCATION` | no | `westeurope` | Location of the subscription deployment (`--location`); it is not passed as the Bicep `location` parameter, so the resources take that parameter's default, `westeurope` |
 | `TEMPLATE_FILE` | no | `infra/main.bicep` | Bicep template path |
@@ -104,7 +96,15 @@ Resource group names are not configurable through `deploy.sh`: `main.bicep` deri
 | | `DNS_ZONE_NAME` | no | `DOMAIN` | Zone used for the DNS-01 challenge |
 | | `PFX_PASSWORD` | no | random (`openssl rand -hex 16`) | Password of the exported PFX |
 | | `OUTPUT_DIR` | no | `$PWD/certs` | Where `cert.pfx`, the Let's Encrypt state and the cached service principal go |
-| | `SP_CLIENT_ID`, `SP_CLIENT_SECRET`, `SP_TENANT_ID`, `SP_SUBSCRIPTION_ID` | no | cached / created | An existing service principal instead of the cached or newly created one |
+| | `SP_CLIENT_ID`, `SP_TENANT_ID`, `SP_SUBSCRIPTION_ID` | no | cached / created | An existing service principal instead of the cached or newly created one; `SP_SUBSCRIPTION_ID` defaults to the subscription of the current `az` login |
+| | `SP_CLIENT_SECRET`, `SP_CERTIFICATE_PATH`, `SP_FEDERATED_TOKEN` or `SP_FEDERATED_TOKEN_FILE` | with `SP_CLIENT_ID` | — | Its credential: a client secret, a PEM file with certificate and private key, or a federated OIDC token such as a GitHub Actions ID token |
+| | `PRINT_EXPORTS` | no | `1` | `0` keeps the `export SSL_…` lines out of the output (the GitHub renewal sets it) |
+| `scripts/roll-images.sh` | `REGISTRY_NAME` | no | `dcr2regelc1427` | Registry holding the images |
+| | `SUBSCRIPTION` | no | the current `az` one | Subscription holding the resource group |
+| | `REVISION_SUFFIX` | no | `r<tag:0:7>-<UTC timestamp>` | Suffix of the new revisions; unique per app per run |
+| | `WAIT_SECONDS` | no | `600` | How long each new revision may take to turn healthy |
+| | `SWITCH_SECONDS` | no | `120` | How long an app may then keep naming its old revision |
+| | `--dry-run` (option) | no | — | Read the apps and print what would change |
 | `scripts/update-revision.sh` | `APP_NAME` | no | `regels-acceptance` | Prefix of the resource group |
 | | `RESOURCE_GROUP` | no | `{APP_NAME}-rg` | Group holding the Container Apps |
 | | `REVISION_SUFFIX` | no | UTC timestamp | Suffix of the new revisions (lowercased, prefixed with `r`) |

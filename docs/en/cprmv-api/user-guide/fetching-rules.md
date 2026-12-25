@@ -87,13 +87,50 @@ GET /rules/IOU-NORMS_BWBR0015703_2026-01-01_1?format=turtle
 GET /rules/ROO.organisatiecode=gm1926_2026-01-01_1?format=turtle
 ```
 
+The organisations themselves, a page at a time and searchable by name, and one organisation described as CPOV:
+
+```
+GET /organisations?q=Utrecht
+GET /organisations?id=https://identifier.overheid.nl/tooi/id/gemeente/gm0344&format=turtle
+```
+
+A DMN decision model on Operaton, by its decision key (the latest version):
+
+```
+GET /rules/DMN1.3_RONL_BijstandsnormBedragen
+```
+
 An STTR decision model from the DSO needs your own DSO API key in the `x-api-key` header:
 
 ```
 curl -H "x-api-key: <your DSO key>" "https://cprmv.open-regels.nl/rules/DSO_14_2026-01-01_1"
 ```
 
-Without the key the answer is `{"error": "'x-api-key'"}`. See [Publication Repositories](../features/publication-repositories.md) for what each source returns.
+Without the key the answer is `401`, `{"error": "This method needs an x-api-key header, which it passes on to the source."}`. The same key lists an organisation's services in the DSO, one per activity, with the ids of their rule sets:
+
+```
+curl -H "x-api-key: <your DSO key>" "https://cprmv.open-regels.nl/services?organisation=https://identifier.overheid.nl/tooi/id/gemeente/gm0344"
+```
+
+See [Publication Repositories](../features/publication-repositories.md) for what each source returns, and [API Endpoints](../reference/api-endpoints.md#get-services) for `/services`.
+
+---
+
+## Fetching a rule set a page at a time
+
+`page` and `page_size` (1 to 500) return the parts of the rule or rule set a path ends at a page at a time:
+
+```
+GET /rules/BWBR0015703?page=1&page_size=2
+```
+
+The answer states the `total` number of parts and links to the other pages, also in a `Link` header. On 25 December 2026 production answered:
+
+```
+Link: </rules/BWBR0015703?page=1&page_size=2>; rel="first", </rules/BWBR0015703?page=2&page_size=2>; rel="next", </rules/BWBR0015703?page=6&page_size=2>; rel="last"
+```
+
+with `"total": 11`. A page past the last answers `404`. Without `page` and `page_size` the answer holds every part.
 
 ---
 

@@ -68,7 +68,7 @@ graph LR
 
 Production is the stable tier and runs `main`, on its own VM that also answers as `cprmv.open-rules.eu`; acceptance runs `acc` on another. Each reports its tier, release, commit and image at `/health` ([Deployment](developer/deployment.md#hosts), [VM Deployment](developer/vm-deployment.md)).
 
-Source, issues and pull requests are at [open-regels/cprmv](https://github.com/open-regels/cprmv) on GitHub, default branch `acc`. The published specification is at `https://standaarden.open-regels.nl/standards/cprmv/<version>/`, which GitLab Pages serves; each release pushes it there ([Releasing](developer/ci-cd.md#releasing)).
+Source, issues and pull requests are at [open-regels/cprmv](https://github.com/open-regels/cprmv) on GitHub, default branch `acc`. The published specification is at `https://standaarden.open-regels.nl/standards/cprmv/<version>/`, which GitLab Pages serves when `main` is pushed to GitLab; each release does that push ([Releasing](developer/ci-cd.md#releasing)). It serves 0.4.4, the version production runs.
 
 ---
 

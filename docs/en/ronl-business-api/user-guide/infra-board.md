@@ -45,6 +45,43 @@ for the same two fields and **opens already filled in with what you typed**, so
 nothing is entered twice. The command palette (**Ctrl+K**) also finds projects
 waiting between phases, as the portfolio lists them, and opens them the same way.
 
+### The case folder at the start of R2.1
+
+Under the two fields the start form has a block **Zaakmap in eDOCS**, its heading
+naming the template version it uses (*sjabloon v1*). Until number and name are
+filled it says *Vul projectnummer en projectnaam in om de zaakmap te bekijken of
+aan te passen.* Then it shows the project with a chip saying what you chose —
+*Standaardsjabloon*, *Aangepast · n wijzigingen*, *Bestaande zaakmap*, or *Heeft
+al een zaakmap* — and two choices:
+
+- **Nieuwe zaakmap uit het sjabloon.** **Zaakmap bekijken en aanpassen →** opens
+  the [case folder template](#the-case-folder-template) in a dialog, where you
+  change the structure for this project only; the template itself stays as it is.
+- **Bestaande zaakmap koppelen.** Enter the *eDOCS-nummer van de map* (digits
+  only). The block says *IOU controleert bij de start of je deze map in eDOCS kunt
+  openen.*
+
+The closing sentence says what happens when R2.1 starts. Where creating folders
+in eDOCS is switched on, IOU looks for the project's case folder and, if there is
+none, creates it with this structure. **On ACC and production it is switched
+off** ([#590](https://github.com/open-regels/ronl-business-api/issues/590)), and
+the block says so: *IOU zoekt bij de start de zaakmap van dit project in eDOCS. Is
+die er niet, dan start R2.1 zonder zaakmap: mappen aanmaken in eDOCS staat uit.
+Deze indeling blijft bij het project bewaard.* Where eDOCS is simulated, the block
+says that no real folders are made and a number is not checked.
+
+A project that already has a case folder shows *Dit project heeft al zaakmap
+&lt;nr&gt;. R2.1 start met die zaakmap.* and offers no choice. The choice is
+recorded with the project before the process starts, and is final once the
+project has its case folder; projects already running are not affected. If the
+template cannot be loaded the block says so, and R2.1 can still start, without a
+recorded choice.
+
+<figure markdown style="width:100%; margin:0;">
+  ![Screenshot: the R2.1 start form with project number and name filled in and the Zaakmap in eDOCS block, showing the Standaardsjabloon chip, the two choices and the closing sentence](../../assets/screenshots/ronl-business-api-infra-board-r21-zaakmap-start.png)
+  <figcaption>Starting R2.1: the project's case folder is chosen with the project</figcaption>
+</figure>
+
 !!! note "A project started some other way is named by its state, not by a dash"
     An instance started outside this screen has no number or name until its
     intake form is submitted. Rather than showing a dash, the board says what it
@@ -65,6 +102,10 @@ on the Faseladder refresh with them.
 In a task's panel the process variables, **Procesgegevens**, start folded: **Gegevens tonen** opens them. Claiming a task refreshes the project's open tasks at once, so the diagram's marks follow straight away.
 
 You can claim and complete only tasks meant for one of your roles. A colleague with the same role can finish a task you have claimed.
+
+**The project page follows the automatic steps.** After you complete a task, the steps the platform runs by itself — such as *Aanmaken projectmap eDOCS* — follow without a refresh. While one runs, the page says *Automatische stap bezig: … De pagina werkt zichzelf bij.* and reads the history and open tasks again every 3 seconds, so the diagram moves on and the next task appears. After 3 minutes on one step it stops and says *… duurt langer dan verwacht. Vernieuw de pagina later om de voortgang te zien.* It also reads again when you come back to the window.
+
+The project's header has a cell **Zaakmap eDOCS**: the case folder's number, and its name where known; *Nog niet aangemaakt* while the project has none; *Gesimuleerd (eDOCS stub)* where eDOCS is simulated; a dash for an example project. It updates with the automatic steps.
 
 ---
 
@@ -111,8 +152,12 @@ folder must hold — *V&G-plan ontwerpfase*, *Risico-inventarisatie V&G*, *Aanst
 ontwerpfase* — each **Aanwezig** or **Ontbreekt in de map**; put a missing one in the folder in eDOCS.
 A linked document shows its eDOCS name.
 
-**Or upload it.** **Bestand uploaden naar projectmap…** sends a file to eDOCS, files it into the projectmap
-under the project number and links it. The platform sets the largest file it accepts, 20 MB unless it is
+**Or upload it.** **Bestand uploaden naar projectmap…** sends a file to eDOCS, files it in the projectmap
+and links it. The file goes into the subfolder its eDOCS template is linked to in the case folder — a
+PSU-presentatie, for example, into the subfolder *Projectplan - PSU - PvA* — and, when there is no matching
+subfolder or eDOCS fails while looking, at the top level of the projectmap; the upload does not fail on
+this. While it runs the block says *Bezig met uploaden naar eDOCS… Dit kan even duren.*, and afterwards
+*&lt;bestand&gt; is geüpload (&lt;nr&gt;) en opgeborgen in &lt;map&gt;.* The platform sets the largest file it accepts, 20 MB unless it is
 configured otherwise; a larger file is refused before it is sent, with *Het bestand is groter dan … MB.*
 When the project has no projectmap yet, the button reads **Bestand uploaden naar eDOCS…** and the file
 lands in eDOCS outside the projectmap. The block then says that the project has no projectmap, and shows
@@ -167,6 +212,33 @@ blockade names what a project is waiting for, such as *Wacht op koppeling Projec
 
 ---
 
+## The case folder template
+
+In Beheer, the rail item **Zaakmap-sjabloon** — shown to the *infra-projectteam* role, and in the command
+palette as *Beheer · Zaakmap-sjabloon* — opens the default case folder of RIP projects: the folder
+structure a project's case folder in eDOCS follows, drawn as a branch diagram, with the eDOCS templates in
+the folders their documents are filed in. It is based on case folder 28103 Houtribweg E-A6. The bar above
+the diagram shows the version, *Sjabloon v&lt;n&gt;*.
+
+**Who may change it.** With the role *Zaakmap-sjabloon beheren* (`infra-zaakmap-beheer`) you can add,
+rename and delete folders and link, move, change and delete templates. **Opslaan als v&lt;n+1&gt;** saves
+your changes as a new version, which applies to projects that start R2.1 after it; running projects keep
+their own case folder. **Terugzetten naar 28103** puts the structure of 28103 back in the editor. Without
+the role the bar says *Je kunt het sjabloon bekijken. Aanpassen kan met de rol Zaakmap-sjabloon beheren.*
+
+**Everyone can preview it.** **Bekijk als R2.1-start →** shows the template as the start of R2.1 offers
+it, including changes you have not saved yet.
+
+Two people cannot overwrite each other's version: when someone else saved first, the page says so and
+offers **Nieuwste versie laden**. Leaving the page with unsaved changes asks first.
+
+<figure markdown style="width:100%; margin:0;">
+  ![Screenshot: Beheer › Zaakmap-sjabloon with the version bar — Sjabloon v1, Terugzetten naar 28103, Bekijk als R2.1-start and Opslaan als v2 — and the branch diagram of folders with their eDOCS templates](../../assets/screenshots/ronl-business-api-infra-board-zaakmap-sjabloon.png)
+  <figcaption>The case folder template that new RIP projects start from</figcaption>
+</figure>
+
+---
+
 ## Signing a phase-exit approval
 
 Some approval tasks are signed rather than merely ticked. Where a task carries a
@@ -217,9 +289,3 @@ what happens if the callback never arrives — see
 [ValidSign signing](../developer/validsign-signing.md). The same panel appears in
 the caseworker task inbox for a task that must be signed — see
 [Caseworker](caseworker.md).
-
----
-
-!!! note "Brief for now"
-    This page covers what the board is for and what you see; a fuller
-    step-by-step guide will follow. See [Getting Started](getting-started.md).

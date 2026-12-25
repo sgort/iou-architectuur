@@ -15,8 +15,12 @@ WINDOW_WEEKS weeks, counted back from the latest assessment, so the axis stays
 readable as the series grows; the data file keeps every week.
 
 A component can join the series later than the others (CPRMV was first scored
-on 6 December 2026). An assessment simply has no scores for it before then, and
-every renderer draws or compares a component only where it has a value.
+on 6 December 2026, the Norm Editor on 27 December 2026). An assessment simply
+has no scores for it before then, and every renderer draws or compares a
+component only where it has a value. A component that is listed under
+`components` but has no score in any assessment yet is left out of every
+table, chart and legend, so preparing it never publishes an empty column; its
+colour is fixed by its place in the list, so it keeps that colour once scored.
 
 Why generate rather than write the tables by hand: the series is re-scored
 every week, and a hand-maintained table and chart drift apart the first time
@@ -29,7 +33,7 @@ origins rather than adding one; an inline `<svg>` inherits Material's own CSS
 variables, so it follows the palette into dark mode without a second theme
 definition; and it renders with no network request and no layout shift.
 
-Colours come from `var(--md-*)` and from the four `--ictu-*` variables defined
+Colours come from `var(--md-*)` and from the five `--ictu-s*` variables defined
 in `docs/stylesheets/extra.css`, so nothing here hard-codes a hex value that
 would survive a palette change.
 
@@ -110,6 +114,30 @@ def _has(entry, comp_key):
     return comp_key in entry.get("scores", {})
 
 
+def _scored(data):
+    """(n, component) for each component scored in at least one assessment.
+
+    n is the component's place in `components`, counted from 1, which fixes its
+    series colour (`ictu-s<n>`) whether or not the components before it are
+    drawn. A component listed before its first score is left out.
+    """
+    return [
+        (n, comp)
+        for n, comp in enumerate(_components(data), start=1)
+        if any(_has(entry, comp["key"]) for entry in data["assessments"])
+    ]
+
+
+def _tested(data):
+    """(n, component) for each component with at least one row under `tests`."""
+    series = data.get("tests") or []
+    return [
+        (n, comp)
+        for n, comp in enumerate(_components(data), start=1)
+        if any(comp["key"] in entry for entry in series)
+    ]
+
+
 def _as_date(value):
     return date.fromisoformat(value) if isinstance(value, str) else value
 
@@ -147,7 +175,7 @@ def _scores_table(data):
     """The current assessment, one column per component, with the change."""
     latest = data["assessments"][-1]
     previous = data["assessments"][-2] if len(data["assessments"]) > 1 else None
-    comps = _components(data)
+    comps = [comp for _, comp in _scored(data)]
 
     head = "| | Recommendation | " + " | ".join(c["name"] for c in comps) + " |"
     rule = "|---|---|" + ":-:|" * len(comps)
@@ -223,10 +251,10 @@ def _svg_open(title, desc, width=W, height=H):
 
 def _totals_chart(data):
     entries = _window(data["assessments"])
-    comps = _components(data)
-    xs = [PAD_L + i * (W - PAD_L - PAD_R) / max(len(entries) - 1, 1) for i in range(len(entries))]
+    comps = _scored(data)
+    xs =[PAD_L + i * (W - PAD_L - PAD_R) / max(len(entries) - 1, 1) for i in range(len(entries))]
 
-    values = [_total(e, c["key"]) for e in entries for c in comps if _has(e, c["key"])]
+    values = [_total(e, c["key"]) for e in entries for _, c in comps if _has(e, c["key"])]
     top = max(values) + 4
     bottom = max(min(values) - 4, 0)
 
@@ -257,8 +285,8 @@ def _totals_chart(data):
     out.append("</g>")
 
     labels = []
-    for n, comp in enumerate(comps, start=1):
-        present = [i for i, e in enumerate(entries) if _has(e, comp["key"])]
+    for n, comp in comps:
+        present =[i for i, e in enumerate(entries) if _has(e, comp["key"])]
         if not present:
             continue
         points = [(xs[i], y(_total(entries[i], comp["key"]))) for i in present]
@@ -282,7 +310,7 @@ def _totals_chart(data):
 def _movement_chart(data):
     """What each week added, per component: grouped bars of the weekly delta."""
     entries = _window(data["assessments"])
-    comps = _components(data)
+    comps = _scored(data)
     weeks = list(zip(entries, entries[1:]))
     if not weeks:
         return ""
@@ -295,7 +323,7 @@ def _movement_chart(data):
             _total(to, c["key"]) - _total(frm, c["key"])
             if _has(frm, c["key"]) and _has(to, c["key"])
             else 0
-            for c in comps
+            for _, c in comps
         ]
         for frm, to in weeks
     ]
@@ -317,9 +345,9 @@ def _movement_chart(data):
     ]
     for w, (frm, to) in enumerate(weeks):
         centre = PAD_L + slot * (w + 0.5)
-        for n, comp in enumerate(comps, start=1):
-            delta = deltas[w][n - 1]
-            x = centre + (n - (len(comps) + 1) / 2) * bar
+        for slot_n, (n, _comp) in enumerate(comps, start=1):
+            delta = deltas[w][slot_n - 1]
+            x = centre + (slot_n - (len(comps) + 1) / 2) * bar
             if delta:
                 out.append(
                     f"<rect class='ictu-bar ictu-s{n}' x='{x - bar / 2:.1f}' y='{y(delta):.1f}' "
@@ -336,9 +364,10 @@ def _movement_chart(data):
 
 
 def _legend(comps, height):
+    """A swatch per drawn component; `comps` holds (n, component) pairs."""
     parts = ["<g class='ictu-legend'>"]
     x = PAD_L
-    for n, comp in enumerate(comps, start=1):
+    for n, comp in comps:
         parts.append(
             f"<rect class='ictu-bar ictu-s{n}' x='{x}' y='{height - 20}' width='10' height='10' rx='2'/>"
             f"<text class='ictu-axis' x='{x + 15}' y='{height - 11}'>{_esc(comp['name'])}</text>"
@@ -351,7 +380,7 @@ def _legend(comps, height):
 def _heatmap(data):
     """Current score per recommendation, per component, as a 0–5 grid."""
     latest = data["assessments"][-1]
-    comps = _components(data)
+    comps = [comp for _, comp in _scored(data)]
     recs = _recommendations(data)
 
     cell, gap = 34, 4
@@ -362,7 +391,7 @@ def _heatmap(data):
     out = [
         _svg_open(
             "Score per recommendation, per component",
-            "Each recommendation scored 0 to 5 for each application at the latest assessment.",
+            "Each recommendation scored 0 to 5 for each component at the latest assessment.",
             width=width,
             height=height,
         )
@@ -403,17 +432,16 @@ def _tests_chart(data):
     itself, and the table beneath carries the absolute numbers.
     """
     series = data.get("tests") or []
-    comps = _components(data)
     if len(series) < 2:
         return ""
 
     xs = [PAD_L + i * (W - PAD_L - PAD_R) / (len(series) - 1) for i in range(len(series))]
     # Growth is measured from each component's own first week, so a component
     # that joins later starts at +0: its first week is a single point.
-    drawn = [c for c in comps if any(c["key"] in e for e in series)]
-    base = {c["key"]: next(e[c["key"]]["files"] for e in series if c["key"] in e) for c in drawn}
+    drawn = _tested(data)
+    base = {c["key"]: next(e[c["key"]]["files"] for e in series if c["key"] in e) for _, c in drawn}
     top = max(
-        entry[c["key"]]["files"] - base[c["key"]] for entry in series for c in drawn if c["key"] in entry
+        entry[c["key"]]["files"] - base[c["key"]] for entry in series for _, c in drawn if c["key"] in entry
     )
     top = max(top + 6, 10)
 
@@ -424,7 +452,8 @@ def _tests_chart(data):
         _svg_open(
             "Test files added per component, per week",
             "Growth in the number of test files in each component since its first week: "
-            "16 August 2026 for the three applications, 6 December 2026 for CPRMV.",
+            "16 August 2026 for the three applications, 6 December 2026 for CPRMV, "
+            "27 December 2026 for the Norm Editor.",
         ),
         "<g class='ictu-grid'>",
     ]
@@ -443,10 +472,8 @@ def _tests_chart(data):
     out.append("</g>")
 
     labels = []
-    for n, comp in enumerate(comps, start=1):
+    for n, comp in drawn:
         key = comp["key"]
-        if comp not in drawn:
-            continue
         points = [(xs[i], y(e[key]["files"] - base[key])) for i, e in enumerate(series) if key in e]
         if len(points) > 1:
             path = " ".join(
@@ -469,7 +496,7 @@ def _tests_chart(data):
 def _tests_table(data):
     """Test files, end-to-end specs and the gates around them, week by week."""
     series = data.get("tests") or []
-    comps = _components(data)
+    comps = [comp for _, comp in _tested(data)]
     if not series:
         return "*No test measurements recorded.*"
 

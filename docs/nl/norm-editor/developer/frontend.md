@@ -39,4 +39,8 @@ component: Norm Editor
 
 ---
 
+## The header
+
+---
+
 ## Styling

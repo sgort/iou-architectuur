@@ -1,8 +1,19 @@
+---
+component: Norm Editor
+---
+
 # Interpretation JSON Format
 
 This is the editor's **native serialisation** — the structure produced by
 `convertInterpretationToJson` and read back by `parseJsonToInterpretation`. It is what a
-saved `.json` file contains and what the conversion services translate to and from RDF.
+saved `.json` file contains and what the conversion service, `rdf-api`, translates to and from
+RDF.
+
+The machine-readable contract is `contracts/editor-task.schema.json` in the repository, a JSON
+Schema (draft 2020-12). It is deliberately lenient, so that older files keep validating: frames
+allow additional properties and only `id` and `typeId` are required. `subTypeId` and the
+claim-duty `actorId` are deprecated. Besides the fields below, the schema lists
+`positionOnScreen` on an annotation and `id` and `checkedSentenceIds` on a source document.
 
 ---
 
@@ -178,6 +189,8 @@ as the comment's content.
 
 ## Worked examples
 
-The wrap-up and unwrap test suites contain matched `.json` ↔ `.ttl` fixtures covering atomic
-facts, negation, double negation, nested boolean constructs, `creates`/`terminates`,
-claim-duties, and fact subtypes — useful as concrete examples of every field above.
+The `rdf_api` test suite contains matched `.json` ↔ `.ttl` fixtures in
+`rdf_api/tests/to_rdf/fixtures` covering atomic facts, negation, double negation, nested
+boolean constructs, `creates`/`terminates`, claim-duties, comments, source references and fact
+subtypes — useful as concrete examples of every field above. Complete interpretations are in
+the repository's `interpretations/` folder; the schema is tested against both.

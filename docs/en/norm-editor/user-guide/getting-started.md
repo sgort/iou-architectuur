@@ -13,10 +13,13 @@ This guide gets you from nothing to a running Norm Editor and your first interpr
 To run the full stack locally you need:
 
 - [Docker](https://docs.docker.com/get-docker/) and Docker Compose, **or**
-- [Node.js](https://nodejs.org/) v20+ if you only want to run the frontend against an existing
-  backend.
+- [Node.js](https://nodejs.org/) 22.12 or newer if you only want to run the frontend against an
+  existing backend.
 
 To save to or load from TriplyDB you also need a **Triply API key**.
+
+The editor runs in Chrome or Edge 121 or newer, Firefox 123 or newer, and Safari 17.2 or newer.
+The hosted editor is at `https://norm-editor.open-regels.nl`.
 
 ---
 
@@ -37,7 +40,7 @@ To save to or load from TriplyDB you also need a **Triply API key**.
 3. Open the editor at **http://localhost**.
 
 All traffic goes through nginx on port 80. The individual services are also exposed for
-debugging (backend `:3000`, nlp-api `:8081`, unwrap-api `:5001`, wrap-up-api `:5002`).
+debugging (backend `:3000`, nlp-api `:8081`, rdf-api `:5001`).
 
 For frontend-only development with hot reload, see
 [Local Development](../developer/local-development.md).
@@ -46,9 +49,12 @@ For frontend-only development with hot reload, see
 
 ## The six tabs
 
-The editor has a two-tier header. The top bar carries the title, a **What's new** button that
-opens the changelog, a **GitLab** link to the repository, and the **load** and **save**
-buttons. Below it, a row of tabs takes you through the work from left to right:
+The editor has a two-tier header. The top bar carries the title, the build line, a **What's
+new** button that opens the changelog, a **GitHub** link to the repository, and the **load** and
+**save** buttons. The build line says where you are and what runs there — the address, the
+release and the build commit with the GitHub Actions run that built it, as in
+`norm-editor.open-regels.nl · v2026.12.5 · build 62c50c1 · #75`. A build with changes after the
+last release reads `unreleased`, a copy on a development machine `local build`. Below it, a row of tabs takes you through the work from left to right:
 
 1. **Set task** — say who you are and what you are interpreting.
 2. **Collect sources** — load documents and pick the sentences in scope.

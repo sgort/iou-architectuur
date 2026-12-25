@@ -91,8 +91,8 @@ realm's keys from it to verify a token. Without it the editor still works, signe
 
 | Tool | Version | Why |
 |---|---|---|
-| Node.js | 24.23.0 | `.nvmrc`. CI installs exactly this version (`node-version-file: .nvmrc`). The LDE repository pins its own version in its own `.nvmrc`, currently the same version. |
-| npm | 11.10 or newer | `.npmrc` sets a 14-day cooldown (`min-release-age=14`) that older npm ignores without a warning. Node 24.23.0 bundles npm 11.19. npm 10 also crashes on anything that re-resolves the tree (`npm install <package>`, `npm update`) — see below. |
+| Node.js | 24.24.0 | `.nvmrc`. CI installs exactly this version (`node-version-file: .nvmrc`). The LDE repository pins its own version in its own `.nvmrc`, currently 24.23.0. |
+| npm | 11.10 or newer | `.npmrc` sets a 14-day cooldown (`min-release-age=14`) that older npm ignores without a warning. Node 24.24.0 bundles npm 11.21. npm 10 also crashes on anything that re-resolves the tree (`npm install <package>`, `npm update`) — see below. |
 | bash | on `PATH` | `npm start` runs `npm run deps:check`, which is `bash scripts/check-deps.sh`; the pre-push hook runs it too. On Windows, npm runs scripts through `cmd.exe`, so `bash` must be found on `PATH` — Git for Windows provides one. |
 | Git | — | |
 | Docker | — | Only to run the LDE backend: its `dev` script refuses to start without the `ronl-postgres` and `ronl-operaton` containers. |
@@ -337,7 +337,7 @@ the Vite mode:
 |---|---|
 | `.env.development` | `npm start` (Vite dev server, development mode) |
 | `.env.production` | `npm run build`, locally **and** in both deploy workflows (production mode) |
-| `.env.acceptance` | Nothing. No script passes `--mode acceptance`. The ACC workflow builds in production mode and overrides `VITE_BACKEND_URL` and `VITE_KEYCLOAK_URL` with the acceptance backend and Keycloak. |
+| `.env.acceptance` | Nothing. No script passes `--mode acceptance`. The ACC workflow builds in production mode and overrides `VITE_BACKEND_URL`, `VITE_KEYCLOAK_URL` and `VITE_OPERATON_URL` with the acceptance backend, Keycloak and engine. |
 | `.env.example` | Nothing — a template listing the variables. |
 
 For a personal override, Vite also reads `.env.development.local`; `.gitignore` excludes
@@ -356,8 +356,9 @@ shows *local build*.
     setting. What this setting does decide is the evaluate endpoint the editor
     records for the decision and writes into the TTL as `cprmv:implementedBy`.
     Publishing from a local session therefore publishes a `localhost:8081`
-    endpoint. Publish from acceptance or production, whose builds name the shared
-    engine.
+    endpoint. Publish from acceptance or production, whose builds name their own
+    tier's engine: acceptance `https://acc.operaton.open-regels.nl`, production
+    `https://operaton.open-regels.nl`.
 
 ---
 

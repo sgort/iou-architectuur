@@ -53,21 +53,24 @@ Pattern: `CFMX4{rulesetid}_{docid}` — no date-based resolution available.
 ### DMN 1.3 (Operaton)
 
 ```
-DMN1.3_{deploymentid}R{resourceid}_{date}_{index}
+DMN1.3_{key}_{date}_{index}                        ← a decision by its key and Operaton's version
+DMN1.3_{key}                                       ← the latest version
+DMN1.3_{key}_{date}_latest                         ← the latest version deployed by that date
+DMN1.3_{deploymentid}R{resourceid}_{date}_{index}  ← a DMN file in one deployment
 ```
 
-Example: `DMN1.3_e62cb254-0e74-11f1-a5e9-f68ed60940f5Re62cb255-0e74-11f1-a5e9-f68ed60940f5_2026-01-01_1, LiteralExpression_2021`.
+Examples: `DMN1.3_RONL_BijstandsnormBedragen` (answered with the id of the version found, `DMN1.3_RONL_BijstandsnormBedragen_2026-01-15_5`), and `DMN1.3_e62cb254-0e74-11f1-a5e9-f68ed60940f5Re62cb255-0e74-11f1-a5e9-f68ed60940f5_2026-01-01_1, LiteralExpression_2021`.
 
 ### IOU Norms, ROO and DSO
 
 ```
 IOU-NORMS_BWBR0015703_2026-01-01_1          ← norms from the IOU Norms API
 ROO.organisatiecode=gm1926_2026-01-01_1     ← an organisation by a known key
-ROO_2026-01-01_1                            ← the whole register (slow)
+ROO_2026-01-01_1                            ← the whole register (slow; use page and page_size)
 DSO_14_2026-01-01_1                         ← an STTR decision model; needs x-api-key
 ```
 
-The date and index must be present but select nothing for these sources. ROO also takes a URL-encoded TOOI URI after `ROOURI`. See [ID Formats](../reference/id-formats.md).
+The date and index must be present but select nothing for these sources. ROO also takes a URL-encoded TOOI URI after `ROOURI`. The whole register names each organisation by its TOOI URI, so a path into it may contain `/`: `ROO_2026-01-01_1, https://identifier.overheid.nl/tooi/id/gemeente/gm0344`. A version part that is neither a number nor `latest` answers `400`. See [ID Formats](../reference/id-formats.md).
 
 ---
 

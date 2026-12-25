@@ -27,6 +27,18 @@ component: CPRMV
 
 ---
 
+## Instance configuration
+
+---
+
+## Errors
+
+---
+
+## Catalogues
+
+---
+
 ## Publication detection
 
 ---

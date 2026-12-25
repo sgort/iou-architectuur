@@ -30,7 +30,7 @@ request.
 | **Deploy PROD (white-sky)** | `azure-static-web-apps-white-sky-02b674303.yml` | `changes`, `Build and deploy PROD` | pushes to `main`; pull requests into `main` | The same, deploying production |
 | **Container image** | `images.yml` | `build`, `publish` | pull requests into `acc` or `main`; pushes to `acc`/`main` | Build and smoke-test the image; on a push, publish it to GHCR — see [Container image](#container-image) |
 | **Supply-chain audit** | `zizmor.yml` | `audit` | every pull request; pushes to `acc`/`main` | Workflow analysis, Renovate config, lockfile sync, formatting, registry signatures, pin truth |
-| | | `lockfile-review`, `lockfile-review-comment` | every pull request | What the pull request's `package-lock.json` change contains, and the dependency gate: a new direct dependency without a register entry, or a version younger than 14 days, fails it. Reported in the run summary and a pull request comment |
+| | | `lockfile-review`, `lockfile-review-comment` | every pull request | What the pull request's `package-lock.json` and `package.json` change contains, whether every locked package is the registry's own, and the dependency gate: a new direct dependency without a register entry, or a version younger than 14 days, fails it. Reported in the run summary and a pull request comment |
 | **Semgrep** | `semgrep.yml` | `scan` | every pull request; pushes to `acc`/`main` | Semgrep Code and Supply Chain over the source and the npm tree |
 | **Close preview environments** | `close-preview-environments.yml` | `Close ACC staging environment`, `Close PROD staging environment` | every pull request closed into `acc` or `main` | Deletes the pull request's Static Web Apps preview |
 | **Dependency audit** | `dependency-audit.yml` | `dependency-audit` | daily at 05:17 UTC; on demand; pull requests touching the audit itself | `npm audit` of both `acc` and `main` |
@@ -82,16 +82,16 @@ Pull requests are filtered differently in each deploy workflow:
 ```
 checkout (persist-credentials: false)
        ↓
-setup-node (node-version-file: .nvmrc → 24.23.0)  →  npm ci
+setup-node (node-version-file: .nvmrc → 24.24.0)  →  npm ci
        ↓
 npm run lint  →  npm run test:ci  +  scripts/runtime-config.test.mjs
        ↓
 Build: npm run build
-       with VITE_BACKEND_URL (on ACC also VITE_KEYCLOAK_URL), VITE_BUILD_SHA, VITE_BUILD_RUN
+       with VITE_BACKEND_URL (on ACC also VITE_KEYCLOAK_URL and VITE_OPERATON_URL), VITE_BUILD_SHA, VITE_BUILD_RUN
        writes dist/config.js; fails if dist/index.html is missing
        ↓
 Shipped configuration: runtime-config.mjs --check-dist dist
-       dist/config.js names this tier's backend and Keycloak;
+       dist/config.js names this tier's backend, Keycloak and engine;
        no ACC or PROD hostname anywhere in dist/assets/
        ↓
 Install Chromium  →  Stack-free journeys (npm run test:e2e:stack-free, on dist/)
@@ -121,14 +121,15 @@ check exists because the deploy action, given an empty or wrong directory,
 uploads it and reports success. Before v2026.09.7 the action built the bundle
 itself, with Oryx inside its own container, on a Node the repository never
 chose (Node 22.22.0); production now runs on the `.nvmrc`-pinned Node, currently
-24.23.0. Renovate's `nvm` manager maintains `.nvmrc`.
+24.24.0. Renovate's `nvm` manager maintains `.nvmrc`.
 
 **The configuration that ships is checked** (v2026.12.2). The endpoints are no
 longer visible inlined in the bundle, so *Shipped configuration* runs
 `scripts/runtime-config.mjs --check-dist` against the `dist/` about to ship:
-`dist/config.js` must name this tier's own backend and Keycloak, so a build from
-the wrong `.env.*` values stops the deploy — for production it also verifies the
-Keycloak URL, which comes from `.env.production` rather than the workflow — and
+`dist/config.js` must name this tier's own backend, Keycloak and Operaton engine
+(the engine since v2026.12.6), so a build from the wrong `.env.*` values stops the
+deploy — for production it also verifies the Keycloak and Operaton URLs, which come
+from `.env.production` rather than the workflow — and
 no file under `dist/assets/` may contain the backend, Keycloak or Operaton host of
 either tier. The URLs are literals in the step, not template expressions.
 
@@ -136,7 +137,8 @@ either tier. The URLs are literals in the step, not template expressions.
 image since v2026.12.4). The stack-free journeys run on the `dist/` about to
 ship, served by `vite preview`. The DMN journeys then validate, deploy and
 evaluate against an LDE stack the job starts itself — never against ACC or PROD,
-which both name the engine production evaluates against — and sign in as the CI
+whose engines hold real deployments; each tier has its own engine since
+v2026.12.6 — and sign in as the CI
 realm's throwaway user, so no secret is involved. In CI the guard
 `e2e/localGuard.check.mjs` refuses any service that is not on the runner before
 a journey runs, and Playwright refuses a `test.only`. *Stop the LDE stack* runs
@@ -242,21 +244,36 @@ copy is the durable one.
   than in the daily audit because a signature can only change with
   `package-lock.json`, and every such change comes through a pull request.
 - **Lockfile review.** The `lockfile-review` job compares the pull request's
-  `package-lock.json` with the base's, reading the lockfiles only, and reports
+  `package-lock.json` and `package.json` with the base's, reading the files only,
+  and reports
   new and removed packages, downgrades, licence changes, new install scripts
   and new packages whose licence `lockfile-review.json` does not allow. Those
-  are review prompts. The diff itself fails only on a package resolved from
-  somewhere other than `https://registry.npmjs.org/`, or one with no integrity
-  hash. After the self-tests and the register check below, the job succeeds
-  at once when the lockfile is unchanged. Each new **direct** dependency is
+  are review prompts, and so are new aliases and links. The job fails, with
+  no override (v2026.12.6), on: a locked package whose address is not the
+  npm registry's tarball for exactly that name and version, or that has no
+  integrity hash (only a package bundled by its parent's `bundleDependencies`
+  may lack both); a new version whose hash or `bundleDependencies` differs
+  from what the registry publishes; a changed address, hash or
+  `bundleDependencies` for a version already locked; a link to anything but a
+  project directory, or a package with its own lockfile; a second npm
+  lockfile or an `npm-shrinkwrap.json`; a reviewed file that is not a regular
+  file in git (`scripts/check-regular-files.sh`, so no symbolic link,
+  submodule or directory); and dependencies in `package.json` that differ
+  from the lockfile's copy. After the self-tests and the register check
+  below, the job succeeds at once when neither `package-lock.json` nor
+  `package.json` changed. Each new **direct** dependency is
   listed, and the dependency gate below decides whether it may merge. The job
   runs with a read-only token (`contents`, `issues` and `pull-requests: read`);
   a separate `lockfile-review-comment` job, which checks out no code, holds the
   `pull-requests: write` token and posts or updates the comment, for
-  same-repository branches only.
+  same-repository branches only. It also runs when the review left no
+  report: the comment then says the review could not run and links to the
+  job log. When a later push no longer changes the packages, it updates an
+  earlier comment to say so and creates none.
 - **Dependency gate** (v2026.11.3). The same job runs
-  `scripts/dependency-gate.mjs`, the same file as in the Linked Data Explorer
-  and the RONL Business API, and fails the pull request on either of two
+  `scripts/dependency-gate.mjs` (per its header shared with lvg and pa, no
+  longer byte-identical with the Linked Data Explorer's and the RONL Business
+  API's copy), and fails the pull request on either of two
   findings. A direct dependency new to a manifest, in any dependency field,
   needs an entry in `dependency-register.json` in the same pull request: a
   verdict for each of the six criteria, the version assessed and an outcome
@@ -274,15 +291,14 @@ copy is the durable one.
   that label rather than starting a second run on `labeled`. The gate's
   self-test and `--check-register` run before the comparison, so a malformed
   register fails even when the lockfile is unchanged. An unreachable registry
-  or API exits `2` and fails the check, never reads as clean. Two limits are
+  or API exits `2` and fails the check, never reads as clean. One limit is
   recorded in `SECURITY-PIPELINE.md`: the job runs the pull request's own copy
   of the gate, and the rulesets require no approvals, so a pull request can
-  weaken it; and a lockfile entry hand-marked `"inBundle": true` skips the
-  origin, integrity and cooldown checks. Both show in the diff.
+  weaken it. That shows in the diff.
 - **Cooldown.** The root `.npmrc` sets `min-release-age=14`, so npm will not
   resolve a version published less than 14 days ago — covering lock-file
   maintenance and workstation installs, which Renovate's own 14-day cooldown
-  cannot reach. npm 11.10 or newer honours it (Node 24.23.0 bundles 11.19);
+  cannot reach. npm 11.10 or newer honours it (Node 24.24.0 bundles 11.21.3);
   `npm ci` ignores it by design, so CI is neither blocked nor protected by it.
   The dependency gate checks the same 14 days on the lockfile a pull request
   brings, and that is where CI is protected. With the key present, Renovate
@@ -352,7 +368,7 @@ with the Linked Data Explorer and the rest of the stack is the subject of
 [Run IOU Yourself](../../run-iou-yourself/index.md).
 
 **What the image is.** A multi-stage `Dockerfile` on `node:24.23.0-slim`,
-pinned by digest, `linux/amd64` only. The build stage runs `npm ci` and
+pinned by digest (the image stays on 24.23.0 while `.nvmrc` names 24.24.0), `linux/amd64` only. The build stage runs `npm ci` and
 `npm run build` with placeholder settings on the `.invalid` domain, then
 `runtime-config.mjs --check-dist` requires the placeholders in `dist/config.js`
 and fails the build if a tier hostname reached the bundle. The run stage holds
@@ -417,14 +433,16 @@ provenance is still inlined into the bundle.
 | Variable | Set by | Value |
 |---|---|---|
 | `VITE_BACKEND_URL` → `backendUrl` | The Build step, per environment, overriding `.env.production` | `https://acc.backend.linkeddata.open-regels.nl` (ACC), `https://backend.linkeddata.open-regels.nl` (PROD) |
-| `VITE_OPERATON_URL` → `operatonUrl` | `.env.production` | `https://operaton.open-regels.nl` — the same engine for both environments |
+| `VITE_OPERATON_URL` → `operatonUrl` | ACC: the Build step, overriding `.env.production`. PROD: `.env.production` | `https://acc.operaton.open-regels.nl` (ACC), `https://operaton.open-regels.nl` (PROD), each tier's own engine since v2026.12.6 |
 | `VITE_KEYCLOAK_URL` → `keycloakUrl` | ACC: the Build step, overriding `.env.production`. PROD: `.env.production` | `https://acc.keycloak.open-regels.nl` (ACC), `https://keycloak.open-regels.nl` (PROD); realm `ronl` and client `ttl-editor`, the defaults |
 | `VITE_BUILD_SHA`, `VITE_BUILD_RUN` | The Build step, from `github.sha` and `github.run_number` | Build provenance shown in the Changelog tab, inlined in the bundle |
 
 Until v2026.11.1 the ACC build set only `VITE_BACKEND_URL`, so it took `VITE_KEYCLOAK_URL`
 from `.env.production` and sent its sign-in to the production Keycloak, which has no
 client for it. The *Shipped configuration* step now catches that kind of mistake before
-the deploy.
+the deploy. Until v2026.12.6 the ACC build likewise took `VITE_OPERATON_URL` from
+`.env.production`, so rules published from ACC named the production engine; rules
+published earlier keep that address.
 
 `.env.acceptance` exists but is loaded by nothing: only `--mode acceptance`
 would read it, and no workflow passes that. Locally, `npm start` uses

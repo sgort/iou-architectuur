@@ -1,3 +1,7 @@
+---
+component: Norm Editor
+---
+
 # Backend & API Services
 
 !!! info "Documentatie in ontwikkeling"
@@ -21,13 +25,7 @@
 
 ---
 
-## wrap-up-api (Python / Flask, RDFLib)
-
----
-
-## unwrap-api (Python / Flask, RDFLib)
-
-### Endpoints
+## rdf-api (Python / Flask, RDFLib)
 
 ---
 

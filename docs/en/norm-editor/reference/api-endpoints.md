@@ -14,8 +14,9 @@ below. This page lists every endpoint the editor relies on.
 | Path (as seen by the browser) | Service |
 |---|---|
 | `/api/predict` | nlp-api |
-| `/api/process_graph` | unwrap-api |
-| `/api/process_and_save` | wrap-up-api |
+| `/api/process_graph` | rdf-api |
+| `/api/process_and_save` | rdf-api |
+| `/api/test` (exactly) | nginx itself, answering `ok` |
 | `/api/*` (everything else) | backend |
 | `/*` | web (Vue 3 SPA) |
 
@@ -25,9 +26,13 @@ below. This page lists every endpoint the editor relies on.
 
 Base: the Node/Express service. Reads Triply credentials from environment variables.
 
+### `GET /health`
+
+Liveness probe: `{ "status": "ok" }`, without touching TriplyDB. The Container Apps probe it.
+
 ### `GET /`
 
-Health/welcome message.
+Welcome message.
 
 ### `GET /api/getSources`
 
@@ -53,7 +58,7 @@ Exports one source graph as Turtle.
 
 Lists tasks via SPARQL.
 
-**Request** `{ "endpoint": "TNO/editor/sparql" }`
+**Request** no body.
 **Response** `{ "message": "Tasks retrieved!", "tasks": { ...SPARQL JSON... } }` with `iri`,
 `title`, `date`, `editor` per task.
 
@@ -63,26 +68,25 @@ Exports a task graph **and every graph it `calc:involves`** (interpretation + so
 single TriG document.
 
 **Request** `{ "iri": "<task iri>" }`
-**Response** (JSON-encoded string) `{ "message": "Task retrieved!", "task": "<trig string>" }`
+**Response** `{ "message": "Task retrieved!", "task": "<trig string>" }`
+
+**Errors**
+
+| Status | Body | When |
+|---|---|---|
+| `504` | `{ "message": "TriplyDB did not respond for 20 seconds. Please try again." }` | TriplyDB sent nothing for 20 seconds; every statement that arrives restarts the clock |
+| other | `{ "message": "..." }` | The status and message of the TriplyDB client's error, `502` when it has none |
 
 ### `POST /api/saveTaskAtTriply`
 
 Uploads a task to TriplyDB, skipping graphs that already exist online.
 
 **Request** `{ "task": "<trig string>" }`
-**Response** `{ "message": "Task saved!" }` on success (HTTP 200).
+**Response** `{ "message": "Task saved!" }` on success (HTTP 200). Malformed TriG is answered
+with `400`; a TriplyDB that goes silent for 20 seconds with `504`, as for `getTask`.
 
-### `GET /api/nlp/models`
-
-Meant to list the model directories under `MODEL_PATH` as `{ "models": [...] }`.
-
-!!! warning "Fails on every call"
-    The handler reads `os.environ.get("MODEL_PATH")`, but `os` is not defined in the Node.js
-    backend, so every request throws a `ReferenceError`. The backend uses Express 4, which
-    does not catch a rejected async handler: the request gets no response, and under Node's
-    default handling of unhandled rejections (the backend image runs Node 24) the backend
-    process stops. The GUI does not call this endpoint; the model list it offers is fixed in
-    the frontend.
+The SPARQL lists (`getSources`, `getTasksFromTriply`) and `getSource` answer `500` with a
+message when TriplyDB fails or does not answer within 20 seconds.
 
 ---
 
@@ -129,45 +133,50 @@ request was honoured.
 
 | Status | Body | When |
 |---|---|---|
+| `400` | `{ "error": "Request body must be JSON with a string 'text'" }` | The body is not JSON, or has no string `text` |
 | `500` | `{ "text": "...", "error": "Model does not exist on filesystem." }` | The requested model resolves to a path that is not present. Model files are mounted rather than baked into the image, so a registry entry can name a model the deployment does not have |
+| `500` | `{ "error": "Prediction failed" }` | Loading the model or the prediction failed; the details go to the service log only |
+
+### `GET /health`
+
+Liveness probe: `{ "status": "ok" }`, without loading a model.
 
 A Swagger UI is available at `/swagger`.
 
 ---
 
-## unwrap-api
+## rdf-api { #rdf-api }
 
-Converts FLINT RDF to editor JSON. The editor uses `/process_graph` (routed from
-`/api/process_graph`); the others support its standalone download page.
+Converts between editor JSON and FLINT RDF, in both directions. nginx routes
+`/api/process_graph` and `/api/process_and_save` to it, without the `/api` prefix.
 
-| Method & path | Purpose |
-|---|---|
-| `GET /` | Renders the graph-picker page |
-| `GET /get_graph_names` | List graph names from the Triply dataset |
-| `GET /download_graph/<graph_iri>` | Download a graph as Turtle (gzip handled) |
-| `POST /process_graph` | Convert posted Turtle (`Content-Type: text/turtle`) into editor JSON |
-| `GET /process_and_download_graph/<graph_iri>` | Download a graph and return converted JSON |
+| Method & path | Body | Returns |
+|---|---|---|
+| `POST /process_graph` | Turtle or TriG (`Content-Type: text/turtle` or `text/trig`) | The editor JSON task, or a bare source document when the RDF holds exactly one source and nothing else |
+| `POST /process_and_save` | An editor JSON task | The FLINT RDF as TriG (`application/trig`) |
+| `GET /health` | | `{ "status": "ok" }` |
 
-**`POST /process_graph`** — body is a Turtle string; response is the editor JSON
-interpretation.
-
----
-
-## wrap-up-api
-
-Converts an editor JSON interpretation to FLINT RDF and stores it.
-
-| Method & path | Purpose |
-|---|---|
-| `POST /process_and_save` (routed) | Accepts an editor JSON interpretation, returns the FLINT RDF (Turtle/TriG) |
-
-The editor calls this via `convertToRDF` before downloading a `.trig` file or saving to
+The editor calls `/process_graph` to open a task or source from TriplyDB and to load a `.trig`
+file, and `/process_and_save` (`convertToRDF`) before downloading a `.trig` file or saving to
 TriplyDB.
+
+**Errors**
+
+| Status | Body | When |
+|---|---|---|
+| `400` | `{ "error": "Content-Type must be text/turtle or text/trig" }` | `/process_graph` with another content type |
+| `400` | `{ "error": "Could not parse the RDF" }` | `/process_graph` with RDF it cannot parse |
+| `400` | `{ "error": "Body must be a JSON object" }` | `/process_and_save` with a body that is not a JSON object |
+| `500` | `{ "error": "Conversion failed" }` | The conversion itself failed; the details go to the service log only |
 
 ---
 
 ## Notes
 
-- CORS is enabled on the backend and the Python services.
-- Error responses follow the usual HTTP status codes (`401`, `404`, `500`); the frontend
-  surfaces them through an alert widget.
+- CORS on the backend, nlp-api and rdf-api is limited to the origins in `ALLOWED_ORIGINS`
+  (default `http://localhost:8080`). The browser reaches every route through nginx, on the
+  editor's own origin.
+- The frontend shows an error with the server's `message` or `error` (see
+  [Frontend](../developer/frontend.md#calling-the-services)).
+- The eight `/api/` routes the GUI calls are described in OpenAPI in the repository's
+  `contracts/openapi.yaml`, which the contract tests check.

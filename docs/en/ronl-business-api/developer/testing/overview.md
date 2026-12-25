@@ -13,6 +13,22 @@ jsdom. All five run with coverage by default.
 
 !!! info "Figures on this page are measured, not estimated"
     Every unit-test count and percentage below was measured. For
+    **v2026.12.5** (`main` at `cb8e115`) all five workspaces were measured on
+    **25 December 2026** with `npm test` at the repository root, on a tree
+    identical to `cb8e115`, on a Windows workstation: 241 s of wall clock in
+    all. All passed: the backend (Jest) 122 suites and 3160 tests in 62.4 s;
+    the frontend 152 files and 1980 tests in 97.13 s; pa-cockpit 43 and 522 in
+    23.69 s; pa-demo 19 and 109 in 9.86 s; the public site 36 and 295 in
+    14.25 s.
+
+    **v2026.12.4 and v2026.12.5 together added 7 test files and 226 tests:
+    372 files and 6066 tests, from 365 and 5840** — the backend +4 files and
+    +139 tests, the frontend +3 files and +87; pa-cockpit, pa-demo and the
+    public site kept their counts. v2026.12.4 was not measured on its own.
+    The API description now documents 147 operations, six more, counted in
+    `openapi.yaml`; the run's conformance line was not recorded for this page.
+
+    **History.** For
     **v2026.12.3** (`main` at `c96a905`, a tree identical to `acc` at
     `baa600e`) all five workspaces were re-run on **19 December 2026**, in
     place, on Node 24.23.0 — the version `.nvmrc` pins — and npm 11.21.3, each
@@ -27,13 +43,13 @@ jsdom. All five run with coverage by default.
     pa-cockpit 43 and 522 in 38.54s; pa-demo 19 and 109 in 13.09s; the public
     site 36 and 295 in 51.11s.
 
-    **v2026.12.3 added one test file and 30 tests: 365 files and 5840 tests,
-    from 364 and 5810**, all for the versions of a service's rules: eleven in
+    v2026.12.3 added one test file and 30 tests: 365 files and 5840 tests,
+    from 364 and 5810, all for the versions of a service's rules: eleven in
     the backend and nineteen in the public site, with the new
     `components/RuleVersions.test.tsx` (8). The other three workspaces kept
     their counts.
 
-    **History.** For **v2026.12.2** (`main` at `488f184`) all five were re-run the
+    For **v2026.12.2** (`main` at `488f184`) all five were re-run the
     same way on 17 December 2026: 364 files and 5810 tests, all passing — the
     backend 118 and 3010, the frontend 149 and 1893, pa-cockpit 43 and 522,
     pa-demo 19 and 109, the public site 35 and 276. It had added three files and
@@ -131,12 +147,14 @@ jsdom. All five run with coverage by default.
     passed against localhost with the new RIP models after
     [#518](https://github.com/open-regels/ronl-business-api/pull/518).
 
-    **The frontend Playwright suite ran in CI for v2026.12.3.** Its `E2E`
-    run on the release pull request (run 50490148551, 19 December, head
-    `1c2b9fd`, a tree identical to `c96a905`) collected 67 tests across
-    eighteen specs: 61 passed and 6 skipped, the six link-preview tests of
-    `landing-single-board.spec.ts`, in 1.4 minutes, on a stack the job started
-    on the runner. The PA-demo and public-site suites were **not re-run**:
+    **The frontend Playwright suite ran in CI for v2026.12.5.** Its `E2E`
+    gate on the release pull request (run 51778078884, 25 December, head
+    `8dad747`) collected 80 tests across nineteen specs: 73 passed, 1 flaky —
+    an R5.4 test of `rip-phases-journey.spec.ts` that failed and passed on
+    retry — and 6 skipped, the six link-preview tests of
+    `landing-single-board.spec.ts`, in 3.9 minutes, on a stack the job started
+    on the runner. For v2026.12.3 the same gate (run 50490148551, 19 December)
+    had collected 67 tests across eighteen specs: 61 passed and 6 skipped. The PA-demo and public-site suites were **not re-run**:
     their figures are carried forward from 14 November, below. See
     [E2E & live smoke](e2e.md).
 
@@ -213,15 +231,16 @@ jsdom. All five run with coverage by default.
 
 | Package | Runner | Files | Tests | Result | Duration¹ | Statements | Branches | Functions | Lines |
 |---|---|---:|---:|---|---:|---:|---:|---:|---:|
-| `packages/backend` | Jest + ts-jest | 118 | 3021² | all passing | 98.72s | 98.93% | 94.83% | 98.19% | 99.32% |
-| `packages/frontend` | Vitest + RTL | 149 | 1893 | all passing³ | 92.22s³ | 95.71% | 93.49% | 92.28% | 96.16% |
-| `packages/pa-cockpit` | Vitest + RTL | 43 | 522 | all passing | 38.54s | 92.62% | 94.02% | 89.59% | 93.14% |
-| `packages/pa-demo` | Vitest + jsdom | 19 | 109 | all passing | 13.09s | 93.75% | 96.15% | 85.00% | 93.10% |
-| `packages/public-site` | Vitest + jsdom | 36 | 295 | all passing | 51.11s | 96.75% | 97.51% | 95.23% | 97.28% |
+| `packages/backend` | Jest + ts-jest | 122 | 3160² | all passing | 62.4s | 98.96% | 94.79% | 98.29% | 99.34% |
+| `packages/frontend` | Vitest + RTL | 152 | 1980 | all passing³ | 97.13s³ | 96.19% | 93.87% | 93.35% | 96.63% |
+| `packages/pa-cockpit` | Vitest + RTL | 43 | 522 | all passing | 23.69s | 92.62% | 94.02% | 89.59% | 93.14% |
+| `packages/pa-demo` | Vitest + jsdom | 19 | 109 | all passing | 9.86s | 93.75% | 96.15% | 85.00% | 93.10% |
+| `packages/public-site` | Vitest + jsdom | 36 | 295 | all passing | 14.25s | 96.75% | 97.51% | 95.23% | 97.28% |
 
-**365 files · 5840 tests**, all passing, **nothing skipped**. Every row is a
-default `npm test` run of 19 December, which took 293.68s of runner-reported
-time in all, against 224.97s on 17 December. On 13 December the serial runs took 460.23s. On 2 December the backend took 32.06s and the frontend 255.97s. On 27 November the serial runs
+**372 files · 6066 tests**, all passing. Every row is the root `npm test` run
+of 25 December, 241 s of wall clock in all. On 19 December the default
+`npm test` runs took 293.68s of runner-reported time in all, against 224.97s
+on 17 December. On 13 December the serial runs took 460.23s. On 2 December the backend took 32.06s and the frontend 255.97s. On 27 November the serial runs
 took 306.30s, 117.40s, 93.32s and 112.53s of runner-reported time for the
 backend, pa-cockpit, pa-demo and the public site; the frontend took 707.29s
 serially, on the 146 files that run collected, and 211.92s in its parallel
@@ -231,11 +250,39 @@ runner-reported time and 15 minutes 0 seconds of wall clock, the v2026.11.4
 pass on 14 November 628.66s and 11 minutes 41 seconds, and the v2026.11.3
 pass that morning 804.8s and 15 minutes 23 seconds: the spread is the
 machine, not the suite.
-One performance spec runs separately and is excluded from both the 149 and
-the 365. See [Coverage](coverage.md) for what those
+One performance spec runs separately and is excluded from both the 152 and
+the 372. See [Coverage](coverage.md) for what those
 percentages mean and where the remaining gaps are.
 
-**Against v2026.12.2: +1 file and +30 tests**, the backend +11 tests and the public
+**Against v2026.12.3: +7 files and +226 tests**, the backend +4 files and +139 tests
+and the frontend +3 files and +87, for the case folder of a RIP project, the
+access-token check and the engine address. Per-file counts were not read for
+this pass. The new files:
+
+- backend `infra-zaakmap/structuur.test.ts`, `infra-zaakmap/filing.test.ts`,
+  `infra-zaakmap/zaakmap.db.test.ts` and `routes/rip-zaakmap.routes.test.ts` —
+  the template's structure and its checks, which subfolder an upload goes into,
+  the versions and a project's choice, and the template and case folder routes;
+- frontend `InfraBoardDashboard/ZaakmapSjabloonPagina.test.tsx`,
+  `InfraBoardDashboard/useFollowAutomaticSteps.test.ts` and
+  `pages/infra-board/zaakmap-model.test.ts` — the template page, following
+  the automatic steps, and the folder model.
+
+Existing files changed with the two releases include, in the backend,
+`jwt.middleware.test.ts` (access tokens only), `edocs.service.test.ts`,
+`externalTaskWorker.service.test.ts` and the RIP document tests, and in the
+frontend `PhaseDetail.test.tsx`, `ProjectDetail.test.tsx`,
+`GereedschapSection.test.tsx`, `config.test.ts` and `services/keycloak.test.ts`.
+
+New tests outside the five workspaces — not in the 372 — came with the ACC VM:
+six bats suites for the two reconcilers, the VM scripts and the owner's
+script, which run in CI only (`keycloak-acc-site.yml`, `operaton-acc-site.yml`;
+see [CI/CD](../cicd.md)), and `node --test` files for the two status checks,
+the compose files and the workflows, and the scripts
+`keycloak-add-entra-idp`, `keycloak-compare-realms`, `check-regular-files`
+and `e2e-target`. They were not counted for this page.
+
+**History, 19 December: against v2026.12.2, +1 file and +30 tests**, the backend +11 tests and the public
 site +1 file and +19 tests:
 
 | File | Tests | What it covers |
@@ -308,14 +355,14 @@ v2026.11.4 (14 November): +8 files and +261 tests.** Against the 11 October
 measurement of v2026.10.2 — nine releases ago — that is **+28 files and
 +621 tests**. Written out:
 
-| | 30 Sep · v2026.09.15 | 3 Oct · v2026.10.0 | 9 Oct · v2026.10.1 | 11 Oct · v2026.10.2 | 7 Nov · v2026.11.1 and 12 Nov · v2026.11.2 | 14 Nov · v2026.11.3 | 14 Nov · v2026.11.4 | 18 Nov · v2026.11.5 + #473 | 27 Nov · v2026.11.6 | 2 Dec · v2026.12.0 | 13 Dec · v2026.12.1 | 17 Dec · v2026.12.2 | 19 Dec · v2026.12.3 | Δ since v2026.12.2 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `packages/backend` | 97 files · 2370 | 100 · 2457 | 105 · 2633 | 105 · 2638 | 109 · 2681 | 111 · 2737 | 111 · 2753 | 111 · 2754 | 115 · 2932 | 116 · 2954 | 117 · 2990 | 118 · 3010 | **118 · 3021** | +11 tests |
-| `packages/frontend` | 120 files · 1318 | 124 · 1378 | 130 · 1540 | 130 · 1540 | 143 · 1738 | 144 · 1781 | 144 · 1782 | 144 · 1787 | 147 · 1862 | 147 · 1865 | 147 · 1875 | 149 · 1893 | **149 · 1893** | — |
-| `packages/pa-cockpit` | 43 files · 515 | 43 · 515 | 43 · 515 | 43 · 515 | 43 · 515 | 43 · 515 | 43 · 515 | 43 · 516 | 43 · 516 | 43 · 516 | 43 · 516 | 43 · 522 | **43 · 522** | — |
-| `packages/pa-demo` | 19 files · 106 | 19 · 106 | 19 · 106 | 19 · 106 | 19 · 109 | 19 · 109 | 19 · 109 | 19 · 109 | 19 · 109 | 19 · 109 | 19 · 109 | 19 · 109 | **19 · 109** | — |
-| `packages/public-site` | 33 files · 265 | 34 · 275 | 34 · 275 | 34 · 275 | 34 · 275 | 34 · 275 | 34 · 275 | 35 · 276 | 35 · 276 | 35 · 276 | 35 · 276 | 35 · 276 | **36 · 295** | +1 · +19 |
-| **Total** | **312 · 4574** | **320 · 4731** | **331 · 5069** | **331 · 5074** | **348 · 5318** | **351 · 5417** | **351 · 5434** | **352 · 5442** | **359 · 5695** | **360 · 5720** | **361 · 5766** | **364 · 5810** | **365 · 5840** | **+1 · +30** |
+| | 30 Sep · v2026.09.15 | 3 Oct · v2026.10.0 | 9 Oct · v2026.10.1 | 11 Oct · v2026.10.2 | 7 Nov · v2026.11.1 and 12 Nov · v2026.11.2 | 14 Nov · v2026.11.3 | 14 Nov · v2026.11.4 | 18 Nov · v2026.11.5 + #473 | 27 Nov · v2026.11.6 | 2 Dec · v2026.12.0 | 13 Dec · v2026.12.1 | 17 Dec · v2026.12.2 | 19 Dec · v2026.12.3 | 25 Dec · v2026.12.5 | Δ since v2026.12.3 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `packages/backend` | 97 files · 2370 | 100 · 2457 | 105 · 2633 | 105 · 2638 | 109 · 2681 | 111 · 2737 | 111 · 2753 | 111 · 2754 | 115 · 2932 | 116 · 2954 | 117 · 2990 | 118 · 3010 | 118 · 3021 | **122 · 3160** | +4 · +139 |
+| `packages/frontend` | 120 files · 1318 | 124 · 1378 | 130 · 1540 | 130 · 1540 | 143 · 1738 | 144 · 1781 | 144 · 1782 | 144 · 1787 | 147 · 1862 | 147 · 1865 | 147 · 1875 | 149 · 1893 | 149 · 1893 | **152 · 1980** | +3 · +87 |
+| `packages/pa-cockpit` | 43 files · 515 | 43 · 515 | 43 · 515 | 43 · 515 | 43 · 515 | 43 · 515 | 43 · 515 | 43 · 516 | 43 · 516 | 43 · 516 | 43 · 516 | 43 · 522 | 43 · 522 | **43 · 522** | — |
+| `packages/pa-demo` | 19 files · 106 | 19 · 106 | 19 · 106 | 19 · 106 | 19 · 109 | 19 · 109 | 19 · 109 | 19 · 109 | 19 · 109 | 19 · 109 | 19 · 109 | 19 · 109 | 19 · 109 | **19 · 109** | — |
+| `packages/public-site` | 33 files · 265 | 34 · 275 | 34 · 275 | 34 · 275 | 34 · 275 | 34 · 275 | 34 · 275 | 35 · 276 | 35 · 276 | 35 · 276 | 35 · 276 | 35 · 276 | 36 · 295 | **36 · 295** | — |
+| **Total** | **312 · 4574** | **320 · 4731** | **331 · 5069** | **331 · 5074** | **348 · 5318** | **351 · 5417** | **351 · 5434** | **352 · 5442** | **359 · 5695** | **360 · 5720** | **361 · 5766** | **364 · 5810** | **365 · 5840** | **372 · 6066** | **+7 · +226** |
 
 **History, 27 November: what v2026.11.6 changed**, by workspace — per-file counts from the runners' own
 JSON reports of the measured runs (Jest's `--json`, Vitest's `json`
@@ -601,10 +648,9 @@ branch-margin commits (see [Coverage](coverage.md)): `391b1a8` added four to
 
 ² The backend reported **2011** for several releases, of which 2008 ran and
 three were permanently skipped; those three went with the unreachable
-`PHASE_NOT_MODELLED` branch they guarded (issue #85). The 3021 measured here is
+`PHASE_NOT_MODELLED` branch they guarded (issue #85). The 3160 measured here is
 growth on top of that 2008 — **2011 → 2008 → 2028 → 2072 → 2198 → 2202 →
-2370 → 2457 → 2633 → 2638 → 2681 → 2737 → 2753 → 2754 → 2932 → 2954 → 2990 → 3010 → 3021** — and **no workspace
-skips anything**. The 19 December run ended with the same 141 operations:
+2370 → 2457 → 2633 → 2638 → 2681 → 2737 → 2753 → 2754 → 2932 → 2954 → 2990 → 3010 → 3021 → 3160**. The 25 December run is reported here as all passing; it was not read for skips. The 19 December run ended with the same 141 operations:
 v2026.12.3 added a field to two of them. So did the 17 December run:
 v2026.12.2 documented no new operation; it made the document's server and
 token URL per instance. The 13 December run ended with *"✓ all 141 documented
@@ -628,7 +674,8 @@ it was the same number for two opposite reasons: v2026.10.1 documented
 `GET /v1/process/available` and removed the deprecated `GET` spelling of
 `/v1/m2m/process/history`. See [Backend suite](backend.md).
 
-³ The frontend's row is its **default parallel `npm test`** of 19 December,
+³ The frontend's row is its run within the root `npm test` of 25 December,
+97.13s, in which all 152 files ran and passed. On 19 December its default parallel `npm test` took
 92.22s (93.31s on 17 December), in which all 149 files ran and passed. On 13 December its serial run
 took 241.47s, in which all 147 files ran and passed,
 `pages/ChangelogPanel.test.tsx` included. On
@@ -748,7 +795,7 @@ same 2681 tests, on 14 November 102.29s on 2737 for v2026.11.3 and
 27 November 306.30s on 2932, on 2 December 32.06s on 2954, and on
 13 December 79.29s on 2990; the frontend took 255.97s on 1865 on
 2 December and 241.47s on 1875 on 13 December. The durations in the table
-are not serial: they are 19 December's default `npm test` runs, so compare
+are not serial: they are the 25 December root `npm test` run, so compare
 them with the parallel figures below, not with these.
 
 They are machine-dependent to a degree worth keeping in mind even within one
@@ -878,13 +925,13 @@ be installed in every workspace).
 
 | Command | Scope | Files | Tests |
 |---|---|---:|---:|
-| `npm test` | Every workspace with a `test` script (see below) — what the figures above were measured with, one workspace at a time | 365 | 5840 |
-| `npm run test:serial` | The same, without file parallelism — what the figures up to 13 December were measured with | 365 | 5840 |
-| `npm test --workspace=@ronl/backend` | Backend only (Jest, coverage on by default), then the conformance-coverage check | 118 | 3021 |
+| `npm test` | Every workspace with a `test` script (see below) — what the figures above were measured with, one workspace at a time | 372 | 6066 |
+| `npm run test:serial` | The same, without file parallelism — what the figures up to 13 December were measured with | 372 | 6066 |
+| `npm test --workspace=@ronl/backend` | Backend only (Jest, coverage on by default), then the conformance-coverage check | 122 | 3160 |
 | `npm run test:contract --workspace=@ronl/backend` | `src/openapi` and `src/routes` — the OpenAPI gates plus every route suite, coverage off. Not re-counted since `openapi/servers.test.ts` joined `src/openapi` | — | — |
 | `npm run test:openapi-coverage --workspace=@ronl/backend` | `src/openapi` only — the coverage gate, the conformance helper and their helpers, coverage off. Not re-counted since `openapi/servers.test.ts` joined it | — | — |
 | `npm run lint:openapi --workspace=@ronl/backend` | Builds `openapi/openapi.json` and lints it with Spectral against the NL API Design Rules 2.2.1 ruleset, failing on `error` | — | — |
-| `npm test --workspace=@ronl/frontend` | Frontend only: the runtime-config and `serve.mjs` self-tests, then Vitest, coverage on by default | 149 | 1893 |
+| `npm test --workspace=@ronl/frontend` | Frontend only: the runtime-config and `serve.mjs` self-tests, then Vitest, coverage on by default | 152 | 1980 |
 | `npm test --workspace=@ronl/pa-cockpit` | The cockpit package | 43 | 522 |
 | `npm test --workspace=@ronl/pa-demo` | The public demo | 19 | 109 |
 | `npm test --workspace=@ronl/public-site` | Public site only (Vitest, coverage on by default) | 36 | 295 |

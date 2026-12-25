@@ -11,10 +11,14 @@ frontend-only setup.
 
 ## Prerequisites
 
-- [Docker](https://docs.docker.com/get-docker/) and Docker Compose (for the full stack), or
-- [Node.js](https://nodejs.org/) 20, 22, 24, 26 or 28 (the `engines` range in `gui/package.json`) for
-  the frontend on its own; the frontend image and the pipeline build with Node 24.
+- [Docker](https://docs.docker.com/get-docker/) and Docker Compose (for the full stack), and
+- [Node.js](https://nodejs.org/) 22.12 or newer, for the frontend on its own and for the
+  `.mjs` scripts. The images and the workflows use Node 24.24.0.
 - A **Triply API key** if you intend to read from or write to TriplyDB.
+
+Clone with `git clone -c core.autocrlf=false <url>` on Windows: with Windows line endings two
+of the `rdf_api` tests fail (see [Testing](testing.md#line-endings-on-windows)). Shell scripts
+and the git hooks are checked out with LF in any case (`.gitattributes`).
 
 ---
 
@@ -44,12 +48,11 @@ directly:
 |---|---|
 | backend | http://localhost:3000 |
 | nlp-api | http://localhost:8081 |
-| unwrap-api | http://localhost:5001 |
-| wrap-up-api | http://localhost:5002 |
+| rdf-api | http://localhost:5001 |
 
 The Compose file sets the shared environment variables (Triply endpoints, the internal
-service URLs and `MODEL_PATH`) on every service — see
-[Environment Variables](../reference/environment-variables.md).
+service URLs and `MODEL_PATH`) on every service but `rdf-api`, which only gets
+`ALLOWED_ORIGINS` — see [Environment Variables](../reference/environment-variables.md).
 
 ---
 
@@ -76,16 +79,24 @@ When you are working on the UI with the Compose stack running:
 
 ```bash
 cd gui
-npm install
+npm ci
 npm run dev
 ```
 
-`npm run dev` runs `quasar dev`, which serves the app with hot reload on Quasar's default
-port; pass `npm run dev -- --port 3333` for another one. `quasar.config.js` proxies `/api` to
+`npm ci`, not `npm install`, which can change `package-lock.json`. `npm run dev` runs
+`quasar dev`, which serves the app with hot reload on `http://localhost:9000`; pass
+`npm run dev -- --port=3333` for another port. `quasar.config.js` proxies `/api` to
 `http://localhost:80`, the nginx of the running Compose stack, so the dev server talks to the
 real services.
 
-Build a production bundle with:
+The changelog page and the build line in the header read `/changelog.json`, which is generated,
+not committed. To see them in development, generate it first, from the repository root:
+
+```bash
+node scripts/generate-changelog.mjs --out gui/public/changelog.json
+```
+
+Build a production bundle (written to `gui/dist/spa`) with:
 
 ```bash
 cd gui
@@ -98,37 +109,60 @@ Other scripts: `npm run lint` (ESLint) and `npm run format` (Prettier).
 
 ## Running a single Python service
 
-Each Python service runs on its own for focused work, with the same commands as its
-Dockerfile — each pair from the repository root, in its own terminal:
+Each Python service runs on its own for focused work. Its `requirements*.txt` files are
+lockfiles with a hash for every package, compiled for Linux. For `rdf-api`, from `rdf_api/`:
 
 ```bash
-cd unwrap_api && pip install -r requirements.txt
-flask run --port=5001
-
-cd wrap_up_api && pip install -r requirements.txt
-flask --app=main run --port=5002
-
-cd nlp_api/API_NLP && pip install -r requirements.txt
-python app.py                   # port 8081; set MODEL_PATH to the models directory
+python3.14 -m venv .venv
+.venv/bin/pip install -r requirements.txt -r requirements-dev.txt
+.venv/bin/flask --app "rdf_api.app:create_app()" run --port 5001
 ```
 
-Or build and run its Docker image from the service directory. The NLP service additionally
-ships an OpenAPI/Swagger UI at `/swagger`.
+The hashes make pip refuse any package the files do not list. On Windows, `click` and `pytest`
+also need `colorama`, which a file compiled on Linux does not name, so there pip stops. Use WSL
+or a container, or install natively with [uv](https://docs.astral.sh/uv/), which takes the same
+versions, adds `colorama` and does not check the hashes:
+
+```powershell
+uv venv --python 3.14
+uv pip install --no-verify-hashes -r requirements.txt -r requirements-dev.txt
+```
+
+For `nlp-api`, from `nlp_api/API_NLP/`: the lockfiles need Python 3.14 and install on Linux
+only, where `torch` brings the CUDA packages with it
+(`pip install --require-hashes -r requirements.txt`). On Windows and macOS use Docker, or
+install from `pyproject.toml` with `pip install ".[dev]"`, which takes the newest versions it
+allows. Then `python app.py` starts it on port 8081; set `MODEL_PATH` to the models directory.
+The NLP service ships an OpenAPI/Swagger UI at `/swagger`.
+
+Regenerate a lockfile after editing a `pyproject.toml` with `sh scripts/pip-compile.sh <dir>`
+from the repository root; it needs Docker only.
 
 ---
 
-## Tests for the conversion services
+## Tests
 
-The wrap-up and unwrap services come with fixture-based test suites:
+Every suite and the command that runs it are on [Testing](testing.md). For the conversion
+service:
 
 ```bash
-cd wrap_up_api
-python test_wrap_up.py
+cd rdf_api
+.venv/bin/python -m pytest -q
 ```
 
-This dynamically generates a test for every `.json` fixture in `Tests/`, converts it to RDF,
-and compares the result to the expected `.ttl` using RDFLib graph isomorphism, printing the
-diff on failure. The fixtures double as worked examples of the
+The `to_rdf` fixtures double as worked examples of the
 [Interpretation JSON Format](../reference/interpretation-json-format.md) and the
-[FLINT Ontology](../reference/flint-ontology.md). Both services also include Jupyter notebooks
-in which the conversion functions were developed and can be experimented with.
+[FLINT Ontology](../reference/flint-ontology.md); the notebooks next to them are where the
+conversion functions were developed.
+
+---
+
+## Git hooks
+
+Commit subjects follow [Conventional Commits](https://www.conventionalcommits.org/), and two
+dependency-free hooks in `.githooks/` enforce it: `commit-msg` on every commit and `pre-push`
+on every push. `core.hooksPath` is local configuration, so enable them once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```

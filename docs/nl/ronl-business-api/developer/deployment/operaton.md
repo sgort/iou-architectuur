@@ -19,15 +19,19 @@ component: RONL Business API
 
 ---
 
-## The engine
+## ACC: deployed by a reconciler
 
 ---
 
-## Accounts
+## PROD: the engine
 
 ---
 
-## What is public
+## PROD: accounts
+
+---
+
+## PROD: what is public
 
 ---
 
@@ -35,7 +39,7 @@ component: RONL Business API
 
 ---
 
-## Deploying BPMN/DMN process definitions
+## Deploying process models
 
 ---
 

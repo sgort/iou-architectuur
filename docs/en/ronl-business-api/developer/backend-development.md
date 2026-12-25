@@ -36,6 +36,7 @@ packages/backend/
     │   ├── besluitvorming.routes.ts  # /v1/besluitvorming: active and completed besluiten
     │   ├── brp.routes.ts, hr.routes.ts, capacity.routes.ts, public.routes.ts
     │   ├── rip.routes.ts, edocs.routes.ts, doccle.routes.ts, validsign.routes.ts
+    │   ├── rip-zaakmap.routes.ts # /v1/rip: the case folder template and a project's case folder choice
     │   └── admin.routes.ts, m2m.routes.ts, mcp.routes.ts
     ├── openapi/
     │   ├── document.ts           # Reads the built openapi/openapi.json
@@ -57,6 +58,8 @@ packages/backend/
     ├── rip-swimlane/             # BPMN swimlane parsing: Infra-board phases and any laned process;
     │                             #   linked-docs.ts and document-spec.ts read the B/B+ document attributes
     │   └── __fixtures__/         # RIP processes; awb/ (Awb-phase processes); declared/ (processes that declare their own phases)
+    ├── infra-zaakmap/            # Infra case folders: structuur.ts (the structure and its checks),
+    │                             #   filing.ts (which subfolder an upload goes into), zaakmap.db.ts
     ├── mcp-servers/              # eDOCS, LDE and TriplyDB MCP servers
     ├── services/                 # Operaton, audit, eDOCS, ValidSign, Doccle, brp-upstream, … plus llm/, mcp/, document/,
     │                             #   rip-documents/ (Infra-board linked documents: listing, link, upload, the completion check)
@@ -166,12 +169,18 @@ ensureWorkspace(projectNumber: string, projectName: string): Promise<EdocsWorksp
 uploadDocument(workspaceId: string | null, filename: string, contentBase64: string, metadata: EdocsDocumentMetadata): Promise<EdocsDocumentResult>
 getWorkspaceDocuments(workspaceId: string): Promise<...>
 findWorkspace(projectNumber: string): Promise<{ workspaceId: string; workspaceName: string } | null>
+ensureCaseFolder(projectNumber: string, projectName: string, structuur: ZaakmapStructuur, opties?: { rootId?: string | null; onRoot?: (rootId: string) => Promise<void> }): Promise<(EdocsWorkspaceResult & { gesimuleerd: boolean }) | null>
+findFolder(id: string): Promise<{ id: string; name: string } | null>
 listContents(kind: 'workspace' | 'folder', id: string): Promise<EdocsContainerItem[]>
 addReference(documentId: string, workspaceId: string, workspaceName: string): Promise<void>
 healthCheck(): Promise<{ status: 'up' | 'down' | 'stub'; reachable: boolean; authenticated: boolean; latency?: number; error?: string }>
 ```
 
 The workspace search behind `findWorkspace` and `ensureWorkspace` pages through `GET /workspaces` (200 per page, at most 50 pages) and matches the project number itself — an exact name first, otherwise the first name that starts with it followed by a space or a dash — because the DM server ignores `filter` ([#487](https://github.com/open-regels/ronl-business-api/issues/487) tracks the cost of reading the whole list). `addReference` files an existing document into a workspace (`POST /documents/{id}/references`); the Infra-board's linked-document upload uses it after a standalone upload, since uploading straight into a workspace is still refused.
+
+Without a workspace, the search looks for the project's **case folder**: an ordinary folder named `<number> <name>` that holds the numbered main folders (`28103-00 Verkenningen`), found with `POST /searches/evaluation`. A project can have more folders named after it, so the numbered subfolders decide; two that qualify throw rather than guess. `ensureCaseFolder` returns that case folder or, with `EDOCS_CASE_FOLDER_CREATE_ENABLED=true`, creates it from a chosen structure — the root first, reported through `onRoot` so a later run continues in it (`rootId`) instead of making a second one; it returns `null` when there is none and creating is off. `findFolder` reads a folder's profile to tell a folder number from anything else. A response with HTTP 206 — how the DM server answers a validation failure or missing rights — is treated as a failure, so a document is never recorded as filed when it is not ([#574](https://github.com/open-regels/ronl-business-api/pull/574)).
+
+`src/infra-zaakmap/` holds the case folder model. `zaakmap.db.ts` keeps two tables, created at start-up: `infra_zaakmap_sjabloon_versies` (each tenant's numbered template versions) and `infra_zaakmap_project` (each project's recorded choice, its own copy of the structure, the case folder number and its status). `structuur.ts` validates a structure, and `filing.ts` picks the subfolder an upload goes into by the folder code its template is linked to, falling back to the top level. `routes/rip-zaakmap.routes.ts` serves the template and a project's choice on `/v1/rip`.
 
 When `EDOCS_STUB_MODE=true` (the default), all methods return realistic fake data and log what they would have done. The stub is transparent — callers cannot distinguish it from a live server.
 
@@ -180,7 +189,7 @@ When `EDOCS_STUB_MODE=true` (the default), all methods return realistic fake dat
 | Topic | Reads | Writes |
 |---|---|---|
 | `rip-edocs-workspace` | `projectNumber`, `projectName` | `edocsWorkspaceId`, `edocsWorkspaceName`, `edocsWorkspaceCreated` |
-| `rip-edocs-projectmap` (R2.1 *Aanmaken projectmap eDOCS*) | `projectNumber`, `projectName` | `edocsWorkspaceId` (`''` when there is none), `edocsWorkspaceName`, `edocsWorkspaceCreated`, and `edocsWorkspaceError` on failure, saying which way it failed: the search found nothing and eDOCS refused to create a workspace (`EdocsWorkspaceCreateError`, the usual case, since the DM server refuses every create), or the search itself failed — it never fails the task |
+| `rip-edocs-projectmap` (R2.1 *Aanmaken projectmap eDOCS*) | `projectNumber`, `projectName`, `zaakmapKeuze`, `municipality` | `edocsWorkspaceId` (`''` when there is none), `edocsWorkspaceName`, `edocsWorkspaceCreated`, and `edocsWorkspaceError` on failure, saying which way it failed: the search found nothing and eDOCS refused to create a workspace (`EdocsWorkspaceCreateError`), or the search itself failed. With `zaakmapKeuze` set it works from the project's recorded choice in `infra_zaakmap_project`: it extends its lock to ten minutes, uses `ensureCaseFolder`, and records the outcome there (`gekoppeld`, `gevonden`, `aanmaken`, `aangemaakt` or `zonder-map`). It never fails the task |
 | `rip-relatics-workspace` (simulated — no Relatics integration yet) | `projectNumber`, `projectName` | `relaticsWorkspaceId`, `relaticsWorkspaceName`, `relaticsWorkspaceCreated`, `relaticsWorkspaceSimulated` |
 | `rip-edocs-document` | `edocsWorkspaceId`, `edocsAuthor`, `edocsAuthorName`, `documentTemplateId`, `edocsDocumentVariableName`, + template variables | `<edocsDocumentVariableName>` (e.g. `edocsIntakeReportId`) and `<edocsDocumentVariableName>_docId` |
 
@@ -329,6 +338,10 @@ if (decoded.aud !== config.jwtAudience) {
 }
 if (!decoded.iss.startsWith(config.keycloakUrl)) {
   throw new Error('Invalid issuer');
+}
+// Only access tokens: an ID token has the same issuer and audience (#482)
+if (decoded.typ !== 'Bearer') {
+  throw new Error(`token of type '${decoded.typ ?? ''}', not Bearer`);
 }
 
 // Attach to request for downstream handlers

@@ -20,7 +20,7 @@ The API loads the vocabulary from `serve_api/data/cprmv.ttl`, a copy `make metho
 
 | Class                       | Subclass of                      | Description                                          |
 | --------------------------- | -------------------------------- | ---------------------------------------------------- |
-| `cprmv:RuleSet`             | `frbr:Endeavor`, `cv:Output`, `prov:Bundle` | A bundle of rules agreed on as the output of a deliberation in a public service's delivery. As an FRBR Endeavor it can be a Work, an Expression, a Manifestation or an Item. A RuleSet is **not** an `eli:LegalResource` — a formalisation (e.g. business rules) is not in itself a legal resource. |
+| `cprmv:RuleSet`             | `frbr:Endeavour`, `cv:Output`, `prov:Bundle` | A bundle of rules agreed on as the output of a deliberation in a public service's delivery. As an FRBR Endeavour it can be a Work, an Expression, a Manifestation or an Item. A RuleSet is **not** an `eli:LegalResource` — a formalisation (e.g. business rules) is not in itself a legal resource. |
 | `cprmv:Analysis`            | `cprmv:RuleSet`                  | Rule set produced by an analysis method              |
 | `cprmv:DecisionModel`       | `cprmv:RuleSet`                  | Rule set produced by a formalisation method          |
 | `cprmv:TestSet`             | `cprmv:RuleSet`                  | Rule set of test cases defined following a test method |
@@ -42,7 +42,7 @@ The API loads the vocabulary from `serve_api/data/cprmv.ttl`, a copy `make metho
 
 The kinds of rule method and the echelons are not classes but SKOS concepts, in the concept schemes `cprmv:MethodKinds` and `cprmv:Echelons`; see [Concept schemes](#concept-schemes).
 
-`cprmv.ttl` declares the `frbr:` prefix as `http://purl.org/vocab/frbr/core`, without the `#` of FRBR Core, so `frbr:Endeavor` and `frbr:relatedEndeavour` expand to IRIs FRBR Core does not define; and `cprmv:Method` carries the label "Tool" ([open-regels/cprmv#2](https://github.com/open-regels/cprmv/issues/2)). This page names the FRBR terms as intended.
+`frbr:` is FRBR Core, `http://purl.org/vocab/frbr/core#`: `frbr:Endeavour` is `http://purl.org/vocab/frbr/core#Endeavour`. `cprmv:Method` is labelled "Method".
 
 ---
 
@@ -53,8 +53,8 @@ The kinds of rule method and the echelons are not classes but SKOS concepts, in 
 | Property          | Domain                                              | Range                          | Description                                               |
 | ----------------- | --------------------------------------------------- | ------------------------------ | --------------------------------------------------------- |
 | `cprmv:id`        | `cprmv:Rule` ∪ `cprmv:RuleSet` ∪ `cprmv:RuleMethod` | literal                        | Unique identifier (lang-tagged, used for path navigation) |
-| `cprmv:hasPart`   | `cprmv:RuleSet` ∪ `cprmv:Rule`                      | `cprmv:Rule`, written as an RDF list | Ordered list of contained rules                     |
-| `cprmv:isBasedOn` | `cprmv:RuleSet` ∪ `cprmv:Rule`                      | `cprmv:RuleSet` ∪ `cprmv:Rule` | Subproperty of `frbr:relatedEndeavour` and `prov:wasDerivedFrom` |
+| `cprmv:hasPart`   | `cprmv:RuleSet` ∪ `cprmv:Rule`                      | `rdf:List`, whose members `cprmv:hasPartShape` requires to be `cprmv:Rule` | Ordered list of contained rules |
+| `cprmv:isBasedOn` | `cprmv:RuleSet` ∪ `cprmv:Rule`                      | `cprmv:RuleSet` ∪ `cprmv:Rule`; for a RuleSet the shapes also accept the `frbr:Item` it was published as | Subproperty of `frbr:relatedEndeavour` and `prov:wasDerivedFrom` |
 | `cprmv:comment`   | `cprmv:Rule` ∪ `cprmv:RuleSet` ∪ `cprmv:RuleMethod` | `xsd:string` or `rdf:langString` (SHACL) |                                                 |
 
 ### On cprmv:RuleSet only
@@ -101,6 +101,10 @@ The kinds of rule method and the echelons are not classes but SKOS concepts, in 
 | `cprmv:refinesTowards` | `cprmv:RuleMethod` ∪ `skos:Concept`  | `skos:Concept` | An echelon (a concept in `cprmv:Echelons`). On a method: the echelon it refines rule sets towards. On a kind: an echelon methods of that kind can refine rule sets towards |
 | `cprmv:refinesFrom`    | `cprmv:RuleMethod` ∪ `skos:Concept`  | `skos:Concept` | The same, for the echelon rule sets are refined from |
 
+### Where a method applies
+
+Every method in the method definitions states the area it is applicable in with `dct:spatial`, an IRI: `http://publications.europa.eu/resource/authority/country/NLD` (the Netherlands), `…/country/FRA` (France, for Legifrance), `…/country/EUR` (the European Union) or `http://sws.geonames.org/6295630/` (the Earth). The area is the method's own: the API does not copy it onto the methods built on it (`get_method_config` skips it). An instance can select the methods it supports by area; see [Architecture](../developer/architecture.md#instance-configuration).
+
 ---
 
 ## Concept schemes
@@ -144,17 +148,17 @@ The eight kinds without a broader kind are the scheme's top concepts (`skos:topC
 
 `rdf/0.4.4/cprmv.shacl.ttl` uses core SHACL only, without SPARQL constraints or shapes that refer to themselves. It constrains the output as follows:
 
-- **`cprmv:RuleSetShape`** — `cprmv:id` (at least one), exactly one `cprmv:validFrom` (`xsd:date`), optional `cprmv:validUntil` / `cprmv:publishedOn`, at least one `cprmv:isOutputOf` (`cpsv:PublicService`) and at least one `cprmv:hasMethod` (`cprmv:RuleMethod`). Through the shared property shape `cprmv:hasPartShape` — the sequence path `cprmv:hasPart / rdf:rest* / rdf:first` — a rule set must contain at least one member, and every member must be a `cprmv:Rule`.
+- **`cprmv:RuleSetShape`** — `cprmv:id` (at least one), exactly one `cprmv:validFrom` (`xsd:date`), optional `cprmv:validUntil` / `cprmv:publishedOn`, optional `cprmv:isBasedOn` (`sh:or`: a `cprmv:RuleSet` or a `frbr:Item`), at least one `cprmv:isOutputOf` (`cpsv:PublicService`) and at least one `cprmv:hasMethod` (`cprmv:RuleMethod`). Through the shared property shape `cprmv:hasPartShape` — the sequence path `cprmv:hasPart / rdf:rest* / rdf:first` — a rule set must contain at least one member, and every member must be a `cprmv:Rule`.
 - **`cprmv:RuleShape`** — `cprmv:id` (at least one), at most one `cprmv:definition` and one `cprmv:postDefinition`, `cprmv:hasPart` zero or more.
 - **`cprmv:id`, `cprmv:comment` and `cprmv:sourcequote`** accept `xsd:string` or `rdf:langString`, where constrained.
-- **`cprmv:RuleMethodShape`** — every `cprmv:RuleMethod` needs a `cprmv:id` and at least one `cprmv:methodKind`; each kind must conform to `cprmv:MethodKindShape`, and each `refinesTowards` and `refinesFrom` on the method to `cprmv:EchelonShape`.
+- **`cprmv:RuleMethodShape`** — every `cprmv:RuleMethod` needs a `cprmv:id` and at least one `cprmv:methodKind`, and may state its area with `dct:spatial` (an IRI); each kind must conform to `cprmv:MethodKindShape`, and each `refinesTowards` and `refinesFrom` on the method to `cprmv:EchelonShape`.
 - **`cprmv:MethodKindShape`** — on every object of `cprmv:methodKind`: the kind, and every kind broader than it (the path `skos:broader+`), is in `cprmv:MethodKinds` and has a `skos:prefLabel` and a `skos:definition`; the echelons it refines from and towards conform to `cprmv:EchelonShape`.
 - **`cprmv:EchelonShape`** — on every object of `refinesFrom` and `refinesTowards`: the echelon is in `cprmv:Echelons`.
 - **Catalogs** — the method of an `OrganisationCatalog` must have the `cprmv:methodKind` `OrganisationRegister`, that of a `ServiceCatalog` the kind `ServiceRegister`; `cprmv:acknowledges` is required on `AcknowledgedOrganisation` (`cv:PublicOrganisation`) and `AcknowledgedService` (`cpsv:PublicService`).
 
 The shapes check that kinds and echelons are concepts in the right scheme, not that a method's own echelons are among those its kinds allow.
 
-`rdf/0.4.4/test.sh` runs pyshacl over the example files, the invalid examples, the method definitions and stored API output, and fails when a run does not give the number of results it expects; it is a manual check. The API output names the kinds of its method and carries their SKOS description, so it is validated without `cprmv.ttl`; each sample still reports `cprmv:id` missing on the list node of `cprmv:hasPart` ([open-regels/cprmv#72](https://github.com/open-regels/cprmv/issues/72)).
+`rdf/0.4.4/test.sh` runs pyshacl over the example files, the invalid examples, the method definitions and stored API output, and fails when a run does not give the number of results it expects. CI runs the same validation in the `test` job: `html/test/test_shacl.py` over the examples, the method definitions and stored API output, and `serve_api/test/unit/test_shacl_output.py` over what the API answers. The API output names the kinds of its method and carries their SKOS description, so it is validated without `cprmv.ttl`, and it conforms.
 
 ---
 
@@ -162,7 +166,7 @@ The shapes check that kinds and echelons are concepts in the right scheme, not t
 
 | CPRMV class/property | Aligned standard                                         |
 | -------------------- | -------------------------------------------------------- |
-| `cprmv:RuleSet`      | `frbr:Endeavor`, `cv:Output`, `prov:Bundle`, `dcat:Dataset` member (`cprmv:is_part_of`) |
+| `cprmv:RuleSet`      | `frbr:Endeavour`, `cv:Output`, `prov:Bundle`, `dcat:Dataset` member (`cprmv:is_part_of`) |
 | `cprmv:isBasedOn`    | `frbr:relatedEndeavour`, `prov:wasDerivedFrom`          |
 | `cprmv:isOutputOf`   | inverse of `schema:serviceOutput`, `prov:wasGeneratedBy` |
 

@@ -1,3 +1,7 @@
+---
+component: Norm Editor
+---
+
 # FLINT Ontology Reference
 
 The Norm Editor stores interpretations as RDF built on the TNO Norm Engineering ontologies.
@@ -147,7 +151,11 @@ flint:hasPrecondition [
 
 ## Where the mapping lives
 
-The JSON ↔ RDF mapping is implemented in the **wrap-up-api** (JSON → RDF) and **unwrap-api**
-(RDF → JSON) services, and verified by their fixture suites using RDFLib graph isomorphism.
-See [Backend & API services](../developer/backend-and-apis.md) and the
+The JSON ↔ RDF mapping is implemented in the **rdf-api** service: `rdf_api/to_rdf.py`
+(JSON → RDF) and `rdf_api/from_rdf.py` (RDF → JSON). The namespaces are written down once, in
+the repository's `contracts/namespaces.json`, and `rdf_api/vocab.py` is checked against that
+file by `tests/test_vocab.py`. JSON → RDF is verified against golden `.ttl` fixtures using
+RDFLib graph isomorphism, and a round-trip test sends every example interpretation JSON → RDF →
+JSON; a few fields do not survive the round trip, and are listed as known lossy fields. See
+[Backend & API services](../developer/backend-and-apis.md#the-conversion-round-trip) and the
 [Interpretation JSON Format](interpretation-json-format.md).

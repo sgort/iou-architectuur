@@ -16,7 +16,7 @@ The CPRMV API runs as a Docker container. CI builds the image on every push to `
 - Installs and sets the `nl_NL.UTF-8` locale (`LANG`, `LANGUAGE`, `LC_ALL`).
 - Installs `requirements.txt` with `--require-hashes --no-deps`: every package must match its recorded hash, and nothing outside the file is resolved.
 - Copies `src/`, `pyproject.toml`, `data/`, `respec/`, `methods/` and `certs/` into `/app`. The API reads its version from `pyproject.toml`. `data/` includes the frozen method knowledge of earlier versions (`data/0.4.3/`). `certs/` holds the certSIGN Web CA intermediate that `serve.py` adds to its SSL context, because `repository.officiele-overheidspublicaties.nl` omits it from its TLS handshake.
-- Takes the commit, the CI run number and the release number as build arguments, `BUILD_SHA`, `BUILD_RUN` and `BUILD_RELEASE`, and keeps them in the environment, where `/health` reads them. Labels the image with its vocabulary version (`org.opencontainers.image.version`), source repository and revision; the release number is not a label. CI passes the version as the build argument `VERSION`, which `scripts/read-version.sh` reads from `pyproject.toml` (`0.4.4` on `acc`); a local build leaves the label empty.
+- Takes the commit, the CI run number and the release number as build arguments, `BUILD_SHA`, `BUILD_RUN` and `BUILD_RELEASE`, and keeps them in the environment, where `/health` reads them. Labels the image with its vocabulary version (`org.opencontainers.image.version`), source repository and revision; the release number is not a label. CI passes the version as the build argument `VERSION`, which `scripts/read-version.sh` reads from `pyproject.toml` (`0.4.4` on `acc` and `main`); a local build leaves the label empty.
 - Creates a non-root `appuser` and runs as that user, on port `8000`.
 - Health check: `GET http://localhost:8000/health` every 30 seconds.
 - Command: `fastapi run src/serve.py --port 8000 --host 0.0.0.0`, which serves `app`, the API with the MCP server mounted at `/mcp`.
@@ -26,10 +26,10 @@ The CPRMV API runs as a Docker container. CI builds the image on every push to `
 | `sha-<commit>` | every push to `acc` or `main` | that commit's build; what the VMs deploy |
 | `acc` | every push to `acc` | the latest acceptance build |
 | `stable` | every push to `main` | the latest stable build |
-| `<version>`, the vocabulary version, e.g. `0.4.3` | every push to `main` | the latest stable build of that version |
-| `vYYYY.MM.N`, the release, e.g. `v2026.11.0` | every push to `main` once there is a release | the latest stable build of that release |
+| `<version>`, the vocabulary version, e.g. `0.4.4` | every push to `main` | the latest stable build of that version |
+| `vYYYY.MM.N`, the release, e.g. `v2026.12.0` | every push to `main` once there is a release | the latest stable build whose `serve_api/RELEASE` names that release, which after a promotion without a release holds more than the release |
 
-The VMs never run a tag: they resolve `sha-<commit>` to its registry digest and run the digest. Each pushed digest carries a build provenance attestation and a BuildKit SBOM attestation. On 2 December 2026 `v2026.11.2`, `0.4.3` and `stable` named the same digest.
+The VMs never run a tag: they resolve `sha-<commit>` to its registry digest and run the digest. Each pushed digest carries a build provenance attestation and a BuildKit SBOM attestation. On 25 December 2026 `v2026.12.0`, `0.4.4`, `stable` and `sha-d27f726…` named the same digest, `sha256:222a47bf…d483`, pushed by CI run 160 for `d27f726`, which is the promotion of [#112](https://github.com/open-regels/cprmv/pull/112), not the release commit.
 
 ---
 
@@ -37,11 +37,11 @@ The VMs never run a tag: they resolve `sha-<commit>` to its registry digest and 
 
 | Host | Tier | Branch | `/health` |
 |---|---|---|---|
-| `https://cprmv.open-regels.nl/` | stable | `main` | on 2 December 2026: `stable`, `v2026.11.2`, `17cfe59`, run 66 |
-| `https://cprmv.open-rules.eu/` | stable (alias, same VM) | `main` | on 2 December 2026: `stable`, `v2026.11.2`, `17cfe59`, run 66 |
-| `https://acc.cprmv.open-regels.nl/` | acceptance | `acc` | on 8 December 2026: `acceptance`, `v2026.12.0`, `ba31b3b`, run 107 |
+| `https://cprmv.open-regels.nl/` | stable | `main` | on 25 December 2026: `stable`, `v2026.12.0`, `d27f726`, run 160 |
+| `https://cprmv.open-rules.eu/` | stable (alias, same VM) | `main` | on 25 December 2026: `stable`, `v2026.12.0`, `d27f726`, run 160 |
+| `https://acc.cprmv.open-regels.nl/` | acceptance | `acc` | on 25 December 2026: `acceptance`, `v2026.12.0`, `aa70663`, run 158 |
 
-Acceptance answers `{"CPRMV Rules Serve API":"0.4.4"}` on `/`; the stable hosts run vocabulary version 0.4.3 and answer `"0.4.3"`. On each, `/mcp/` answers as an MCP endpoint; `/mcp` without the slash redirects to an `http://` address ([open-regels/cprmv#2](https://github.com/open-regels/cprmv/issues/2)). Each also serves `/deploy-status.json`, its VM's deployment status ([VM Deployment](vm-deployment.md#reading-deploy-statusjson)).
+Every host answers `{"CPRMV Rules Serve API":"0.4.4"}` on `/`. On each, `/mcp/` answers as an MCP endpoint; `/mcp` without the slash redirects to an `http://` address ([open-regels/cprmv#2](https://github.com/open-regels/cprmv/issues/2)). Each also serves `/deploy-status.json`, its VM's deployment status ([VM Deployment](vm-deployment.md#reading-deploy-statusjson)).
 
 ---
 
