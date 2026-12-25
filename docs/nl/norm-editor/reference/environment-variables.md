@@ -19,7 +19,7 @@ component: Norm Editor
 
 ---
 
-## Frontend `config.json`
+## Service variables
 
 ---
 

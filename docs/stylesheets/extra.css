@@ -491,6 +491,7 @@ button:focus {
   --ictu-s2: #0b7285; /* Linked Data Explorer */
   --ictu-s3: #c9700f; /* RONL Business API */
   --ictu-s4: #c2255c; /* CPRMV */
+  --ictu-s5: #2b8a3e; /* Norm Editor */
   --ictu-grid: var(--md-default-fg-color--lightest);
   --ictu-cell-empty: var(--md-default-fg-color--lightest);
   --ictu-cell-fill: #0b7285;
@@ -501,6 +502,7 @@ button:focus {
   --ictu-s2: #4fc3d9;
   --ictu-s3: #e8a552;
   --ictu-s4: #f06595;
+  --ictu-s5: #69db7c;
   --ictu-cell-fill: #4fc3d9;
 }
 
@@ -569,6 +571,16 @@ button:focus {
 path.ictu-s4 {
   stroke-dasharray: 6 4;
 }
+.ictu-s5 {
+  stroke: var(--ictu-s5);
+}
+/* The Norm Editor joined on 27 December 2026 and is npm and Python at once:
+   a dotted line, so it is told apart from CPRMV's dashes and from the solid
+   applications without relying on hue alone. Against the page background it
+   keeps 4.4:1 (light) and 9.2:1 (slate), above the RONL Business API's 3.6:1. */
+path.ictu-s5 {
+  stroke-dasharray: 2 4;
+}
 
 circle.ictu-s1:not(.ictu-hollow),
 rect.ictu-s1,
@@ -590,6 +602,11 @@ rect.ictu-s4,
 text.ictu-s4 {
   fill: var(--ictu-s4);
 }
+circle.ictu-s5:not(.ictu-hollow),
+rect.ictu-s5,
+text.ictu-s5 {
+  fill: var(--ictu-s5);
+}
 
 rect.ictu-bar {
   stroke: none;
@@ -598,7 +615,8 @@ text.ictu-label,
 text.ictu-s1,
 text.ictu-s2,
 text.ictu-s3,
-text.ictu-s4 {
+text.ictu-s4,
+text.ictu-s5 {
   stroke: none;
 }
 

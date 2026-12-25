@@ -35,4 +35,8 @@ component: Norm Editor
 
 ---
 
-## Tests for the conversion services
+## Tests
+
+---
+
+## Git hooks

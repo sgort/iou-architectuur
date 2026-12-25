@@ -17,9 +17,9 @@ component: Norm Editor
 
 ## Running the tests
 
-## Two failures in `wrap_up_api`
+## Line endings on Windows
 
-## What CI actually gates
+## What CI gates
 
 ## Test inventory
 

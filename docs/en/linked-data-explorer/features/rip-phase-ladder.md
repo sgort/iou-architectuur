@@ -24,11 +24,9 @@ as a whole.
     kredietcheck (`ronl:kredietCheck`). The RONL Business API asks for them when the
     task is completed —
     [Documents at a task](../../ronl-business-api/user-guide/infra-board.md#documents-at-a-task).
-    That is what the models declare. R2.1 and R2.2 are among the E2E fixtures, so
-    since v2026.12.3 the
-    [e2e-fixtures sync](../developer/backend.md#the-e2e-fixtures-sync-acc) keeps them
-    on ACC's engine; R2.3 and R2.4 are not. On 28 November 2026 none of the four was
-    deployed on production.
+    That is what the models declare. All twelve phases are among the E2E fixtures, so the
+    [e2e-fixtures sync](../developer/backend.md#the-e2e-fixtures-sync-acc) keeps all four
+    on ACC's engine. On 28 November 2026 none of the four was deployed on production.
 
 ---
 
@@ -213,6 +211,10 @@ documents are missing from local storage — listing them by name and disabling 
 while any remain. That guard exists because its absence produced a failure three
 components away: a phase deployed without its documents, and the RONL Business API's
 phase-exit approval silently rendered an ordinary form instead of the signing panel.
+
+On ACC, every phase reaches the engine from the E2E fixtures, through the
+[e2e-fixtures sync](../developer/backend.md#the-e2e-fixtures-sync-acc). Production does
+not use the fixtures: there a phase is deployed from the Modeler.
 
 !!! warning "Already-deployed definitions do not heal themselves"
     `public/examples` is seeded into `localStorage` and re-fetched only when its

@@ -1,3 +1,7 @@
+---
+component: CPRMV
+---
+
 # Regels ophalen
 
 !!! info "Documentatie in ontwikkeling"
@@ -32,6 +36,10 @@
 ---
 
 ## EU CELLAR
+
+---
+
+## Fetching a rule set a page at a time
 
 ---
 

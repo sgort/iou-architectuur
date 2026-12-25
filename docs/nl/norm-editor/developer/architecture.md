@@ -19,7 +19,7 @@ component: Norm Editor
 
 ---
 
-## Why two conversion services
+## Why a conversion service
 
 ---
 

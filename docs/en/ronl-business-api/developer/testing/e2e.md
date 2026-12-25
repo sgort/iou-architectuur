@@ -13,28 +13,41 @@ acceptance deploy.
 
 | Suite | Where | Specs | Tests | In CI? | Last measured |
 |---|---|---:|---:|---|---|
-| **Frontend Playwright** | `packages/frontend/e2e/` | **18** | **67** | **Yes** — `e2e.yml`, required on `acc` | **17 Dec, in CI — 61 passed, 6 skipped, 1.4m** |
+| **Frontend Playwright** | `packages/frontend/e2e/` | **19** | **80** | **Yes** — `e2e.yml`, required on `acc` | **25 Dec, in CI — 73 passed, 1 flaky, 6 skipped, 3.9m** |
 | Public-site Playwright | `packages/public-site/e2e/` | 1 | **6** | No | 14 Nov — 6 passed with one worker, 6.3s; 2 timeouts in the parallel run (not re-run) |
 | PA-demo Playwright | `packages/pa-demo/e2e/` | 1 | **11** | **Yes** — `azure-pa-demo-acc.yml` | 14 Nov — 11 passed, 7.7s (not re-run) |
 | Live smoke scripts | `scripts/*.sh` | 4 scripts and a wrapper | — | No | never run for these pages |
 
-**84 end-to-end tests in 20 spec files.** The frontend suite was measured in
-CI on **19 December 2026** for v2026.12.3: the `E2E` run on the release pull
-request (run 50490148551, head `1c2b9fd`, a tree identical to `main` at
-`c96a905`) collected **67 tests across 18 specs — 61 passed and 6 skipped**, the
-six link-preview tests of `landing-single-board.spec.ts`, which skip on a
-local target. Nothing failed. It ran on a stack of its own: linked-data-explorer's
+**97 end-to-end tests in 21 spec files.** The frontend suite was measured in
+CI on **25 December 2026** for v2026.12.5: the `E2E` gate on the release pull
+request (run 51778078884, head `8dad747`) collected **80 tests across 19 specs
+— 73 passed, 1 flaky and 6 skipped**. The flaky test, in
+`rip-phases-journey.spec.ts`, worked R5.4, failed and passed on retry; the six
+skipped are the link-preview tests of `landing-single-board.spec.ts`, which
+skip on a local target. Nothing failed. It ran on a stack of its own: linked-data-explorer's
 stack action for Keycloak with RBA's realm, Operaton and the LDE backend, and
 `scripts/e2e-stack.sh` for RBA's Postgres, Redis, backend and frontend — see
 [CI/CD → `E2E`](../cicd.md#e2e-the-frontend-suite-on-every-pull-request-into-acc).
 
 !!! warning "The PA-demo and public-site figures are carried forward from 14 November"
-    Neither suite was re-run for v2026.12.2 or v2026.12.3, and neither is in the `E2E` run.
+    Neither suite was re-run for v2026.12.2, v2026.12.3, v2026.12.4 or v2026.12.5, and neither is in the `E2E` run.
     Their figures were measured on 14 November 2026 for v2026.11.3, against
     the developer's local stack, before v2026.12.1 replaced React Router 6
     with React Router 7.18.7 in the PA-demo and the public site; nothing on
     this page says those two suites pass against React Router 7. The frontend
     figures above are the first E2E figures measured against it.
+
+!!! success "25 December: every RIP phase worked end to end"
+    The v2026.12.5 gate ran one new spec, **`rip-phases-journey.spec.ts`**
+    (10 tests): R2.3, R3.1, R3.2, R4.1 along two routes, R5.1 to R5.4 and R6.1,
+    each started for a project that finished the previous phase, every task
+    worked, and the project found under Gereed, along the routes Infra took on
+    ACC. It needs the Linked Data Explorer's fixture bundle with all twelve
+    phases, which the gate takes from LDE's `acc` at `fc75fcc`, and it is
+    skipped against production, whose rate limit is too low for it.
+    `rip-r21-journey` passed too. `accessibility` grew to 12 tests, with
+    scans of the case folder template while it is edited and of the R2.1
+    start form with its case folder block, and `infra-board-journey` to 8.
 
 !!! success "Run in CI since 17 December — the frontend suite on a stack of its own"
     Run for v2026.12.3 on 19 December with the same result: 61 passed, 6 skipped. The
@@ -279,7 +292,7 @@ Re-read at `86af73e` on 24 September 2026; the configs are unchanged at
 `2443adc` (v2026.09.12), `963fe24` (v2026.09.13), `ae06c9e` (v2026.09.15),
 `0625d48` (v2026.10.0), `ebec288` (v2026.10.1), `35fb3a8` (v2026.11.1) and
 `f54e4f0` (v2026.11.3).
-All eighteen frontend specs need the live stack; none of them can run cold.
+All nineteen frontend specs need the live stack; none of them can run cold.
 
 | Config | Declares `webServer`? | Has a `globalSetup`? | What must already be up |
 |---|---|---|---|
@@ -503,10 +516,12 @@ The single worker is deliberate: two specs race to claim an identically-named
 task for the same caseworker against the shared local Operaton engine, so the
 suite trades parallelism for correctness.
 
-**Measured in CI on 19 December 2026: 67 tests across 18 specs — 61 passed,
-6 skipped, 1.4m**, one worker, in the `E2E` run on the v2026.12.3 release pull
-request (run 50490148551). Nothing failed. The run for v2026.12.2 on 17 December
-(run 50135731959) gave the same figures; the table below is of that run. The runs
+**Measured in CI on 25 December 2026: 80 tests across 19 specs — 73 passed,
+1 flaky, 6 skipped, 3.9m**, one worker, in the `E2E` gate on the v2026.12.5
+release pull request (run 51778078884); the table below is of that run.
+Nothing failed. On 19 December, for v2026.12.3 (run 50490148551), and on
+17 December, for v2026.12.2 (run 50135731959), it ran 67 tests across 18 specs:
+61 passed, 6 skipped, 1.4m. The runs
 before it, all against the developer's already-running local stack: 14 November 2026, 67 tests across the
 same 18 specs, 60 passed, 7 skipped, 3.9m; 7 November 2026, 61 tests across the same
 18 specs, 56 passed, 5 skipped, 6.4m; 9 October 2026,
@@ -515,11 +530,12 @@ on 3 October 2026, 28 tests across 11 specs: 27 passed, 1 skipped, 2.8m;
 before that, on 30 August 2026 against `acc` at `15dfbf9`, 27 tests across
 10 specs, 27 passed, 1.9m.
 
-| Spec | Tests | 17 December, in CI | Covers |
+| Spec | Tests | 25 December, in CI | Covers |
 |---|---:|---|---|
 | **`landing-single-board.spec.ts`** | **19** | **13 passed, 6 skipped** — the link-preview tests, on a local target | **New in v2026.10.1.** The organisation landing pages `/amsterdam`, `/heusden` and, since v2026.11.3, **`/bes`**: the single-board layout, the caseworker login in the tenant's colours, the DigiD link with the tenant's test citizen, the per-tenant link preview, `/bes`'s citizen section, and the redirects from `/?tenant=` and to the grid |
-| **`accessibility.spec.ts`** | **10** | **10 passed** | **New in v2026.11.0.** One axe-core scan per page type — landing, sign-in screen, three Keycloak forms, four Flevoland dashboards, Caseworker V2 for Heusden — against `e2e/a11y-baseline.ts` |
-| `infra-board-journey.spec.ts` | 7 | 7 passed | The Infra-board, including a full sweep asserting no failed request and no console error |
+| **`accessibility.spec.ts`** | **12** | **12 passed** | **New in v2026.11.0.** One axe-core scan per page type — landing, sign-in screen, three Keycloak forms, four Flevoland dashboards, Caseworker V2 for Heusden, and on the Infra-board the case folder template while it is edited and the R2.1 start form with its case folder block — against `e2e/a11y-baseline.ts` |
+| **`rip-phases-journey.spec.ts`** | **10** | **9 passed, 1 flaky** (R5.4, passed on retry) | **New in v2026.12.5.** R2.3, R3.1, R3.2, R4.1 (two routes), R5.1 to R5.4 and R6.1 from start to Gereed, each for a project that finished the previous phase, along the routes Infra took on ACC; skipped against production |
+| `infra-board-journey.spec.ts` | 8 | 8 passed | The Infra-board, including a full sweep asserting no failed request and no console error |
 | `pa-mock-journey.spec.ts` | 5 | 5 passed | PA cockpit mock mode against the real store |
 | `login-redirect.spec.ts` | 5 | 5 passed | Role-based landing, parameterised per role |
 | **`citizen-services.spec.ts`** | **3** | **3 passed** | **New in v2026.10.1.** The service cards each organisation's test citizen sees, parameterised per citizen (#344) |
@@ -703,27 +719,27 @@ own — a fallback-started R2.1 carries no project number, so every one looks
 identical — and working the wrong one to completion would report a pass on
 someone else's process, so it refuses and names the instance to finish or
 delete first. **On 14 November it did the same**, naming
-`flevoland-1791834489920`. The R2.1 work has still not been driven end to
-end on these pages since 30 August.
+`flevoland-1791834489920`. Since the gate runs it on a fresh stack, it passes:
+on 17 and 19 December and on 25 December it worked every task of R2.1.
 
 ### Coverage per board
 
-The 67 tests do not spread evenly, and ten of the eighteen specs belong to
+The 80 tests do not spread evenly, and ten of the nineteen specs belong to
 no single board. This table is the one to check before claiming a board has or
 lacks end-to-end coverage — the per-board pages defer to it.
 
 | Board | Specs | Tests | Which |
 |---|---:|---:|---|
-| [Infra-board](dashboards/infra-board.md) | 2 | **8** | `infra-board-journey` (7, the shell), `rip-r21-journey` (1, the work — skipped on 3 and 9 October and 7 and 14 November, see above) |
+| [Infra-board](dashboards/infra-board.md) | 3 | **19** | `infra-board-journey` (8, the shell), `rip-r21-journey` (1, the R2.1 work), `rip-phases-journey` (10, the work of the nine other phases that are journeyed, R4.1 along two routes) |
 | [PA cockpit](dashboards/pa-cockpit.md) | 2 | **7** | `pa-mock-journey` (5), `pa-live-authoring` (2) |
 | [Caseworker](dashboards/caseworker.md) | 4 | **4** | `caseworker-journey` (1), `zorgtoeslag-journey` (1), `thuisbatterij-journey` (1), `heusdenpas-journey` (1, new in v2026.10.1) — each ending in a caseworker's task; the first three match the Dutch task names as well as the English ones since v2026.09.14 |
 | [Woo-dashboard](dashboards/woo-dashboard.md) | 0 | **0** | — |
 | *Citizen portal and landing pages* | 3 | **24** | `landing-single-board` (19, six of them skipped on a local target: five per tenant for `/amsterdam`, `/heusden` and — since v2026.11.3 — `/bes`, the `/bes` citizen section, one old-link redirect and two grid redirects), `citizen-services` (3), `landing-access-denied` (2) — all new in v2026.10.1 |
-| *Shared across boards* | 3 | **14** | `accessibility` (10: the landing page, the sign-in screen, three Keycloak forms, and the Caseworker V2, Infra-board, Woo and PA-Cockpit dashboards for Flevoland plus Caseworker V2 for Heusden — one scan each), `process-view` (3: the Caseworker overlay, the Infra-board project page, and the marks on a controlled Infra-board instance), `assistant` (1: the caseworker's assistant dock) — all new since 9 October |
+| *Shared across boards* | 3 | **16** | `accessibility` (12: the landing page, the sign-in screen, three Keycloak forms, and the Caseworker V2, Infra-board, Woo and PA-Cockpit dashboards for Flevoland plus Caseworker V2 for Heusden — one scan each — and the Infra-board's case folder template and R2.1 start form), `process-view` (3: the Caseworker overlay, the Infra-board project page, and the marks on a controlled Infra-board instance), `assistant` (1: the caseworker's assistant dock) — all new since 9 October |
 | *No single board* | 4 | **10** | `login-redirect` (5), `protected-route` (3), `tenant-isolation` (1), `smoke` (1) |
 
 The last three rows are the reason a naive per-board sum of the boards alone
-does not reach 67. The shared row touches the boards without driving any of
+does not reach 80. The shared row touches the boards without driving any of
 their work: the accessibility scans load a page and check it, which is why
 the Woo-dashboard row still reads zero although one scan opens it. The citizen's dashboard and the organisation landing pages
 are not boards and have no board page of their own — their unit tests are

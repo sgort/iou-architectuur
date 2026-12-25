@@ -39,6 +39,14 @@ component: CPRMV
 
 ---
 
+## GET /organisations
+
+---
+
+## GET /services
+
+---
+
 ## GET /ref
 
 ---

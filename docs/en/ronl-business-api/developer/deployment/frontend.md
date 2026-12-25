@@ -159,6 +159,7 @@ jobs:
           --expect apiUrl=https://acc.api.open-regels.nl/v1
           --expect keycloakUrl=https://acc.keycloak.open-regels.nl
           --expect ldeApiUrl=https://acc.backend.linkeddata.open-regels.nl/v1
+          --expect operatonUrl=https://acc.operaton.open-regels.nl
           --forbid acc.api.open-regels.nl,api.open-regels.nl,...
 
       - name: Deploy to Azure Static Web Apps
@@ -415,8 +416,9 @@ build can therefore serve any environment.
 | `keycloakRealm` | `KEYCLOAK_REALM` | `VITE_KEYCLOAK_REALM` | `ronl` |
 | `keycloakClientId` | `KEYCLOAK_CLIENT_ID` | `VITE_KEYCLOAK_CLIENT_ID` | `ronl-business-api` |
 | `ldeApiUrl` | `LDE_API_URL` | `VITE_LDE_API_URL` | none: required |
+| `operatonUrl` | `OPERATON_URL` | `VITE_OPERATON_URL` | none: required |
 
-`apiUrl` and `ldeApiUrl` include `/v1`. Every address must be an absolute
+`apiUrl` and `ldeApiUrl` include `/v1`; `operatonUrl` is the tier's process engine without `/engine-rest`, which the *Operaton Cockpit* card under Gereedschap opens. Every address must be an absolute
 http(s) URL without credentials, query or fragment. The settings, their order
 and their defaults live in `packages/frontend/runtime-config.json`.
 
@@ -430,7 +432,7 @@ held to it by a fingerprint test):
   before.
 - **Container image:** `build:image` uses `.env.image`, whose addresses are
   `.invalid` placeholders; at start-up the container writes `config.js` from
-  `API_URL`, `KEYCLOAK_URL` and `LDE_API_URL`, and optionally `KEYCLOAK_REALM`
+  `API_URL`, `KEYCLOAK_URL`, `LDE_API_URL` and `OPERATON_URL`, and optionally `KEYCLOAK_REALM`
   and `KEYCLOAK_CLIENT_ID`, and refuses to start, naming the setting, when one is
   missing — see [Container images](container-images.md).
 
@@ -453,11 +455,12 @@ node scripts/runtime-config.mjs --check-dist dist \
   --expect apiUrl=https://acc.api.open-regels.nl/v1 \
   --expect keycloakUrl=https://acc.keycloak.open-regels.nl \
   --expect ldeApiUrl=https://acc.backend.linkeddata.open-regels.nl/v1 \
-  --forbid acc.api.open-regels.nl,api.open-regels.nl,acc.keycloak.open-regels.nl,...
+  --expect operatonUrl=https://acc.operaton.open-regels.nl \
+  --forbid acc.api.open-regels.nl,api.open-regels.nl,acc.keycloak.open-regels.nl,...,acc.operaton.open-regels.nl,operaton.open-regels.nl
 ```
 
-The deploy fails unless `dist/config.js` names that tier's API, Keycloak and
-LDE API, and unless no tier hostname appears in `dist/assets/`: an address
+The deploy fails unless `dist/config.js` names that tier's API, Keycloak,
+LDE API and process engine, and unless no tier hostname appears in `dist/assets/`: an address
 inlined into the bundle again would pin the build to one environment. The
 production workflow expects the production addresses.
 
@@ -468,7 +471,7 @@ production workflow expects the production addresses.
 The build-time configuration is **committed**, not stored as GitHub Secrets.
 Each build script names a Vite mode — `build:acc` is `vite build --mode
 acceptance`, `build:prod` is `vite build --mode production` — and Vite reads
-`packages/frontend/.env.<mode>`. None of these values is secret: the three
+`packages/frontend/.env.<mode>`. None of these values is secret: the four
 addresses end up in `dist/config.js`, the link-preview values in `index.html`.
 `.env.image`, for the container image, holds `.invalid` placeholder addresses
 and no `VITE_SITE_URL`.
@@ -478,6 +481,7 @@ and no `VITE_SITE_URL`.
 | `VITE_API_URL` | `http://localhost:3002/v1` | `https://acc.api.open-regels.nl/v1` | `https://api.open-regels.nl/v1` |
 | `VITE_KEYCLOAK_URL` | `http://localhost:8080` | `https://acc.keycloak.open-regels.nl` | `https://keycloak.open-regels.nl` |
 | `VITE_LDE_API_URL` | `http://localhost:3001/v1` | `https://acc.backend.linkeddata.open-regels.nl/v1` | `https://backend.linkeddata.open-regels.nl/v1` |
+| `VITE_OPERATON_URL` | `http://localhost:8081` | `https://acc.operaton.open-regels.nl` | `https://operaton.open-regels.nl` |
 | `VITE_SITE_URL` | `http://localhost:5173` | `https://acc.mijn.open-regels.nl` | `https://mijn.open-regels.nl` |
 | `VITE_OG_IMAGE` | `og-image-acc.png` | `og-image-acc.png` | `og-image-prod.png` |
 | `VITE_OG_TITLE_PREFIX` | `"[DEV] "` | `"[ACC] "` | `""` |

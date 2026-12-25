@@ -4,7 +4,7 @@ component: RONL Business API
 
 # Deployment Overview
 
-RONL Business API uses a **hybrid deployment architecture**: stateless application components run on Azure managed services, while components requiring deep customisation or full control run in Docker on a VM.
+RONL Business API uses a **hybrid deployment architecture**: stateless application components run on Azure managed services, while components requiring deep customisation or full control run in Docker on two VMs: ACC's on `vm-cprmv-acc`, production's on the production VM.
 
 ---
 
@@ -27,16 +27,24 @@ RONL Business API uses a **hybrid deployment architecture**: stateless applicati
 └─────────────────┬──────────────────────┘
                   │  JWT validation (HTTPS)
 ┌─────────────────▼──────────────────────┐
-│     VM — open-regels.nl                │
+│  ACC VM — vm-cprmv-acc                 │
 │                                        │
-│  Keycloak (ACC + PROD)                 │
-│    ← IAM, DigiD federation             │
-│  Operaton                              │
-│    ← BPMN/DMN engine                   │
-│  Caddy                                 │
-│    ← Reverse proxy, TLS                │
+│  Keycloak ACC     ← IAM                │
+│  Operaton ACC     ← BPMN/DMN engine    │
+│  CPRMV ACC                             │
+│  Caddy (CPRMV's)  ← Reverse proxy, TLS │
+│  Reconcilers      ← deploy from acc    │
+└────────────────────────────────────────┘
+┌────────────────────────────────────────┐
+│  PROD VM — open-regels.nl              │
+│                                        │
+│  Keycloak PROD    ← IAM, DigiD         │
+│  Operaton PROD    ← BPMN/DMN engine    │
+│  Caddy            ← Reverse proxy, TLS │
 └────────────────────────────────────────┘
 ```
+
+**The two VMs.** `vm-cprmv-acc`, in the subscription Platform Regelbeheer 2025, runs ACC CPRMV, ACC Keycloak and ACC's own process engine, all behind CPRMV's Caddy. Nobody deploys there by hand: a reconciler per service fetches `acc` every two minutes and deploys what is merged — a database dump first, a check afterwards, and a public `deploy-status.json` that a daily workflow reads. See [Keycloak](keycloak.md#acc-deployed-by-a-reconciler), [Operaton](operaton.md#acc-deployed-by-a-reconciler) and, for the VM itself, [CPRMV VM deployment](../../../cprmv-api/developer/vm-deployment.md). The production VM runs production's Keycloak and engine, deployed by hand ([#196](https://github.com/open-regels/ronl-business-api/issues/196)).
 
 ---
 
@@ -48,8 +56,8 @@ RONL Business API uses a **hybrid deployment architecture**: stateless applicati
 |---|---|---|
 | Frontend | https://acc.mijn.open-regels.nl | Azure Static Web App |
 | Backend | https://acc.api.open-regels.nl | Azure App Service |
-| Keycloak | https://acc.keycloak.open-regels.nl | VM |
-| Operaton | https://operaton.open-regels.nl | VM (shared with PROD) |
+| Keycloak | https://acc.keycloak.open-regels.nl | ACC VM (`vm-cprmv-acc`), reconciler |
+| Operaton | https://acc.operaton.open-regels.nl | ACC VM (`vm-cprmv-acc`), reconciler — ACC's own engine |
 
 ### PROD (Production)
 
@@ -57,15 +65,15 @@ RONL Business API uses a **hybrid deployment architecture**: stateless applicati
 |---|---|---|
 | Frontend | https://mijn.open-regels.nl | Azure Static Web App |
 | Backend | https://api.open-regels.nl | Azure App Service |
-| Keycloak | https://keycloak.open-regels.nl | VM |
-| Operaton | https://operaton.open-regels.nl | VM (shared with ACC) |
+| Keycloak | https://keycloak.open-regels.nl | Production VM, by hand |
+| Operaton | https://operaton.open-regels.nl | Production VM, by hand — production only |
 
 ---
 
 ## Why the split?
 
 **VM (full control):**  
-Keycloak requires deep customisation for government compliance (DigiD federation, custom JWT mappers, realm import). Operaton is a frequently updated open-source engine where container control simplifies upgrades. Both run in Docker on a VM at approximately €30/month total.
+Keycloak requires deep customisation for government compliance (DigiD federation, custom JWT mappers, realm import). Operaton is a frequently updated open-source engine where container control simplifies upgrades. Both run in Docker on a VM.
 
 **Azure (managed services):**  
 The stateless frontend and backend benefit from auto-scaling, managed TLS, deployment slots, and built-in monitoring. Azure Static Web Apps provides a CDN for the frontend at negligible cost.
@@ -76,8 +84,8 @@ The stateless frontend and backend benefit from auto-scaling, managed TLS, deplo
 
 Each component has its own deployment page:
 
-- [Keycloak (VM)](keycloak.md) — Docker Compose ACC + PROD, realm import
-- [Operaton (VM)](operaton.md) — BPMN engine Docker setup
+- [Keycloak (VM)](keycloak.md) — ACC by a reconciler, PROD by hand; realm import and changes
+- [Operaton (VM)](operaton.md) — ACC's engine by a reconciler, PROD's by hand; deploying process models
 - [Backend (Azure App Service)](backend.md) — GitHub Actions, build process, env config
 - [Frontend (Azure Static Web Apps)](frontend.md) — GitHub Actions, env files, deployment
 - [Caddy (Reverse Proxy)](caddy.md) — Caddyfile, SSL termination, routing
@@ -104,7 +112,16 @@ rg-ronl-prod
 
 ## Monitoring
 
-### VM health checks
+### ACC deploy status
+
+```bash
+curl -s https://acc.keycloak.open-regels.nl/deploy-status.json | jq
+curl -s https://acc.operaton.open-regels.nl/deploy-status.json | jq
+```
+
+`keycloak-acc-status.yml` and `operaton-acc-status.yml` read them daily and open an issue when something is off.
+
+### Production VM health checks
 
 ```bash
 # Container resource usage (one-shot)
@@ -114,12 +131,10 @@ docker stats --no-stream
 docker ps | grep -E "keycloak|operaton|caddy"
 
 # Service health endpoints (from the VM itself)
-curl https://acc.keycloak.open-regels.nl/health/ready
 curl https://keycloak.open-regels.nl/health/ready
 curl https://operaton.open-regels.nl/
 
 # Follow logs
-docker logs keycloak-acc -f
 docker logs keycloak-prod -f
 docker logs operaton -f
 docker logs caddy -f
@@ -133,7 +148,9 @@ Azure Monitor and Application Insights are available for App Service (backend), 
 
 ## Disaster recovery
 
-### VM total failure
+### Production VM total failure
+
+For the ACC VM, see [CPRMV VM deployment](../../../cprmv-api/developer/vm-deployment.md) and the runbooks under `deployment/keycloak-acc/` and `deployment/operaton-acc/`.
 
 | Metric | Value |
 |---|---|
@@ -144,7 +161,7 @@ Recovery steps:
 
 1. Provision a new VM with Docker Engine 24+
 2. Clone the repository
-3. Deploy Keycloak ACC and PROD from `deployment/vm/keycloak/` (see [Keycloak Deployment](keycloak.md))
+3. Deploy Keycloak PROD from `deployment/vm/keycloak/prod/` (see [Keycloak Deployment](keycloak.md))
 4. Restore Keycloak databases from backup:
    ```bash
    cat keycloak-prod-YYYYMMDD.sql | docker exec -i keycloak-postgres-prod psql -U keycloak keycloak
@@ -183,14 +200,10 @@ Schedule during off-peak hours. All Docker services restart automatically after 
 
 ### Updating Keycloak
 
+On ACC, an image change is a pull request into `acc` that changes `deployment/keycloak-acc/compose.yml`; the reconciler deploys it, with a database dump first. On the production VM, during a maintenance window:
+
 ```bash
 # Update the image tag in docker-compose.yml, then:
-cd ~/keycloak/acc
-docker compose pull
-docker compose up -d
-docker compose logs -f keycloak-acc   # watch for successful startup
-
-# Repeat for PROD during a maintenance window
 cd ~/keycloak/prod
 docker compose pull
 docker compose up -d
@@ -212,10 +225,9 @@ docker compose up -d
 # Run daily (add to cron on VM)
 docker exec keycloak-postgres-prod pg_dump -U keycloak keycloak \
   > /backup/keycloak-prod-$(date +%Y%m%d).sql
-
-docker exec keycloak-postgres-acc pg_dump -U keycloak keycloak \
-  > /backup/keycloak-acc-$(date +%Y%m%d).sql
 ```
+
+On the ACC VM the reconcilers dump Keycloak's and the engine's databases before each deploy (the newest five kept); that is a dump per deploy, not a scheduled backup.
 
 Store backups off-VM (e.g. Azure Blob Storage, 30-day retention policy).
 
@@ -239,7 +251,7 @@ docker run --rm \
 1. Check container is running: `docker ps`
 2. Verify service responds locally from the VM: `curl http://localhost:8080`
 3. Check Caddy routing: `docker logs caddy | grep <service-name>`
-4. Check DNS resolves to the correct IP: `dig acc.keycloak.open-regels.nl`
+4. Check DNS resolves to the correct IP: `dig keycloak.open-regels.nl`
 5. Check firewall: `sudo ufw status` — ports 80 and 443 must be open
 
 ### Container shows as unhealthy
@@ -259,11 +271,11 @@ docker compose restart <service>
 
 ```bash
 # Check PostgreSQL is accepting connections
-docker exec keycloak-postgres-acc pg_isready -U keycloak
+docker exec keycloak-postgres-prod pg_isready -U keycloak
 
 # Test TCP connectivity from inside the Keycloak container
-docker exec keycloak-acc bash -c \
-  'timeout 2 bash -c "</dev/tcp/keycloak-postgres-acc/5432" && echo OK || echo FAILED'
+docker exec keycloak-prod bash -c \
+  'timeout 2 bash -c "</dev/tcp/keycloak-postgres-prod/5432" && echo OK || echo FAILED'
 ```
 
 ---

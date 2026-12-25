@@ -25,6 +25,8 @@ DRDs also carry semantic integrity: the `<informationRequirement>` elements corr
 
 A saved DRD template appears in **My Templates** with a purple 🔗 DRD badge. It can be loaded and executed just like any other chain, but with a single API call. DRD templates also appear in the BPMN Modeler's [Link to DMN/DRD](bpmn-modeler.md) dropdown, grouped separately from single DMNs, so process designers can reference the entire chain from a `BusinessRuleTask` element.
 
+Loaded into the Chain Composer, a deployed DRD template's card shows its deployment id and a *View in Operaton Cockpit* link, which opens the decision in the Cockpit of the engine this explorer is configured for (`OPERATON_URL`): acceptance's own engine on ACC, the shared engine on production.
+
 ---
 
 ## Limitations

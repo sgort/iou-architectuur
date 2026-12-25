@@ -1,11 +1,17 @@
 # CPRMV API — screenshots to capture
 
-*A running record across syncs, newest first. Last reviewed for release v2026.12.0 (vocabulary 0.4.4) on `acc` at
-`ba31b3b` on 8 December 2026 — **nothing outstanding, and nothing requested**.*
+*A running record across syncs, newest first. Last reviewed for release v2026.12.0 (vocabulary 0.4.4) on production at
+`d27f726` on 25 December 2026 — **nothing outstanding, and nothing requested**.*
 
 Real screenshot files live in **`docs/assets/screenshots/`** (language-neutral,
 served at the site root). Docs reference them as
 `../../assets/screenshots/<file>` inside a `<figure markdown>` block.
+
+---
+
+## Sync release v2026.12.0 on `acc` (`ba31b3b`) → production at `d27f726`, in no release yet — no screenshots requested
+
+Reviewed on 25 December 2026. The promotion brings `/organisations`, `/services`, paging on `/rules`, DMN ids by decision key, error statuses, CORS and the instance overlay to production. The pages give all of it as requests, answers and RDF; CPRMV is an API and none of it has a screen. No picture on the site shows CPRMV, and none of the scripted pictures is affected.
 
 ---
 

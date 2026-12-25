@@ -35,6 +35,24 @@ component: Norm Editor
 
 ---
 
+## Deploying from GitHub
+
+### Renewing the certificate
+
+---
+
+## Rolling back
+
+---
+
+## Releasing
+
+---
+
+## Migrating to rdf-api (one-time)
+
+---
+
 ## Forcing a new revision
 
 ---

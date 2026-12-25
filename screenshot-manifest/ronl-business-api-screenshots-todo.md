@@ -12,6 +12,32 @@
     (2 December 2026) requests none. The sync to v2026.12.1 (13 December 2026) adds one optional REPLACE, row 41; the RIP phase
     models are deployed, so rows 39 and 40 can be captured; the user walks through the manifests the week after.
     The sync to v2026.12.2 (17 December 2026) requests none. The sync to v2026.12.3 (19 December 2026) requested one, row 42, captured the same day as two pictures.
+    The sync to v2026.12.5 (25 December 2026, with v2026.12.4) requests two, rows 43 and 44, and amends rows 39 and 41.
+
+## Sync v2026.12.3 → v2026.12.5 — two NEW (43, 44), row 39 amended, row 41 widened
+
+Reviewed on 25 December 2026 for **v2026.12.4** and **v2026.12.5**, in production (`origin/main` `cb8e115`). Rows 39 and 40
+are still not captured; row 40 is carried as it stands. On ACC and production creating a case folder is switched off, so row 44
+shows the start block with its *staat uit* sentence.
+
+| # | Status | File | Embedding page(s) | What it must show | Trigger |
+|---|---|---|---|---|---|
+| 39 | **NEW** — amended | `ronl-business-api-infra-board-taak-documenten.png` | `user-guide/infra-board.md` (§ Documents at a task) | As above; if captured after an upload, the status line now reads *… geüpload (`<nr>`) en opgeborgen in `<map>`.* Capture without a pending upload note, or with that line | v2026.12.4 (#594): an upload is filed into the template's subfolder |
+| 41 | **REPLACE** (optional) — widened | `ronl-business-api-rip-phase-swimlane.png` | `user-guide/infra-board.md` (the first figure) | As above; if the picture includes the project page header, it now has a **Zaakmap eDOCS** cell, and an *Automatische stap bezig* line may show. Reframe when re-shot | v2026.12.4: the header cell and the automatic-steps line |
+| 43 | **NEW** | `ronl-business-api-infra-board-zaakmap-sjabloon.png` | `user-guide/infra-board.md` (§ The case folder template) | **Beheer › Zaakmap-sjabloon** as `test-infra-flevoland` (holds `infra-zaakmap-beheer`): the version bar (*Sjabloon v1*, *Terugzetten naar 28103*, *Bekijk als R2.1-start →*, *Opslaan als v2*) and the branch diagram with its templates | v2026.12.4 (#576) |
+| 44 | **NEW** | `ronl-business-api-infra-board-r21-zaakmap-start.png` | `user-guide/infra-board.md` (§ The case folder at the start of R2.1) | The R2.1 start form with number and name filled in and the **Zaakmap in eDOCS** block: the chip, the two choices and the closing sentence (on ACC the *staat uit* sentence). Filled in, not started | v2026.12.4 (#577) |
+
+Not stale:
+
+- `ronl-business-api-infra-board.png` (the portfolio, top of `user-guide/infra-board.md`): the new rail item shows only in
+  Beheer mode.
+- The Keycloak login pictures (`ronl-keycloak-digid-login.png` and the others): the login theme now puts each provider in a
+  list item with the list styling removed (#579), which looks the same.
+- The Gereedschap card on the caseworker board: it looks the same; only its link changed.
+
+Considered and not captured: the automatic-step status line, the project header cell (covered by row 41 if re-shot) and the
+upload status line, all quoted in the text; and the dialog that changes a project's case folder, which could be a second
+picture beside row 44 if wanted.
 
 ## Sync v2026.12.2 → v2026.12.3 — one NEW, captured 19 December 2026
 

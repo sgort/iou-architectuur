@@ -64,6 +64,116 @@ drained by the pass of 27 September, everything queued from 27 September to 3 Oc
    14 March) does not match the components; filed as
    [iou-architectuur#153](https://github.com/sgort/iou-architectuur/issues/153), not for a weekly pass.
 
+### 25 December 2026 — five component syncs at `main`
+
+CPSV Editor v2026.12.6 (`d05e69d`), Linked Data Explorer v2026.12.8 (`34e7ce7`), RONL Business API v2026.12.4 and
+v2026.12.5 (`cb8e115`), Norm Editor 2026.12.04 and 2026.12.5 (`39e840a`), CPRMV `main` without a new release
+(`d27f726`). Read at `main`; the weekly pass reads `acc`.
+
+**Acceptance has its own engine and Keycloak**
+
+1. **ACC and PROD no longer share an Operaton engine** (ronl-business-api#547, closed 25 December). ACC runs
+   Operaton 2.1.5 on PostgreSQL 16 under a pull-model reconciler on `vm-cprmv-acc`; PROD stays on the old VM
+   (Operaton 1.0.0, H2), to move to a hosted engine (ronl-business-api#610). The ACC frontends of all three
+   applications name the ACC engine (`operatonUrl` in each ACC `config.js`; ttl-editor `974e584`, LDE `0680fab`, RBA
+   `c952861`), and the LDE ACC backend deploys its test models there. Bears on the PSA: chapter 9's environment table
+   (the Operaton row "deelt de engine van ACC") and **R-12** in chapter 11, which say the two share one engine; the
+   home page's Quick Links, which list only the PROD engine, and its Architecture Overview (6b-home); and any
+   contributing page that says ACC uses production's engine.
+2. **ACC Keycloak moved to `vm-cprmv-acc` on 22 December** and is deployed by a reconciler from what is merged into
+   `acc` (RBA #582, #587); the old VM's ACC Keycloak is removed (#584). Images pinned by digest; daily public-status
+   checks (`keycloak-acc-status.yml`, `operaton-acc-status.yml`). CPRMV's acc Caddy now loads other services' site
+   files (cprmv `702a0f6`, RBA#578). PROD is still deployed by hand (#196 open). Bears on
+   `development-workflow/overview.md` (how a release lands), `supply-chain.md` (image pinning), `build-provenance.md`,
+   and the PSA chapters on hosting.
+
+**Supply chain**
+
+3. **The lockfile review checks origin and hash against the registry in all three applications** (ttl-editor#351,
+   LDE #492, RBA #606): every lockfile entry's `resolved` must be the registry tarball and its integrity the registry's;
+   each `package.json` is compared with the lockfile and a `package.json`-only change triggers the review; one npm
+   lockfile, no `npm-shrinkwrap.json`; reviewed files must be regular files (`scripts/check-regular-files.sh`, with a
+   new `node --test` harness); bundled packages get the cooldown, so the `inBundle` limit is gone; the comment says when
+   the review could not run. Bears on `supply-chain.md`, `dependency-scanning.md`, `controls.md`, `code-standards.md`
+   and the ICTU reading of R1 and R9 for the three applications (candidate moves on 27 December).
+4. **CPRMV's `requirements-review` compares every Python pin with PyPI** (cprmv `9d1ddfc`): hash ↔ file of that exact
+   version, a wheel required for the image, requirements files must be pure `pip-compile` output, no other
+   dependency-declaring file, regular files only; its register has **16** direct dependencies (`pyshacl` added).
+   Bears on `supply-chain.md` and `dependency-scanning.md` wherever 15 is stated, and CPRMV's ICTU reading.
+5. **The supply-chain scripts are no longer copies across the three applications.** ttl-editor's
+   `dependency-gate.mjs`, `lockfile-diff.mjs` and `dependency-review.mjs` now say "the same file in lvg, ttl-editor and
+   pa" and differ from the Linked Data Explorer's and the RONL Business API's; `check-lockfile-complete.mjs` and
+   `check-regular-files.sh` are still identical in all three. Bears on `code-standards.md` (*Scripts shared by
+   copying*) and `supply-chain.md`.
+6. **Node 24.24.0 in the CPSV Editor only** (`.nvmrc` and the literal pins in four workflows; the Dockerfile stays on
+   `node:24.23.0-slim`; npm 11.21.3). The Linked Data Explorer and the RONL Business API stay on 24.23.0 (RBA's Renovate
+   PR #599 is open). The Norm Editor's images and workflows use 24.24.0. Bears on `supply-chain.md` and the ICTU page's
+   R2 and R6 evidence.
+7. **The RONL Business API has 22 workflows and 38 jobs** (four new: `keycloak-acc-site`, `keycloak-acc-status`,
+   `operaton-acc-site`, `operaton-acc-status`), with 82 digest-pinned `uses:`; shellcheck and six bats suites test the
+   reconcilers. Renovate skips Operaton major and minor updates for `deployment/operaton-acc/**` on purpose. A daily
+   audit run that could not finish still counts as clean (RBA#605, open). Bears on `code-standards.md`,
+   `supply-chain.md`, `coverage-floor.md`.
+8. **The Linked Data Explorer's `SECURITY-PIPELINE.md` ruleset table still omits `TTL editor journeys`** at `main`
+   and `acc`; the live ruleset requires nine checks. Filed as an item in open-regels/linked-data-explorer#485 (open).
+   `branch-protection.md` follows the ruleset, not that table.
+
+**End-to-end tests**
+
+9. **All twelve RIP phases are journeyed** in the RONL Business API's `E2E` gate (`rip-phases-journey.spec.ts`;
+   80 tests in 19 specs on the release pull request: 73 passed, 1 flaky, 6 skipped, run 51778078884), against a fixture
+   bundle from the Linked Data Explorer that now holds all twelve phases. Bears on `coverage-floor.md`
+   (*End-to-end suites in CI*), `method.md` and the test-gate chart.
+10. **CPRMV's `e2e` has reported on a pull request into `main`** (PR #112). `SECURITY-PIPELINE.md` says `e2e` joins
+    the `main` gate once that happens; the live `main` ruleset still requires `audit`, `scan`, `test`, `build` and
+    `requirements-review` only. CI now validates SHACL shapes and API output (#72, #99). Bears on
+    `branch-protection.md`, `code-standards.md`, `coverage-floor.md`.
+
+**CPRMV on production**
+
+11. **Carry-over 3 of 20 December is unblocked**: CPRMV `main` = `acc` tree since 25 December (`d27f726`), so its seven
+    workflows, the digest-pinned spec container, the daily npm audit of `html/package-lock.json` and the per-file 90%
+    floor are on `main`. The audit was red on `main` from 6 to 24 December; #65 closed on 25 December. CPRMV can enter
+    the contributing stamps. The release tag `:v2026.12.0` now points at a build with more in it than the release
+    (`build-provenance.md`, if it equates a release tag with release content).
+12. **The 0.4.4 specification is published**: CPRMV `main` was pushed to `gitlab` on 25 December (the user's go-ahead
+    outside a `/bump-release`), and `standaarden.open-regels.nl/standards/cprmv/0.4.4/` answers 200, which had returned
+    404. `the-gitlab-mirror.md` says CPRMV's GitLab is pushed only by `/bump-release`. PSA AB-05 still refers to
+    cprmv#67, which is closed (fixed by #89, now in production).
+
+**The Norm Editor moved to GitHub**
+
+13. **CI, deploy and issues are on GitHub `open-regels/norm-editor`**; the GitLab pipeline is gone (`71e2e44`) and
+    GitLab is a release-time mirror. `repo-versions.json` records the GitHub `ci_repo` since this sync. Branches `acc`
+    (default) and `main`, two rulesets, pull requests only, merge commits only, no bypass, required `audit`, `build`,
+    `lockfile-review`, `requirements-review`, `scan`, `test`. Deploy: GitHub Actions with OIDC to Azure Container Apps;
+    `acc` deploys acceptance, a promotion to `main` rolls the same images to production, a manual run with an earlier
+    sha rolls back. Build provenance: the header's build line, the `org.opencontainers.image.revision` label and
+    full-sha tags. Hooks: `.githooks/commit-msg` and `pre-push` only. Bears on nearly every contributing page that names
+    the Norm Editor: `the-gitlab-mirror.md`, `contributing/index.md`, `code-standards.md`, `controls.md`,
+    `branch-protection.md`, `process-control.md` and `process-control.yml` (measure #1, *Norm Editor's `main`
+    protected*), `method.md`, `build-provenance.md`, `development-workflow/overview.md`, `supply-chain.md`,
+    `dependency-scanning.md`, `coverage-floor.md` (it says "no tests": 345 tests in 30 files now run in CI, no coverage,
+    no end-to-end), `working-with-claude-code.md`; carry-over 2 of 20 December and carry-over 4 (the Norm Editor has
+    rulesets now) are answered by this.
+14. **The Norm Editor joins the ICTU guideline on 27 December 2026** (the user's decision of 25 December): the series,
+    colour and page text are prepared; its first scores go into the Sunday entry, read at its `acc` head on GitHub, with
+    its tests row. The reading prepared on 25 December is in the skill (Stage 6c). The clone `../editor` still has only
+    the GitLab remote: the stamp script needs a GitHub remote there (the user changes remotes).
+15. **Home page outside the card** (6b-home): "Backed by NLP, unwrap, and wrap-up services" is now NLP and one RDF
+    service (`rdf-api`); the technology row "Vue/Quasar (Norm Editor) — MIT" is wrong, the repository is Apache 2.0.
+
+**Run IOU Yourself (6b-run)**
+
+16. **The compose stack can run the RONL Business API as the optional profile `rba`** (LDE #488; closes LDE#473):
+    services `rba-preflight`, `rba-database`, `rba-realm`, `rba-backend`, `rba-frontend`; the realm gains RBA's client
+    and roles; `postgres/rba-database.sh` creates RBA's `audit_logs` table, which the image does not (RBA#602). The
+    organisation guide covers it. The guide's `index.md` (EN and NL) says the RONL Business API is not in the stack.
+17. **The `lde-frontend` and `rba-frontend` images require `OPERATON_URL` from 2026.12.8 and 2026.12.5** and refuse to
+    start without it; compose passes it. Bears on `configure.md` and `operate.md` (set it before moving a pin).
+18. **Image pins**: `.env.example` on `main` pins lde 2026.12.7, ttl-editor 2026.12.5 and rba 2026.12.4; the pins of
+    v2026.12.8 are on `acc` only (LDE #501). The guide's example version tag is `2026.12.7`.
+
 ## Drained
 
 | Pass | Entries drained | Where they landed |

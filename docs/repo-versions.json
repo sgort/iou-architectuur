@@ -1,13 +1,13 @@
 {
-  "docs_built": "2026-12-20",
+  "docs_built": "2026-12-25",
   "last_patch": {
-    "date": "2026-12-20",
-    "kind": "Weekly pass",
-    "summary": "ICTU scores 45, 44, 42 and 38: the CPSV Editor has no open dependency alert. The contributing pages describe the end-to-end journeys that now guard merges into acc in the three applications, the signed container images and the check for incomplete lockfiles. The PSA notes signed provenance and the list of rule versions; no decision or risk changed status.",
+    "date": "2026-12-25",
+    "kind": "Component sync",
+    "summary": "CPSV Editor v2026.12.6, Linked Data Explorer v2026.12.8, RONL Business API v2026.12.5 and Norm Editor 2026.12.5 are in production, and so is CPRMV main, with no new release: ACC has its own Operaton engine and Keycloak under a reconciler, the Infra-board files uploads into the case folder, the Norm Editor runs on GitHub Actions with one RDF service, and CPRMV answers /organisations and /services.",
     "previous": {
-      "date": "2026-12-19",
-      "kind": "Component sync",
-      "summary": "CPSV Editor v2026.12.5, Linked Data Explorer v2026.12.7 and RONL Business API v2026.12.3, all in production: a service keeps a list of the versions of its rules, from the DMN's version tag to the public site, and publishing a service again replaces its earlier graph in TriplyDB.",
+      "date": "2026-12-20",
+      "kind": "Weekly pass",
+      "summary": "ICTU scores 45, 44, 42 and 38: the CPSV Editor has no open dependency alert. The contributing pages describe the end-to-end journeys that now guard merges into acc in the three applications, the signed container images and the check for incomplete lockfiles. The PSA notes signed provenance and the list of rule versions; no decision or risk changed status.",
       "open_findings": [
         {
           "label": "open-regels/cprmv#67",
@@ -37,18 +37,6 @@
     },
     "open_findings": [
       {
-        "label": "open-regels/cprmv#67",
-        "url": "https://github.com/open-regels/cprmv/issues/67"
-      },
-      {
-        "label": "open-regels/cprmv#64",
-        "url": "https://github.com/open-regels/cprmv/issues/64"
-      },
-      {
-        "label": "open-regels/cprmv#75",
-        "url": "https://github.com/open-regels/cprmv/issues/75"
-      },
-      {
         "label": "iou-architectuur#153",
         "url": "https://github.com/sgort/iou-architectuur/issues/153"
       },
@@ -66,56 +54,61 @@
     {
       "name": "RONL Business API",
       "icon": "⚙️",
-      "version": "v2026.12.3",
+      "version": "v2026.12.5",
       "environment": "prod",
-      "commit": "c96a905...",
-      "commit_date": "2026-12-19",
+      "commit": "cb8e115...",
+      "commit_date": "2026-12-25",
       "build": {
-        "sha": "c96a905",
-        "run": 24,
-        "run_url": "https://github.com/open-regels/ronl-business-api/actions/runs/50491931783"
+        "sha": "cb8e115",
+        "run": 26,
+        "run_url": "https://github.com/open-regels/ronl-business-api/actions/runs/51780784639"
       },
-      "repo_url": "https://github.com/open-regels/ronl-business-api/commit/c96a9050a2fba010b217729fdadd5881951c9f26",
+      "repo_url": "https://github.com/open-regels/ronl-business-api/commit/cb8e115916b0143ecd83b24462333a1a528e8bd6",
       "ci_repo": "https://github.com/open-regels/ronl-business-api"
     },
     {
       "name": "Norm Editor",
       "icon": "🖍️",
-      "version": "v2026.09.15-2",
+      "version": "v2026.12.5",
       "environment": "prod",
-      "commit": "c47096b...",
-      "commit_date": "2026-09-15",
-      "repo_url": "https://git.open-regels.nl/regels/editor/-/commit/c47096b794af11e937bbf5970b136d1507d4f2c7",
-      "ci_repo": "https://git.open-regels.nl/regels/editor"
+      "commit": "39e840a...",
+      "commit_date": "2026-12-24",
+      "build": {
+        "sha": "62c50c1",
+        "run": 75,
+        "run_url": "https://github.com/open-regels/norm-editor/actions/runs/51666623134"
+      },
+      "repo_url": "https://github.com/open-regels/norm-editor/commit/39e840ab6516c28285c477ca8da55929e437fa1f",
+      "ci_repo": "https://github.com/open-regels/norm-editor"
     },
     {
       "name": "CPSV Editor",
       "icon": "✏️",
-      "version": "v2026.12.5",
+      "version": "v2026.12.6",
       "environment": "prod",
-      "commit": "f0aea8a...",
-      "commit_date": "2026-12-19",
+      "commit": "d05e69d...",
+      "commit_date": "2026-12-25",
       "build": {
-        "sha": "f0aea8a",
-        "run": 130,
-        "run_url": "https://github.com/open-regels/ttl-editor/actions/runs/50498074281"
+        "sha": "d05e69d",
+        "run": 132,
+        "run_url": "https://github.com/open-regels/ttl-editor/actions/runs/51776338538"
       },
-      "repo_url": "https://github.com/open-regels/ttl-editor/commit/f0aea8a1139008ff5ac453bf2334f118aa1b55c6",
+      "repo_url": "https://github.com/open-regels/ttl-editor/commit/d05e69d3f408e8eb6f81e9f55b4a90df1ddd70a9",
       "ci_repo": "https://github.com/open-regels/ttl-editor"
     },
     {
       "name": "Linked Data Explorer",
       "icon": "🔍",
-      "version": "v2026.12.7",
+      "version": "v2026.12.8",
       "environment": "prod",
-      "commit": "5118c17...",
-      "commit_date": "2026-12-19",
+      "commit": "34e7ce7...",
+      "commit_date": "2026-12-25",
       "build": {
-        "sha": "5118c17",
-        "run": 22,
-        "run_url": "https://github.com/open-regels/linked-data-explorer/actions/runs/50497245671"
+        "sha": "34e7ce7",
+        "run": 23,
+        "run_url": "https://github.com/open-regels/linked-data-explorer/actions/runs/51783719785"
       },
-      "repo_url": "https://github.com/open-regels/linked-data-explorer/commit/5118c17459c3eea635827c9beecea797ecf78c4e",
+      "repo_url": "https://github.com/open-regels/linked-data-explorer/commit/34e7ce744b5ca23741ec9712b50fe594cfc67ce4",
       "ci_repo": "https://github.com/open-regels/linked-data-explorer"
     },
     {
@@ -123,15 +116,15 @@
       "icon": "📜",
       "version": "v2026.12.0",
       "vocabulary": "0.4.4",
-      "environment": "acc",
-      "commit": "ba31b3b...",
-      "commit_date": "2026-12-08",
+      "environment": "prod",
+      "commit": "d27f726...",
+      "commit_date": "2026-12-25",
       "build": {
-        "sha": "ba31b3b",
-        "run": 107,
-        "run_url": "https://github.com/open-regels/cprmv/actions/runs/48119577419"
+        "sha": "d27f726",
+        "run": 160,
+        "run_url": "https://github.com/open-regels/cprmv/actions/runs/51749720336"
       },
-      "repo_url": "https://github.com/open-regels/cprmv/commit/ba31b3beb33d8578c5a4905696d40f9783293a6f",
+      "repo_url": "https://github.com/open-regels/cprmv/commit/d27f72654f5461f045af173d54170d81ea62631e",
       "ci_repo": "https://github.com/open-regels/cprmv"
     }
   ]

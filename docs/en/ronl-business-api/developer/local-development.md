@@ -146,12 +146,14 @@ serves its `config.js` (see [Front-end configuration](#front-end-configuration))
 | `DATABASE_URL` | `postgresql://audit_user:audit_password@localhost:5432/audit_logs`, the database and user the Postgres container creates on first start |
 | `LDE_MCP_ENABLED` | Ships `true`, with `LDE_DATABASE_URL` pointing at `lde_assets` as `lde_user`/`lde_password`. `init-databases.sql` creates that database and role, but empty: the schema belongs to the Linked Data Explorer, so the provider connects and has nothing to read, and the assistant's LDE tools answer with an error when called. A `postgres-data` volume created before the script had that block has no `lde_assets` at all — see [Postgres](#the-docker-stack) below. Set the flag to `false` if you do not need the LDE tools |
 
-!!! danger "An unset Operaton URL reaches the shared engine"
+!!! danger "An unset Operaton URL reaches production's engine"
     `OPERATON_BASE_URL` has a default, and it is not local: without the key the
     backend talks to `https://operaton.open-regels.nl/engine-rest`, and so does
     `/v1/m2m`, which uses `OPERATON_BASE_URL` whenever `OPERATON_M2M_BASE_URL` is
-    unset. Keep `OPERATON_BASE_URL` in your `.env`, so local process starts and
-    E2E runs land on your own engine.
+    unset. That is production's engine, used by no other tier
+    ([#609](https://github.com/open-regels/ronl-business-api/issues/609)). Keep
+    `OPERATON_BASE_URL` in your `.env`, so local process starts and E2E runs land
+    on your own engine.
 
 Other defaults worth knowing:
 
@@ -289,8 +291,9 @@ The engine REST API is at `http://localhost:8081/engine-rest`, and the Operaton
 web apps are served on `http://localhost:8081`. **The REST API requires a
 login**, as on the VM. The backend's `.env.example` uses the `rbaBackend`
 service account; the engine's admin account, `demo`, still works for the web
-apps and for scripts. The local engine runs Operaton 2.1.5, the VM's 1.0.0
-([#423](https://github.com/open-regels/ronl-business-api/issues/423)).
+apps and for scripts. The local engine runs Operaton 2.1.5, as ACC's engine does; production's runs
+1.0.0 and is to be replaced by a hosted engine
+([#610](https://github.com/open-regels/ronl-business-api/issues/610)).
 
 ### The engine starts empty
 

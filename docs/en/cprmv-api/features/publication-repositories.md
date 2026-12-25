@@ -113,19 +113,20 @@ https://publications.europa.eu/resource/cellar/{rulesetid}/{docid}
 
 Date-based version resolution is not supported for CELLAR publications.
 
-Transform: `fmx42cprmv.xsl` (method `fmx4`). The stylesheet sets `cprmv:hasMethod` to `cprmvmethods:cellarfmx4`, an id that is not defined in the methods registry.
+Transform: `fmx42cprmv.xsl` (method `fmx4`). The stylesheet names the method as `cprmv:hasMethod cprmvmethods:fmx4` (id `eucellar-fmx4`), so the rule set validates against the shapes on its own.
 
 ---
 
 ## DMN 1.3 via Operaton (experimental)
 
-Decision models deployed to the Operaton engine at `operaton.open-regels.nl` can also be fetched (method `operaton.open-regels.nl`, an `iou-operaton` method of the IOU module). The identifier embeds the Operaton deployment ID and resource ID, separated by the letter `R`:
+Decision models deployed to the Operaton engine at `operaton.open-regels.nl` can also be fetched (method `operaton.open-regels.nl`, an `iou-operaton` method of the IOU module), by the decision's key or by the Operaton deployment and resource IDs:
 
 | Form | Example |
 |---|---|
+| `DMN1.3_{key}_{date}_{index}`, or `DMN1.3_{key}` for the latest version | `DMN1.3_RONL_BijstandsnormBedragen` → `DMN1.3_RONL_BijstandsnormBedragen_2026-01-15_5` |
 | `DMN1.3_{deploymentid}R{resourceid}_{date}_{index}` | `DMN1.3_e62cb254-0e74-11f1-a5e9-f68ed60940f5Re62cb255-0e74-11f1-a5e9-f68ed60940f5_2026-01-01_1` |
 
-Publication URL:
+By key, the method asks the engine (`cprmv-serve:operaton-engine-rest-url`) for the version of that decision, deployed without a tenant, and the day it was deployed; the rule set carries the id of the version found (see [ID Formats](../reference/id-formats.md#dmn-13-operaton-experimental)). A key-based id survives a redeploy of the model. The deployment-based form is recognised by its two UUIDs. Either way the DMN file is read from:
 
 ```
 https://operaton.open-regels.nl/engine-rest/deployment/{deploymentid}/resources/{resourceid}/data
@@ -134,7 +135,7 @@ https://operaton.open-regels.nl/engine-rest/deployment/{deploymentid}/resources/
 Transform: `dmn13operaton2cprmv.xsl` (method `dmn13`). The result is a `cprmv:DecisionModel`.
 
 !!! warning "Experimental"
-    The DMN 1.3 method is explicitly marked experimental. The `operaton` module splits the identifier on the letter `R`, so it works only when the deployment and resource IDs contain no upper-case `R` themselves.
+    The DMN 1.3 method is explicitly marked experimental. Only decisions deployed without a tenant are found.
 
 ---
 
@@ -168,7 +169,9 @@ Organisations are fetched from the Register van Overheidsorganisaties API (`http
 | `ROOURI{uri}_{date}_{index}` (method `roo-uri`), with the URL-encoded TOOI URI | `ROOURIhttps%3A%2F%2Fidentifier.overheid.nl%2Ftooi%2Fid%2Fgemeente%2Fgm1926_2026-01-01_1` | `…/overheidsorganisaties/{uri}` |
 | `ROO_{date}_{index}` (method `roo-catalogus`) — the whole register, a slow request | `ROO_2026-01-01_1` | `…/overheidsorganisaties` |
 
-The date and index must be present but are not used. The JSON answer becomes a RuleSet through `core_json`, with one `cprmv:Rule` per field. Its `cprmv:isOutputOf` is a public service of the Ministry of the Interior (BZK), with the API as its channel.
+The date and index must be present but are not used. The JSON answer becomes a RuleSet through `core_json`, with one `cprmv:Rule` per field. The whole-register rule set names each organisation by its TOOI URI, in the order of those URIs.
+
+`roo-catalogus` is also the organisation register behind [`/organisations`](../reference/api-endpoints.md#get-organisations): ROO's list with TOOI's begin and end dates, kept in memory for an hour, searchable by name, IRI and date, with the filters `type` (a TOOI class, such as `Gemeente`) and `code` (an organisation code, such as `gm0344`). For one organisation in an RDF format it adds ROO's homepage, a contact point from ROO's contact record, and the jurisdiction. Its `cprmv:isOutputOf` is a public service of the Ministry of the Interior (BZK), with the API as its channel.
 
 ---
 
@@ -190,7 +193,9 @@ Only the `rulesetid` goes into the URL. Transform: `sttr2cprmv.xsl` (method `stt
 
 The API then looks the rule set up in the DSO as a service register (method `dso-service-register`, `DSOService_{rulesetid}_{date}_{index}`, the same URL without `/sttrBestand`): its `functioneleStructuurRef` is the service and its `oin` the organisation. It looks that organisation up in ROO by OIN, and adds `cprmv:isOutputOf` with the service and its competent authority.
 
-Both DSO methods need the caller's own DSO API key, sent to the CPRMV API as the `x-api-key` header, which the API passes on. Without it the answer is `{"error": "'x-api-key'"}`.
+`dso-service-register` is also the service register behind [`/services`](../reference/api-endpoints.md#get-services): for one organisation it reads that organisation's rule sets from the DSO, valid on the date, and groups them by activity, one service per activity with the ids of its rule sets, kept in memory for an hour. A TOOI URI is turned into an OIN through ROO, the organisation register the DSO method utilizes.
+
+Both DSO methods need the caller's own DSO API key, sent to the CPRMV API as the `x-api-key` header, which the API passes on. Without it `/rules` answers `401`, `{"error": "This method needs an x-api-key header, which it passes on to the source."}`; `/services` leaves the register out under `skipped`, or answers `401` when it was the register asked for.
 
 ---
 

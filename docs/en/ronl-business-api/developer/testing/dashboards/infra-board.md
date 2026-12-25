@@ -4,18 +4,31 @@ component: RONL Business API
 
 # Infra-board — tests
 
-**Frontend: 22 files · 351 tests**, including the shared signing panel and the shared linked-documents components.
-**E2E: 2 specs · 8 tests** — 7 passed and 1 skipped on 14 November 2026, as on 3 and 9 October and 7 November; carried forward, not re-run on 18 or 27 November or 13 December, and last measured before React Router 7: no spec changed.
+**Frontend: 25 files**, including the shared signing panel and the shared linked-documents components: the 22 files and 351 tests of the 13 December count, and three files v2026.12.4 added, whose tests were not counted per file (see [Frontend](#frontend)).
+**E2E: 3 specs · 19 tests** — 18 passed and 1 flaky (passed on retry) in the `E2E` gate of 25 December 2026, run 51778078884 on the v2026.12.5 release pull request.
 
-The infra-board is well covered at the unit level — `src/pages/infra-board` is
-at **100%** statements, functions and lines and 98.75% branches, the
-best-covered substantial area in the frontend — and its **two Playwright
-specs** divide the board between them: one driving the shell, one driving the
-work that happens inside it.
+The infra-board is well covered at the unit level — `src/pages/infra-board` was
+at **100%** statements, functions and lines and 98.75% branches at the last
+per-area reading, the best-covered substantial area in the frontend — and its
+**three Playwright specs** divide the board between them: one driving the
+shell, two driving the work that happens inside it, R2.1 and the nine other
+journeyed phases.
 
 ---
 
 ## Frontend
+
+**v2026.12.4 added three files to this board**, for the eDOCS case folder and
+the automatic steps: `InfraBoardDashboard/ZaakmapSjabloonPagina.test.tsx` (the
+template page), `InfraBoardDashboard/useFollowAutomaticSteps.test.ts`
+(following the automatic steps after a completion) and
+`pages/infra-board/zaakmap-model.test.ts` (the folder model), and changed
+`PhaseDetail.test.tsx`, `ProjectDetail.test.tsx`, `InfraBoardDashboard.test.tsx`,
+`InfraCommandPalette.test.tsx`, `InfraSectionRouter.test.tsx`,
+`modes.config.test.ts` and `rip-documents/TaskCompletion.test.tsx`. The
+frontend ran 152 files and 1980 tests, all passing, on 25 December (see
+[Overview](../overview.md)); the per-file counts of this board were not read
+from that run, so the figures below are those of earlier measurements.
 
 Measured on **27 November 2026** at `aa68931`, a tree identical to `main` at
 `7416c65` (v2026.11.6): the frontend package ran 147 files and 1862 tests, all
@@ -159,26 +172,32 @@ modules are exhaustively covered, while the components carry the
 
 ## E2E
 
-**Two specs, eight tests.** Last measured **14 November 2026**, and not re-run for these pages since, as part of the full
-frontend run against the developer's already-running local stack: 60 passed,
-7 skipped, 3.9m. Before that, 7 November 2026: 56 passed, 5 skipped, 6.4m;
+**Three specs, nineteen tests.** Measured in CI on **25 December 2026**, in the
+`E2E` gate on the v2026.12.5 release pull request (run 51778078884, head
+`8dad747`), on a stack the job started on the runner: of the whole frontend
+suite's 80 tests, 73 passed, 1 flaky and 6 skipped, in 3.9 minutes. On
+14 November 2026, against the developer's already-running local stack, the
+board had two specs and eight tests: 60 passed and 7 skipped across the suite,
+3.9m. Before that, 7 November 2026: 56 passed, 5 skipped, 6.4m;
 9 October 2026: 42 passed, 5 skipped, 2.6m;
 3 October 2026: 27 passed, 1 skipped, 2.8m; and 30 August 2026 against `acc`
 at `15dfbf9`: all 27 passing, 1.9m.
 
-| Spec | Tests | 14 November | Covers |
+| Spec | Tests | 25 December, in CI | Covers |
 |---|---:|---|---|
-| `infra-board-journey.spec.ts` | 7 | 7 passed | The shell |
-| `rip-r21-journey.spec.ts` | 1 | **skipped, by its own guard** | The work |
+| `infra-board-journey.spec.ts` | 8 | 8 passed | The shell |
+| `rip-r21-journey.spec.ts` | 1 | passed | The work of R2.1 |
+| `rip-phases-journey.spec.ts` | 10 | 9 passed, 1 flaky (R5.4, passed on retry) | The work of R2.3, R3.1, R3.2, R4.1 (two routes), R5.1 to R5.4 and R6.1 |
 
-These eight are still the largest share of any board in the frontend suite —
+These nineteen are the largest share of any board in the frontend suite —
 see [Coverage per board](../e2e.md#coverage-per-board) for how they sit
-against the other fifty-nine. Two specs new since 9 October also reach this
+against the other sixty-one. Two specs new since 9 October also reach this
 board without belonging to it alone: `process-view.spec.ts` checks the
 project page against the shared ProcessView rules and, on a controlled R2.4
 instance, the *jouw taak* / *geclaimd* / open marks and the parallel bars
 (two of its three tests, both passing), and `accessibility.spec.ts` scans the
-Infra-board for Flevoland (one of its ten, passing).
+Infra-board for Flevoland, the case folder template while it is edited, and
+the R2.1 start form with its case folder block (three of its twelve, passing).
 
 **`infra-board-journey.spec.ts`** drives the board itself: opening on Mijn dag
 with all three werkmodi available, each werkmodus reaching its own surface and
@@ -187,6 +206,14 @@ every account/IOU/hulpmiddelen section rendering real content, the RIP archive
 opening from its own rail entry rather than the IOU one, and the command palette
 jumping straight to a section. One test is a full sweep asserting **no failed
 request and no console error** across the board.
+
+**`rip-phases-journey.spec.ts`** works the other phases the same way: each is
+started for a project that finished the previous phase, every task is
+completed, and the project is found under Gereed, along the routes Infra took
+when it tested on ACC. Forms are filled from the definition the page receives.
+It needs the Linked Data Explorer's fixture bundle with all twelve phases and
+is skipped against production, whose rate limit is too low for its few hundred
+requests.
 
 **`rip-r21-journey.spec.ts`** starts a RIP R2.1 process, works every user task,
 and completes the phase. Its own header puts the division plainly: the first
@@ -214,9 +241,9 @@ so it refuses rather than risk working someone else's process to completion.
 
 That is the guard doing its job, not a gap in the run: a stack configured for
 real signing cannot complete the journey's approval task without a binding
-signature, and the spec refuses before it sends a package. So the R2.1 work
-has not been driven end to end by these pages since 30 August; that needs a
-run against a target in stub mode.
+signature, and the spec refuses before it sends a package. The `E2E` gate
+runs on a fresh stack in stub mode, so there it passes: on 25 December it
+worked every task of R2.1.
 
 !!! success "Resolved in v2026.12.0 (#508): the journey stalled on a task's documents"
     Against localhost with the RIP models that declare linked documents,

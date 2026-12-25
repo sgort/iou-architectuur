@@ -558,7 +558,7 @@ Before going to production with real DigiD:
 - [ ] Keycloak configured with real DigiD IdP
 - [ ] BSN attribute mapped from DigiD SAML assertion
 - [ ] Keycloak maps the DigiD subject to the `bsn` claim (today the mapper reads a user attribute)
-- [ ] The frontend no longer writes the decoded token to the browser console ([#477](https://github.com/open-regels/ronl-business-api/issues/477))
+- [x] The frontend no longer writes the decoded token to the browser console ([#477](https://github.com/open-regels/ronl-business-api/issues/477))
 - [ ] Backend validates BSN format (9 digits, valid check digit)
 - [ ] Rate limits configured per municipality
 - [ ] Audit logging enabled with 7-year retention

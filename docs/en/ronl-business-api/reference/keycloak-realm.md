@@ -113,7 +113,7 @@ The Linked Data Explorer's nightly DSO map workflow signs in with a client of it
 
 ## Identity provider: `entra-flevoland`
 
-An OIDC provider for Provincie Flevoland's Entra ID, configured by `scripts/keycloak-add-entra-idp.sh` rather than by the realm export, because it carries a client secret. Its mappers set `municipality = flevoland`, `organisation_type = province` and `assurance_level = substantieel`, and map the Entra app roles `IOU_ADMIN`, `IOU_USERS`, `IOU_PA`, `IOU_INFRA` and `IOU_WOO` to `admin`, `caseworker`, `public-affairs`, `infra-projectteam` and `woo-coordinatie`, on every login. The provider is hidden on the Keycloak login form (`hideOnLogin`); Flevoland employees reach it through the landing page. It stores the Entra tokens it receives (`storeToken`, with `offline_access` in its default scope), so the backend can act in eDOCS as the person; the same script adds the `broker` client's `read-token` role to `default-roles-ronl` and the `broker-roles` client mapper to `ronl-business-api`. None of this is in the realm export. See [Entra ID](../developer/deployment/entra-id.md).
+An OIDC provider for Provincie Flevoland's Entra ID, configured by `scripts/keycloak-add-entra-idp.sh` rather than by the realm export, because it carries a client secret. Its mappers set `municipality = flevoland`, `organisation_type = province` and `assurance_level = substantieel`, and map the Entra app roles `IOU_ADMIN`, `IOU_USERS`, `IOU_PA`, `IOU_INFRA` and `IOU_WOO` to `admin`, `caseworker`, `public-affairs`, `infra-projectteam` and `woo-coordinatie`, on every login. The provider is hidden on the Keycloak login form (`hideOnLoginPage` in the provider's config, the key Keycloak 23 reads); Flevoland employees reach it through the landing page. It stores the Entra tokens it receives (`storeToken`, with `offline_access` in its default scope), so the backend can act in eDOCS as the person; the same script adds the `broker` client's `read-token` role to `default-roles-ronl` and the `broker-roles` client mapper to `ronl-business-api`. None of this is in the realm export. See [Entra ID](../developer/deployment/entra-id.md).
 
 The export itself carries two SAML providers, `digid` (DigiD) and `eidas` (eIDAS), both disabled.
 
@@ -121,7 +121,7 @@ The export itself carries two SAML providers, `digid` (DigiD) and `eidas` (eIDAS
 
 ## Realm roles
 
-The realm defines 61 roles.
+The realm defines 62 roles.
 
 ### General
 
@@ -135,6 +135,7 @@ The realm defines 61 roles.
 | `hr-medewerker` | HR department employee who manages staff onboarding |
 | `infra-projectteam` | Infrastructure project team member — can claim RIP Phase 1 tasks |
 | `infra-medewerker` | Infrastructure employee role assigned via HR onboarding DMN |
+| `infra-zaakmap-beheer` | Infra-board: may change the eDOCS case folder template that new RIP projects start from (shown as *Zaakmap-sjabloon beheren*) |
 
 ### Management capacity claim
 
@@ -241,7 +242,7 @@ The export defines 33 test users, all with password `test123` and `assurance_lev
 | `test-mngr-flevoland` | `flevoland` | `province` | `caseworker`, `manager` |
 | `test-indiener-flevoland` | `flevoland` | `province` | `caseworker`, `besluit-indiener` |
 | `test-besluit-flevoland` | `flevoland` | `province` | `caseworker`, `besluit-jurist`, `besluit-bestuursautoriteit`, `besluit-ondertekenaar`, `besluit-registratie` |
-| `test-infra-flevoland` | `flevoland` | `province` | `caseworker`, `infra-projectteam`, `infra-medewerker`, and all 34 `rip-*` roles |
+| `test-infra-flevoland` | `flevoland` | `province` | `caseworker`, `infra-projectteam`, `infra-medewerker`, `infra-zaakmap-beheer`, and all 34 `rip-*` roles |
 | `test-infra-pl-flevoland` | `flevoland` | `province` | `infra-medewerker`, `infra-projectteam`, `rip-projectleider` |
 | `test-infra-po-flevoland` | `flevoland` | `province` | `infra-medewerker`, `infra-projectteam`, `rip-projectondersteuner` |
 | `test-infra-ao-flevoland` | `flevoland` | `province` | `infra-medewerker`, `infra-projectteam`, `rip-ao` |

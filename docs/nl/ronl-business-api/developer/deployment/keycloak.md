@@ -1,3 +1,7 @@
+---
+component: RONL Business API
+---
+
 # Keycloak (VM)
 
 !!! info "Documentatie in ontwikkeling"
@@ -19,15 +23,15 @@
 
 ---
 
-## Deploying to ACC
-
-# Expected: {"status":"UP"}
-
-# Expected: JSON with endpoints
+## Custom RONL Theme
 
 ---
 
-## Deploying to PROD
+## ACC: deployed by a reconciler
+
+---
+
+## PROD: deployed by hand
 
 ---
 
@@ -35,16 +39,28 @@
 
 ---
 
+## Updating the Theme
+
+---
+
 ## Backup
 
-# Daily backup of PROD Keycloak database
+---
+
+## Monitoring
 
 ---
 
-## Updating Keycloak
-
-# Update docker-compose.yml image tag, then:
+## Troubleshooting
 
 ---
 
-## Connecting the backend
+## Security Considerations
+
+---
+
+## URLs
+
+---
+
+## Related Documentation

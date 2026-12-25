@@ -27,7 +27,7 @@ Every request to a protected endpoint passes through JWT validation before any r
 
 1. The `Authorization: Bearer <token>` header is extracted; a missing or malformed header is rejected with `401 MISSING_TOKEN`.
 2. The signing key is fetched from Keycloak's JWKS endpoint, matched by the token's `kid`, and cached to avoid a lookup on every request.
-3. The signature is verified (RS256 only), and the token's `exp`, `iss`, and `aud` claims are checked against the configured issuer and audience.
+3. The signature is verified (RS256 only), and the token's `exp`, `iss`, and `aud` claims are checked against the configured issuer and audience. The token must also be an **access token**: its `typ` claim must be `Bearer`. An ID token issued to the same client carries the same issuer and audience, so only its type tells it apart; an ID token, a refresh token or a token without `typ` is rejected — on routes where signing in is optional too, since a token that is sent is always validated.
 4. On success, the decoded claims are attached to the request as the authenticated caller's identity for every downstream check.
 
 A token that fails any of these steps is rejected with `401 INVALID_TOKEN` before it reaches a route handler.

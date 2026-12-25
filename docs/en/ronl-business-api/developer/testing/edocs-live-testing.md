@@ -33,6 +33,9 @@ shapes, see [API Specification](../../reference/api-specification.md), under **D
 | `GET /v1/edocs/workspaces/:id/documents` | ✓ | Works (empty-list case) — see [Workspace-documents endpoint](#workspace-documents-endpoint-didnt-exist); non-empty workspace content has since been observed through the Infra-board's routes, not through this one |
 | `POST /documents/{id}/references` (DM server, via the RIP upload) | ✓ | Works — files a standalone upload into a workspace (24 Nov 2026); the way the Infra-board gets an upload into the projectmap |
 | `GET /folders/{id}` (DM server, via `/v1/rip/instances/:id/workspace?folderId=`) | ✓ | Works — a folder's content as flat items, like a workspace's (23 Nov 2026) |
+| `POST /searches/evaluation` (DM server, the case folder search) | ✓ | Works — takes JSON, not the multipart the spec names, and honours its criteria, unlike the `filter` of the list endpoints; finds a project's case folder kept as an ordinary folder (test library, 21 Dec 2026, as recorded in `edocs.service.ts`) |
+| Folder profile (DM server, `findFolder`) | ✓ | Works — tells a folder number from a document or a number that does not exist, which listing the content cannot (test library, 21 Dec 2026, as recorded in `edocs.service.ts`) |
+| Case folder create (`ensureCaseFolder`, with `EDOCS_CASE_FOLDER_CREATE_ENABLED=true`) | — | No live result recorded. `.env.example` says the account was granted rights to create and fill folders on the test library on 23 Dec 2026; creation is off on ACC and PROD ([#590](https://github.com/open-regels/ronl-business-api/issues/590)) |
 | `GET /v1/edocs/documents/:id/profile` | ✓ | Works — `200` |
 | `GET /v1/edocs/documents/:id/versions` | ✓ | Works — see [Versions list parsing](#versions-list-parsing-was-wrong) |
 | `GET /v1/edocs/documents/:id/versions/:version` | ✓ | Works — only with the literal value `0`, see [Download](#download-wrong-shape-and-wrong-version-id) |

@@ -12,8 +12,8 @@ highlight fragments, and turn those fragments into structured **Fact**, **Act**,
 a TriplyDB knowledge graph and reused by the rest of the RONL ecosystem.
 
 No RDF knowledge is required to interpret a source. The user works with highlighted text and
-form fields; the editor builds the FLINT graph behind the scenes and serialises it to Turtle
-through a dedicated conversion service.
+form fields; the editor builds the FLINT graph behind the scenes and serialises it to RDF
+(TriG) through a dedicated conversion service.
 
 !!! info "Names you will encounter"
     The product is titled **Norm Editor** in its README and in the application header, the
@@ -56,8 +56,7 @@ graph TB
         WEB[web<br/>Vue 3 SPA frontend]
         BACKEND[backend<br/>Node / Express + TriplyDB client]
         NLP[nlp-api<br/>BERTje token classifier]
-        UNWRAP[unwrap-api<br/>RDF &rarr; JSON]
-        WRAPUP[wrap-up-api<br/>JSON &rarr; RDF]
+        RDF[rdf-api<br/>JSON &harr; RDF]
     end
 
     TRIPLY[(TriplyDB<br/>knowledge graph)]
@@ -65,16 +64,15 @@ graph TB
     Browser --> NGINX
     NGINX -->|/*| WEB
     NGINX -->|/api/predict| NLP
-    NGINX -->|/api/process_graph| UNWRAP
-    NGINX -->|/api/process_and_save| WRAPUP
+    NGINX -->|/api/process_graph| RDF
+    NGINX -->|/api/process_and_save| RDF
     NGINX -->|/api/*| BACKEND
     BACKEND <--> TRIPLY
 
     style WEB fill:#4a90e2,color:#fff
     style BACKEND fill:#50c878
     style NLP fill:#e17000,color:#fff
-    style UNWRAP fill:#ffd700
-    style WRAPUP fill:#ffd700
+    style RDF fill:#ffd700
     style TRIPLY fill:#c0b3ff
 ```
 
@@ -86,13 +84,12 @@ graph TB
 | `web` | Vue 3 + Quasar (SPA) | The editor user interface | 8080 (internal) |
 | `backend` | Node.js + Express + `@triply/triplydb` | Reads and writes sources and tasks in TriplyDB | 3000 |
 | `nlp-api` | Python + Flask + Transformers | Predicts act-frame entities from Dutch text | 8081 |
-| `unwrap-api` | Python + Flask + RDFLib | Converts FLINT RDF into editor JSON | 5001 |
-| `wrap-up-api` | Python + Flask + RDFLib | Converts editor JSON into FLINT RDF | 5002 |
+| `rdf-api` | Python + Flask + RDFLib | Converts editor JSON into FLINT RDF and back | 5001 |
 
-The two "wrapping" services are mirror images of each other: `wrap-up-api` serialises an
-interpretation into RDF for storage, and `unwrap-api` parses RDF back into the JSON the
-editor understands. Together they give the editor a lossless round trip to and from the
-triple store.
+One service holds both directions of the conversion: `rdf-api` serialises an interpretation
+into RDF for storage, and parses RDF back into the JSON the editor understands. The round trip
+to and from the triple store keeps the frames, with a short list of known lossy fields
+(see [Backend & API services](developer/backend-and-apis.md#the-conversion-round-trip)).
 
 ### Data flow
 
@@ -106,23 +103,26 @@ Load source (JSON-LD)  →  select sentences  →  annotate fragments
 **Saving to TriplyDB**
 
 ```
-Editor state  →  convertInterpretationToJson()  →  wrap-up-api  →  Turtle/TriG  →  backend  →  TriplyDB
+Editor state  →  convertInterpretationToJson()  →  rdf-api  →  TriG  →  backend  →  TriplyDB
 ```
 
 **Loading from TriplyDB**
 
 ```
-backend (SPARQL + graph export)  →  TriG  →  unwrap-api  →  editor JSON  →  parseJsonToInterpretation()  →  editor state
+backend (SPARQL + graph export)  →  TriG  →  rdf-api  →  editor JSON  →  parseJsonToInterpretation()  →  editor state
 ```
 
 ### Deployment pipeline
 
 ```
-docker compose up        →  full stack on http://localhost
-./deploy.sh              →  Azure Container Apps behind an Application Gateway (Bicep IaC)
+docker compose up                  →  full stack on http://localhost
+./deploy.sh                        →  Azure infrastructure: Container Apps behind an Application Gateway (Bicep IaC)
+push to acc  →  GitHub Actions     →  images built and rolled out to acceptance
+promotion pull request to main     →  the same images rolled out to production
 ```
 
-See [Deployment](developer/deployment.md) for the production topology.
+The code is on GitHub, [`open-regels/norm-editor`](https://github.com/open-regels/norm-editor).
+See [Deployment](developer/deployment.md) for the production topology and the release flow.
 
 ---
 
@@ -157,5 +157,5 @@ execution and visualisation tools.
 ---
 
 **Documentation Version**: 1.0
-**Last Updated**: June 2026
-**License**: Apache License 2.0 (frontend & NLP API), EUPL-1.2 (conversion services) — see each repository
+**Last Updated**: December 2026
+**License**: Apache License 2.0

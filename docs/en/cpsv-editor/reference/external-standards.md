@@ -62,7 +62,8 @@ Note also that `cprmv:implements` does not exist — the correct relation is
 
 | Service | URL |
 |---|---|
-| Operaton rule engine | <https://operaton.open-regels.nl> |
+| Operaton rule engine (production) | <https://operaton.open-regels.nl> |
+| Operaton rule engine (acceptance) | <https://acc.operaton.open-regels.nl> |
 | Operaton documentation | <https://docs.operaton.org> |
 | TriplyDB instance | <https://open-regels.triply.cc> |
 

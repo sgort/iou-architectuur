@@ -21,6 +21,8 @@ component: Norm Editor
 
 ## backend
 
+### `GET /health`
+
 ### `GET /`
 
 ### `GET /api/getSources`
@@ -39,13 +41,11 @@ component: Norm Editor
 
 ### `POST /api/predict`
 
----
-
-## unwrap-api
+### `GET /health`
 
 ---
 
-## wrap-up-api
+## rdf-api
 
 ---
 

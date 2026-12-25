@@ -72,7 +72,7 @@ component: RONL Business API
 
 | Variable | Required | Description |
 |---|---|---|
-| `OPERATON_BASE_URL` | Yes | `https://operaton.open-regels.nl/engine-rest` |
+| `OPERATON_BASE_URL` | Yes | The engine's REST root. Each tier has its own engine: ACC `https://acc.operaton.open-regels.nl/engine-rest`, PROD `https://operaton.open-regels.nl/engine-rest` |
 | `OPERATON_TIMEOUT` | `30000` | Operaton request timeout in ms |
 | `OPERATON_USERNAME` | Yes on ACC/PROD | The backend's service account on the engine. The engine's REST API requires a login since v2026.11.1, and `validateConfig` refuses a production start (`NODE_ENV=production`, which ACC and PROD both run) without it. Used by `OperatonService`, the external-task worker and the assistant's Operaton tools |
 | `OPERATON_PASSWORD` | Yes on ACC/PROD | Its password; same rule |
@@ -133,6 +133,8 @@ With `EDOCS_STUB_MODE=false` the backend refuses to start unless `EDOCS_USER_ID`
 | `EDOCS_WORKSPACE_UPLOAD_ENABLED` | No | `false` | How the Infra-board's linked-document uploads reach the project's workspace. `false`: the file goes to eDOCS on its own and is then filed into the workspace as a reference (`POST /documents/{id}/references`), the path that works on the DM server today. `true`: the upload names the workspace directly, which the DM server still refuses; set it once that works |
 | `EDOCS_LINKED_UPLOAD_FORM` | No | empty | The eDOCS profile form for those uploads. Empty: a standalone upload uses `D_INTERN_NIEUW`, and an upload straight into the workspace sends no form. Which document type the archive expects is still to be agreed |
 | `EDOCS_LINKED_UPLOAD_MAX_MB` | No | `20` | The largest file those uploads accept, in MB, before base64. The upload route parses its own JSON body up to this size (base64 included), past the 1 MB limit of every other route; a larger file is refused with `413 FILE_TOO_LARGE`. A value that is not a positive number falls back to 20. `GET /v1/rip/instances/{id}/documents` returns the limit as `uploadMaxBytes`, and the Infra-board refuses a larger file by it before sending; until that answer is in, it uses 20 MB |
+| `EDOCS_CASE_FOLDER_CREATE_ENABLED` | No | `false` | `true` lets R2.1 create a project's case folder and its subfolders in eDOCS when eDOCS has none. Needs an eDOCS account that may create and fill folders. Off on ACC and PROD ([#590](https://github.com/open-regels/ronl-business-api/issues/590)); with it off, R2.1 starts without a case folder and the chosen structure stays recorded with the project |
+| `EDOCS_CASE_FOLDER_DEPARTMENT` | No | `B29 INFRA PROJ` | The `UV_AFD_NAAM` of the folders R2.1 creates; their eDOCS forms require it |
 | `EDOCS_MCP_ENABLED` | No | `false` | Enables the AI assistant's eDOCS tools (`.env.example` sets `true`) |
 | `EDOCS_MCP_CLIENT_ID` | No | `edocs-mcp-client` | The Keycloak client the eDOCS MCP subprocess authenticates as when a call carries no person |
 | `EDOCS_MCP_CLIENT_SECRET` | Conditional | — | Its client secret; needed when `EDOCS_MCP_ENABLED=true` |
@@ -263,6 +265,7 @@ Since v2026.12.2 the addresses are not built into the JavaScript. They reach the
 | `keycloakRealm` | `KEYCLOAK_REALM` | `VITE_KEYCLOAK_REALM` | No, default `ronl` | The realm the frontend signs in to |
 | `keycloakClientId` | `KEYCLOAK_CLIENT_ID` | `VITE_KEYCLOAK_CLIENT_ID` | No, default `ronl-business-api` | The client it signs in with |
 | `ldeApiUrl` | `LDE_API_URL` | `VITE_LDE_API_URL` | Yes | LDE public API base URL, including `/v1`. Used by `ProcesBibliotheek` to fetch deployed BPMN bundles. ACC: `https://acc.backend.linkeddata.open-regels.nl/v1`. PROD: `https://backend.linkeddata.open-regels.nl/v1` |
+| `operatonUrl` | `OPERATON_URL` | `VITE_OPERATON_URL` | Yes | The process engine's base URL, without `/engine-rest`; the *Operaton Cockpit* card under Gereedschap opens it. ACC: `https://acc.operaton.open-regels.nl`. PROD: `https://operaton.open-regels.nl` |
 
 A missing required setting stops the page with one Dutch sentence naming it, and sign-in does not start.
 
@@ -314,12 +317,13 @@ api           CNAME   ronl-business-api-prod.azurewebsites.net
 mijn          CNAME   <prod-static-web-app>.azurestaticapps.net
 ```
 
-VM subdomains use A records pointing to the VM's public IP:
+VM subdomains use A records. ACC Keycloak and the ACC engine run on the ACC VM that also runs ACC CPRMV; production's Keycloak and engine on the production VM:
 
 ```
-acc.keycloak  A   <VM_IP>
-keycloak      A   <VM_IP>
-operaton      A   <VM_IP>
+acc.keycloak  A   <ACC_VM_IP>
+acc.operaton  A   <ACC_VM_IP>
+keycloak      A   <PROD_VM_IP>
+operaton      A   <PROD_VM_IP>
 ```
 
 ---

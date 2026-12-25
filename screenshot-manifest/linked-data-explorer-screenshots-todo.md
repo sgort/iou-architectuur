@@ -1,6 +1,9 @@
 # Linked Data Explorer — screenshots to capture
 
-*A running record across syncs, newest first. Last reviewed for **v2026.12.7** on
+*A running record across syncs, newest first. Last reviewed for **v2026.12.8** on
+25 December 2026 — nothing new and nothing to replace: the only visible change is where the
+existing *View in Operaton Cockpit* link on a DRD card leads, not how it looks; the scripted
+pictures are retaken at the new build. Before that, **v2026.12.7** on
 19 December 2026 — nothing new; two open REPLACE rows were taken by the script. Before that, **v2026.12.3** on
 12 December 2026 — one REPLACE. Before that, **v2026.12.2** on
 8 December 2026 — nothing to capture; a stale map header was left as it is, by choice. Before that, **v2026.12.1** on

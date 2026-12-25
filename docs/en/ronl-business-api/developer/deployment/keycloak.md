@@ -4,9 +4,18 @@ component: RONL Business API
 
 # Keycloak Deployment (VM)
 
-Keycloak runs in Docker on the VM (`open-regels.nl`). Two fully isolated instances run in parallel: ACC and PROD. Each has its own PostgreSQL database container (`postgres:16-alpine`, pinned by digest) and the custom RONL theme.
+Keycloak runs in Docker, as two fully isolated instances on two VMs. Each has its own PostgreSQL database container (`postgres:16-alpine`, pinned by digest) and the custom RONL theme.
 
-The theme exists once in the repository, in `keycloak-themes/ronl/`: the local stack loads it from there, and the VM's `/opt/keycloak/themes` folder, which both compose files mount, is filled from it by hand. The older copy under `deployment/vm/keycloak/themes/` was mounted by nothing and has been removed. Automating the VM side is [#196](https://github.com/open-regels/ronl-business-api/issues/196).
+| | ACC — `acc.keycloak.open-regels.nl` | PROD — `keycloak.open-regels.nl` |
+|---|---|---|
+| VM | `vm-cprmv-acc`, next to ACC CPRMV, behind CPRMV's Caddy (since 22 December 2026) | the production VM (`open-regels.nl`), behind its own Caddy |
+| Configuration | `deployment/keycloak-acc/` | `deployment/vm/keycloak/prod/` |
+| Deployed by | a reconciler on the VM, from what is merged into `acc` — see [ACC: deployed by a reconciler](#acc-deployed-by-a-reconciler) | hand — see [PROD: deployed by hand](#prod-deployed-by-hand) |
+| Image | Keycloak 23.0, pinned by digest | Keycloak 23.0 |
+
+The theme exists once in the repository, in `keycloak-themes/ronl/`. The local stack loads it from there, the ACC reconciler puts it in place on the ACC VM, and on the production VM the `/opt/keycloak/themes` folder that its compose file mounts is filled from it by hand. Automating the production VM is [#196](https://github.com/open-regels/ronl-business-api/issues/196).
+
+ACC's step-by-step runbook — the reconciler, its status, the hold file, recovery and installation — is `deployment/keycloak-acc/README.md` in the repository. This page summarises it.
 
 <figure markdown style="width:100%; margin:0;">
   ![Screenshot: Keycloak Custom Theme Login Page](../../../../assets/screenshots/ronl-keycloak-digid-login.png)
@@ -19,10 +28,14 @@ The theme exists once in the repository, in `keycloak-themes/ronl/`: the local s
 
 ```
 ronl-business-api/
+├── deployment/keycloak-acc/        # ACC, on vm-cprmv-acc
+│   ├── compose.yml                 # Keycloak and its PostgreSQL; with the theme, the release
+│   ├── .env.example                # the two passwords (placed by hand, mode 0600)
+│   ├── keycloak-acc.caddy          # the site for CPRMV's Caddy, with the admin gate
+│   ├── reconciler/                 # reconcile.sh, its systemd timer, install.sh, bats tests
+│   ├── test/                       # compose and workflow tests, the site harness
+│   └── README.md                   # the runbook
 ├── deployment/vm/keycloak/
-│   ├── acc/
-│   │   ├── docker-compose.yml      # ACC configuration; mounts /opt/keycloak/themes
-│   │   └── .env.example            # ACC environment template
 │   └── prod/
 │       ├── docker-compose.yml      # PROD configuration; mounts /opt/keycloak/themes
 │       └── .env.example            # PROD environment template
@@ -44,7 +57,7 @@ ronl-business-api/
 
 ## Prerequisites
 
-On the VM (Ubuntu 24.04 LTS):
+On the production VM (Ubuntu 24.04 LTS); the ACC VM is set up as CPRMV's — see [CPRMV VM deployment](../../../cprmv-api/developer/vm-deployment.md):
 
 - Docker Engine 24+
 - Docker Compose 2.x
@@ -192,209 +205,49 @@ Both citizen (test/fallback) and caseworker login forms include a "← Terug naa
 
 The `href` fallback (`client.baseUrl`) points to the frontend root URL configured in Keycloak Admin → Clients → `ronl-business-api` → Root URL. This is only used if JavaScript is disabled. The `history.go(-2)` skip is necessary because the browser history stack at this point is: `/ → /auth → [Keycloak]`, and `history.back()` would land on `/auth`, which immediately redirects back to Keycloak.
 
-!!! note "Container restart required after theme changes"
-    Keycloak caches theme templates at startup. Any change to `.ftl` or `.css` files requires a container restart to take effect — regardless of whether Keycloak is running in development or production mode. Theme changes do not require an image rebuild.
+!!! note "When a theme change takes a restart"
+    On the production VM a change to `.ftl` or `.css` files takes effect after a container restart; it does not need an image rebuild. On ACC the reconciler swaps the theme in place while Keycloak runs `start-dev`, without a restart.
 
 ---
 
-## Deploying to ACC
+## ACC: deployed by a reconciler
 
-### Step 1 — Prepare theme files
+ACC Keycloak runs on `vm-cprmv-acc`, the VM that also runs ACC CPRMV, and is reached through CPRMV's Caddy. Nobody deploys it by hand: a merge into `acc` reaches the VM within minutes. The same model deploys the ACC process engine — see [Operaton deployment](operaton.md) — and follows CPRMV's framework for its own VM.
 
-On your local machine:
+**A release is content, not a commit.** The release is the content of `deployment/keycloak-acc/compose.yml` and `keycloak-themes/ronl/`. A systemd timer runs the reconciler every 2 minutes as the system user `keycloak-acc`; it fetches `acc` from GitHub (nothing connects in) and deploys only when the release changed. Any other merge changes nothing on the VM.
 
-```bash
-cd ~/Development/ronl-business-api
+- **Theme only**: the theme is swapped in place, with no restart and nobody signed out.
+- **Anything else**: a `pg_dump` of the database first, into `/opt/keycloak-acc/backups/` (mode 0600, the newest five kept), then `docker compose up -d --wait`. If the dump fails, nothing is deployed. If Keycloak is recreated, everyone is signed out of ACC.
+- **Verification**: both services healthy, the discovery document names the issuer `https://acc.keycloak.open-regels.nl/realms/ronl` (the check sends `X-Forwarded-Proto: https`), and the theme is in place.
+- **A failed deploy** puts back the release that ran before only when the Keycloak image is identical and PostgreSQL stays on the same major version. After any other image change Keycloak may have migrated the database, so the reconciler restores nothing and writes the hold file itself.
+- **The hold file** (`/opt/keycloak-acc/hold`) stops all deploys and restores while manual work is done; its first line is published in the status, so it carries an issue number and nothing else.
+- **`retry <release>`** takes a failed release off the failed list; **`adopt <release>`** records that a release brought up by hand runs, after checking it is healthy. Both wait for a running reconcile, through the same lock.
+- **It never touches CPRMV**, the site file or the admin allowlist; those stay manual.
 
-# Create theme tarball
-cd keycloak-themes
-tar -czf ronl-theme.tar.gz ronl/
+The reconciler publishes its state at `https://acc.keycloak.open-regels.nl/deploy-status.json` — `running`, `waiting`, `failed`, `broken` or `held`, with the running release, its image digests and whether the installed reconciler matches the repository's. `.github/workflows/keycloak-acc-status.yml` reads it daily and opens an issue when something is off (see [CI/CD](../cicd.md)). `deployment/keycloak-acc/reconciler/install.sh` installs or updates the reconciler (user `keycloak-acc`, files under `/opt/keycloak-acc`).
 
-# Upload to VM
-scp ronl-theme.tar.gz user@your-vm:/tmp/
-```
+**The admin gate.** The site file `deployment/keycloak-acc/keycloak-acc.caddy` lets the admin console, the admin API and the `master` realm answer only to the addresses on an allowlist kept on the VM. Everyone else gets 403; a path with a `;` path parameter, which could bypass the gate, gets 400 from everyone; and with the list missing or empty nobody gets in, so the gate fails closed ([#551](https://github.com/open-regels/ronl-business-api/issues/551)). Sign-in to `ronl` is never gated. The site file is changed in the repository, validated by CI against CPRMV's Caddy, and copied to the VM by hand. The gate covers ACC.
 
-### Step 2 — Deploy theme on VM
+**The move.** On 22 December 2026 ACC Keycloak moved from the production VM to `vm-cprmv-acc`, with the same image, hostname and realm signing keys; `scripts/keycloak-compare-realms.sh` compared the two instances before DNS moved. The old VM's ACC Keycloak and `deployment/vm/keycloak/acc/` are removed ([#584](https://github.com/open-regels/ronl-business-api/pull/584)).
 
-SSH into the VM:
+---
 
-```bash
-ssh user@your-vm
+## PROD: deployed by hand
 
-# Create themes directory (one-time setup)
-sudo mkdir -p /opt/keycloak/themes
-sudo chown 1000:1000 /opt/keycloak/themes
-sudo chmod 755 /opt/keycloak/themes
-
-# Extract theme
-cd /tmp
-tar -xzf ronl-theme.tar.gz
-
-# Install theme
-sudo rm -rf /opt/keycloak/themes/ronl
-sudo mv ronl /opt/keycloak/themes/
-
-# Set permissions (Keycloak runs as UID 1000)
-sudo chown -R 1000:1000 /opt/keycloak/themes/ronl
-sudo chmod -R 755 /opt/keycloak/themes/ronl
-sudo find /opt/keycloak/themes/ronl -type f -exec chmod 644 {} \;
-
-# Verify
-ls -la /opt/keycloak/themes/ronl/login/
-
-# Cleanup
-rm /tmp/ronl-theme.tar.gz
-```
-
-### Step 3 — Update docker-compose.yml
-
-The docker-compose.yml must mount the themes directory:
-
-```yaml
-services:
-  keycloak-acc:
-    image: quay.io/keycloak/keycloak:23.0
-    container_name: keycloak-acc
-    volumes:
-      - ./ronl-realm.json:/opt/keycloak/data/import/ronl-realm.json:ro
-      - keycloak-acc-data:/opt/keycloak/data
-      - /opt/keycloak/themes:/opt/keycloak/themes:ro  # Theme volume mount
-```
-
-**Update on VM:**
-
-```bash
-cd /home/steven/keycloak/acc
-
-# Backup current config
-cp docker-compose.yml docker-compose.yml.backup
-
-# Edit to add theme volume
-nano docker-compose.yml
-# Add: - /opt/keycloak/themes:/opt/keycloak/themes:ro
-
-# Recreate container to apply volume mount
-docker compose down
-docker compose up -d
-
-# Wait for startup
-sleep 30
-
-# Check logs
-docker compose logs keycloak-acc --tail 50
-```
-
-### Step 4 — Copy configuration files to VM
-
-```bash
-# On local machine
-cd ~/Development/ronl-business-api
-
-# Copy docker-compose.yml
-scp deployment/vm/keycloak/acc/docker-compose.yml user@your-vm:~/keycloak/acc/
-
-# Copy realm file
-scp config/keycloak/ronl-realm.json user@your-vm:~/keycloak/acc/
-```
-
-### Step 5 — Create environment file
-
-```bash
-# On VM
-cd ~/keycloak/acc
-
-# Generate secure password
-ADMIN_PW=$(openssl rand -base64 32)
-
-# Create .env file
-cat > .env << EOF
-KEYCLOAK_ADMIN_PASSWORD=$ADMIN_PW
-EOF
-
-chmod 600 .env
-
-# Save password securely
-echo "ACC Admin: $ADMIN_PW" >> ~/keycloak-passwords-acc.txt
-chmod 600 ~/keycloak-passwords-acc.txt
-```
-
-### Step 6 — Start Keycloak
-
-```bash
-cd ~/keycloak/acc
-
-# Start services
-docker compose up -d
-
-# Watch logs
-docker compose logs -f keycloak-acc
-
-# Wait for: "Keycloak started" and "Realm 'ronl' imported"
-```
-
-### Step 7 — Configure theme in Admin Console
-
-1. **Open Admin Console:** https://acc.keycloak.open-regels.nl/admin
-2. **Login** with admin credentials (from `~/keycloak-passwords-acc.txt`)
-3. **Select realm:** Switch to `ronl` realm (top-left dropdown)
-4. **Configure theme:**
-   - Left menu → **Realm Settings**
-   - Tab → **Themes**
-   - **Login Theme:** Select `ronl` from dropdown
-   - Click **Save**
-5. **Configure localization:**
-   - Tab → **Localization**
-   - **Internationalization:** Toggle ON
-   - **Supported Locales:** Ensure `nl` and `en` are checked
-   - **Default Locale:** Select `nl`
-   - Click **Save**
+Production Keycloak runs on the production VM, from `deployment/vm/keycloak/prod/`, and is deployed by hand: copy the compose file and the realm file to the VM, create `.env` with the admin password (mode 0600), start it with `docker compose up -d`, and set the realm's login theme to `ronl` and its localization (`nl` default, `nl` and `en` supported) in the admin console. Test a change on ACC first, deploy during a maintenance window, and keep PROD's admin password separate from ACC's.
 
 <figure markdown style="width:100%; margin:0;">
   ![Screenshot: Keycloak Admin Console Theme Configuration](../../../../assets/screenshots/ronl-keycloak-admin-theme-config.png)
   <figcaption>Keycloak Admin Console showing theme selection</figcaption>
 </figure>
 
-### Step 8 — Verify deployment
-
-```bash
-# Check container status
-docker ps | grep keycloak-acc
-# Should show: (healthy)
-
-# Test health endpoint
-curl https://acc.keycloak.open-regels.nl/health/ready
-# Should return: {"status":"UP"}
-
-# Verify theme is mounted
-docker exec keycloak-acc ls -la /opt/keycloak/themes/ronl/login/
-# Should show: login.ftl, theme.properties, resources/, messages/
-
-# Test in browser (incognito to skip cache)
-# Visit: https://acc.mijn.open-regels.nl
-# Click "Inloggen met DigiD"
-# Should see themed login page with blue gradient header
-```
-
----
-
-## Deploying to PROD
-
-Follow the same steps using `deployment/vm/keycloak/prod/` and hostname `keycloak.open-regels.nl`.
-
-**Important differences for PROD:**
-
-- Use separate admin password (stored in `~/keycloak-passwords-prod.txt`)
-- Update `KC_HOSTNAME` to `keycloak.open-regels.nl`
-- Use `KC_LOG_LEVEL: warn` instead of `info`
-- Test thoroughly in ACC before deploying to PROD
-- Deploy during maintenance window
-- Notify users of planned downtime
+Moving production onto a reconciler as well is [#196](https://github.com/open-regels/ronl-business-api/issues/196).
 
 ---
 
 ## Realm import
 
-`docker-compose.yml` starts Keycloak with `--import-realm` and mounts `ronl-realm.json` into `/opt/keycloak/data/import/`. Keycloak imports the file only when the realm `ronl` does not exist yet — on a new environment's first start. It configures:
+The local stack and PROD's `docker-compose.yml` start Keycloak with `--import-realm` and mount `ronl-realm.json` into `/opt/keycloak/data/import/`. Keycloak imports the file only when the realm `ronl` does not exist yet — on a new environment's first start. ACC's `compose.yml` imports nothing: its realm came with its database when it moved. The file configures:
 
 - **Realm `ronl`** with brute-force protection
 - **Client `ronl-business-api`** (public, with PKCE and a redirect allow-list) and the machine-to-machine clients
@@ -427,9 +280,11 @@ KEYCLOAK_URL=https://acc.keycloak.open-regels.nl ROLE_PREFIX=besluit- GRANT_USER
   bash scripts/keycloak-add-rip-roles.sh
 ```
 
-Each script prompts for the Keycloak admin password when `ADMIN_PASSWORD` is unset; `keycloak-add-rip-roles.sh`, `keycloak-add-entra-idp.sh`, `keycloak-add-lde-clients.sh`, `keycloak-restrict-rba-client.sh`, `keycloak-add-brp-raadpleger.sh` and `keycloak-add-dso-map-client.sh` also accept `--dry-run`. `keycloak-add-lde-clients.sh` needs `LDE_ORIGIN` and `TTL_ORIGIN` as well, and refuses its two test-account options, `--with-e2e` and `--with-test-author`, against production. It recognises production by the host name in `KEYCLOAK_URL`, `keycloak.open-regels.nl`, whatever else the URL carries — scheme, credentials, port, path, query, a trailing dot or letter case — and refuses them too when it can read no host, so the guard fails closed; an IP address is not recognised, so never point the script at production by address. `scripts/keycloak-add-lde-clients.test.mjs` tests the guard, in CI's `audit` job. Test users and per-user roles are added in the admin console. See [Entra ID — Rolling out to an environment](entra-id.md#rolling-out-to-an-environment) for the order in which to run them.
+Each script prompts for the Keycloak admin password when `ADMIN_PASSWORD` is unset; `keycloak-add-rip-roles.sh`, `keycloak-add-entra-idp.sh`, `keycloak-add-lde-clients.sh`, `keycloak-restrict-rba-client.sh`, `keycloak-add-brp-raadpleger.sh` and `keycloak-add-dso-map-client.sh` also accept `--dry-run`. `keycloak-add-lde-clients.sh` needs `LDE_ORIGIN` and `TTL_ORIGIN` as well, and refuses its two test-account options, `--with-e2e` and `--with-test-author`, against production. It recognises production by the host name in `KEYCLOAK_URL`, `keycloak.open-regels.nl`, whatever else the URL carries — scheme, credentials, port, path, query, a trailing dot or letter case — and refuses them too when it can read no host, so the guard fails closed; an IP address is not recognised, so never point the script at production by address. `scripts/keycloak-add-lde-clients.test.mjs` tests the guard, in CI's `audit` job. Against ACC the scripts work only from an address on the ACC admin allowlist, since they use the admin API (see [the admin gate](#acc-deployed-by-a-reconciler)). Test users and per-user roles are added in the admin console. See [Entra ID — Rolling out to an environment](entra-id.md#rolling-out-to-an-environment) for the order in which to run them.
 
 `keycloak-restrict-rba-client.sh` needs `RBA_ORIGINS`, exact origins without a path or wildcard, and after each change asks the authorization endpoint whether those origins and a foreign one are accepted and whether PKCE is required; `--probe` does only that, without an admin password. Run it with `--enforce-pkce` only once a frontend that sends PKCE is deployed on the tier, because Keycloak then refuses every sign-in without it. Run `keycloak-add-brp-raadpleger.sh` on a tier before a backend that checks the `bsn` claim reaches it.
+
+`keycloak-compare-realms.sh` compares realm `ronl` on two instances through the admin API — signing keys, the realm's partial export with its identity providers, and per user the roles and provider links — read-only. It exits 0 with no differences, 1 with differences (printed per section) and 2 when a side could not be read, which is never reported as equal. It was the check before ACC Keycloak's DNS moved.
 
 `keycloak-add-dso-map-client.sh` creates no user and no password, so it is meant for every environment, production included. It updates whatever exists in place and keeps the client secret Keycloak generated on an earlier run. The client carries its own realm roles mapper, because the `ronl` realm defines its own client scopes and the built-in `roles` scope cannot be counted on. It ends by signing in as the client, checking the token for what the Linked Data Explorer backend requires, and printing the client secret — run it in a terminal of your own, since that output is the only place the secret appears.
 
@@ -454,9 +309,11 @@ git commit -m "style: update Keycloak theme styling"
 git push origin <your-branch>   # then open a pull request into acc
 ```
 
-A change under `keycloak-themes/` runs the acceptance frontend workflow, whose suite holds the theme's guard tests (`keycloak-theme.test.ts`, `css-hex.test.ts`), and on promotion the production frontend workflow, for the same reason. Neither ships the theme: deploy to the VM once the pull request is merged.
+A change under `keycloak-themes/` runs the acceptance frontend workflow, whose suite holds the theme's guard tests (`keycloak-theme.test.ts`, `css-hex.test.ts`), and on promotion the production frontend workflow, for the same reason. Neither ships the theme. On ACC the reconciler deploys it once the pull request is merged; on PROD it is deployed by hand after the promotion.
 
-### Step 2 — Deploy to VM
+### Step 2 — Deploy to the production VM
+
+On ACC there is nothing to do: the reconciler swaps the theme in place. On the production VM:
 
 ```bash
 # Create new tarball
@@ -478,8 +335,8 @@ sudo chown -R 1000:1000 /opt/keycloak/themes/ronl
 sudo chmod -R 755 /opt/keycloak/themes/ronl
 
 # Restart Keycloak
-cd /home/steven/keycloak/acc
-docker compose restart keycloak-acc
+cd ~/keycloak/prod
+docker compose restart keycloak-prod
 
 # Wait 30 seconds
 sleep 30
@@ -495,11 +352,11 @@ sleep 30
 
 ### Database Backup
 
-```bash
-# Daily backup of ACC Keycloak database
-docker exec keycloak-postgres-acc pg_dump -U keycloak keycloak \
-  > /backup/keycloak-acc-$(date +%Y%m%d).sql
+On ACC the reconciler dumps the database before every deploy that restarts Keycloak, into `/opt/keycloak-acc/backups/` on the ACC VM (mode 0600, the newest five kept); a restore follows the runbook. That is a dump per deploy, not a scheduled backup.
 
+On the production VM:
+
+```bash
 # Daily backup of PROD Keycloak database
 docker exec keycloak-postgres-prod pg_dump -U keycloak keycloak \
   > /backup/keycloak-prod-$(date +%Y%m%d).sql
@@ -519,11 +376,11 @@ No separate backup needed—restore from Git if needed.
 For complete binary backup of the PostgreSQL data volume:
 
 ```bash
-# Weekly volume backup
+# Weekly volume backup, on the production VM
 docker run --rm \
-  -v keycloak-acc-db-data:/data \
+  -v keycloak-prod-db-data:/data \
   -v /backup:/backup \
-  alpine tar czf /backup/keycloak-acc-$(date +%Y%m%d).tar.gz /data
+  alpine tar czf /backup/keycloak-prod-$(date +%Y%m%d).tar.gz /data
 ```
 
 ---
@@ -542,15 +399,22 @@ curl https://keycloak.open-regels.nl/health/ready
 curl https://keycloak.open-regels.nl/realms/ronl/.well-known/openid-configuration
 ```
 
+### ACC deploy status
+
+```bash
+curl -s https://acc.keycloak.open-regels.nl/deploy-status.json | jq
+```
+
+`keycloak-acc-status.yml` reads the same file daily. On the ACC VM the reconciler's log is `journalctl -u keycloak-acc-reconcile.service`.
+
 ### Container Status
 
 ```bash
-# On VM
+# On the production VM
 docker ps | grep keycloak
 # Should show: (healthy) status
 
 # Check resource usage
-docker stats keycloak-acc --no-stream
 docker stats keycloak-prod --no-stream
 ```
 
@@ -558,19 +422,21 @@ docker stats keycloak-prod --no-stream
 
 ```bash
 # View recent logs
-docker compose logs keycloak-acc --tail 100
+docker compose logs keycloak-prod --tail 100
 
 # Follow logs in real-time
-docker compose logs keycloak-acc -f
+docker compose logs keycloak-prod -f
 
 # Check for errors
-docker compose logs keycloak-acc | grep -i error
-docker compose logs keycloak-acc | grep -i exception
+docker compose logs keycloak-prod | grep -i error
+docker compose logs keycloak-prod | grep -i exception
 ```
 
 ---
 
 ## Troubleshooting
+
+The commands below are for the production VM, whose containers are `keycloak-prod` and `keycloak-postgres-prod`. On ACC, start from the deploy status and the reconciler's journal: the containers there are `keycloak-acc` and `keycloak-acc-postgres`, and manual work starts with the hold file — see `deployment/keycloak-acc/README.md`.
 
 ### Theme not appearing in dropdown
 
@@ -582,7 +448,7 @@ docker compose logs keycloak-acc | grep -i exception
 
 ```bash
 # Verify theme exists in container
-docker exec keycloak-acc ls -la /opt/keycloak/themes/ronl/login/
+docker exec keycloak-prod ls -la /opt/keycloak/themes/ronl/login/
 
 # Should show: login.ftl, theme.properties, resources/, messages/
 
@@ -606,7 +472,7 @@ docker compose up -d
 # Admin Console → Realm Settings → Themes → Login Theme = ronl
 
 # 3. Check theme files are valid
-docker exec keycloak-acc cat /opt/keycloak/themes/ronl/login/theme.properties
+docker exec keycloak-prod cat /opt/keycloak/themes/ronl/login/theme.properties
 
 # Should contain:
 # parent=base
@@ -614,7 +480,7 @@ docker exec keycloak-acc cat /opt/keycloak/themes/ronl/login/theme.properties
 # locales=nl,en
 
 # 4. Check logs for theme errors
-docker compose logs keycloak-acc | grep -i theme
+docker compose logs keycloak-prod | grep -i theme
 ```
 
 ### CSS not loading
@@ -627,14 +493,14 @@ docker compose logs keycloak-acc | grep -i theme
 
 ```bash
 # Check CSS file exists
-docker exec keycloak-acc ls -la /opt/keycloak/themes/ronl/login/resources/css/login.css
+docker exec keycloak-prod ls -la /opt/keycloak/themes/ronl/login/resources/css/login.css
 
 # Check permissions (should be 644)
-docker exec keycloak-acc stat /opt/keycloak/themes/ronl/login/resources/css/login.css
+docker exec keycloak-prod stat /opt/keycloak/themes/ronl/login/resources/css/login.css
 
 # If wrong, fix on VM:
 sudo find /opt/keycloak/themes/ronl -type f -exec chmod 644 {} \;
-docker compose restart keycloak-acc
+docker compose restart keycloak-prod
 ```
 
 ### Caseworker banner not appearing
@@ -645,7 +511,7 @@ docker compose restart keycloak-acc
 
 **Solution:** Verify the installed template:
 ```bash
-docker exec keycloak-acc grep -n 'isMedewerker' \
+docker exec keycloak-prod grep -n 'isMedewerker' \
   /opt/keycloak/themes/ronl/login/login.ftl
 # Should return line numbers for the assign and if blocks
 ```
@@ -677,7 +543,7 @@ Ensure the deployed `login.ftl` matches the version in the repository and restar
 
 ```bash
 # 1. Check messages file exists
-docker exec keycloak-acc ls -la /opt/keycloak/themes/ronl/login/messages/messages_nl.properties
+docker exec keycloak-prod ls -la /opt/keycloak/themes/ronl/login/messages/messages_nl.properties
 
 # 2. Verify realm localization settings
 # Admin Console → Realm Settings → Localization
@@ -699,13 +565,13 @@ docker exec keycloak-acc ls -la /opt/keycloak/themes/ronl/login/messages/message
 
 ```bash
 # Check database is running
-docker ps | grep postgres-acc
+docker ps | grep postgres-prod
 
 # Check database logs
-docker compose logs keycloak-postgres-acc --tail 50
+docker compose logs keycloak-postgres-prod --tail 50
 
 # Check Keycloak logs for database connection errors
-docker compose logs keycloak-acc | grep -i "database\|connection\|jdbc"
+docker compose logs keycloak-prod | grep -i "database\|connection\|jdbc"
 
 # If database is healthy, increase health check timeout
 # In docker-compose.yml:
@@ -723,7 +589,7 @@ healthcheck:
 
 ```bash
 # Check realm file is mounted
-docker exec keycloak-acc ls -la /opt/keycloak/data/import/
+docker exec keycloak-prod ls -la /opt/keycloak/data/import/
 
 # Should show: ronl-realm.json
 
@@ -734,7 +600,7 @@ command:
   - --import-realm  # Must be present
 
 # Manually import if needed
-docker exec keycloak-acc /opt/keycloak/bin/kc.sh import \
+docker exec keycloak-prod /opt/keycloak/bin/kc.sh import \
   --file /opt/keycloak/data/import/ronl-realm.json
 ```
 
@@ -776,7 +642,8 @@ For PROD deployment:
 
 **ACC Environment:**
 
-- **Admin Console:** https://acc.keycloak.open-regels.nl/admin
+- **Admin Console:** https://acc.keycloak.open-regels.nl/admin — only from an address on the admin allowlist
+- **Deploy status:** https://acc.keycloak.open-regels.nl/deploy-status.json
 - **Health Check:** https://acc.keycloak.open-regels.nl/health/ready
 - **Realm:** https://acc.keycloak.open-regels.nl/realms/ronl
 - **OIDC Config:** https://acc.keycloak.open-regels.nl/realms/ronl/.well-known/openid-configuration

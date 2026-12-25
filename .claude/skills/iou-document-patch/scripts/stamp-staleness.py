@@ -82,7 +82,10 @@ COMPONENTS = {
     "CPSV Editor": ("ttl-editor", "acc"),
     "Linked Data Explorer": ("linked-data-explorer", "acc"),
     "RONL Business API": ("ronl-business-api", "acc"),
-    "Norm Editor": ("editor", "main"),  # no acc branch
+    # On GitHub open-regels/norm-editor since December 2026, with `acc` as its
+    # integration branch like the three applications; GitLab is only a mirror,
+    # so the clone needs a remote matching its ci_repo to be read at all.
+    "Norm Editor": ("editor", "acc"),
     "CPRMV": ("cprmv", "main"),
 }
 

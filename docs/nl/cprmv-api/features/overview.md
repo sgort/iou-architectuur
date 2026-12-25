@@ -27,6 +27,22 @@ component: CPRMV
 
 ---
 
+## Paging
+
+---
+
+## Catalogues of organisations and services
+
+---
+
+## Errors with a status
+
+---
+
+## Browsers can call it
+
+---
+
 ## Multiple output formats
 
 ---
@@ -44,6 +60,10 @@ component: CPRMV
 ---
 
 ## Method knowledge
+
+---
+
+## Instance configuration
 
 ---
 

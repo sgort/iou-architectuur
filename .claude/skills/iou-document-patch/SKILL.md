@@ -72,7 +72,7 @@ adapt the paths — the same staging applies.
 | Cross-cutting contributor docs | `docs/en/contributing/**` — **not component-scoped, and easy to miss.** These pages describe the tooling across *all* components at once: CI, git hooks, lint/format scripts, the repository table, the release process, the supply-chain gate, the assistant's plugin set and its working boundaries. A single component's release can falsify them, and they carry no `component:` front matter to flag them as in-scope. **Owned by the weekly pass (Stage 6); a component sync queues instead of editing them** |
 | Project Start Architectuur | `docs/{nl,en}/psa/**` — the PSA guide: what IOU decides per chapter, the decision register (AB-01…) with each decision's tier and status, and the risks. **Dutch is the original.** Status is measured on every component's `main`. **Owned by the weekly pass (Stage 6b-psa); a component sync queues instead of editing it** |
 | Cross-cutting queue | `cross-cutting-queue.md` at the repository root — what a component sync noticed and deferred. An operational artifact like the screenshot manifest, so never under `docs/`, where a file outside the nav warns on every build |
-| ICTU assessment series | `docs/data/ictu-assessments.yml` — one entry per Sunday: the four `acc` heads (CPRMV since 6 December 2026), eleven scores per component, and a reason per moved cell. Every table and chart on `contributing/ictu-dependency-guideline.md` is generated from it; write the week's scores here and nowhere else |
+| ICTU assessment series | `docs/data/ictu-assessments.yml` — one entry per Sunday: the five `acc` heads (CPRMV since 6 December 2026, the Norm Editor from 27 December 2026), eleven scores per component, and a reason per moved cell. Every table and chart on `contributing/ictu-dependency-guideline.md` is generated from it; write the week's scores here and nowhere else |
 | Assistant-tooling sources of truth | `~/.claude/CLAUDE.md` (working boundaries), `~/.claude/plugins/installed_plugins.json` (what is installed, and at which scope), `~/.claude/settings.json` → `enabledPlugins` (what is actually on), `~/.claude/plugins/known_marketplaces.json`. These are the **only** authority for `development-workflow/skills-and-boundaries.md` and `working-with-claude-code.md` — never restate those pages from memory. See Stage 2e |
 | Per-page metadata header | `component:` front matter on every edited/added component page; `scope: cross-cutting` on every `contributing/**` page (see below) |
 
@@ -80,7 +80,7 @@ adapt the paths — the same staging applies.
 
 | Component | Source repo | Changelog | Notes |
 |---|---|---|---|
-| **Norm Editor** | sibling repo **`../editor`** (confirmed on the Windows workstation at `C:\Users\gorts01\Development\editor`; also seen at `/home/steven/Development/editor` on Linux) | `gui/public/changelog.json`, schema **`{versions: {<service>: <semver>, ...}, releases: [{version, date, changes: {<conventional-commit-type>: [commit, ...]}, commits: [...]}]}`** — git-log-derived, not curated. `version-gap.py` auto-detects this shape (a `releases` array) vs. the curated `versions` array and normalizes both to the same `sections`/`items` shape; it also drops the synthetic `"Unreleased"` pseudo-version. Pass `--changelog <path> --component "Norm Editor"` explicitly. | No `developer/changelog-roadmap.md` existed before the 2026.07.0 sync (create it + add the mkdocs.yml nav entry — don't assume the page is there). Docs currently have **zero** screenshots — don't force a manifest entry for that reason alone. `docs/nl/index.md` is a placeholder with no "What's New" section to mirror at all — check before assuming both `docs/en/index.md` and `docs/nl/index.md` need the card edit. Because the first tag can land long after the code it covers, don't backfill version numbers onto pre-existing features you can't date — only claim what genuinely changed inside the tagged commit range. |
+| **Norm Editor** | sibling repo **`../editor`** (confirmed on the Windows workstation at `C:\Users\gorts01\Development\editor`; also seen at `/home/steven/Development/editor` on Linux). **GitHub `open-regels/norm-editor` since December 2026** (default branch `acc`), where all CI runs on GitHub Actions; the GitLab project `regels/editor` is only a mirror. The local clone's `origin` may still be GitLab and lag GitHub — read GitHub refs (`gh api`, or a remote whose URL matches `ci_repo` in `repo-versions.json`), never the GitLab ones. `acc` and `main` change by pull request; rulesets 30440557 (`acc supply-chain gate`) and 30440558 (`main promotion gate`) require `audit`, `build`, `lockfile-review`, `requirements-review`, `scan` and `test`. **Branch of record: `main`** (production) | **Generated, not committed.** `scripts/generate-changelog.mjs` builds the changelog from git tags plus the one-line `RELEASE` file (`YYYY.MM.N`, no `v`) at image build time; commits after the latest tag are grouped under the `RELEASE` name. Schema **`{generatedAt, build: {sha, run, runId} \| null, versions: {<service>: <semver>, ...}, releases: [{version, date, changes: {<conventional-commit-type>: [commit, ...]}, commits: [...]}]}`** — git-log-derived, not curated. Read the shipped version from `origin/main:RELEASE` (a GitHub ref) and the live file at `https://norm-editor.open-regels.nl/changelog.json`. `version-gap.py` auto-detects this shape (a `releases` array) vs. the curated `versions` array and normalizes both to the same `sections`/`items` shape; it also drops the synthetic `"Unreleased"` pseudo-version. Run it on a downloaded copy of the live file (in its own new directory): `--changelog <copy> --component "Norm Editor"`. **It has a build id**: the CI run on `acc` that built the images production runs — the live file's `build` names its `sha` and `run` | No `developer/changelog-roadmap.md` existed before the 2026.07.0 sync (create it + add the mkdocs.yml nav entry — don't assume the page is there). Docs currently have **zero** screenshots — don't force a manifest entry for that reason alone. `docs/nl/index.md` is a placeholder with no "What's New" section to mirror at all — check before assuming both `docs/en/index.md` and `docs/nl/index.md` need the card edit. Because the first tag can land long after the code it covers, don't backfill version numbers onto pre-existing features you can't date — only claim what genuinely changed inside the tagged commit range. |
 | **Linked Data Explorer** | sibling repo `../linked-data-explorer` | `packages/frontend/src/changelog.json` — a dict with a **`versions`** array, same curated `format: "commits"` shape as the CPSV Editor, plus a per-entry `scope` field (`frontend` / `backend` / `both`, absent on most). **`version-gap.py` works against it unmodified** — pass `--changelog ../linked-data-explorer/packages/frontend/src/changelog.json --component "Linked Data Explorer"`. | Versions switched from SemVer to CalVer mid-history (…, 1.9.12, 1.9.13, 2026.07.0, …), so an ordered gap can span both schemes — the same transition the CPSV Editor made. `repo-versions.json` and the roadmap headings carry a `v` prefix; the changelog does not. **i18n differs from the CPSV Editor**: nearly every EN page has an NL counterpart (64 and 63 on 24 September 2026 — count rather than trust the number, it moves every sync), and **two are real translations** — `developer/backend.md` and `reference/api-stability.md` — so check each NL page before assuming it is a placeholder. `user-guide/multilingualism.md` was listed here as a third until 3 October 2026: it had been a **0-byte file** since April, which renders a blank Dutch page instead of falling back to English. It is now a standard placeholder. An empty file is a fourth kind of NL page, and `wc -l` reporting 0 is how to spot it. A screenshot manifest already exists at `screenshot-manifest/linked-data-explorer-screenshots-todo.md`. `developer/testing.md` **exists** (507 lines as of v2026.09.5) — refresh it, never create a second one; note `developer/test-cases.md` is a *feature* doc, not the test-suite page. The repository has **no Playwright suite at all**, so the Stage 2d end-to-end sweep legitimately returns nothing here. |
 | **RONL Business API** | sibling repo `../ronl-business-api` | `packages/frontend/src/pages/changelog-data.ts` — a **TypeScript file**, not JSON: unquoted object keys, mixed single/double-quoted strings, trailing commas, and a `ChangelogItem = string \| FeedbackItem` union mixed into `items` arrays. `version-gap.py`'s `json.loads()` cannot parse it directly, and no safe regex conversion exists (a colon inside changelog prose would get mangled by a naive `key:` → `"key":` transform). **Use the shim, not `version-gap.py`:** `node .claude/skills/iou-document-patch/scripts/ts-changelog.js <file.ts>`, with `--latest`, `--gap <version>` or `--json`. It slices off everything before the `export const changelog` assignment and evaluates the remaining object literal as a JavaScript expression in a throwaway `vm` context, so nothing regexes the content. Feed it a file read from a **ref**, not the working tree. If it reports that it cannot evaluate the literal, the data has grown a real TypeScript construct — say so rather than working around it. | Version strings carry a `v` prefix in `repo-versions.json` and `changelog-roadmap.md` headings (`v3.9.1`) but not in `changelog-data.ts` itself (`'3.9.1'`) — normalize before comparing. **Documentation convention for User Guides**: pages are **ACC-brief / PROD-full** — a page's depth follows the release maturity of what it documents, not a fixed template. The current set is Getting Started, four board pages (Caseworker, PA-Cockpit, Infra-board, Woo-dashboard), and Public Site. `user-guide/test-guides/` holds live Dutch test scripts that are **maintained, not archived** — never give them the archive banner or treat them as frozen. Promoting a board from ACC to PROD is the trigger to expand its brief page into a full guide. |
 | **CPRMV** (vocabulary and the CPRMV Rules Serve API) | sibling repo `../cprmv`. **GitHub `open-regels/cprmv` since 26 November 2026** (the clone's `origin`, default branch `acc`); the old GitLab project `standards/cprmv` is the remote `gitlab` and hosts only the ReSpec Pages job. `acc` and `main` change by pull request, and two rulesets require `audit`, `scan`, `test` and `build` | **Two version numbers since 27 November 2026.** The **release** (`vYYYY.MM.N`, CalVer with a `v`) is in `serve_api/RELEASE`, written only by `/bump-release`; it has **no changelog and no git tags** by design, so a release's content is read from its commits and pull requests (`git log --no-merges <recorded commit>..origin/main`, the PR titles, `docs/superpowers/specs/*`). Each release changes `serve_api/RELEASE`, so `git log --format='%h %ad %s' origin/main -- serve_api/RELEASE` lists one commit per release. The **vocabulary and API version** (`0.4.3`) is in `serve_api/pyproject.toml` and `serve.py` `version=`, with its hand-written Markdown entry in `CHANGELOG.md` (`**v0.4.3**`, `**v0.4.3 CPRMV API**`; no parser fits it, read it from the ref); it moves only through its own pull request. `repo-versions.json` records the release as `version` and the vocabulary as `vocabulary` (bare, `0.4.3`, as `/health` prints it). On the site, `changelog-roadmap.md` has `## Releases` (one `### vYYYY.MM.N — Title (Month YYYY)` entry per release, newest first, stating the vocabulary version it carries) above `## Vocabulary and API versions` (the `### v0.4.x` entries, one per `CHANGELOG.md` entry). A range on `main` with no new release is recorded as a note *on production, in no release yet* at the top of `## Releases`, as the RONL Business API records #473. The What's New card heading carries the release, then the vocabulary: `**📜 CPRMV API — vYYYY.MM.N** · *vocabulary 0.4.3* · *Month YYYY*` (the PROD badge is appended after the release) | **Branch of record: `main`** for production (`acc` serves the ACC VM). Two VMs, one per tier, each pulling its image on a systemd timer: CI tests, builds, publishes per tier and waits until the VM's `/health` reports the commit. `https://cprmv.open-regels.nl/health` (and `cprmv.open-rules.eu`) answers `environment: stable`, `https://acc.cprmv.open-regels.nl/health` `acceptance`, each with `release`, `build.sha`, `build.run` and the image digest — the cheapest proof of what runs where. Tests: `pytest` in `serve_api/` (needs Linux packages: on Windows install `requirements-dev.txt` minus `uvloop` with `--no-deps --require-hashes` into a scratch venv over a `git archive` export, then add `pywin32`, `pywin32-ctypes` and `colorama`), plus **bats** suites for the deploy scripts that run only in CI — take their counts from the CI run's log (`gh run view <id> --log`) and say so. The user calls the VM pipeline the framework for ronl-business-api#196: document it in full on `developer/vm-deployment.md` |
@@ -270,8 +270,12 @@ It is the **frontend build that was serving the recorded environment when the
 recorded commit was current** — a different fact from `version`, because a new
 build can reach ACC or PROD without a release bump, and the reader can compare
 this string with the build line the running application prints. See Stage 2c for
-how to derive it. Omit it for components with no build id (the Norm Editor).
-CPRMV has one since 26 November 2026: its `CI` workflow builds, publishes and
+how to derive it. Every component now has one. The Norm Editor's is the CI run
+on GitHub `acc` that built the images production runs, so `build.sha` is an `acc`
+commit rather than the recorded `main` merge (2026.12.5: build `62c50c1` #75,
+commit `39e840a`), and the live
+`https://norm-editor.open-regels.nl/changelog.json` reports it as `build`
+(`sha`, `run`). CPRMV has one since 26 November 2026: its `CI` workflow builds, publishes and
 deploys per tier, and the API's `/health` reports the build it serves
 (`build.sha`, `build.run`), so the recorded run can be checked against the live
 answer. A component may also record `vocabulary`, a second version beside its
@@ -579,11 +583,13 @@ and the exact commit that was deployed.
     promotion, or to document it as `acc` and re-stamp after.
 
 **Also derive the `build` field** for components that have a build id (CPSV
-Editor, Linked Data Explorer, RONL Business API, CPRMV). It is the latest successful
+Editor, Linked Data Explorer, RONL Business API, CPRMV, Norm Editor). It is the latest successful
 *frontend deploy* push run on the environment's branch whose commit is the
 recorded commit **or an ancestor of it** — for CPRMV, the `CI` run whose `deploy`
 job served that tier; confirm it against the live `/health` (`build.sha`,
-`build.run`). Take `<owner>/<repo>` from the component's `ci_repo` in
+`build.run`). For the Norm Editor it is the CI run on `acc` that built the images
+production runs, so query `branch=acc` even for a `prod` entry, and confirm it
+against `build` in the live `https://norm-editor.open-regels.nl/changelog.json`. Take `<owner>/<repo>` from the component's `ci_repo` in
 `repo-versions.json`, never from memory: owners are moving (see the Guardrails).
 
 ```bash
@@ -1158,7 +1164,7 @@ produced a false "CPSV Editor is two releases behind".
 | CPSV Editor | `git -C ../ttl-editor show origin/acc:package.json` → `version` |
 | Linked Data Explorer | `git -C ../linked-data-explorer show origin/acc:packages/frontend/src/changelog.json` → first `versions[]` |
 | RONL Business API | `git -C ../ronl-business-api show origin/acc:packages/frontend/src/pages/changelog-data.ts` → first `version:` — TypeScript, so use the shim in `scripts/ts-changelog.js` rather than `json.loads` |
-| Norm Editor | `git -C ../editor show origin/main:gui/public/changelog.json` → first non-`Unreleased` `releases[]`. **Its releases live on `main`, not `acc`**, though `repo-versions.json` records the environment as `acc` — check both and say which you read |
+| Norm Editor | `RELEASE` on GitHub `main` (`open-regels/norm-editor`, branch of record): `gh api "repos/open-regels/norm-editor/contents/RELEASE?ref=main" --jq .content \| base64 -d`, or `git -C ../editor show <remote>/main:RELEASE` from the remote whose URL matches `ci_repo` — the clone's `origin` may be the GitLab mirror and lag. Compare with the live `https://norm-editor.open-regels.nl/changelog.json` (first non-`Unreleased` `releases[]`, and `build`). The changelog is generated at build time and not committed, so there is no `gui/public/changelog.json` on any ref |
 | CPRMV | `origin/main` (GitHub `open-regels/cprmv` since 26 November 2026), against the recorded `commit`: `serve_api/RELEASE` against `version`, and `version` in `serve_api/pyproject.toml` against `vocabulary` — the live `/health` of `cprmv.open-regels.nl` reports both, as `release` and `version`, and names the build it serves. **Check the remotes first** (`git -C ../cprmv remote -v`): the clone also keeps `gitlab`, the old home, which still receives `main` but no longer runs CI, and in earlier clones the names were the other way round |
 
 Read from a **ref**, never the working tree — a sibling repo is very often
@@ -1172,8 +1178,8 @@ plan, screenshot manifest and approval. Say which components have drifted and by
 how many releases, and let the user decide.
 
 Distinguish two cases, because they need different fixes: an entry merely
-*behind*, versus one *wrong about its environment*. The Norm Editor is currently
-the second kind.
+*behind*, versus one *wrong about its environment*. The Norm Editor was the
+second kind until its move to GitHub in December 2026.
 
 ## Stage 6 — The weekly pass (cross-cutting pages + the ICTU series)
 
@@ -1192,12 +1198,16 @@ component. A component's `version`,
 
 ### 6a — Inputs
 
-1. Stage 0's freshness checks, for this repository and for **all four** scored
-   clones (`../ttl-editor`, `../linked-data-explorer`, `../ronl-business-api`,
-   `../cprmv`). Branch from `origin/acc`.
+1. Stage 0's freshness checks, for this repository and for **all five** scored
+   clones from 27 December 2026 (`../ttl-editor`, `../linked-data-explorer`,
+   `../ronl-business-api`, `../cprmv`, and `../editor` for the Norm Editor).
+   Branch from `origin/acc`.
 2. **Pin the heads and write them down**: `git -C ../<repo> rev-parse --short
-   origin/acc` for each. Every score, every count and every stamp in this pass is
-   read at those four commits, and they are what the page and the data file
+   origin/acc` for each — for the Norm Editor the GitHub `acc`
+   (`gh api repos/open-regels/norm-editor/commits/acc --jq .sha`, or the clone's
+   remote whose URL matches its `ci_repo`), because the clone's `origin` may be
+   the GitLab mirror and lag. Every score, every count and every stamp in this pass is
+   read at those five commits, and they are what the page and the data file
    record. Never mix a head from the fetch with a figure read yesterday.
 3. **Drain `cross-cutting-queue.md`** — the facts component syncs parked since the
    last pass. Each entry is a lead, not a finding: verify it against source now,
@@ -1268,9 +1278,10 @@ owned by this pass too, but it is read differently from the contributing pages:
 
 - **Measured on `main`, for all five components** — an organisation adopts what
   IOU has released, not what is on `acc`. Pin the five `main` heads alongside the
-  three `acc` heads of 6a: `origin/main` for the CPSV Editor, the Linked Data
-  Explorer, the RONL Business API and the Norm Editor (whose `origin` is GitLab),
-  and `origin/main` for CPRMV (GitHub `open-regels/cprmv` since 26 November 2026;
+  `acc` heads of 6a: `origin/main` for the CPSV Editor, the Linked Data
+  Explorer and the RONL Business API, GitHub `main` for the Norm Editor
+  (`open-regels/norm-editor`; the clone's `origin` may still be the GitLab
+  mirror, so use the remote whose URL matches `ci_repo`), and `origin/main` for CPRMV (GitHub `open-regels/cprmv` since 26 November 2026;
   its `gitlab` remote is the old home).
 - **Dutch first.** The Dutch pages are the original; edit `docs/nl/psa/`, then
   carry the same change into `docs/en/psa/`.
@@ -1332,7 +1343,7 @@ Entry shape, all of it required:
 ```yaml
   - date: 2026-09-27          # the Sunday
     kind: measured            # or: reconstructed, for a backfilled week
-    heads: {TTL: <sha>, LDE: <sha>, RBA: <sha>, CPRMV: <sha>}
+    heads: {TTL: <sha>, LDE: <sha>, RBA: <sha>, CPRMV: <sha>, NE: <sha>}
     note: >-
       One or two sentences on what the week was about.
     scores:
@@ -1340,6 +1351,7 @@ Entry shape, all of it required:
       LDE: [ ... ]
       RBA: [ ... ]
       CPRMV: [ ... ]          # since 6 December 2026, read for its Python toolchain
+      NE: [ ... ]             # from 27 December 2026, read for npm and Python
     changes:                  # one per cell that moved, in either direction
       - {component: LDE, recommendation: R9, from: 3, to: 4,
          why: "What changed, named concretely enough to check."}
@@ -1359,6 +1371,74 @@ specification build where it applies. The page's *Why each score* table for CPRM
 records the reading; keep later weeks consistent with it. Its tests row also
 counts `test_*.py` and `*.bats`. A component that joins later simply has no row in
 earlier entries — never backfill it — and the hook draws it from its first week.
+A component listed under `components` with no score yet is left out of every
+table, chart and legend, so it can be prepared before its first Sunday.
+
+**Norm Editor: first reading on 27 December 2026.** The user decided to score it
+from that Sunday, at its GitHub `acc` head read with the other four; no score is
+recorded before then. It is one repository with several toolchains — npm for
+`gui` and `backend` (lockfiles, `npm ci`), Python for `rdf_api`,
+`nlp_api/API_NLP` and `contracts` (hash-locked requirements compiled by
+`pip-compile`), and five container images — so read **every recommendation for
+both ecosystems and the images**, as CPRMV is read for Python. A preparatory
+read at `5a6f509` (24 December) gave this guidance; re-read every cell at the
+Sunday head rather than copying it:
+
+- **R1** — two required gates, `lockfile-review` (`scripts/dependency-gate.mjs`)
+  and `requirements-review` (`scripts/dependency_gate.py`), refuse a direct
+  dependency without an entry in its component's `dependency-register.json`.
+  Count the registers' entries and their `replace` verdicts and follow-up issues;
+  no ruleset requires an approval.
+- **R2** — runners on `ubuntu-24.04`, actions by digest (`check-supply-chain.mjs`
+  in `audit`), base images by tag and digest, Node and Python pinned. Still
+  floating: the certbot image's Alpine packages, `setuptools>=61` in both
+  `pyproject.toml`, the runner's own tools. The bicep `imageTag = 'latest'`
+  default is always overridden by a sha.
+- **R3** — installs come from lockfiles or exact compiled pins, but the
+  manifests keep caret ranges (`package.json`) and bounded ranges
+  (`pyproject.toml`): a clear gap.
+- **R4** — npm lockfiles with integrity hashes and `--hash` on every Python pin,
+  `audit` failing on an unhashed or drifted pin. **Stricter reading (one lower):**
+  `npm i -g pm2@<version>` in `backend/Dockerfile` floats pm2's own tree into a
+  *shipped* image, and the certbot plugin installs from a git commit.
+- **R5** — `npm audit signatures`, foreign origins refused, PyPI hashes and
+  PEP 740 provenance checked (`scripts/pypi_evidence.py`); no internal registry.
+- **R6** — Renovate `minimumReleaseAge: "14 days"` with `internalChecksFilter:
+  strict`, and both gates fail a version under 14 days on every pull request.
+  **Stricter reading (one lower):** no `.npmrc` `min-release-age`, which the three
+  applications have, so the cooldown is enforced at merge but not configured in
+  the tools; the Python compile-time cooldown depends on `PIP_UPLOADED_PRIOR_TO`
+  being set by hand.
+- **R7** — majors wait for Dependency Dashboard approval and `X.0.0` is never
+  offered; check whether each taken major has a written assessment and whether
+  the exclusion covers Docker.
+- **R8** — Renovate merges began on 24 December, all on one day; the weekly npm
+  lock-file refresh first runs on Monday 28 December, and `nlp_api` and
+  `contracts` move only by hand. **Stricter reading (one lower):** no cadence yet
+  — the same pattern as CPRMV's R8. Read whether a refresh merged since.
+- **R9** — every update is a pull request, nothing automerges, and `test` (all
+  jobs, through `all-green.mjs`), `build` (five images built and started),
+  `audit`, `scan`, `lockfile-review` and `requirements-review` are required on
+  `acc` and `main`. No up-to-date-branch or approval requirement. The Norm Editor
+  has no end-to-end journeys: say so in the *Why* line if R9 is read consistently
+  with the applications' E2E gates, but the whole pipeline is green and required.
+- **R10** — `dependency-audit.yml` audits `acc` and `main` daily for npm and
+  Python and opens or closes a tracking issue; its first scheduled run was
+  25 December. Count the open Dependabot alerts and whether each is fixed,
+  dismissed or accepted in writing. **Stricter reading (one lower):** few
+  scheduled runs yet, and development alerts on `@quasar/app-vite`, which builds
+  the shipped SPA, left undecided.
+- **R11** — `dependency-review.yml` is quarterly (second day of the quarter),
+  first scheduled run 2 January 2027; until it has run on its schedule it is
+  configured, not enforced, and the 24 December assessments are the baseline.
+
+Its tests row counts `*.test.*` and `test_*.py` (as CPRMV's does) across `gui`,
+`backend`, `scripts` and the Python components; `e2e` is 0 while there is no
+`e2e/` directory; count `ci.yml`, `zizmor.yml` (the gate's own `node --test`) and
+`sbom.yml` as workflows running a suite, not deploy, renew, audit, review or
+semgrep workflows; `floor` is false without `coverage.thresholds` or
+`--cov-fail-under`. When it is scored, the page gains its *Why each score* table
+and the verified stamp names the Norm Editor's head.
 
 The two charts under *Over time* show the last `WINDOW_WEEKS` (16) weeks, counted
 by date back from the newest entry (`hooks/kpi_charts.py`, the user's decision of
@@ -1378,7 +1458,8 @@ same day and at the same heads as the scores; never edit a published one.
 2. Re-check every `kind` and every repository cell against source, not against last
    week's value: the rulesets and their `required_approving_review_count` with
    `gh api repos/<owner>/<repo>/rulesets/<id>` for all six repositories (this one
-   included), the Norm Editor's protected branch with read-only `glab api`, the
+   included; the Norm Editor's are 30440557 and 30440558 on GitHub
+   `open-regels/norm-editor`, no longer a GitLab protected branch), the
    coverage thresholds, the dependency gate, zizmor, and the Claude Code settings
    for deny rules.
 3. `gate` means a machine blocks the merge **today**. Configured but not required is

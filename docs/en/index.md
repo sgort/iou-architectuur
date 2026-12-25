@@ -138,43 +138,43 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 
 <div class="grid cards whats-new-cards" markdown>
 
--   **⚙️ RONL Business API — v2026.12.3** · *December 2026*
+-   **⚙️ RONL Business API — v2026.12.5** · *December 2026*
 
     ---
 
-    **The public site shows which version of the rules it describes**
+    **ACC gets its own process engine, and R2.1 records a project's case folder in eDOCS**
 
-    A service on the [public site](ronl-business-api/user-guide/public-site.md#versions-of-a-services-rules) can now show the versions of its rules: the current version and its date under the title, and a table with every version, what changed and which ones are examples. The catalogue API gives the same list in the new field `versies`. Of an earlier version only this record is published, not its rules. The versions come from the CPSV Editor, which writes them when a service is published ([rule catalogue](ronl-business-api/features/regelcatalogus.md#the-versions-of-a-services-rules)). The [suites](ronl-business-api/developer/testing/overview.md) stand at 5,840 tests in 365 files, all passing.
+    What is deployed or started on ACC no longer lands in production's engine: ACC runs [its own Operaton](ronl-business-api/developer/deployment/operaton.md), deployed from what is merged, as ACC Keycloak now is too. Process models are deployed to production separately. On the Infra-board a project chooses its eDOCS case folder at the start of R2.1, from a [template Infra maintains](ronl-business-api/user-guide/infra-board.md#the-case-folder-template), uploads land in the subfolder of their template, and the project page follows the automatic steps. The backend accepts only access tokens, and the sign-in code no longer logs the token. The [suites](ronl-business-api/developer/testing/overview.md) stand at 6,066 tests in 372 files, all passing.
 
     [:octicons-arrow-right-24: Full changelog](ronl-business-api/developer/changelog-roadmap.md)
 
--   **🖍️ Norm Editor — v2026.09.15-2** · *September 2026*
+-   **🖍️ Norm Editor — v2026.12.5** · *December 2026*
 
     ---
 
-    **The IOU style, three panes to interpret in, and the dependencies between acts**
+    **Released from GitHub, one RDF service, and saved tasks that open again**
 
-    The editor now looks like the rest of IOU, with its six steps as tabs. [Interpreting sources](norm-editor/user-guide/interpreting-sources.md) puts the source text, the frames and a frame editor side by side, under a status bar that says what the editor expects next, and [View interpretation](norm-editor/features/visualisation.md) links acts to the acts that need what they create, with a details panel for each. Deployments are now per environment with a shared registry and DNS zone. The [suites](norm-editor/developer/testing.md) stand at 127 tests: 125 pass, and two `wrap_up_api` comparisons fail on a fresh install for a reason not yet found.
+    The header now shows the release and the build that is running, and links to GitHub, where the editor is now developed: `acc` and `main` change by pull request behind six required checks, acceptance is built from `acc`, and production runs the same images after a promotion ([deployment](norm-editor/developer/deployment.md#deploying-from-github)). One `rdf-api` replaces the two conversion services ([backend](norm-editor/developer/backend-and-apis.md#rdf-api)). Tasks with marked text open again, and opening a task gives up after 20 seconds of TriplyDB silence instead of waiting for ever ([saving and loading](norm-editor/user-guide/saving-and-loading.md)). The [suites](norm-editor/developer/testing.md) stand at 345 tests in 30 files, all passing, by the CI logs of the release.
 
     [:octicons-arrow-right-24: Full changelog](norm-editor/developer/changelog-roadmap.md)
-    
--   **✏️ CPSV Editor — v2026.12.5** · *December 2026*
+
+-   **✏️ CPSV Editor — v2026.12.6** · *December 2026*
 
     ---
 
-    **A service keeps a list of the versions of its rules**
+    **Rules published on acceptance name acceptance's own engine**
 
-    The version number comes from the DMN's `camunda:versionTag`; the author adds what changed and can mark a version as an example ([the DMN tab](cpsv-editor/user-guide/dmn-tab.md#the-version-of-the-rules)). Publishing makes that version the current one and keeps the earlier ones in the list. It stops before anything is sent when a version would be lost or would point at another deployment ([publishing](cpsv-editor/user-guide/publishing-to-triplydb.md#versions-of-the-rules)). Uploading another DMN now clears the old deployment and test result, and objects and lists as example values are valid Turtle. The [suites](cpsv-editor/developer/testing.md) stand at 1,006 tests in 82 files, all passing.
+    Acceptance has its own Operaton engine, and the acceptance editor now shows it as the DMN tab's Base URL and publishes it with each decision; production does not change, and rules published earlier keep their address ([the DMN tab](cpsv-editor/user-guide/dmn-tab.md#step-3-configure-the-api-endpoint)). Each deploy refuses a build that names the other tier's engine. The lockfile review now checks every locked package against the npm registry and `package.json`, and refuses a second lockfile or a reviewed file that is not a regular file ([deployment](cpsv-editor/developer/deployment.md#supply-chain-guards-around-the-install)). New examples: an indicative Zorgtoeslag 2027 and Flevoland's Tree Felling decisions in one folder. The [suites](cpsv-editor/developer/testing.md) stand at 1,006 tests in 82 files, all passing.
 
     [:octicons-arrow-right-24: Full changelog](cpsv-editor/developer/changelog-roadmap.md)
 
--   **🔍 Linked Data Explorer — v2026.12.7** · *December 2026*
+-   **🔍 Linked Data Explorer — v2026.12.8** · *December 2026*
 
     ---
 
-    **Publishing a service again replaces what was published**
+    **The Cockpit link follows the explorer's own engine, and acceptance gets every RIP phase**
 
-    TriplyDB stored a second publication of a service as a numbered copy, so queries found the service twice. The backend now replaces the earlier graph once the new one is in, and leaves it in place when something fails before that ([backend](linked-data-explorer/developer/backend.md#replacing-the-earlier-publication)). The CPSV Editor's journeys run against every pull request's backend as a required check on `acc` ([deployment](linked-data-explorer/developer/deployment.md#the-rulesets)), and the reusable CI stack starts the released backend image and accepts a consumer's own Keycloak realm and themes. The [suites](linked-data-explorer/developer/testing.md) stand at 4,241 unit tests in 201 files and 20 end-to-end journeys, all passing.
+    *View in Operaton Cockpit* on a DRD card now opens the engine the explorer is configured for, through a new required setting, `OPERATON_URL`, which anyone running the frontend image sets before updating ([frontend](linked-data-explorer/developer/frontend.md#runtime-configuration-configjs)). Acceptance's own engine gets all twelve RIP phases from the E2E fixtures ([the phase ladder](linked-data-explorer/features/rip-phase-ladder.md)). The required lockfile check now verifies every package's origin and hash against the npm registry and every `package.json` against the lockfile ([deployment](linked-data-explorer/developer/deployment.md#supporting-workflows)), and the compose stack can run the RONL Business API as the opt-in profile `rba`. The [suites](linked-data-explorer/developer/testing.md) stand at 4,262 unit tests in 201 files and 20 end-to-end journeys, all passing.
 
     [:octicons-arrow-right-24: Full changelog](linked-data-explorer/developer/changelog-roadmap.md)
 
@@ -182,9 +182,9 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 
     ---
 
-    **RuleMethods typed by concept, and an API tested offline, in its stack and live**
+    **In production: catalogues of organisations and services, paging, and errors with a status**
 
-    On acceptance, not yet in production. In vocabulary 0.4.4 the kinds of RuleMethod and the echelons are SKOS concepts in two concept schemes, a method states its kinds with `cprmv:methodKind`, and the SHACL shapes use core SHACL only, so a RuleSet from the API validates on its own ([vocabulary](cprmv-api/reference/cprmv-vocabulary.md)). The version is written in one place, and method IRIs of 0.4.3 keep resolving under `/{version}/methods/{name}` ([endpoints](cprmv-api/reference/api-endpoints.md)). Unit tests cover every route and method module against recorded source responses, with 90% branch coverage per file; the image is tested in its stack on every pull request, and the acceptance API against the real sources after each deploy ([testing](cprmv-api/developer/testing.md)). The specification is built in a pinned container and checked against its sources. Production still runs release v2026.11.2 with vocabulary 0.4.3 ([releases](cprmv-api/developer/changelog-roadmap.md#releases)).
+    Production moved on 25 December from v2026.11.2 straight to v2026.12.0, promoted without a new release to clear the daily dependency audit, and with it everything merged since ([releases](cprmv-api/developer/changelog-roadmap.md#releases)). `/organisations` and `/services` list what the registers hold, a page at a time, and `/rules` pages a rule set's parts; a DMN in Operaton can be named by its decision key, errors answer with their own status, and browsers may call the API from any origin ([endpoints](cprmv-api/reference/api-endpoints.md)). Vocabulary 0.4.4 types RuleMethods and echelons as SKOS concepts, and the examples, method definitions and API output are validated against the shapes in CI ([vocabulary](cprmv-api/reference/cprmv-vocabulary.md)). The [suites](cprmv-api/developer/testing.md) stand at 395 unit tests with no expected failure left, plus 61 specification, 104 shell and 18 end-to-end tests, all passing.
 
     [:octicons-arrow-right-24: Full changelog](cprmv-api/developer/changelog-roadmap.md)
 

@@ -60,7 +60,7 @@ The `Makefile` in `serve_api/` offers the same steps as targets:
 | `make methods` | Regenerate `data/` from `rdf/<version>/`, where `<version>` is `version` in `pyproject.toml`, today `0.4.4` (see [Data files](#data-files)) |
 | `make tests` | `pytest`, which runs the unit tests in `test/unit` (`testpaths` in `pyproject.toml`) |
 
-`pip-compile.sh` also takes `-P <package>` (repeatable) to upgrade a single package. `make install` does not recompile. CI's `audit` check recompiles both files on Linux and fails on any difference, so a file compiled on Windows is rejected. Windows has no `make`; `SECURITY-PIPELINE.md` in the repository gives the equivalent `docker run`.
+`pip-compile.sh` also takes `-P <package>` (repeatable) to upgrade a single package. It runs `pip-compile --no-config`, so its settings are only those in the script: `pip-compile` reads no `[tool.pip-tools]` section or `.pip-tools.toml`. `make install` does not recompile. CI's `audit` check recompiles both files on Linux and fails on any difference, so a file compiled on Windows is rejected. Windows has no `make`; `SECURITY-PIPELINE.md` in the repository gives the equivalent `docker run`.
 
 ---
 
@@ -73,6 +73,8 @@ fastapi dev src/serve.py
 ```
 
 The server starts on `http://127.0.0.1:8000`. The Swagger UI is at `http://127.0.0.1:8000/docs`.
+
+To run it as a configured instance, set `CPRMV_CONFIG_DIR` to a folder of Turtle files, the instance overlay: they replace settings of the catalog, add methods of the instance's own and select the methods it supports ([Architecture](architecture.md#instance-configuration); an example is in the repository's `README.md`, *Configure an instance*). Without it the server supports every method.
 
 !!! note "Working directory"
     `serve.py` uses relative paths to load `./data/cprmvmethods.ttl`, `./data/cprmv.ttl`, the frozen versions in `./data/<version>/` and `./respec/`, and `core_xml` reads its XSLT files from `./data/`. Start the server from `serve_api/`. The method modules are found relative to `src/`, in `serve_api/methods/`, and the version is read from `serve_api/pyproject.toml`, also relative to `src/`.
@@ -102,7 +104,7 @@ A **new direct dependency** also needs an entry in `serve_api/dependency-registe
 | `ciso8601` | 2.3.3 | ISO 8601 date parsing |
 | `fastmcp` | 4.1.8 | MCP server wiring (see [Architecture](architecture.md#mcp)) |
 
-Dev extras: `pytest`, `pytest-cov`, `httpx`, `pre-commit`. Tool extras: `bandit`, `black`, `mypy`, `ruff`, `vulture`. The register marks `ciso8601`, `pre-commit`, `pytest-cov` and all five tools to be replaced ([open-regels/cprmv#48](https://github.com/open-regels/cprmv/issues/48)).
+Dev extras: `pytest`, `pytest-cov`, `httpx`, `pre-commit`, and `pyshacl` (0.40.2, which brings `owlrl`, `html5rdf`, `prettytable` and `wcwidth`) for the shape checks in the tests. Tool extras: `bandit`, `black`, `mypy`, `ruff`, `vulture`. The register marks `ciso8601`, `pre-commit`, `pytest-cov` and all five tools to be replaced ([open-regels/cprmv#48](https://github.com/open-regels/cprmv/issues/48)).
 
 ---
 
@@ -121,9 +123,9 @@ Dev extras: `pytest`, `pytest-cov`, `httpx`, `pre-commit`. Tool extras: `bandit`
 | `sttr2cprmv.xsl` | STTR (DSO) → CPRMV |
 | `0.4.3/cprmvmethods.ttl`, `0.4.3/cprmv.ttl` | What vocabulary version 0.4.3 published, frozen; `/0.4.3/methods/{method_name}` answers from it |
 
-The files are committed and copied into the Docker image at build time.
+The files are committed and copied into the Docker image at build time. They are generated, never edited by hand: an instance states what it wants different in its overlay (`CPRMV_CONFIG_DIR`, see [Running the development server](#running-the-development-server)).
 
-`make methods` regenerates the files at the top of `data/` from the specification of the API's version, `version` in `serve_api/pyproject.toml` (`0.4.4`): it copies `rdf/0.4.4/cprmv.ttl` and `rdf/0.4.4/cprmvmethods.ttl`, appends every `rdf/0.4.4/methods/*/method.ttl` to `cprmvmethods.ttl`, and copies the methods' `*.xsl` files. Run it after changing a method definition. At `ba31b3b` the committed `cprmvmethods.ttl` and `cprmv.ttl` are byte for byte what `make methods` generates. It does not touch the version folders: `scripts/bump-vocabulary.py`, which raises the vocabulary version, writes the folder of the version it replaces.
+`make -B methods` regenerates the files at the top of `data/` from the specification of the API's version, `version` in `serve_api/pyproject.toml` (`0.4.4`): it copies `rdf/0.4.4/cprmv.ttl` and `rdf/0.4.4/cprmvmethods.ttl`, appends every `rdf/0.4.4/methods/*/method.ttl` to `cprmvmethods.ttl`, and copies the methods' `*.xsl` files. Run it after changing a method definition. CI's `test` job runs `scripts/check-method-data.py`, which fails when the committed `data/` differs from what `rdf/<version>/` defines, naming the files. It does not touch the version folders: `scripts/bump-vocabulary.py`, which raises the vocabulary version, writes the folder of the version it replaces.
 
 ---
 
