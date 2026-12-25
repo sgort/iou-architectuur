@@ -3,7 +3,7 @@
   "last_patch": {
     "date": "2026-12-25",
     "kind": "Component sync",
-    "summary": "CPSV Editor v2026.12.6, Linked Data Explorer v2026.12.8, RONL Business API v2026.12.5 and Norm Editor 2026.12.5 are in production, and so is CPRMV main, with no new release: ACC has its own Operaton engine and Keycloak under a reconciler, the Infra-board files uploads into the case folder, the Norm Editor runs on GitHub Actions with one RDF service, and CPRMV answers /organisations and /services.",
+    "summary": "CPSV Editor v2026.12.6, Linked Data Explorer v2026.12.8, RONL Business API v2026.12.5 and Norm Editor 2026.12.5 are in production, and so is CPRMV main, with no new release: ACC has its own Operaton engine and Keycloak under a reconciler, the Infra-board files each upload into the eDOCS case folder's subfolder for its template, the Norm Editor runs on GitHub Actions with one RDF service, and CPRMV answers /organisations and /services.",
     "previous": {
       "date": "2026-12-20",
       "kind": "Weekly pass",
