@@ -9,7 +9,7 @@
 | Author | […] |
 | Approved by | […] |
 
-Based on the IOU PSA guide, verified on 2026-12-20 against CPSV Editor f0aea8a, Linked Data Explorer 5118c17, RONL Business API c96a905, Norm Editor 950bbb1, CPRMV 17cfe59.
+Based on the IOU PSA guide, verified on 2026-12-27 against CPSV Editor d05e69d, Linked Data Explorer 34e7ce7, RONL Business API cb8e1159, Norm Editor 39e840a, CPRMV d27f726.
 
 ## About this template
 
@@ -121,7 +121,7 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/03-architec
 
 | ID | Decision | Tier | Status at IOU | Deviation |
 |---|---|---|---|---|
-| AB-03 | Shared artefacts use CPSV-AP 3.2.0, CPRMV 0.4.3, BPMN 2.0, DMN 1.3, RDF/Turtle, SKOS/NL-SBB, and ELI, BWB, CVDR and JuriConnect for references to legislation. | Core | partly | not open to deviation |
+| AB-03 | Shared artefacts use CPSV-AP 3.2.0, CPRMV 0.4.4, BPMN 2.0, DMN 1.3, RDF/Turtle, SKOS/NL-SBB, and ELI, BWB, CVDR and JuriConnect for references to legislation. | Core | partly | not open to deviation |
 | AB-04 | Open source is the default (EUPL-1.2). A closed product is allowed only behind a replaceable interface. | Core | partly | not open to deviation |
 | AB-05 | APIs follow the API Design Rules and have an OpenAPI 3.1 description that is checked automatically. | Core | partly | not open to deviation |
 | AB-06 | Public services are described and published with the CPSV Editor. | Core | realised | not open to deviation |
@@ -134,7 +134,7 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/03-architec
 | AB-25 | Every component manages its own data; no component reads another's database. | Core | partly | not open to deviation |
 | AB-26 | Data stays at the source: base registers are queried, not copied. | Core | partly | not open to deviation |
 | AB-27 | The record of processing activities (GDPR article 30) is kept per process in the Linked Data Explorer and published. | Replaceable | realised | allowed; see below |
-| AB-28 | Every IOU component builds reproducibly: nothing a build fetches is unpinned, every release has a CycloneDX SBOM, updates wait a fixed period, and the ICTU dependency guideline is measured weekly. | Core | partly | not open to deviation |
+| AB-28 | Every IOU component builds reproducibly: nothing a build fetches is unpinned, every release has a CycloneDX SBOM, updates wait a fixed period, and the ICTU dependency guideline is measured weekly. | Core | realised | not open to deviation |
 
 ### What IOU decides (from the IOU PSA guide)
 
@@ -176,7 +176,7 @@ development unless you explain why not.
 | NEN-ISO/IEC 27001 and 27002 | Basis of the BIO2 | Comply or explain |
 | RDF, RDFS, OWL, SHACL | Knowledge graph and validation (AB-11) | Recommended |
 | CPSV-AP 3.2.0 | Service descriptions (AB-06) | Not on the list; European standard |
-| CPRMV 0.4.3 | Rules and their methods (AB-07) | Not on the list; first public working draft |
+| CPRMV 0.4.4 | Rules and their methods (AB-07) | Not on the list; first public working draft |
 | ELI | References to legislation | Not on the list; European standard |
 | BPMN 2.0, DMN 1.3 | Process and decision models | Not on the list; international standards. For DMN, IOU proposes a Dutch application profile: [DMN-AP NL](https://github.com/open-regels/ttl-editor/blob/main/docs/dmn-ap-nl-proposal.md) |
 | SPARQL | Querying the knowledge graph | Not on the list |
@@ -341,7 +341,7 @@ Every component sits at the step it belongs to. The tier is in brackets.
 
 | Component | Role | Consists of | Tier |
 |---|---|---|---|
-| Norm Editor | Legal interpretation in FLINT | Web interface, backend, two services for text and language analysis | Replaceable |
+| Norm Editor | Legal interpretation in FLINT | Web interface, backend, a language-analysis service and a service that converts interpretations to and from RDF | Replaceable |
 | CPSV Editor | Describe and publish services and rules | Web interface; uses the Linked Data Explorer's backend for validation and publication | Core |
 | CPRMV API | Fetch legal text and rules from official sources | One API service, without storage of its own | Core |
 | Linked Data Explorer | Design and deploy decisions and processes; record of processing activities | Web interface, backend with its own database, public sites for the record of processing activities and for a quality map of environmental rules | Core |
@@ -361,8 +361,8 @@ Every component sits at the step it belongs to. The tier is in brackets.
 | Linked Data Explorer | Process engine | Deploying process bundles; evaluating decisions | Camunda 7 REST API |
 | RONL Business API | Process engine | Starting cases, completing tasks, evaluating decisions; tasks the system performs itself | Camunda 7 REST API |
 | RONL Business API | Knowledge graph | Rule catalogue, process library | SPARQL 1.1, read live |
-| RONL Business API | Linked Data Explorer | Published process bundles | REST; and still directly from the database as well (AB-25, risk R-09) |
-| RONL Business API | CPRMV API | Legal text for the assistant | Deliberately off as long as the deployed version of the CPRMV API does not yet deliver the function it needs |
+| RONL Business API | Linked Data Explorer | Published process bundles | REST; and the assistant still reads directly from the database as well (AB-25, risk R-09) |
+| RONL Business API | CPRMV API | Legal text for the assistant | MCP; switched on in acceptance and production |
 | Portals | RONL Business API | Login and actions | OIDC tokens from the issuer, checked by the backend |
 
 A connection to a component that is still evolving is switched on only when the
@@ -621,7 +621,7 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/08-security
 | AB-23 | Every authenticated request is recorded in a separate audit store. You set the retention period. | Core | partly | not open to deviation |
 | AB-26 | Data stays at the source: base registers are queried, not copied. | Core | partly | not open to deviation |
 | AB-27 | The record of processing activities (GDPR article 30) is kept per process in the Linked Data Explorer and published. | Replaceable | realised | allowed; see below |
-| AB-28 | Every IOU component builds reproducibly: nothing a build fetches is unpinned, every release has a CycloneDX SBOM, updates wait a fixed period, and the ICTU dependency guideline is measured weekly. | Core | partly | not open to deviation |
+| AB-28 | Every IOU component builds reproducibly: nothing a build fetches is unpinned, every release has a CycloneDX SBOM, updates wait a fixed period, and the ICTU dependency guideline is measured weekly. | Core | realised | not open to deviation |
 | AB-31 | A language-model assistant is optional and the organisation's choice. | Organisation's own | not yet | your own choice |
 | AB-32 | IOU chooses Keycloak as the OIDC issuer. | Replaceable | realised | allowed; see below |
 
@@ -681,9 +681,8 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/08-security
 **Building and delivering**
 
 - **Reproducible builds** (AB-28): everything a build fetches is pinned, every
-  release has an SBOM, and updates wait a fixed period. This applies to the CPSV
-  Editor, the Linked Data Explorer, the RONL Business API and CPRMV; the Norm Editor does not
-  meet it yet (risk R-07). The container images IOU publishes carry signed provenance;
+  release has an SBOM, and updates wait a fixed period. This applies to all five
+  components. The container images IOU publishes carry signed provenance;
   what IOU itself runs on Azure does not. IOU also verifies what it pulls in: by
   signature or by a recorded hash.
 
@@ -779,7 +778,7 @@ touch the infrastructure:
 | Web interfaces (CPSV Editor, Linked Data Explorer, RONL Business API) | Azure Static Web Apps | No |
 | Backends of the Linked Data Explorer and the RONL Business API | Azure App Service (Node.js) | No |
 | Databases of the Linked Data Explorer and the RONL Business API | Azure Database for PostgreSQL, one server per component | No |
-| Process engine (Operaton) and OIDC issuer (Keycloak) | Virtual machine with Docker, behind a reverse proxy | Yes |
+| Process engine (Operaton) and OIDC issuer (Keycloak) | Virtual machines with Docker, behind a reverse proxy: on acceptance the CPRMV API's machine, which deploys by itself what is merged into `acc`; on production a machine of its own, updated by hand | Yes |
 | Norm Editor | Azure Container Apps, provisioned with Bicep | Yes |
 | CPRMV API | Virtual machine in Azure with Docker, one per environment, which fetches each new version itself | Yes |
 | Knowledge graph (TriplyDB) | Supplier's service | Not applicable |
@@ -787,9 +786,9 @@ touch the infrastructure:
 What this means for you: CPRMV, the Norm Editor, the engine and Keycloak can run
 anywhere as containers. The CPSV Editor, the Linked Data Explorer and the RONL
 Business API are published as container images too. With the Linked Data
-Explorer's compose stack you run the first two yourself
-([Run IOU Yourself](https://iou-architectuur.open-regels.nl/run-iou-yourself/)); no such stack exists yet for the
-RONL Business API. Running outside the reference still takes work of your own
+Explorer's compose stack you run all three yourself
+([Run IOU Yourself](https://iou-architectuur.open-regels.nl/run-iou-yourself/)); the RONL Business API is one you
+switch on if you want it. Running outside the reference still takes work of your own
 (risk R-13).
 
 #### Environments (OTAP)
@@ -804,7 +803,7 @@ acceptance and production are shared environments.
 | Linked Data Explorer | local | local | ACC | PROD |
 | RONL Business API | local | local | ACC | PROD |
 | CPRMV API | local | local | ACC | PROD |
-| Operaton (platform) | local | local | ACC | not yet: shares the ACC engine (R-12) |
+| Operaton (platform) | local | local | ACC | PROD, still without a production database (R-12) |
 | Keycloak (platform) | local | local | ACC | PROD |
 | PostgreSQL (platform) | local | local | ACC | PROD |
 | TriplyDB (linked data) | dataset O | dataset T | dataset A | own instance |
@@ -817,10 +816,12 @@ up a test and acceptance environment for every connected system** (route 3).
 
 #### Back-up and restore
 
-Azure Database for PostgreSQL makes back-ups automatically. For the virtual
-machine with the engine and Keycloak, the reference describes a back-up
-procedure, but it is not set up as a scheduled task. No restore has been tested
-for the engine or the Linked Data Explorer's database (risk R-12).
+Azure Database for PostgreSQL makes back-ups automatically. On acceptance, the
+task that deploys the engine and Keycloak dumps their database before every
+deploy and keeps the newest five. For the production machine with the engine and
+Keycloak, the reference describes a back-up procedure, but it is not set up as a
+scheduled task. No restore has been tested for the production engine or the
+Linked Data Explorer's database (risk R-12).
 
 ### Phasing
 
@@ -865,8 +866,8 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/10-manageme
 | ID | Decision | Tier | Status at IOU | Deviation |
 |---|---|---|---|---|
 | AB-01 | IOU adopts standards that are still evolving step by step, and feeds back what it learns. A function that needs a newer version stays deliberately off until that version is deployed; the rest keeps working. | Core | realised | not open to deviation |
-| AB-28 | Every IOU component builds reproducibly: nothing a build fetches is unpinned, every release has a CycloneDX SBOM, updates wait a fixed period, and the ICTU dependency guideline is measured weekly. | Core | partly | not open to deviation |
-| AB-29 | Every component has independent releases with calendar versions; changes reach acceptance and production only through a pull request. | Core | partly | not open to deviation |
+| AB-28 | Every IOU component builds reproducibly: nothing a build fetches is unpinned, every release has a CycloneDX SBOM, updates wait a fixed period, and the ICTU dependency guideline is measured weekly. | Core | realised | not open to deviation |
+| AB-29 | Every component has independent releases with calendar versions; changes reach acceptance and production only through a pull request. | Core | realised | not open to deviation |
 | AB-30 | Production is delivered through a standard delivery pipeline with a quality gate. | Core | not yet | not open to deviation |
 
 ### What IOU decides (from the IOU PSA guide)
@@ -903,11 +904,9 @@ It does not exist yet: all components deliver through the rapid-prototyping trac
 | Back-up and restore | | | Entirely, including restore tests |
 | Reporting vulnerabilities | No reporting point yet | | Your own reporting process; agreements with IOU |
 
-This applies in full to the CPSV Editor, the Linked Data Explorer and the RONL
-Business API. CPRMV is built and delivered the same way, on GitHub, but without a
-minimum test coverage per file. The Norm Editor is built on GitLab under a lighter regime of their own:
-it tests before every build on its main branch, without a minimum test coverage,
-and has only a production branch.
+This applies in full to the CPSV Editor, the Linked Data Explorer, the RONL
+Business API and CPRMV. The Norm Editor is built and delivered the same way, on
+GitHub, but without a minimum test coverage yet.
 
 ### Phasing
 
@@ -953,9 +952,9 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/11-decision
 |---|---|---|---|---|
 | AB-01 | IOU adopts standards that are still evolving step by step, and feeds back what it learns. A function that needs a newer version stays deliberately off until that version is deployed; the rest keeps working. | Core | realised | This is how IOU and CPRMV grow together; for DMN, IOU proposes a Dutch application profile, [DMN-AP NL](https://github.com/open-regels/ttl-editor/blob/main/docs/dmn-ap-nl-proposal.md). See [How IOU develops](https://iou-architectuur.open-regels.nl/psa/#how-iou-develops). |
 | AB-02 | Every step delivers its artefact in an open format; nothing is re-typed. | Core | partly | True from service description to execution. The step from legal interpretation (Norm Editor) to service description (CPSV Editor) is still manual. |
-| AB-03 | Shared artefacts use CPSV-AP 3.2.0, CPRMV 0.4.3, BPMN 2.0, DMN 1.3, RDF/Turtle, SKOS/NL-SBB, and ELI, BWB, CVDR and JuriConnect for references to legislation. | Core | partly | The CPSV Editor still writes CPRMV 0.4.1. |
+| AB-03 | Shared artefacts use CPSV-AP 3.2.0, CPRMV 0.4.4, BPMN 2.0, DMN 1.3, RDF/Turtle, SKOS/NL-SBB, and ELI, BWB, CVDR and JuriConnect for references to legislation. | Core | partly | The CPSV Editor still writes CPRMV 0.4.1. |
 | AB-04 | Open source is the default (EUPL-1.2). A closed product is allowed only behind a replaceable interface. | Core | partly | CPSV Editor, Linked Data Explorer, RONL Business API and CPRMV are EUPL-1.2; the Norm Editor is Apache-2.0. The RONL Business API requires a closed language-model service (see AB-31). |
-| AB-05 | APIs follow the API Design Rules and have an OpenAPI 3.1 description that is checked automatically. | Core | partly | RONL Business API and Linked Data Explorer yes. The Norm Editor has an OpenAPI 3.1 description that is checked automatically, but does not follow the API Design Rules yet; CPRMV not yet: it answers errors with status 200 ([open-regels/cprmv#67](https://github.com/open-regels/cprmv/issues/67)). |
+| AB-05 | APIs follow the API Design Rules and have an OpenAPI 3.1 description that is checked automatically. | Core | partly | RONL Business API and Linked Data Explorer yes. The Norm Editor has an OpenAPI 3.1 description that is checked automatically, but does not follow the API Design Rules yet; CPRMV not yet: it now answers errors with a status of their own ([open-regels/cprmv#67](https://github.com/open-regels/cprmv/issues/67)), but its OpenAPI description is not checked automatically. |
 | AB-06 | Public services are described and published with the CPSV Editor. | Core | realised | |
 | AB-07 | Rules are recorded in CPRMV: a rule set belongs to a public service, refers to the law it is based on, and has a validity period. | Core | partly | The CPSV Editor links a rule set to the law with a different relation than CPRMV prescribes. CPRMV is still a first public working draft. |
 | AB-08 | Processes are designed in the Linked Data Explorer and deployed only through its backend, as one bundle of process, forms and document templates. | Core | partly | This is how the Linked Data Explorer deploys, and only a staff member with the author role may do so; without signing in, only a decision model can be test-deployed outside production, into a separate test environment. Deploying around the Linked Data Explorer requires a login on the engine, but the backends sign in with full administrative rights (see AB-13). |
@@ -975,13 +974,13 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/11-decision
 | AB-22 | Public catalogues are read live from the knowledge graph, through a separate public layer that only reads, without login and with a limit on the number of requests. | Core | realised | |
 | AB-23 | Every authenticated request is recorded in a separate audit store. You set the retention period. | Core | partly | Recording works in the RONL Business API, with two exceptions (R-16, R-17); no retention period is applied anywhere yet. The Linked Data Explorer does not record anything in an audit store yet. |
 | AB-24 | Documents stay in the organisation's document management system; the case holds only a reference. | Organisation's own | realised | |
-| AB-25 | Every component manages its own data; no component reads another's database. | Core | partly | The RONL Business API still reads directly from the Linked Data Explorer's database. |
+| AB-25 | Every component manages its own data; no component reads another's database. | Core | partly | The RONL Business API still reads directly from the Linked Data Explorer's database: the source through which its assistant consults the process library does so, and that source is switched on in acceptance and production. It fetches the list of process bundles through the Linked Data Explorer's API. |
 | AB-26 | Data stays at the source: base registers are queried, not copied. | Core | partly | The BRP is queried through the Haal Centraal API, but in every environment, production included, still against a test service. Other registers are not connected yet. |
 | AB-27 | The record of processing activities (GDPR article 30) is kept per process in the Linked Data Explorer and published. | Replaceable | realised | You may keep your register elsewhere. |
-| AB-28 | Every IOU component builds reproducibly: nothing a build fetches is unpinned, every release has a CycloneDX SBOM, updates wait a fixed period, and the ICTU dependency guideline is measured weekly. | Core | partly | CPSV Editor, Linked Data Explorer, RONL Business API and CPRMV yes. The Norm Editor not yet. |
-| AB-29 | Every component has independent releases with calendar versions; changes reach acceptance and production only through a pull request. | Core | partly | CPSV Editor, Linked Data Explorer, RONL Business API and CPRMV yes; the Norm Editor has only a production branch. |
+| AB-28 | Every IOU component builds reproducibly: nothing a build fetches is unpinned, every release has a CycloneDX SBOM, updates wait a fixed period, and the ICTU dependency guideline is measured weekly. | Core | realised | All five components. |
+| AB-29 | Every component has independent releases with calendar versions; changes reach acceptance and production only through a pull request. | Core | realised | All five components. |
 | AB-30 | Production is delivered through a standard delivery pipeline with a quality gate. | Core | not yet | All components currently deliver through the rapid-prototyping track. |
-| AB-31 | A language-model assistant is optional and the organisation's choice. | Organisation's own | not yet | The RONL Business API does not start in any environment without a key for a closed language-model service. |
+| AB-31 | A language-model assistant is optional and the organisation's choice. | Organisation's own | not yet | The RONL Business API does not start without a key for a closed language-model service; only a local trial can run with a stub model and a placeholder. |
 | AB-32 | IOU chooses Keycloak as the OIDC issuer. | Replaceable | realised | The RONL Business API, the Linked Data Explorer and the CPSV Editor use Keycloak. Another issuer that issues OIDC tokens and brokers the login services will do; for example Entra ID. |
 
 ### Our deviations
@@ -997,18 +996,18 @@ Explained in the guide: <https://iou-architectuur.open-regels.nl/psa/11-decision
 | R-01 | The process engine is still reachable from outside. Changes require a login, but anyone holding the credentials reaches the engine around the Business API's checks, and the backends use accounts with full rights. Failed logins from outside can temporarily cut the backends off from the engine. | AB-08, AB-13 | Place the engine in your own network so that only the backends can reach it. Give each backend its own account with only the rights it needs. | [ronl-business-api#415](https://github.com/open-regels/ronl-business-api/issues/415) closed only the part that needed no login; the risk stays open | […] | […] |
 | R-02 | The Norm Editor accepts writes without establishing who makes them. The Linked Data Explorer and the CPSV Editor require a login with the author role, but that role is not per organisation, and what an author does is not recorded in an audit store. Outside production anyone may test-deploy a decision model into a separate test environment. | AB-17, AB-20, AB-21, AB-23 | Make the Norm Editor reachable only inside your network, behind your organisation's login service. Give the author role only to those who may deploy and publish on behalf of your organisation. | [linked-data-explorer#163](https://github.com/open-regels/linked-data-explorer/issues/163) and [ttl-editor#234](https://github.com/open-regels/ttl-editor/issues/234) closed the part for the Linked Data Explorer and the CPSV Editor; the risk stays open | […] | […] |
 | R-03 | Access for residents and businesses does not really work yet: DigiD and eIDAS are switched off, eHerkenning is missing, the BRP is a test service. Until DigiD is active, the citizen service number in the token is a test value set on test accounts. | AB-19, AB-26 | Limit adoption to phase 1. Plan the connection to DigiD, eHerkenning and the BRP as a project of its own before phase 2. | — | […] | […] |
-| R-04 | What the CPSV Editor writes differs from CPRMV 0.4.3, and CPRMV itself is still a working draft. That is part of how IOU and CPRMV grow together, but it means shared rules can differ between versions. | AB-03, AB-07 | Validate published rules against the CPRMV shapes, follow CPRMV's development, and feed what you find back to IOU. | — | […] | […] |
+| R-04 | What the CPSV Editor writes differs from CPRMV 0.4.4, and CPRMV itself is still a working draft. That is part of how IOU and CPRMV grow together, but it means shared rules can differ between versions. | AB-03, AB-07 | Validate published rules against the CPRMV shapes, follow CPRMV's development, and feed what you find back to IOU. | — | […] | […] |
 | R-05 | SHACL validation is advisory only; an artefact with errors can be published. | AB-11 | Agree that nobody publishes while validation reports errors. | — | […] | […] |
 | R-06 | A published service description keeps no history: republishing replaces the previous version. What stays is a list of the versions of the rules, with number, date and deployment. This affects the Archiefwet (Public Records Act). | AB-10 | Archive every published version yourself, with its date, in your archive system. | — | […] | […] |
-| R-07 | Not every component meets the build and API agreements, and there is no standard delivery pipeline yet. | AB-05, AB-28, AB-29, AB-30 | Include CPRMV and the Norm Editor in your own acceptance test; take no release into production without that test. | — | […] | […] |
+| R-07 | Not every component meets the API agreements, and there is no standard delivery pipeline yet. | AB-05, AB-30 | Include CPRMV and the Norm Editor in your own acceptance test; take no release into production without that test. | — | […] | […] |
 | R-08 | The RONL Business API requires a closed language-model service in every environment. | AB-04, AB-31 | Assess the service against the GDPR and a processing agreement, or wait until it is optional. | — | […] | […] |
-| R-09 | One component reads another's database directly; changes to that database can break it. | AB-25 | Always include both components together in your acceptance test. | — | […] | […] |
+| R-09 | One component reads another's database directly: the RONL Business API's assistant reads, in acceptance and production, from the Linked Data Explorer's. Changes to that database can break it. | AB-25 | Always include both components together in your acceptance test. | — | […] | […] |
 | R-10 | No retention period is applied to audit data. | AB-23 | Set your retention period and arrange the clean-up yourself. | — | […] | […] |
 | R-11 | The legal interpretation is carried into the service description by hand, and the Norm Editor is not yet complete. | AB-02, AB-12 | Record who checks the transfer, and how. | — | […] | […] |
-| R-12 | The process engine has no production instance of its own yet: acceptance and production share one engine. The Linked Data Explorer's acceptance environment also deploys test models into it by itself. No back-up is set up for the engine or the Linked Data Explorer's database. | — | Set up a separate engine per environment in your own environment, with a production database, back-up and a tested restore procedure. | Filed with the component; link follows once fixed | […] | […] |
+| R-12 | The production engine still runs on an embedded file database, not a production database. Acceptance has an engine of its own on PostgreSQL; the Linked Data Explorer's acceptance environment also deploys test models into it by itself. No back-up is set up for the production engine or the Linked Data Explorer's database. | — | Set up a separate engine per environment in your own environment, with a production database, back-up and a tested restore procedure. | [ronl-business-api#547](https://github.com/open-regels/ronl-business-api/issues/547) gave acceptance an engine of its own; the risk stays open | […] | […] |
 | R-13 | Moving to another triple store or hosting requires code changes. The CPSV Editor and the Linked Data Explorer read the addresses of their services from settings; in the RONL Business API a few are still fixed in the code. | AB-16 | With another triple store or hosting, expect development work and plan for it. | — | […] | […] |
 | R-14 | On test and acceptance the chain breaks: the existing systems IOU connects to (for example document management, signing, identity management, finance) often have only a production environment. Acceptance then tests an imitation, or touches production data. | — | Have administrators and suppliers set up a test and acceptance environment for every connected system (route 3 in [chapter 7](https://iou-architectuur.open-regels.nl/psa/07-integration-architecture/)). Until then: test against stubs, and record that the real connection is first used in production. | — | […] | […] |
 | R-15 | A decision model can pass every check and still never give the right outcome: DMN does not require a model to prove that it works, nor say how it refers to the law. | AB-03 | Test every decision model with test cases before deployment, including the outcomes it must be able to give. Follow the development of [DMN-AP NL](https://github.com/open-regels/ttl-editor/blob/main/docs/dmn-ap-nl-proposal.md). | — | […] | […] |
 | R-16 | The token with which the RONL Business API calls a connected service on a staff member's behalf is not yet shielded from that staff member's browser. Actions at that service can therefore bypass the audit store, within the rights the staff member has there. IOU has chosen the fix; it is not built yet. | AB-23 | Have the connected service record who does what itself, and give the connection no more rights than it needs. | Filed with the component; link follows once fixed | […] | […] |
-| R-17 | When personal data is looked up, the RONL Business API falls short in two ways. The portal shows the citizen service number from the token in the browser's developer tools. And the audit store does not always name every person asked for. Today the number is a test value (R-03); with DigiD it becomes real. | AB-23 | Have the BRP connection itself record which persons are looked up. Do not open phase 2 while the portal shows the citizen service number in the browser. | Filed with the component; link follows once fixed | […] | […] |
-| R-18 | No change gets a second reviewer. Where changes go only through a pull request, no one else's approval is required: one person writes a change, approves it and promotes it to production. For the Norm Editor and for this documentation, nothing enforces that a change goes through a pull request. The automated checks catch a lot, but not a mistake the author overlooks. | AB-29, AB-30 | Have every release you take into production reviewed by someone who did not write it, as part of your own acceptance test. | [iou-architectuur#147](https://github.com/sgort/iou-architectuur/issues/147) | […] | […] |
+| R-17 | When personal data is looked up, the RONL Business API's audit store does not always name every person asked for. Today the citizen service number is a test value (R-03); with DigiD it becomes real. | AB-23 | Have the BRP connection itself record which persons are looked up. | [ronl-business-api#477](https://github.com/open-regels/ronl-business-api/issues/477) closed the part where the portal showed the citizen service number in the browser; the risk stays open | […] | […] |
+| R-18 | No change gets a second reviewer. Where changes go only through a pull request, no one else's approval is required: one person writes a change, approves it and promotes it to production. For this documentation, nothing enforces that a change goes through a pull request. The automated checks catch a lot, but not a mistake the author overlooks. | AB-29, AB-30 | Have every release you take into production reviewed by someone who did not write it, as part of your own acceptance test. | [iou-architectuur#147](https://github.com/sgort/iou-architectuur/issues/147) | […] | […] |

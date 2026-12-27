@@ -1,11 +1,13 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "d8d97d4"
-    Linked Data Explorer: "5867e47"
-    RONL Business API: "baa600e"
+    CPSV Editor: "ca2e319"
+    Linked Data Explorer: "8755c94"
+    RONL Business API: "43600653"
+    CPRMV: "aa70663"
+    Norm Editor: "5a6f509"
 ---
 
 # Development Workflow
@@ -60,7 +62,7 @@ flowchart TD
 | Linked Data Explorer | `docs/superpowers/specs/` | `docs/superpowers/plans/` | `.claude/commands/bump-release.md` |
 | RONL Business API | `docs/superpowers/specs/` | `docs/superpowers/plans/` | `.claude/commands/bump-release.md` |
 | CPRMV | `docs/superpowers/specs/` | `docs/superpowers/plans/` | `.claude/commands/bump-release.md` |
-| Norm Editor | not in place | not in place | not in place |
+| Norm Editor | `docs/superpowers/specs/` | `docs/superpowers/plans/` | not in place; the release steps are in `README.md`, *Cutting a release* |
 
 Specs are named `YYYY-MM-DD-<topic>-design.md` and plans `YYYY-MM-DD-<feature>.md`, and both are committed. The `superpowers` plugin's brainstorming and planning skills
 write them; see [Working with Claude Code](working-with-claude-code.md#plugins).
@@ -114,8 +116,8 @@ with the components is the job of `/iou-document-patch`; see
 
 ## What it does not cover
 
-- The Norm Editor keeps no specs, plans or project commands in its repository; its own release process is not
-  described here.
+- The Norm Editor has no project command; its release is the manual sequence in its `README.md`, not described
+  here.
 - No check verifies that a spec or plan exists before implementation starts. The workflow relies on the assistant and
   the user following it.
 - Tests-first is a working practice, not a gate: CI checks that tests pass and meet the coverage floor, not the order

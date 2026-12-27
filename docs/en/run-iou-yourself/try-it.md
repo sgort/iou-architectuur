@@ -1,10 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "f0aea8a"
-    Linked Data Explorer: "5118c17"
+    CPSV Editor: "d05e69d"
+    Linked Data Explorer: "34e7ce7"
+    RONL Business API: "cb8e1159"
 ---
 
 # Try it on one machine
@@ -33,12 +34,13 @@ cd linked-data-explorer/deploy/compose
 
 | File | What it is |
 |---|---|
-| [`compose.yaml`](https://github.com/open-regels/linked-data-explorer/blob/main/deploy/compose/compose.yaml) | The stack: Caddy, the backend, the explorer, the editor; profile `own` |
+| [`compose.yaml`](https://github.com/open-regels/linked-data-explorer/blob/main/deploy/compose/compose.yaml) | The stack: Caddy, the backend, the explorer, the editor; profiles `own` and `rba` |
 | [`compose.https.yaml`](https://github.com/open-regels/linked-data-explorer/blob/main/deploy/compose/compose.https.yaml) | Added on a server: Caddy on ports 80 and 443 for automatic HTTPS |
 | [`.env.example`](https://github.com/open-regels/linked-data-explorer/blob/main/deploy/compose/.env.example) | Every setting, with the images pinned by tag and digest |
 | [`Caddyfile`](https://github.com/open-regels/linked-data-explorer/blob/main/deploy/compose/Caddyfile) | One site per URL in `.env` |
-| [`keycloak/ronl-realm.json`](https://github.com/open-regels/linked-data-explorer/blob/main/deploy/compose/keycloak/ronl-realm.json) | Realm `ronl` for the profile `own`: two public clients, role `lde-author` |
+| [`keycloak/ronl-realm.json`](https://github.com/open-regels/linked-data-explorer/blob/main/deploy/compose/keycloak/ronl-realm.json) | Realm `ronl` for the profile `own`: public clients for the explorer, the editor and RBA, and the roles `lde-author`, `citizen`, `caseworker`, `admin` |
 | [`postgres/init-databases.sh`](https://github.com/open-regels/linked-data-explorer/blob/main/deploy/compose/postgres/init-databases.sh) | Creates the databases `lde` and `operaton` on the first start |
+| [`keycloak/rba-realm.sh`](https://github.com/open-regels/linked-data-explorer/blob/main/deploy/compose/keycloak/rba-realm.sh), [`postgres/rba-database.sh`](https://github.com/open-regels/linked-data-explorer/blob/main/deploy/compose/postgres/rba-database.sh) | Profile `rba`: add RBA's client, roles and mappers to an existing realm, and create RBA's database with its table `audit_logs` |
 | [`operaton-engine-rest.caddy`](https://github.com/open-regels/linked-data-explorer/blob/main/deploy/compose/operaton-engine-rest.caddy), [`operaton/provision-accounts.sh`](https://github.com/open-regels/linked-data-explorer/blob/main/deploy/compose/operaton/provision-accounts.sh) | Operaton's public read and evaluate paths, and its read-only account `publicReader`; both copied unchanged from the RONL Business API |
 
 !!! note "Which version of the files"
@@ -64,7 +66,7 @@ The other defaults in `.env.example` work on one machine as they are:
 TriplyDB read account, which needs no token.
 
 !!! note "The image lines"
-    `.env.example` pins the three images by version and digest, but the version
+    `.env.example` pins the images by version and digest, but the version
     can be the previous release: the pins for a release land after it is published. To run a particular
     release, read its digests as under [Upgrading](operate.md#upgrading).
 
@@ -75,8 +77,31 @@ stored; see [First start only](configure.md#first-start-only).
 ## Start the stack
 
 ```
-docker compose --profile own up -d --wait
+docker compose --profile own up -d
+docker compose --profile own ps -a
 ```
+
+No `--wait`: on a stack that has run before, it can report the one-shot
+`operaton-accounts`, which has exited, as a failure; `ps -a` shows it as
+`Exited (0)`.
+
+### With RBA
+
+Decide first about `ANTHROPIC_API_KEY`, the key for RBA's assistant: do not fill it
+with a generated value as you do the `change-me-` secrets. Set your real key, or
+try RBA without one with its stub model, as the organisation guide's
+[With RBA](https://github.com/open-regels/linked-data-explorer/blob/main/docs/organisation-guide.md#with-rba)
+explains (a server refuses that trial set-up). Replace `RBA_DB_PASSWORD`'s
+`change-me-` value, then start with both profiles:
+
+```
+docker compose --profile own --profile rba up -d
+docker compose --profile own --profile rba ps -a
+```
+
+Open <http://rba.localhost> as well. Signing in to RBA needs a user with the
+role `caseworker` or `citizen` and the attribute `municipality`; see the guide's
+[RBA users](https://github.com/open-regels/linked-data-explorer/blob/main/docs/organisation-guide.md#rba-users-caseworkers-and-citizens).
 
 ## Open the apps
 
@@ -101,12 +126,14 @@ Set `HTTP_PORT`, and add the port to every URL in `.env`:
 HTTP_PORT=8090
 LDE_URL=http://lde.localhost:8090
 EDITOR_URL=http://editor.localhost:8090
+RBA_URL=http://rba.localhost:8090
 LOCAL_KEYCLOAK_URL=http://${LOCAL_KEYCLOAK_HOST}:8090
 LOCAL_OPERATON_URL=http://operaton.localhost:8090
 ```
 
 Never write `:80` or `:443`: browsers leave the default port out of an origin,
-and Keycloak, CORS and the redirect URIs compare origins exactly.
+and Keycloak, CORS and the redirect URIs compare origins exactly. Set `RBA_URL`
+with the port even if you do not run RBA.
 
 ## Create a user and give it `lde-author`
 
@@ -136,4 +163,6 @@ A user without `lde-author` can sign in and read, but not change anything.
 docker compose --profile own down
 ```
 
-Add `-v` to delete the data as well.
+Add `-v` to delete the data as well. With RBA:
+`docker compose --profile own --profile rba down`; leave out `--profile rba` and
+its containers keep running.

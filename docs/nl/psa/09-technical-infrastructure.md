@@ -2,13 +2,13 @@
 title: "9. Technische infrastructuur"
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "f0aea8a"
-    Linked Data Explorer: "5118c17"
-    RONL Business API: "c96a905"
-    Norm Editor: "950bbb1"
-    CPRMV: "17cfe59"
+    CPSV Editor: "d05e69d"
+    Linked Data Explorer: "34e7ce7"
+    RONL Business API: "cb8e1159"
+    Norm Editor: "39e840a"
+    CPRMV: "d27f726"
 ---
 
 # 9. Technische infrastructuur
@@ -37,7 +37,7 @@ de infrastructuur wel:
 | Webinterfaces (CPSV Editor, Linked Data Explorer, RONL Business API) | Azure Static Web Apps | Nee |
 | Backends van de Linked Data Explorer en de RONL Business API | Azure App Service (Node.js) | Nee |
 | Databases van de Linked Data Explorer en de RONL Business API | Azure Database for PostgreSQL, één server per onderdeel | Nee |
-| Procesengine (Operaton) en OIDC-uitgever (Keycloak) | Virtuele machine met Docker, achter een reverse proxy | Ja |
+| Procesengine (Operaton) en OIDC-uitgever (Keycloak) | Virtuele machines met Docker, achter een reverse proxy: op acceptatie de machine van de CPRMV API, die zelf uitrolt wat in `acc` is samengevoegd; op productie een eigen machine, die met de hand wordt bijgewerkt | Ja |
 | Norm Editor | Azure Container Apps, ingericht met Bicep | Ja |
 | CPRMV API | Virtuele machine in Azure met Docker, één per omgeving, die zelf elke nieuwe versie ophaalt | Ja |
 | Kennisgraaf (TriplyDB) | Dienst van de leverancier | Niet van toepassing |
@@ -45,8 +45,8 @@ de infrastructuur wel:
 Gevolg voor u: CPRMV, de Norm Editor, de engine en Keycloak kunt u als container
 overal draaien. De CPSV Editor, de Linked Data Explorer en de RONL Business API zijn
 ook als container-image gepubliceerd. Met de compose-stack van de Linked Data
-Explorer draait u de eerste twee zelf ([IOU zelf draaien](../run-iou-yourself/index.md));
-voor de RONL Business API bestaat zo'n stack nog niet. Draaien buiten de referentie
+Explorer draait u ze alle drie zelf ([IOU zelf draaien](../run-iou-yourself/index.md));
+de RONL Business API zet u daarin aan als u hem wilt. Draaien buiten de referentie
 vraagt verder eigen werk (risico R-13).
 
 ### Omgevingen (OTAP)
@@ -60,7 +60,7 @@ ontwikkelaar; acceptatie en productie zijn gedeelde omgevingen.
 | Linked Data Explorer | lokaal | lokaal | ACC | PROD |
 | RONL Business API | lokaal | lokaal | ACC | PROD |
 | CPRMV API | lokaal | lokaal | ACC | PROD |
-| Operaton (platform) | lokaal | lokaal | ACC | nog niet: deelt de engine van ACC (R-12) |
+| Operaton (platform) | lokaal | lokaal | ACC | PROD, nog zonder productiedatabase (R-12) |
 | Keycloak (platform) | lokaal | lokaal | ACC | PROD |
 | PostgreSQL (platform) | lokaal | lokaal | ACC | PROD |
 | TriplyDB (linked data) | dataset O | dataset T | dataset A | eigen instantie |
@@ -74,10 +74,12 @@ inrichten** (route 3).
 
 ### Back-up en herstel
 
-Azure Database for PostgreSQL maakt automatisch back-ups. Voor de virtuele machine
-met de engine en Keycloak beschrijft de referentie een back-upprocedure, maar die
-is niet als vaste taak ingericht. Voor de engine en de database van de Linked Data
-Explorer is geen herstel getest (risico R-12).
+Azure Database for PostgreSQL maakt automatisch back-ups. Op acceptatie maakt de
+taak die de engine en Keycloak uitrolt vóór elke uitrol een dump van hun database,
+en bewaart de laatste vijf. Voor de productiemachine met de engine en Keycloak
+beschrijft de referentie een back-upprocedure, maar die is niet als vaste taak
+ingericht. Voor de productie-engine en de database van de Linked Data Explorer is
+geen herstel getest (risico R-12).
 
 ## Fasering
 
@@ -108,4 +110,4 @@ Explorer is geen herstel getest (risico R-12).
 - [Inrichting van de CPRMV API](../cprmv-api/developer/deployment.md)
 - [Inrichting van de Norm Editor](../norm-editor/developer/deployment.md)
 - [IOU zelf draaien](../run-iou-yourself/index.md): de container-images en de
-  compose-stack voor de Linked Data Explorer en de CPSV Editor
+  compose-stack voor de Linked Data Explorer, de CPSV Editor en, als u wilt, de RONL Business API

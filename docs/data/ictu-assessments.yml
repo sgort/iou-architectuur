@@ -1151,6 +1151,57 @@ assessments:
           on a production high or critical advisory, and releases older than
           `main` are not scanned.
 
+  - date: 2026-12-27
+    kind: measured
+    heads:
+      TTL: "ca2e319"
+      LDE: "8755c94"
+      RBA: "43600653"
+      CPRMV: "aa70663"
+      NE: "5a6f509"
+    note: >-
+      The Norm Editor is scored for the first time, read for npm and Python:
+      register and cooldown gates for both toolchains are required on `acc`
+      and `main`, but the whole regime landed on 24 December, so its Renovate
+      cadence, daily audit and quarterly review have barely run, and fifteen
+      development alerts in its GUI are undecided. The lockfile and
+      requirements reviews of the other four now compare every locked
+      package's address and hash with the npm registry or PyPI and refuse a
+      second lockfile, which hardens R1, R5 and R9 without moving a cell.
+      CPRMV's promotion turned its daily audit green on `acc` and `main`; the
+      Linked Data Explorer's lock-file refresh has waited thirteen days and
+      the RONL Business API's four weeks.
+    scores:
+      TTL: [4, 4, 3, 4, 2, 5, 5, 5, 4, 5, 4]
+      LDE: [4, 4, 3, 4, 2, 5, 5, 4, 4, 4, 4]
+      RBA: [4, 4, 3, 4, 2, 5, 4, 4, 4, 4, 4]
+      CPRMV: [4, 4, 3, 4, 2, 4, 4, 3, 4, 4, 3]
+      NE: [4, 4, 3, 4, 2, 5, 4, 3, 4, 4, 3]
+    changes:
+      - component: LDE
+        recommendation: R8
+        from: 5
+        to: 4
+        why: >-
+          The lock-file refresh last merged on 4 December (#376) and the next,
+          #420, has been open since 14 December, so two weekly refreshes have
+          not landed; only two Renovate updates merged in the week (#479, #486)
+          and five Renovate pull requests were open on the Sunday. The 5 rested
+          on weekly batches with the lock-file refresh included, as the RONL
+          Business API's 4 rests on the same gap. A lenient reading keeps 5:
+          Renovate still raises and merges updates every week.
+      - component: CPRMV
+        recommendation: R10
+        from: 3
+        to: 4
+        why: >-
+          The promotion of 25 December put the fixed specification toolchain
+          on `main`; cprmv#65 closed that morning, and the scheduled audits of
+          `acc` and `main` on 25 and 26 December passed (runs 51783566639,
+          51942710593) after failing every day since 6 December. No Dependabot
+          alert is open and every release commits an SBOM. A stricter reading
+          keeps 3 until a full week of scheduled runs has passed.
+
 # The test work of the same period, which the guideline above barely scores.
 # Counted from the tree at each weekly commit: files whose name ends in
 # `.test.*` or `.spec.*`, end-to-end specs under an `e2e/` directory, the
@@ -1236,3 +1287,9 @@ tests:
     LDE: {files: 237, e2e: 13, ci: 12, workflows: 17, floor: true}
     RBA: {files: 408, e2e: 20, ci: 16, workflows: 18, floor: true}
     CPRMV: {files: 46, e2e: 0, ci: 4, workflows: 7, floor: true}
+  - date: 2026-12-27
+    TTL: {files: 97, e2e: 5, ci: 6, workflows: 9, floor: true}
+    LDE: {files: 238, e2e: 13, ci: 12, workflows: 17, floor: true}
+    RBA: {files: 432, e2e: 21, ci: 20, workflows: 22, floor: true}
+    CPRMV: {files: 58, e2e: 0, ci: 4, workflows: 7, floor: true}
+    NE: {files: 54, e2e: 0, ci: 3, workflows: 8, floor: false}

@@ -48,7 +48,8 @@ flowchart LR
 | Python in CI | both pipelines | `3.11` |
 
 Only `click` is pinned; every other package is a lower bound, so each CI run installs the newest matching release.
-`requirements-dev.txt` holds `pypandoc_binary`, used by the PSA template tooling and not needed to build.
+`requirements-dev.txt` holds `pypandoc_binary`, for the PSA template tooling, and `playwright`, for the skill's
+screenshot script; neither is needed to build.
 
 **Plugins** (in `mkdocs.yml`): `search` (English and Dutch), `i18n` (see [Languages](#languages)) and
 `git-revision-date-localized`.

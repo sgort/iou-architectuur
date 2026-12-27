@@ -1,11 +1,13 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "d8d97d4"
-    Linked Data Explorer: "5867e47"
-    RONL Business API: "baa600e"
+    CPSV Editor: "ca2e319"
+    Linked Data Explorer: "8755c94"
+    RONL Business API: "43600653"
+    CPRMV: "aa70663"
+    Norm Editor: "5a6f509"
 ---
 
 # Working with Claude Code
@@ -29,8 +31,8 @@ flowchart LR
 ```
 
 The diagram is this documentation site's path, where acceptance is the push to the `flevoland` remote. In the
-CPSV Editor, the Linked Data Explorer, the RONL Business API and CPRMV the order differs only in where the ACC check
-falls: the branch goes to GitHub as a pull request into `acc`, the user merges it, and the merge deploys acceptance.
+CPSV Editor, the Linked Data Explorer, the RONL Business API, CPRMV and the Norm Editor the order differs only in
+where the ACC check falls: the branch goes to GitHub as a pull request into `acc`, the user merges it, and the merge deploys acceptance.
 Each diamond is a separate approval; none carries over to the next. See [Development Workflow](overview.md) for the
 whole path.
 
@@ -61,8 +63,8 @@ No repository enables or disables a plugin in its own settings, so the user-leve
 | `editor` (Norm Editor) | none | | not in place |
 
 Other project-level files: `ronl-business-api` has a root `CLAUDE.md` (never merge without approval in the moment,
-including releases), and `ttl-editor` has `.claude/settings.json` with a permission allowlist for its lint, format,
-test and `deps:check` scripts.
+including releases), and `ttl-editor` has `.claude/settings.json` with a permission allowlist for its lint, type-check,
+format, test and `deps:check` scripts.
 
 ## Working boundaries
 

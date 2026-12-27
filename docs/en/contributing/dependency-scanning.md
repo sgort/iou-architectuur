@@ -1,17 +1,20 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "d8d97d4"
-    Linked Data Explorer: "5867e47"
-    RONL Business API: "baa600e"
+    CPSV Editor: "ca2e319"
+    Linked Data Explorer: "8755c94"
+    RONL Business API: "43600653"
+    CPRMV: "aa70663"
+    Norm Editor: "5a6f509"
 ---
 
 # Dependencies
 
 Pinning fixes what is installed; this page is about what is allowed in, and what is noticed after it is in. A
-pull request that changes `package-lock.json` (in CPRMV, `serve_api/requirements.txt` or `requirements-dev.txt`) is
+pull request that changes `package-lock.json` or `package.json` (in CPRMV, `serve_api/requirements.txt` or
+`requirements-dev.txt`; in the Norm Editor, either npm lockfile or the Python requirements of three components) is
 reviewed as data: where each package comes from, whether a new
 direct dependency has a written assessment, and whether every changed version is at least 14 days old. After the
 merge, a daily audit looks for advisories on `acc` and `main`, Semgrep scans every change, and a quarterly review
@@ -25,9 +28,9 @@ How the pins themselves are set and kept current is on [Pinning](supply-chain.md
 flowchart TD
     A["Pull request"] --> B["Self-test the gate and check dependency-register.json"]
     B -->|"register malformed"| F["Fail"]
-    B --> C{"package-lock.json changed?"}
+    B --> C{"package-lock.json or package.json changed?"}
     C -->|no| P["Pass"]
-    C -->|yes| D{"Every package from registry.npmjs.org, with integrity?"}
+    C -->|yes| D{"Every package the registry's tarball, with the registry's hash, and package.json as locked?"}
     D -->|no| F
     D -->|yes| L{"No entry missing from the lockfile?"}
     L -->|no| F
@@ -47,26 +50,32 @@ flowchart TD
 The `lockfile-review` job (in `.github/workflows/zizmor.yml`) runs on every pull request, whatever its base or
 paths, so it can be a required check without ever failing to report.
 
-1. **Self-test.** The job runs the tests of `scripts/lockfile-diff.mjs`, `scripts/dependency-gate.mjs` and
-   `scripts/check-lockfile-complete.mjs`, then
+1. **Self-test.** The job runs the tests of `scripts/lockfile-diff.mjs`, `scripts/dependency-gate.mjs`,
+   `scripts/check-lockfile-complete.mjs` and `scripts/check-regular-files.sh`, then
    `dependency-gate.mjs --check-register`, before it looks at the lockfile: a broken register fails every pull
    request, not only the next one that changes dependencies.
-2. **Unchanged lockfile.** The job passes at once.
-3. **The lockfile diff.** `lockfile-diff.mjs` compares the base and head lockfiles as data. It **fails** on any
-   package resolved from somewhere other than `https://registry.npmjs.org/`, or recorded without an integrity hash.
-   It **prompts** without failing on a licence change, a new package whose licence is not on the allow-list in
-   `lockfile-review.json`, a new install script, and a downgrade.
-4. **Completeness.** `check-lockfile-complete.mjs` fails when a package needs a version that the lockfile does not
+2. **The files themselves.** The root `package-lock.json` must be the only npm lockfile (no other, no
+   `npm-shrinkwrap.json`), and every reviewed file (`package.json`, the lockfile, the register,
+   `lockfile-review.json`) must be a regular file in git, not a symbolic link. Both run on every pull request.
+3. **Unchanged lockfile and `package.json`.** The job passes at once.
+4. **The lockfile diff.** `lockfile-diff.mjs` compares the base and head lockfiles as data. It **fails** on any
+   package whose `resolved` is not the npm registry's tarball of exactly that name and version, or that has no
+   integrity hash; on a version already in the base whose address, hash or list of bundled packages changed; on a
+   link that leads outside the project, or a package with a lockfile of its own; and on dependencies in a
+   `package.json` that differ from the lockfile's copy of them. It **prompts** without failing on a licence change, a
+   new package whose licence is not on the allow-list in `lockfile-review.json`, a new install script, a new alias
+   and a downgrade.
+5. **Completeness.** `check-lockfile-complete.mjs` fails when a package needs a version that the lockfile does not
    hold. `npm install --package-lock-only`, which Renovate uses, can drop such a nested entry, and neither `npm ci`
    nor `npm ls` reports it. `npm run deps:check` runs the same check, so it also stops a push and a dev-server start.
-5. **The dependency gate.** `dependency-gate.mjs` runs whatever the diff found, and checks new direct dependencies
-   and the cooldown (below).
-6. **One report.** The diff and the gate write to the job summary, and a second job, `lockfile-review-comment`, posts or updates a
+6. **The dependency gate.** `dependency-gate.mjs` runs whatever the diff found, checks that the hash of every added
+   or changed version is the one the registry publishes, and checks new direct dependencies and the cooldown (below).
+7. **One report.** The diff and the gate write to the job summary, and a second job, `lockfile-review-comment`, posts or updates a
    single comment on the pull request. The first job holds a read-only token; the comment job holds
    `pull-requests: write` and runs no repository code.
 
-Exit 2 from either script means it could not run (unreadable lockfile, registry or GitHub API unreachable) and
-fails the check: it never reads as clean.
+Exit 2 from either script means it could not run (unreadable lockfile or `package.json`, registry or GitHub API
+unreachable) and fails the check, and the comment says the review could not run: it never reads as clean.
 
 ### A new direct dependency needs a register entry
 
@@ -130,12 +139,13 @@ the exit codes are the npm gate's. Where it differs:
 
 | | The three applications (`lockfile-review`) | CPRMV (`requirements-review`) |
 |---|---|---|
-| The review and the gate run when | `package-lock.json` changed | `requirements.txt`, `requirements-dev.txt`, `pyproject.toml` or `dependency-register.json` in `serve_api/` changed |
+| The review and the gate run when | `package-lock.json` or `package.json` changed | `requirements.txt`, `requirements-dev.txt`, `pyproject.toml` or `dependency-register.json` in `serve_api/` changed |
 | A register change on its own | format check only (`--check-register`) | judged against PyPI and GitHub evidence |
-| Blocks in the diff | a package not from `registry.npmjs.org`, or without integrity | a pin without hashes, or from anywhere but PyPI |
+| Blocks on origin and hash | not the registry's tarball of that version, no integrity, or a hash the registry does not publish | a line pip-compile would not write, a pin without sha256 hashes, a hash PyPI does not have for that version, or no wheel for the image when PyPI has one |
 | "New direct dependency" | new to a manifest field | new to a group of `serve_api/pyproject.toml` (`runtime`, `dev`, `tools`) |
-| Register | only what was added through the gate | every direct dependency (15) |
+| Register | only what was added through the gate | every direct dependency (16) |
 | A young version in Renovate's routine pull request | blocks | logged, not blocked |
+| Other dependency files | the root lockfile is the only npm lockfile; reviewed files must be regular files | `serve_api/pyproject.toml` and the two requirements files must be the only files that declare Python dependencies; reviewed files must be regular files |
 | Required on | `acc` | `acc` and `main` |
 
 **Why Renovate's routine pull requests are logged.** Renovate's pip-compile manager passes no upload cutoff to
@@ -162,17 +172,23 @@ flowchart LR
 ```
 
 **Audits.** `dependency-audit.yml` checks out `acc` and `main` in turn and audits each branch's lockfile; it
-installs nothing. A run that cannot audit exits 2 and counts as a finding. It opens one tracking issue, updates it
+installs nothing. A run whose audit produces no readable report exits 2 and counts as a finding. In the three
+applications, a report that is valid JSON but carries npm's error instead of advisories reads as clean, and closes an
+open tracking issue ([ronl-business-api#605](https://github.com/open-regels/ronl-business-api/issues/605)); the Norm
+Editor's audit treats it as a run that could not audit. It opens one tracking issue, updates it
 while the finding stands, and closes it when the audit is clean. It also runs on a pull request that changes the
 audit itself, without touching the issue.
 
 | Component | Tool | Fails on | Reported only |
 |---|---|---|---|
 | CPSV Editor, Linked Data Explorer, RONL Business API | `npm audit --package-lock-only`, grouped per advisory by `scripts/audit-tree.mjs` | a high or critical advisory in production dependencies | moderate and low; everything dev-only |
-| CPRMV | `pip-audit==2.10.1` via `scripts/audit-requirements.sh` | any advisory in `serve_api/requirements.txt` (pip-audit grades no severity) | advisories only in `requirements-dev.txt` |
+| CPRMV | `pip-audit==2.10.1` via `scripts/audit-requirements.sh`; `npm audit --package-lock-only` of the ReSpec toolchain (`html/package-lock.json`) via `scripts/audit-npm-lock.sh` | any advisory in `serve_api/requirements.txt` (pip-audit grades no severity); a high or critical advisory in the ReSpec toolchain | advisories only in `requirements-dev.txt`; moderate and low in the toolchain |
+| Norm Editor | `npm audit` of `backend` and `gui` via `scripts/audit-tree.mjs`; `pip-audit` over the requirements of `rdf_api`, `nlp_api/API_NLP` and `contracts` | a high or critical advisory in the shipped npm packages; any advisory in the `requirements.txt` the images install | lower npm advisories, development packages, `requirements-dev.txt` and `contracts` |
 
 CPRMV passes accepted advisory IDs from `scripts/pip-audit-accepted.txt` as `--ignore-vuln`; each needs a row in
-the accepted-findings table of its `SECURITY-PIPELINE.md`. The file lists none.
+the accepted-findings table of its `SECURITY-PIPELINE.md`. The file lists none. The Norm Editor keeps the same pair
+of lists, `scripts/npm-audit-accepted.txt` and `scripts/pip-audit-accepted.txt`, with a row each in its *Accepted
+advisories* table; both list none.
 
 In the RONL Business API, `audit-tree.mjs` also reads `audit-accepted.json`: a production high or critical advisory
 listed there with a reason, an issue and an `until` date is reported under its own heading and fails the audit again
@@ -180,7 +196,7 @@ after that date. Each entry repeats a row of the accepted-risk table in its `SEC
 from the branch being audited, and lists none. The CPSV Editor's and the Linked Data Explorer's `audit-tree.mjs` have
 no such list.
 
-**Registry signatures.** In the three applications the `audit` job runs `npm run audit:signatures`
+**Registry signatures.** In the three applications (the Norm Editor for `backend` and `gui`) the `audit` job runs `npm run audit:signatures`
 (`scripts/audit-signatures.sh`) after `npm ci`: it checks the registry signature of every installed package and the
 provenance attestation of those that have one, and fails on an invalid or missing signature or an advertised
 attestation that cannot be fetched. A package without an attestation passes. CPRMV relies on the hashes instead.
@@ -194,8 +210,8 @@ repositories have no forks.
 
 **Triage.** A Code finding that is a false positive is suppressed in the code: a comment with the reason, then
 `nosemgrep: <full rule id>` on the line above. A Supply Chain finding, or a true positive accepted rather than
-fixed, is triaged in the Semgrep UI with a comment. The RONL Business API and CPRMV also write the reason as a row in
-their `SECURITY-PIPELINE.md` table, because the platform's API does not return UI comments; the CPSV Editor and the
+fixed, is triaged in the Semgrep UI with a comment. The RONL Business API, CPRMV and the Norm Editor also write the reason as a
+row in their `SECURITY-PIPELINE.md` table, because the platform's API does not return UI comments; the CPSV Editor and the
 Linked Data Explorer keep no such table, so the Linked Data Explorer's accepted Supply Chain findings carry their reason
 in the Semgrep UI only (iou-architectuur#132).
 
@@ -206,7 +222,9 @@ issue titled *Quarterly dependency review — YYYY-Qn*: *Failing* (deprecated, a
 exceptions, and all direct dependencies. The run never fails; the outcomes are recorded in the issue. A re-run in
 the same quarter adds a comment. In CPRMV, `scripts/dependency_review.py` does the same over every direct dependency in `serve_api/pyproject.toml`
 and every register entry, against PyPI and GitHub, and also lists entries past their assessed major and the young
-pins it logged on the previous quarter's Renovate pull requests; the issue is labelled `dependencies`.
+pins it logged on the previous quarter's Renovate pull requests; the issue is labelled `dependencies`. The Norm
+Editor runs both, over its npm and Python components, into one issue titled *Quarterly dependency review:
+YYYY-Qn*.
 
 ## Per repository
 
@@ -215,19 +233,21 @@ pins it logged on the previous quarter's Renovate pull requests; the issue is la
 | CPSV Editor | `lockfile-review`, required on `acc` | 1 | npm (`security`, `ci`) | not in place | yes | required on `acc` and `main` | not in place |
 | Linked Data Explorer | `lockfile-review`, required on `acc` | 19 | npm (`dependencies`, `security`) | not in place | yes | required on `acc` and `main` | not in place |
 | RONL Business API | `lockfile-review`, required on `acc` | 7 | npm (`dependencies`, `security`) | daily | yes | required on `acc` and `main` | *Semgrep findings we accept, and why* |
-| CPRMV | `requirements-review`, required on `acc` and `main` | 15, every direct dependency | pip-audit (`security`, `ci`) | not in place | yes | required on `acc` and `main` | *Findings we accept, and why* |
-| Norm Editor | not in place | — | not in place | not in place | not in place | not in place | — |
+| CPRMV | `requirements-review`, required on `acc` and `main` | 16, every direct dependency | pip-audit, and npm for the ReSpec toolchain (`security`, `ci`) | not in place | yes | required on `acc` and `main` | *Findings we accept, and why* |
+| Norm Editor | `lockfile-review` and `requirements-review`, required on `acc` and `main` | 65, every direct dependency, in one register per component | npm and pip-audit (`security`, `ci`) | not in place | yes | required on `acc` and `main` | *Accepted advisories* |
 
-The scripts `lockfile-diff.mjs`, `dependency-gate.mjs` and `dependency-review.mjs` are the same in the three
-applications (formatting aside); CPRMV's `requirements_review.py`, `dependency_gate.py` and `dependency_review.py` are
-their Python counterparts. The Norm Editor's GitLab pipeline runs tests and image builds only: no audit, no
-lockfile review, no Semgrep.
+The scripts `lockfile-diff.mjs`, `dependency-gate.mjs` and `dependency-review.mjs` are the same in the Linked Data
+Explorer and the RONL Business API (comments aside); the CPSV Editor's are the copy it shares with lvg and pa, with
+the same rules. `check-lockfile-complete.mjs` and `check-regular-files.sh` are identical in all three. CPRMV's
+`requirements_review.py`, `dependency_gate.py` and `dependency_review.py` are their Python counterparts; the Norm
+Editor has its own copies of both sets.
 
 ## What it does not cover
 
 - **The gate trusts its own pull request.** The job runs the pull request's copy of the gate, and the rulesets
   require no approvals, so a pull request can weaken the gate by editing it. The change shows in the diff.
-- **`"inBundle": true`.** A lockfile entry marked as bundled is skipped by the origin, integrity and cooldown checks.
+- **Bundled packages.** A package inside another package's tarball (listed in its `bundleDependencies`, with no
+  address or hash of its own) is covered by that tarball's hash, not checked on its own; it does get the cooldown.
 - **A register-only change in the three applications.** A pull request that edits only `dependency-register.json`
   gets the format check (`--check-register`), not the evidence check: the gate judges entries against evidence only
   when `package-lock.json` changes too. CPRMV judges every register change against evidence.
@@ -235,13 +255,12 @@ lockfile review, no Semgrep.
   dependency pull requests that each pass can still combine into a lockfile that matches no `package.json`; merge
   them one at a time, rebasing each onto the merged `acc`.
 - **`main` does not require `lockfile-review`** in the three applications; it changes only by promotion of
-  commits that passed it on `acc`. CPRMV's `main` requires `requirements-review`.
+  commits that passed it on `acc`. CPRMV's `main` requires `requirements-review`, the Norm Editor's both.
 - **Judgement.** The gate checks that an entry is consistent with the evidence and written out; whether the
   reasoning is sound is the reviewer's.
 - **Dependencies already in the tree.** The gate assesses only what a pull request adds; the quarterly review covers the rest.
 - **Renovate's routine pull requests in CPRMV.** Their young pins are logged, not blocked, so CPRMV's transitive
   tree meets the cooldown on people's changes only ([CPRMV: the same gate for PyPI](#cprmv-the-same-gate-for-pypi)).
-- **Norm Editor**: none of this page.
 
 ## Where it lives
 
@@ -251,9 +270,9 @@ lockfile review, no Semgrep.
 | Lockfile diff | `scripts/lockfile-diff.mjs`; licence allow-list and `minReleaseAgeDays` in `lockfile-review.json`; CPRMV `scripts/requirements_review.py`, `serve_api/lockfile-review.json` |
 | Lockfile completeness | `scripts/check-lockfile-complete.mjs` (`npm run deps:lockfile`) |
 | Dependency gate | `scripts/dependency-gate.mjs` (rules in its header comment); CPRMV `scripts/dependency_gate.py`, `scripts/gate_common.py`, `scripts/pypi_evidence.py`, tests in `scripts/test/` |
-| Register | `dependency-register.json` (`dependencies`, `cooldownOverrides`); CPRMV `serve_api/dependency-register.json` |
+| Register | `dependency-register.json` (`dependencies`, `cooldownOverrides`); CPRMV `serve_api/dependency-register.json`; Norm Editor one per component, in `backend/`, `gui/`, `rdf_api/`, `nlp_api/API_NLP/`, `contracts/` |
 | Criteria | Linked Data Explorer `docs/dependency-criteria.md` |
-| Daily audit | `.github/workflows/dependency-audit.yml`; `scripts/audit-tree.mjs`; CPRMV `scripts/audit-requirements.sh`, `scripts/pip-audit-accepted.txt`; RONL Business API `audit-accepted.json` |
+| Daily audit | `.github/workflows/dependency-audit.yml`; `scripts/audit-tree.mjs`; CPRMV `scripts/audit-requirements.sh`, `scripts/pip-audit-accepted.txt`; RONL Business API `audit-accepted.json`; CPRMV `scripts/audit-npm-lock.sh`; Norm Editor `scripts/npm-audit-accepted.txt` |
 | Cooldown proof | RONL Business API `scripts/cooldown-proof.mjs` |
 | Registry signatures | `scripts/audit-signatures.sh` (`npm run audit:signatures`) |
 | Semgrep | `.github/workflows/semgrep.yml`, `.semgrepignore` |

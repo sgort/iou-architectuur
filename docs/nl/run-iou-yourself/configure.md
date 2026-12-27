@@ -1,10 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "f0aea8a"
-    Linked Data Explorer: "5118c17"
+    CPSV Editor: "d05e69d"
+    Linked Data Explorer: "34e7ce7"
+    RONL Business API: "cb8e1159"
 ---
 
 # Origins, Keycloak en instellingen
@@ -22,6 +23,9 @@ geen van beide draait onder een subpad. Daarom krijgt elk een eigen origin:
   `/v1/*`, `/v2/*` en `/api/*` naar de backend, al het andere naar de explorer.
 - **`EDITOR_URL`**: de CPSV Editor. Die roept de LDE-backend aan op `LDE_URL`,
   cross-origin.
+- **`RBA_URL`** (profiel `rba`): de frontend van RBA, met de backend van RBA op
+  dezelfde origin (`/v1/*`). De frontend van RBA roept ook de LDE-backend aan op
+  `LDE_URL`, cross-origin.
 
 Het profiel `own` voegt `LOCAL_KEYCLOAK_URL` en `LOCAL_OPERATON_URL` toe. Elk
 siteadres op Caddy is een van deze URL's: een `http://`-URL wordt op zijn poort
@@ -50,6 +54,7 @@ domein als de twee apps.
     ```
     LDE_URL=https://lde.example.org
     EDITOR_URL=https://editor.example.org
+    RBA_URL=https://rba.example.org
     # met het profiel own ook:
     LOCAL_KEYCLOAK_HOST=keycloak.example.org
     LOCAL_KEYCLOAK_URL=https://${LOCAL_KEYCLOAK_HOST}
@@ -105,6 +110,11 @@ docker compose up -d
 
 De `LOCAL_*`-instellingen benoemen dan alleen nog twee sites op Caddy die 502
 antwoorden; laat ze zoals ze zijn.
+
+Voor RBA met uw eigen diensten, zie
+[RBA with your own services](https://github.com/open-regels/linked-data-explorer/blob/main/docs/organisation-guide.md#rba-with-your-own-services)
+in de organisatiegids: zijn database, zijn tabel `audit_logs` en zijn client in de
+realm maakt u zelf aan.
 
 De twee Operaton-URL's hebben elk een eigen taak:
 
@@ -165,6 +175,12 @@ bevat precies dit; u kunt het importeren, en Keycloak vult bij het importeren
 [Keycloak](https://github.com/open-regels/linked-data-explorer/blob/main/docs/organisation-guide.md#keycloak)
 van de organisatiehandleiding noemt elke clientinstelling.
 
+Met het profiel `rba` heeft de realm ook de client `ronl-business-api` van RBA
+nodig, de realmrollen `citizen`, `caseworker` en `admin`, en de tokenmappers van
+RBA; het realmbestand bevat ze, en
+[RBA's client and roles](https://github.com/open-regels/linked-data-explorer/blob/main/docs/organisation-guide.md#rbas-client-and-roles)
+in de organisatiegids noemt ze.
+
 Andere client-ID's? Zet `LDE_KEYCLOAK_CLIENT_ID`, `EDITOR_KEYCLOAK_CLIENT_ID` en
 `AUTH_CLIENTS` passend. Een andere realmnaam? Zet `KEYCLOAK_REALM`.
 
@@ -184,7 +200,8 @@ volumes, en leest het daarna niet opnieuw:
 - `OPERATON_USERNAME` en `OPERATON_PASSWORD` (het beheeraccount van Operaton, dat
   de backend ook gebruikt) en `OPERATON_PUBLIC_READER_PASSWORD` (het
   alleen-lezen-account `publicReader`);
-- `POSTGRES_PASSWORD`, `LDE_DB_PASSWORD` en `OPERATON_DB_PASSWORD`.
+- `POSTGRES_PASSWORD`, `LDE_DB_PASSWORD` en `OPERATON_DB_PASSWORD`, en met `rba`
+  `RBA_DB_PASSWORD`.
 
 Wijzigt u er later een in `.env`, dan verandert de opgeslagen waarde niet; de
 containers die hem gebruiken kunnen dan niet meer inloggen. Wijzig het wachtwoord
@@ -201,12 +218,15 @@ alle instellingen staan in de bron:
   [Container images](https://github.com/open-regels/linked-data-explorer/blob/main/README.md#container-images);
 - de image van de CPSV Editor: de README van de CPSV Editor,
   [Container image](https://github.com/open-regels/ttl-editor/blob/main/README.md#container-image);
+- de images van RBA: het
+  [document over de container-images](https://github.com/open-regels/ronl-business-api/blob/main/docs/container-images.md);
 - wat `compose.yaml` vanuit `.env` aan elke container doorgeeft: de handleiding
   van de organisatie,
   [The settings](https://github.com/open-regels/linked-data-explorer/blob/main/docs/organisation-guide.md#the-settings).
 
-De frontendcontainers (`lde-frontend`, `ttl-editor`) weigeren te starten zolang
-een verplichte instelling ontbreekt, en noemen die.
+De frontendcontainers (`lde-frontend`, `ttl-editor`, en met het profiel `rba`
+`rba-frontend`) weigeren te starten zolang een verplichte instelling, zoals
+`OPERATON_URL`, ontbreekt, en noemen die.
 
 Het compose-bestand zet `DEPLOYMENT_ENV` op `prod`, tenzij `.env` iets anders zegt.
 De backend weigert dan te starten zonder de Operaton-inloggegevens en
@@ -219,8 +239,9 @@ organisatie de stack bereikt.
 ### `CORS_ORIGIN`
 
 De backend beantwoordt browseraanroepen alleen van de origins in `CORS_ORIGIN`.
-Het compose-bestand zet zowel `LDE_URL` als `EDITOR_URL`, omdat de CPSV Editor via
-deze backend valideert, deployt, evalueert en publiceert. Draait u de editor op een
+Het compose-bestand zet er drie: `LDE_URL`; `EDITOR_URL`, omdat de CPSV Editor via
+deze backend valideert, deployt, evalueert en publiceert; en `RBA_URL`, omdat de
+frontend van RBA er de lijst van bundels uit leest. Draait u de editor op een
 andere origin, of laat u een andere app deze backend aanroepen? Voeg dan die origin
 toe.
 

@@ -2,13 +2,13 @@
 title: "9. Technical infrastructure"
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "f0aea8a"
-    Linked Data Explorer: "5118c17"
-    RONL Business API: "c96a905"
-    Norm Editor: "950bbb1"
-    CPRMV: "17cfe59"
+    CPSV Editor: "d05e69d"
+    Linked Data Explorer: "34e7ce7"
+    RONL Business API: "cb8e1159"
+    Norm Editor: "39e840a"
+    CPRMV: "d27f726"
 ---
 
 # 9. Technical infrastructure
@@ -37,7 +37,7 @@ touch the infrastructure:
 | Web interfaces (CPSV Editor, Linked Data Explorer, RONL Business API) | Azure Static Web Apps | No |
 | Backends of the Linked Data Explorer and the RONL Business API | Azure App Service (Node.js) | No |
 | Databases of the Linked Data Explorer and the RONL Business API | Azure Database for PostgreSQL, one server per component | No |
-| Process engine (Operaton) and OIDC issuer (Keycloak) | Virtual machine with Docker, behind a reverse proxy | Yes |
+| Process engine (Operaton) and OIDC issuer (Keycloak) | Virtual machines with Docker, behind a reverse proxy: on acceptance the CPRMV API's machine, which deploys by itself what is merged into `acc`; on production a machine of its own, updated by hand | Yes |
 | Norm Editor | Azure Container Apps, provisioned with Bicep | Yes |
 | CPRMV API | Virtual machine in Azure with Docker, one per environment, which fetches each new version itself | Yes |
 | Knowledge graph (TriplyDB) | Supplier's service | Not applicable |
@@ -45,9 +45,9 @@ touch the infrastructure:
 What this means for you: CPRMV, the Norm Editor, the engine and Keycloak can run
 anywhere as containers. The CPSV Editor, the Linked Data Explorer and the RONL
 Business API are published as container images too. With the Linked Data
-Explorer's compose stack you run the first two yourself
-([Run IOU Yourself](../run-iou-yourself/index.md)); no such stack exists yet for the
-RONL Business API. Running outside the reference still takes work of your own
+Explorer's compose stack you run all three yourself
+([Run IOU Yourself](../run-iou-yourself/index.md)); the RONL Business API is one you
+switch on if you want it. Running outside the reference still takes work of your own
 (risk R-13).
 
 ### Environments (OTAP)
@@ -62,7 +62,7 @@ acceptance and production are shared environments.
 | Linked Data Explorer | local | local | ACC | PROD |
 | RONL Business API | local | local | ACC | PROD |
 | CPRMV API | local | local | ACC | PROD |
-| Operaton (platform) | local | local | ACC | not yet: shares the ACC engine (R-12) |
+| Operaton (platform) | local | local | ACC | PROD, still without a production database (R-12) |
 | Keycloak (platform) | local | local | ACC | PROD |
 | PostgreSQL (platform) | local | local | ACC | PROD |
 | TriplyDB (linked data) | dataset O | dataset T | dataset A | own instance |
@@ -75,10 +75,12 @@ up a test and acceptance environment for every connected system** (route 3).
 
 ### Back-up and restore
 
-Azure Database for PostgreSQL makes back-ups automatically. For the virtual
-machine with the engine and Keycloak, the reference describes a back-up
-procedure, but it is not set up as a scheduled task. No restore has been tested
-for the engine or the Linked Data Explorer's database (risk R-12).
+Azure Database for PostgreSQL makes back-ups automatically. On acceptance, the
+task that deploys the engine and Keycloak dumps their database before every
+deploy and keeps the newest five. For the production machine with the engine and
+Keycloak, the reference describes a back-up procedure, but it is not set up as a
+scheduled task. No restore has been tested for the production engine or the
+Linked Data Explorer's database (risk R-12).
 
 ## Phasing
 
@@ -111,4 +113,4 @@ for the engine or the Linked Data Explorer's database (risk R-12).
 - [CPRMV API deployment](../cprmv-api/developer/deployment.md)
 - [Norm Editor deployment](../norm-editor/developer/deployment.md)
 - [Run IOU Yourself](../run-iou-yourself/index.md): the container images and the
-  compose stack for the Linked Data Explorer and the CPSV Editor
+  compose stack for the Linked Data Explorer, the CPSV Editor and, if you want it, the RONL Business API

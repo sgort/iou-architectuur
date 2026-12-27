@@ -2,13 +2,13 @@
 title: "5. Applicatiearchitectuur"
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "f0aea8a"
-    Linked Data Explorer: "5118c17"
-    RONL Business API: "c96a905"
-    Norm Editor: "950bbb1"
-    CPRMV: "17cfe59"
+    CPSV Editor: "d05e69d"
+    Linked Data Explorer: "34e7ce7"
+    RONL Business API: "cb8e1159"
+    Norm Editor: "39e840a"
+    CPRMV: "d27f726"
 ---
 
 # 5. Applicatiearchitectuur
@@ -81,7 +81,7 @@ flowchart LR
 
 | Onderdeel | Rol | Bestaat uit | Laag |
 |---|---|---|---|
-| Norm Editor | Juridische interpretatie in FLINT | Webinterface, backend, twee diensten voor tekst- en taalanalyse | Vervangbaar |
+| Norm Editor | Juridische interpretatie in FLINT | Webinterface, backend, een dienst voor taalanalyse en een dienst die interpretaties omzet van en naar RDF | Vervangbaar |
 | CPSV Editor | Diensten en regels beschrijven en publiceren | Webinterface; gebruikt de backend van de Linked Data Explorer voor validatie en publicatie | Kern |
 | CPRMV API | Wettekst en regels ophalen uit officiële bronnen | Eén API-dienst, zonder eigen opslag | Kern |
 | Linked Data Explorer | Beslissingen en processen ontwerpen en uitrollen; verwerkingsregister | Webinterface, backend met eigen database, publieke sites voor het verwerkingsregister en voor een kwaliteitskaart van omgevingsregels | Kern |
@@ -101,8 +101,8 @@ flowchart LR
 | Linked Data Explorer | Procesengine | Procesbundels uitrollen; beslissingen berekenen | Camunda 7 REST-API |
 | RONL Business API | Procesengine | Zaken starten, taken afhandelen, beslissingen berekenen; taken die het systeem zelf uitvoert | Camunda 7 REST-API |
 | RONL Business API | Kennisgraaf | Regelcatalogus, procesbibliotheek | SPARQL 1.1, live gelezen |
-| RONL Business API | Linked Data Explorer | Gepubliceerde procesbundels | REST; daarnaast nog rechtstreeks uit de database (AB-25, risico R-09) |
-| RONL Business API | CPRMV API | Wettekst voor de assistent | Staat bewust uit zolang de uitgerolde versie van de CPRMV API de benodigde functie nog niet levert |
+| RONL Business API | Linked Data Explorer | Gepubliceerde procesbundels | REST; daarnaast leest de assistent nog rechtstreeks uit de database (AB-25, risico R-09) |
+| RONL Business API | CPRMV API | Wettekst voor de assistent | MCP; staat op acceptatie en productie aan |
 | Portalen | RONL Business API | Inloggen en handelingen | OIDC-tokens van de uitgever, gecontroleerd door de backend |
 
 Een koppeling met een onderdeel dat nog in ontwikkeling is, gaat pas aan als de

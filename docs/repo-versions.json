@@ -1,26 +1,32 @@
 {
-  "docs_built": "2026-12-25",
+  "docs_built": "2026-12-27",
   "last_patch": {
-    "date": "2026-12-25",
-    "kind": "Component sync",
-    "summary": "CPSV Editor v2026.12.6, Linked Data Explorer v2026.12.8, RONL Business API v2026.12.5 and Norm Editor 2026.12.5 are in production, and so is CPRMV main, with no new release: ACC has its own Operaton engine and Keycloak under a reconciler, the Infra-board files each upload into the eDOCS case folder's subfolder for its template, the Norm Editor runs on GitHub Actions with one RDF service, and CPRMV answers /organisations and /services.",
+    "date": "2026-12-27",
+    "kind": "Weekly pass",
+    "summary": "ICTU scores 45, 43, 42 and 39, and the Norm Editor joins with 40. The contributing pages, now verified for all five components, describe the Norm Editor on GitHub Actions behind rulesets and CPRMV with its gates on main; process control holds at 7 of 18 guardrails. In the PSA, AB-28 and AB-29 are realised now that the Norm Editor works like the other components, and the Run IOU Yourself guide adds the RONL Business API to the stack.",
+    "open_findings": [
+      {
+        "label": "iou-architectuur#132",
+        "url": "https://github.com/sgort/iou-architectuur/issues/132"
+      },
+      {
+        "label": "iou-architectuur#153",
+        "url": "https://github.com/sgort/iou-architectuur/issues/153"
+      },
+      {
+        "label": "iou-architectuur#155",
+        "url": "https://github.com/sgort/iou-architectuur/issues/155"
+      },
+      {
+        "label": "open-regels/linked-data-explorer#485",
+        "url": "https://github.com/open-regels/linked-data-explorer/issues/485"
+      }
+    ],
     "previous": {
-      "date": "2026-12-20",
-      "kind": "Weekly pass",
-      "summary": "ICTU scores 45, 44, 42 and 38: the CPSV Editor has no open dependency alert. The contributing pages describe the end-to-end journeys that now guard merges into acc in the three applications, the signed container images and the check for incomplete lockfiles. The PSA notes signed provenance and the list of rule versions; no decision or risk changed status.",
+      "date": "2026-12-25",
+      "kind": "Component sync",
+      "summary": "CPSV Editor v2026.12.6, Linked Data Explorer v2026.12.8, RONL Business API v2026.12.5 and Norm Editor 2026.12.5 are in production, and so is CPRMV main, with no new release: ACC has its own Operaton engine and Keycloak under a reconciler, the Infra-board files each upload into the eDOCS case folder's subfolder for its template, the Norm Editor runs on GitHub Actions with one RDF service, and CPRMV answers /organisations and /services.",
       "open_findings": [
-        {
-          "label": "open-regels/cprmv#67",
-          "url": "https://github.com/open-regels/cprmv/issues/67"
-        },
-        {
-          "label": "open-regels/cprmv#64",
-          "url": "https://github.com/open-regels/cprmv/issues/64"
-        },
-        {
-          "label": "open-regels/cprmv#75",
-          "url": "https://github.com/open-regels/cprmv/issues/75"
-        },
         {
           "label": "iou-architectuur#153",
           "url": "https://github.com/sgort/iou-architectuur/issues/153"
@@ -34,21 +40,7 @@
           "url": "https://github.com/open-regels/linked-data-explorer/issues/485"
         }
       ]
-    },
-    "open_findings": [
-      {
-        "label": "iou-architectuur#153",
-        "url": "https://github.com/sgort/iou-architectuur/issues/153"
-      },
-      {
-        "label": "iou-architectuur#155",
-        "url": "https://github.com/sgort/iou-architectuur/issues/155"
-      },
-      {
-        "label": "open-regels/linked-data-explorer#485",
-        "url": "https://github.com/open-regels/linked-data-explorer/issues/485"
-      }
-    ]
+    }
   },
   "repositories": [
     {
