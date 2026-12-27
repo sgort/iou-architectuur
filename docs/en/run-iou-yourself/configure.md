@@ -1,10 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "f0aea8a"
-    Linked Data Explorer: "5118c17"
+    CPSV Editor: "d05e69d"
+    Linked Data Explorer: "34e7ce7"
+    RONL Business API: "cb8e1159"
 ---
 
 # Origins, Keycloak and settings
@@ -22,6 +23,9 @@ The Linked Data Explorer and the CPSV Editor are each built for the root path
   sends `/v1/*`, `/v2/*` and `/api/*` to the backend, everything else to the
   explorer.
 - **`EDITOR_URL`**: the CPSV Editor. It calls the LDE backend at `LDE_URL`,
+  cross-origin.
+- **`RBA_URL`** (profile `rba`): RBA's frontend, with RBA's backend on the same
+  origin (`/v1/*`). RBA's frontend also calls the LDE backend at `LDE_URL`,
   cross-origin.
 
 The profile `own` adds `LOCAL_KEYCLOAK_URL` and `LOCAL_OPERATON_URL`. Every Caddy
@@ -49,6 +53,7 @@ not stick. So put Keycloak on the same registrable domain as the two apps.
     ```
     LDE_URL=https://lde.example.org
     EDITOR_URL=https://editor.example.org
+    RBA_URL=https://rba.example.org
     # with the profile own, also:
     LOCAL_KEYCLOAK_HOST=keycloak.example.org
     LOCAL_KEYCLOAK_URL=https://${LOCAL_KEYCLOAK_HOST}
@@ -103,6 +108,10 @@ docker compose up -d
 
 The `LOCAL_*` settings then only name two sites on Caddy that answer 502; leave
 them as they are.
+
+For RBA against your own services, see the organisation guide's
+[RBA with your own services](https://github.com/open-regels/linked-data-explorer/blob/main/docs/organisation-guide.md#rba-with-your-own-services):
+you create its database, its table `audit_logs` and its realm client yourself.
 
 The two Operaton URLs have different jobs:
 
@@ -162,6 +171,12 @@ holds exactly this; you can import it, and Keycloak fills in `${LDE_URL}` and
 [Keycloak](https://github.com/open-regels/linked-data-explorer/blob/main/docs/organisation-guide.md#keycloak)
 section lists every client setting.
 
+With the profile `rba` the realm also needs RBA's client `ronl-business-api`, the
+realm roles `citizen`, `caseworker` and `admin`, and RBA's token mappers; the realm
+file holds them, and the guide's
+[RBA's client and roles](https://github.com/open-regels/linked-data-explorer/blob/main/docs/organisation-guide.md#rbas-client-and-roles)
+lists them.
+
 Other client IDs? Set `LDE_KEYCLOAK_CLIENT_ID`, `EDITOR_KEYCLOAK_CLIENT_ID` and
 `AUTH_CLIENTS` to match. Another realm name? Set `KEYCLOAK_REALM`.
 
@@ -181,7 +196,8 @@ and does not read it again:
 - `OPERATON_USERNAME` and `OPERATON_PASSWORD` (Operaton's admin account, which the
   backend also uses) and `OPERATON_PUBLIC_READER_PASSWORD` (the read-only account
   `publicReader`);
-- `POSTGRES_PASSWORD`, `LDE_DB_PASSWORD` and `OPERATON_DB_PASSWORD`.
+- `POSTGRES_PASSWORD`, `LDE_DB_PASSWORD` and `OPERATON_DB_PASSWORD`, and with `rba`
+  `RBA_DB_PASSWORD`.
 
 Changing one of these in `.env` later does not change the stored one; the
 containers that use it then fail to sign in. Change the password in the service
@@ -197,12 +213,15 @@ setting are in the source:
   [Container images](https://github.com/open-regels/linked-data-explorer/blob/main/README.md#container-images);
 - the CPSV Editor image: the CPSV Editor README,
   [Container image](https://github.com/open-regels/ttl-editor/blob/main/README.md#container-image);
+- the RBA images: its
+  [container images document](https://github.com/open-regels/ronl-business-api/blob/main/docs/container-images.md);
 - what `compose.yaml` passes from `.env` to each container: the organisation
   guide,
   [The settings](https://github.com/open-regels/linked-data-explorer/blob/main/docs/organisation-guide.md#the-settings).
 
-The frontend containers (`lde-frontend`, `ttl-editor`) refuse to start while a
-required setting is missing, and name it.
+The frontend containers (`lde-frontend`, `ttl-editor`, and with the profile
+`rba` `rba-frontend`) refuse to start while a required setting, such as
+`OPERATON_URL`, is missing, and name it.
 
 The compose file sets `DEPLOYMENT_ENV` to `prod` unless `.env` says otherwise.
 Then the backend refuses to start without the Operaton credentials and
@@ -215,8 +234,9 @@ organisation reaches the stack.
 ### `CORS_ORIGIN`
 
 The backend answers browser calls only from the origins in `CORS_ORIGIN`. The
-compose file sets both `LDE_URL` and `EDITOR_URL`, since the CPSV Editor
-validates, deploys, evaluates and publishes through this backend. Run the editor
+compose file sets three: `LDE_URL`; `EDITOR_URL`, since the CPSV Editor
+validates, deploys, evaluates and publishes through this backend; and `RBA_URL`,
+since RBA's frontend reads the bundle list from it. Run the editor
 on another origin, or point another app at this backend? Add its origin.
 
 ### `PUBLIC_URL` behind a proxy

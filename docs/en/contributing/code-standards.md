@@ -1,11 +1,13 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "d8d97d4"
-    Linked Data Explorer: "5867e47"
-    RONL Business API: "baa600e"
+    CPSV Editor: "ca2e319"
+    Linked Data Explorer: "8755c94"
+    RONL Business API: "43600653"
+    CPRMV: "aa70663"
+    Norm Editor: "5a6f509"
 ---
 
 # Code Standards & Hooks
@@ -15,7 +17,7 @@ three applications, Husky runs `lint-staged` on commit and the full lint and for
 on push. CI then repeats the checks: `check-format` in the required `audit` job, and lint
 (plus the type check where one exists) in the required deploy build jobs. CPRMV runs
 shellcheck and nothing else of this kind. The Norm Editor's hooks check commit messages
-and regenerate its changelog; they do not lint.
+only; its required `test` check lints JavaScript with ESLint and Python with ruff.
 
 ## How it works
 
@@ -53,9 +55,9 @@ does not track.
 |---|---|---|---|---|---|---|
 | **CPSV Editor** | ESLint 9, `eslint .` | Prettier, `check-format` = `prettier --check .` | none (JavaScript) | `lint-staged`: `src/**` gets `prettier --write` and `eslint --fix`; `package.json` gets `prettier --write` | `deps:check`, `lint`, `check-format` | `check-format` in `audit`; `lint` in both deploy jobs |
 | **Linked Data Explorer** | ESLint 9 in the backend and frontend, ESLint 10 in the DSO map site; none in the end-to-end workspace | Prettier per workspace (backend `src/**/*.ts`; frontend, DSO map site and end-to-end workspace `.`) | `typecheck` = `tsc --noEmit` per workspace | `lint-staged`: `prettier --write` and `eslint --config <workspace> --fix` for frontend files and backend `src/**/*.ts`; `prettier --write` only for the DSO map site and the end-to-end workspace | `deps:check`, `check-rip-bpmn`, `lint`, `check-format` | `check-format` and `check-rip-bpmn` in `audit`; `lint`, `typecheck` (and backend `lint:openapi`) in the deploy jobs, and the DSO map site's `check-format` in its own |
-| **RONL Business API** | ESLint 9 (backend), ESLint 8 (frontend, pa-cockpit, pa-demo, public-site); Stylelint, report-only | Prettier at the root, `**/*.{ts,tsx,json,md}` | `type-check` = `tsc --noEmit` per workspace | `lint-staged`: each workspace's `lint:fix` and `prettier --write`; shared and `*.{json,md}` get `prettier --write` | `deps:check`, build `@ronl/shared`, `check-swimlane-fixtures`, `type-check`, `lint`, `check-format` | `check-format`, `check-swimlane-fixtures`, `check-shared` and `test:stylelint` in `audit`; `lint` in the deploy jobs; `type-check` in the PA Demo and Public Site jobs; `tsc` in the backend and frontend builds |
+| **RONL Business API** | ESLint 9 (backend), ESLint 8 (frontend, pa-cockpit, pa-demo, public-site); Stylelint, report-only | Prettier at the root, `**/*.{ts,tsx,json,md}` | `type-check` = `tsc --noEmit` per workspace | `lint-staged`: each workspace's `lint:fix` and `prettier --write`; shared and `*.{json,md}` get `prettier --write` | `deps:check`, build `@ronl/shared`, `check-swimlane-fixtures`, `type-check`, `lint`, `check-format` | `check-format`, `check-swimlane-fixtures`, `check-shared` and `test:stylelint` in `audit`; `lint` in the deploy jobs; `type-check` in the PA Demo and Public Site jobs; `tsc` in the backend and frontend builds; shellcheck and bats over the ACC Keycloak and Operaton deployment scripts in `keycloak-acc-site` and `operaton-acc-site` (not required) |
 | **CPRMV** | shellcheck on tracked `*.sh` (the runner's version); no Python linter is run | none run | none run | not in place | not in place | `test` job: `py_compile`, import check, shellcheck |
-| **Norm Editor** | gui: `npm run lint` (ESLint 9, Vue and Quasar presets); backend: none | gui: `npm run format` (writes, no check); `gui/.editorconfig` | none (JavaScript) | regenerates `gui/public/changelog.json` | Conventional Commit subjects | not in place: the pipeline runs tests only |
+| **Norm Editor** | ESLint 9 in `gui` (Vue and Quasar presets) and `backend` (`eslint src test`); ruff over the Python APIs, the contracts and the scripts (`ruff.toml`); shellcheck over `*.sh` and the hooks | `ruff format`; gui: `npm run format` (writes, no check); `gui/.editorconfig` | none (JavaScript) | not in place | Conventional Commit subjects (opt-in) | `test`: `npm run lint` in `backend` and `gui`, `ruff check .`, `ruff format --check .`, shellcheck |
 
 **Configuration.**
 
@@ -81,28 +83,27 @@ same change, and a new fingerprint, in all three.
 | `serve.mjs` | the static server in the frontend images |
 | `image-tags.mjs` | decides the tags of a published image |
 
-Other gate scripts, such as `lockfile-diff.mjs` and `dependency-gate.mjs`, are copied without
-such a test and differ in detail per repository.
+Other gate scripts are copied without such a test. `check-regular-files.sh` is still the same
+file in all three; `lockfile-diff.mjs`, `dependency-gate.mjs` and `dependency-review.mjs` differ per
+repository, and the CPSV Editor's copies follow those of lvg and pa.
 
 ## The Norm Editor is shaped differently
 
-The Norm Editor lives on GitLab (`regels/editor`) and has five services: `gui` (Vue and
-Quasar), `backend` (Express) and three Flask APIs. There is no root `package.json`. Its
-hooks are plain shell scripts in `.githooks/`, and they are **opt-in**: each clone enables
-them once with `git config core.hooksPath .githooks`.
+The Norm Editor (`open-regels/norm-editor`) has five services: `gui` (Vue and Quasar),
+`backend` (Express), two Flask APIs (`rdf_api` and `nlp_api/API_NLP`) and `nginx`. There is
+no root `package.json`. Its hooks are plain shell scripts in `.githooks/`, and they are
+**opt-in**: each clone enables them once with `git config core.hooksPath .githooks`.
 
 | Hook | What it does |
 |---|---|
 | `commit-msg` | Rejects a subject that is not `type(scope)!: subject`. The allowed types are `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `style`, `chore` and `revert`. Merge, revert, fixup, squash and amend subjects are exempt. |
-| `pre-commit` | Runs `scripts/generate-changelog.mjs --out gui/public/changelog.json` and stages the result. It is skipped when `node` is absent. |
-| `pre-merge-commit` | Runs `pre-commit`, so merge commits also carry a fresh changelog. |
 | `pre-push` | Checks every outgoing non-merge commit subject against the same pattern. |
 
-`.gitlab-ci.yml` runs no lint, format or type check. The `test` stage runs `npm test` in
-`gui/` and `backend/` (after `npm i`) and `pytest` in each Python API. The `build_gui`
-job runs `generate-changelog.mjs` in `docker:latest` before building the image. That image
-has no Node, so the left side of the `&&` fails without failing the job, and the image
-ships the committed `changelog.json`.
+CI lints in the jobs behind the required `test` check (`.github/workflows/ci.yml`):
+`npm run lint` in `backend` and `gui`, `ruff check .` and `ruff format --check .` over the Python code,
+and shellcheck over every tracked `*.sh` and the hooks. No type check runs, and no format check
+for the JavaScript: `gui`'s `npm run format` writes. CI generates `gui/public/changelog.json`
+with `scripts/generate-changelog.mjs` before it builds the `gui` image.
 
 ## CPRMV
 
@@ -126,8 +127,8 @@ Ruff reads `[tool.ruff]`, so the `line-length = 120` setting is not applied. The
   API skips that write on `npm install --package-lock-only`. The CPSV Editor's and the
   Linked Data Explorer's `write-deps-marker.mjs` write it on every install, so after a
   lockfile-only install the check reports "in sync" over an older `node_modules`.
-- **Commit messages are not enforced** in the four GitHub repositories. Only the Norm
-  Editor checks them, and only where its hooks are enabled.
+- **Commit messages are not enforced** in CI anywhere. Only the Norm Editor checks them,
+  and only where its hooks are enabled.
 - **No type check runs in the CPSV Editor, CPRMV or the Norm Editor.** The RONL Business
   API's pa-cockpit is type-checked by `pre-push` but has no CI step of its own.
 - **`.editorconfig`** exists only in the Norm Editor's `gui/`.
@@ -140,5 +141,5 @@ Ruff reads `[tool.ruff]`, so the `line-length = 120` setting is not applied. The
 | `lint-staged` | the `lint-staged` key in the root `package.json` |
 | Scripts | `lint`, `lint:fix`, `format`, `check-format`, `typecheck` / `type-check`, `deps:check` in each `package.json` |
 | Install check | `scripts/check-deps.sh`, `scripts/write-deps-marker.{mjs,sh}` |
-| CI | `audit` job in `.github/workflows/zizmor.yml`; deploy jobs in `.github/workflows/azure-*.yml`; CPRMV `.github/workflows/ci.yml`; Norm Editor `.gitlab-ci.yml` |
+| CI | `audit` job in `.github/workflows/zizmor.yml`; deploy jobs in `.github/workflows/azure-*.yml`; CPRMV and Norm Editor `.github/workflows/ci.yml` |
 | Python tooling | CPRMV `serve_api/pyproject.toml` (`[project.optional-dependencies]`) |

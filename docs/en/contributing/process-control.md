@@ -1,11 +1,13 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "d8d97d4"
-    Linked Data Explorer: "5867e47"
-    RONL Business API: "baa600e"
+    CPSV Editor: "ca2e319"
+    Linked Data Explorer: "8755c94"
+    RONL Business API: "43600653"
+    CPRMV: "aa70663"
+    Norm Editor: "5a6f509"
 ---
 
 # Process Control — an Assessment
@@ -25,8 +27,8 @@ is a judgement.
 ## The short answer
 
 - **The delivery gates around the code are largely deterministic.** A pull request into `acc` must pass audit,
-  scan, the lockfile or requirements review, the build with its tests and coverage floor and, in the three applications,
-  end-to-end journeys, in CI, with no bypass.
+  scan, the lockfile or requirements review, the build with its tests and, except in the Norm Editor, a coverage floor,
+  and, in the three applications and CPRMV, end-to-end journeys, in CI, with no bypass.
 - **The working method that produces the code is largely not.** It rests on written instructions to the assistant
   and on one person who approves every commit, merge and promotion.
 - **Nothing requires a second pair of eyes.** Every ruleset requires zero approvals.
@@ -90,7 +92,8 @@ Counted by kind:
 <!-- pc:summary -->
 
 All enforced guardrails are on the server side, in GitHub's rulesets and CI. Locally, nothing deterministic encodes the
-working rules: they are instructions, and the permission prompt only hands the decision to a person.
+working rules: they are instructions, and the permission prompt hands the decision to a person, unless auto mode
+approves the command.
 
 The table above counts a guardrail once, also where one repository lacks it. Repository by repository, for the
 guardrails that apply to a repository:
@@ -104,7 +107,7 @@ requests and does not block them.
 
 **Would improve it:** encode the git rules as deny rules in a project or managed Claude Code settings file
 (force-push, `--no-verify`, pushes to `main`), add a CI check that rejects AI-attribution trailers, and give this site
-and the Norm Editor the rulesets the other repositories have.
+the rulesets the other repositories have.
 
 ## 3. Whether it scales across developers
 
@@ -112,10 +115,11 @@ It works for **one product developer with an assistant**, and has not been teste
 
 - **The working rules are personal.** `~/.claude/CLAUDE.md` is user-scoped, and the assistant's memory lives on one
   machine. A second developer starts without them, possibly on other plugin versions.
-- **Harmonisation is by copying.** The dependency gate's script is "copied from linked-data-explorer" into the other
-  repositories, and copies drift: the daily audit can accept an advisory with a reason and an end date only in the
-  RONL Business API, whose `audit-tree.mjs` reads `audit-accepted.json`; the CPSV Editor's and the Linked Data
-  Explorer's copies cannot. Four scripts are guarded against that: a fingerprint test fails when a copy changes
+- **Harmonisation is by copying.** Each gate script names the repositories that share it, and the copies drift: the
+  CPSV Editor's dependency gate now follows lvg and pa, while the Linked Data Explorer's still says it is the same file
+  as the CPSV Editor's. The daily audit can accept an advisory with a reason only in the RONL Business API
+  (`audit-accepted.json`) and the Norm Editor (`scripts/npm-audit-accepted.txt`, `pip-audit-accepted.txt`); the CPSV
+  Editor's and the Linked Data Explorer's copies cannot. Four scripts are guarded against that: a fingerprint test fails when a copy changes
   ([Code Standards & Hooks](code-standards.md#scripts-shared-by-copying)).
 - **No review is required,** so a second developer would merge as freely as the first.
 - **What does scale** is everything inside the repositories: rulesets, workflows, the gate scripts, `/bump-release`
@@ -171,6 +175,7 @@ flowchart LR
   RV --> P2[Linked Data Explorer]
   RV --> P3[RONL Business API]
   RV --> P4[CPRMV]
+  RV --> P5[Norm Editor]
   K -->|"organisation rulesets and managed settings"| ORG["open-regels organisation"]
 ```
 
@@ -202,9 +207,9 @@ flowchart LR
 |---|---|---|---|---|---|
 | 0 | [The method](method.md) written down, mapped to ISO/IEC 25010 quality characteristics, with one phase of the Infra-board traced from its process model to its tests | all | Gives every row a step | Small | Done |
 | 0 | A weekly process-control measure beside the ICTU series, from the baseline of 7 of 18 | measurability | Generates the table, the counts and the series | Small | Done |
-| 0 | A risk in the PSA for the missing independent review | independence | None | Small | Open |
+| 0 | A risk in the PSA for the missing independent review | independence | None | Small | Done |
 | 1 | One required approving review on `acc` and `main`, or a recorded self-review as a required check while there is one developer | independence | *A second person reviews before merge*: Not in place → CI gate | Small | Open |
-| 1 | Rulesets and a build check on this documentation site; `mkdocs build --strict`; the Norm Editor's `main` protected | independence, determinism | *Branch protection on this site and the Norm Editor*: Not in place → CI gate | Small to medium | Open |
+| 1 | Rulesets and a build check on this documentation site; `mkdocs build --strict` | independence, determinism | *Branch protection on this documentation site*: Not in place → CI gate | Small to medium | Open |
 | 1 | Deny rules for force-push, `--no-verify` and pushes to `main` in project or managed settings; a CI check against AI-attribution trailers | determinism | Part of *Instruction* (the git rules) → Local, deterministic and CI gate | Small | Open |
 | 2 | A delivery kit in the `open-regels` organisation: shared workflows, the gate as one package, a Renovate preset, organisation rulesets, the working rules as a versioned plugin | scalability, separation | The rows kept per repository move to one versioned source | Medium | Open |
 | 3 | A second developer onboarded from the repositories and the kit alone | scalability | Confirms what is still personal configuration | Medium | Open |

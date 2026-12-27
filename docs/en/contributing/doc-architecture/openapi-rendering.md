@@ -54,8 +54,8 @@ All three use the same Scalar configuration:
 
 - `"layout": "classic"` — Scalar's default `modern` layout fixes its sidebar and search to the viewport, which
   escapes Material's content column. `classic` keeps the sidebar inline.
-- `"servers"` overridden to the acceptance base URL only (`…/v1` or `…/v2`). The documents list Production first;
-  the override keeps **Test Request** off production.
+- `"servers"` overridden to the acceptance base URL only (`…/v1` or `…/v2`). The documents already name only the
+  instance that serves them; the override keeps **Test Request** on acceptance whatever they say.
 - `"withDefaultFonts": false`, `"showSidebar": true`, `"hideDownloadButton": false`.
 
 The banners are styled by `docs/stylesheets/spec-provenance.css`.

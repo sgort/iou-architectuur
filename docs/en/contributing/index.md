@@ -1,11 +1,13 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "d8d97d4"
-    Linked Data Explorer: "5867e47"
-    RONL Business API: "baa600e"
+    CPSV Editor: "ca2e319"
+    Linked Data Explorer: "8755c94"
+    RONL Business API: "43600653"
+    CPRMV: "aa70663"
+    Norm Editor: "5a6f509"
 ---
 
 # Contributing
@@ -22,12 +24,11 @@ build records. Each mechanism has its own page; [Controls at a Glance](controls.
 | Linked Data Explorer | [open-regels/linked-data-explorer](https://github.com/open-regels/linked-data-explorer) | GitHub Actions | `acc`, `main` | [GitHub](https://github.com/open-regels/linked-data-explorer/issues) | CalVer `YYYY.MM.N`, one sequence for all packages |
 | RONL Business API | [open-regels/ronl-business-api](https://github.com/open-regels/ronl-business-api) | GitHub Actions | `acc`, `main` | [GitHub](https://github.com/open-regels/ronl-business-api/issues) | CalVer `YYYY.MM.N` |
 | CPRMV | [open-regels/cprmv](https://github.com/open-regels/cprmv) | GitHub Actions; GitLab CI publishes the ReSpec only | `acc`, `main` | [GitHub](https://github.com/open-regels/cprmv/issues) | release `vYYYY.MM.N` beside a vocabulary version |
-| Norm Editor | [regels/editor](https://git.open-regels.nl/regels/editor) (GitLab) | GitLab CI | `main` | [GitLab](https://git.open-regels.nl/regels/editor/-/issues) | git tags `YYYY.MM.N`, plus a SemVer version per service |
+| Norm Editor | [open-regels/norm-editor](https://github.com/open-regels/norm-editor) | GitHub Actions | `acc`, `main` | [GitHub](https://github.com/open-regels/norm-editor/issues) | git tags `YYYY.MM.N` (`RELEASE`), plus a SemVer version per service (`versions.json`) |
 
-`acc` is the default branch of the four GitHub repositories; `main` is production. The three applications and CPRMV
-keep a copy on `git.open-regels.nl` that is pushed by hand ([The GitLab Mirror](the-gitlab-mirror.md)); issues and
-pull requests go to GitHub. Every IOU component is moving to the `open-regels` GitHub organisation; the three applications and
-CPRMV are there already.
+`acc` is the default branch of all five repositories; `main` is production. Each keeps a copy on `git.open-regels.nl`
+that is pushed by hand ([The GitLab Mirror](the-gitlab-mirror.md)); issues and pull requests go to GitHub. All five are
+in the `open-regels` GitHub organisation.
 
 ## How a change travels
 
@@ -54,7 +55,7 @@ flowchart TD
    the supply-chain `audit`, the Semgrep `scan`, the `lockfile-review` ([Pinning](supply-chain.md),
    [Dependencies](dependency-scanning.md)) and the deploy workflows' build jobs, which run lint, type checks and the
    unit suites under a per-file coverage floor ([Tests & Coverage Gates](coverage-floor.md),
-   [Code Standards & Hooks](code-standards.md)). End-to-end journeys on a stack of their own are required as well. CPRMV requires `audit`, `scan`, `requirements-review`, `test`, `build` and `e2e`. In the three
+   [Code Standards & Hooks](code-standards.md)). End-to-end journeys on a stack of their own are required as well. CPRMV requires `audit`, `scan`, `requirements-review`, `test`, `build` and `e2e`. The Norm Editor requires `audit`, `scan`, `lockfile-review`, `requirements-review`, `test` and `build`, on `main` as well. In the three
    applications, git hooks run lint and format before the push.
 3. **ACC deploy.** The merge pushes `acc`, which fires the acceptance deploys. Each build stamps its commit and run
    number, and the backend deploys wait until `/health` reports that commit ([Build Provenance](build-provenance.md)).
@@ -63,15 +64,16 @@ flowchart TD
 5. **Release.** `/bump-release` sets the version, writes the release SBOM and lands both through another pull request
    into `acc` ([Branches & Promotion](branch-protection.md#releases), [Build Provenance](build-provenance.md#release-sboms)).
 6. **Promotion pull request.** A pull request from `acc` into `main`, which requires `audit` and `scan` (CPSV Editor:
-   also its full production build with the tests; CPRMV: also `requirements-review`, `test` and `build`) ([Branches & Promotion](branch-protection.md#what-blocks-a-merge)).
+   also its full production build with the tests; CPRMV: also `requirements-review`, `test` and `build`; Norm Editor: the same six checks as on `acc`) ([Branches & Promotion](branch-protection.md#what-blocks-a-merge)).
 7. **PROD deploy.** The merge pushes `main`, which fires the production deploy; it runs lint and the suites again
    before it builds ([Branches & Promotion](branch-protection.md#deploys-per-branch)).
 8. **GitLab mirror.** At a release, `acc` and `main` are fast-forwarded to GitLab by hand; for CPRMV the push of
    `main` publishes the ReSpec ([The GitLab Mirror](the-gitlab-mirror.md)).
 
-In CPRMV, `/bump-release` runs steps 5 to 8 itself, opening each pull request for a person to merge. The Norm Editor
-has no `acc` branch: its pipeline runs tests and builds images on `main`, Maintainers can push to `main` directly, and
-no pipeline result blocks a merge ([Code Standards & Hooks](code-standards.md#the-norm-editor-is-shaped-differently)).
+In CPRMV, `/bump-release` runs steps 5 to 8 itself, opening each pull request for a person to merge. In the Norm
+Editor the push to `acc` builds, starts and pushes images tagged with the full commit, and the production deploy (step
+7) builds and tests nothing: it rolls out the images acceptance ran, after checking that their run on `acc` succeeded.
+Its release steps are in its `README.md`, *Cutting a release*.
 
 How a piece of work is designed, planned and handed over before step 1 is on
 [Development Workflow](development-workflow/overview.md); the [Quality by Construction deck](../quality-by-construction-deck.md)

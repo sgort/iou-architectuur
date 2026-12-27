@@ -2,13 +2,13 @@
 title: "3. Architectuurkaders"
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "f0aea8a"
-    Linked Data Explorer: "5118c17"
-    RONL Business API: "c96a905"
-    Norm Editor: "950bbb1"
-    CPRMV: "17cfe59"
+    CPSV Editor: "d05e69d"
+    Linked Data Explorer: "34e7ce7"
+    RONL Business API: "cb8e1159"
+    Norm Editor: "39e840a"
+    CPRMV: "d27f726"
 ---
 
 # 3. Architectuurkaders
@@ -64,7 +64,7 @@ uitlegt waarom niet.
 | NEN-ISO/IEC 27001 en 27002 | Basis van de BIO2 | Pas toe of leg uit |
 | RDF, RDFS, OWL, SHACL | Kennisgraaf en validatie (AB-11) | Aanbevolen |
 | CPSV-AP 3.2.0 | Dienstbeschrijvingen (AB-06) | Niet op de lijst; Europese standaard |
-| CPRMV 0.4.3 | Regels en hun methoden (AB-07) | Niet op de lijst; eerste openbare werkversie |
+| CPRMV 0.4.4 | Regels en hun methoden (AB-07) | Niet op de lijst; eerste openbare werkversie |
 | ELI | Verwijzingen naar wetgeving | Niet op de lijst; Europese standaard |
 | BPMN 2.0, DMN 1.3 | Proces- en beslismodellen | Niet op de lijst; internationale standaarden. Voor DMN stelt IOU een Nederlands toepassingsprofiel voor: [DMN-AP NL](https://github.com/open-regels/ttl-editor/blob/main/docs/dmn-ap-nl-voorstel.md) |
 | SPARQL | Bevragen van de kennisgraaf | Niet op de lijst |

@@ -1,11 +1,13 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "d8d97d4"
-    Linked Data Explorer: "5867e47"
-    RONL Business API: "baa600e"
+    CPSV Editor: "ca2e319"
+    Linked Data Explorer: "8755c94"
+    RONL Business API: "43600653"
+    CPRMV: "aa70663"
+    Norm Editor: "5a6f509"
 ---
 
 # Tests & Coverage Gates
@@ -17,7 +19,7 @@ suites carry an 80% **branch** floor **per file**. End-to-end journeys run in CI
 a stack the job starts itself. No git hook runs a test. CPRMV runs
 its pytest and bats suites in a required `test` job, and its CI scripts' pytest suite in the required
 `requirements-review` job. The Norm Editor runs its suites in
-GitLab CI, and nothing there blocks a merge on them.
+a required `test` check on `acc` and `main`, without a coverage floor.
 
 ## How it works
 
@@ -32,7 +34,7 @@ flowchart TD
     D -->|green| E["Merge into acc"]
     E --> F["Same job again, then ACC deploy"]
     F --> G["Promotion pull request into main"]
-    G --> H["Required: audit and scan; CPSV Editor also its full PROD build job"]
+    G --> H["Required: audit and scan; CPSV Editor also its full PROD build job; CPRMV and the Norm Editor also test and build"]
     H --> I["Merge into main"]
     I --> J["PROD deploy job runs the suites again"]
     J -->|red| Y["PROD deploy stops; the merge stands"]
@@ -64,8 +66,8 @@ flowchart TD
 | **CPSV Editor** | no tests | `Build and deploy ACC`: `lint`, `test:ci`, both sets of journeys | same job | `Build and deploy PROD`: the same steps, required | PROD workflow: the same steps | `e2e/`, in both deploy jobs |
 | **Linked Data Explorer** | no tests | `deploy` (backend): `lint`, `lint:openapi`, `typecheck`, `npm test`; `Build and Deploy Frontend`: `lint`, `typecheck`, `npm test`; `Build and Deploy DSO Map Site`: `lint`, `check-format`, `typecheck`, `npm test`; `E2E`; `TTL editor journeys` | the deploy jobs, without the end-to-end checks | the frontend PROD workflow runs for its preview; not required | `promote-to-production.yml` calls the PROD workflows, which run the same steps | `packages/e2e`, in the required `E2E` check |
 | **RONL Business API** | no tests | `build` (backend): `lint`, `lint:openapi`, `npm test`, `tsc` build; `Build and Deploy ACC Frontend`: pa-cockpit and frontend suites, `test:perf`; `… PA Demo` and `… Public Site`: `lint`, `type-check`, `npm test`; PA Demo also its Playwright suite; `E2E` | the deploy jobs, without `E2E` | none | `promote-to-production.yml` calls the PROD workflows: the same steps, without the PA Demo end-to-end run | frontend: in the required `E2E` check; pa-demo: in the ACC job; public-site: by hand |
-| **CPRMV** | no hooks | `test`: `py_compile`, import check, `pytest`, shellcheck, bats; `build`: image smoke test; `requirements-review`: `pytest scripts/test`; on `acc` only, not yet on `main`, also `e2e`: the image's end-to-end tests in its stack | `test` and `build` on the push to `acc` | `test`, `build` and `requirements-review`, required | `test` and `build` on the push to `main` | none |
-| **Norm Editor** | no tests (hooks check commit messages) | no `acc` branch; the `test` stage runs on every pipeline | none | none required: `main` does not require a passing pipeline | `test` stage before `build` (images for `main`, `develop`, tags) | none |
+| **CPRMV** | no hooks | `test`: `py_compile`, import check, `pytest`, shellcheck, bats; `build`: image smoke test; `requirements-review`: `pytest scripts/test`; `e2e`: the image's end-to-end tests in its stack | `test` and `build` on the push to `acc` | `test`, `build` and `requirements-review`, required; `e2e` runs, not required | `test` and `build` on the push to `main` | none |
+| **Norm Editor** | no tests (hooks check commit messages) | `test`: `npm run lint` and `npm test` (Vitest) in `backend` and `gui`, `pytest` in `rdf_api` and in `nlp_api/API_NLP` (only `test_labeling.py` on the runner), `pytest contracts`, ruff, shellcheck, the scripts' `node --test` and pytest suites, gitleaks over the history; `build`: builds and starts all five images, and runs the NLP tests that need torch inside its image | `test` on the push to `acc`; the deploy job builds, starts and pushes the images | the same six checks, required | none: `deploy-production.yml` rolls out the images acceptance ran | none |
 
 ### End-to-end suites in CI
 
@@ -79,7 +81,7 @@ to run against a service that is not on the runner.
 | CPSV Editor | both deploy jobs, after the build | the journeys that need no backend, on the bundle about to ship; then the journeys that validate, deploy and evaluate a DMN, against the released `lde-backend` image | every pull request that changes the app, and before each deploy |
 | Linked Data Explorer | `E2E` | 13 journeys against the pull request's own frontend and backend | every pull request into `acc` |
 | Linked Data Explorer | `TTL editor journeys` | the CPSV Editor's DMN journeys, at a pinned commit, against the pull request's backend: a change that breaks the editor cannot merge | every pull request into `acc` |
-| RONL Business API | `E2E` | the frontend suite (18 spec files), the accessibility checks and a full run of RIP phase R2.1 among them; the side that did not change comes from its `acc` image | pull requests into `acc` that touch the frontend, the backend or the stack |
+| RONL Business API | `E2E` | the frontend suite (19 spec files), the accessibility checks among them, and every RIP phase but R2.2 and R2.4 worked from start to end (R2.1 in its own journey, R2.3 and R3.1 to R6.1 in `rip-phases-journey.spec.ts`; R2.2 and R2.4 are shown only); the side that did not change comes from its `acc` image | pull requests into `acc` that touch the frontend, the backend or the stack |
 
 `Stack action (backend)` in the Linked Data Explorer tests the shared action itself and is
 not required.
@@ -102,8 +104,8 @@ tooling, and `dependency-review.yml` runs `test_dependency_review.py`.
 | RONL Business API | backend | Jest | `packages/backend/jest.config.js` | branches 80, glob key `./src/**/*.ts` (per file), plus the conformance check | none |
 | RONL Business API | frontend, pa-cockpit, pa-demo, public-site | Vitest, v8 | each package's `vite.config.ts` (`vitest.config.ts` in pa-cockpit) | branches 80, `perFile: true` | none |
 | RONL Business API | shared | — | — | no tests; `check-shared` in `audit` fails on any function, class, conditional or loop in the package | — |
-| CPRMV | `serve_api` | pytest | none | `main`: no coverage measured (`pytest-cov` is installed, not invoked). `acc` only, not yet on `main`: branches 90 per file, with a ratchet that only shrinks (`scripts/check-coverage.py` in the `test` job, [open-regels/cprmv#29](https://github.com/open-regels/cprmv/pull/29)) | — |
-| Norm Editor | gui, backend, three Python APIs | Vitest, pytest | `vitest.config.js`, none | no coverage measured | — |
+| CPRMV | `serve_api` | pytest, `pytest-cov` | `scripts/check-coverage.py`, `serve_api/coverage-ratchet.json` | branches 90 per file, with a ratchet that only shrinks, in the `test` job ([open-regels/cprmv#29](https://github.com/open-regels/cprmv/pull/29)) | — |
+| Norm Editor | gui, backend, `rdf_api`, `nlp_api/API_NLP` | Vitest, pytest | `vitest.config.js`, `pyproject.toml` | no coverage measured | — |
 
 **What the floor applies to.** Coverage reports every source file, not only the files a
 test imports: Jest uses `collectCoverageFrom`, Vitest uses `coverage.include`. An untested
@@ -163,7 +165,7 @@ average.
 | Linked Data Explorer | `npm test` (root, every workspace) | none defined | backend `test:contract`, `test:openapi-coverage`, `test:shacl-smoke`; root `test:scripts`; `test:e2e` and `test:support` in `packages/e2e` |
 | RONL Business API | `npm test` (root, every workspace) | `npm run test:serial` (Jest `--runInBand`, Vitest `--no-file-parallelism`) | frontend `test:perf`; `test:e2e` in frontend, pa-demo, public-site; backend `test:contract`; root `test:stylelint` |
 | CPRMV | `pytest` from `serve_api/` | — | `python -m pytest scripts/test` (the CI scripts); `bats scripts/test deployment/vm/reconciler/test` |
-| Norm Editor | `npm test` in `gui/` and `backend/`; `pytest` in each Python API | — | — |
+| Norm Editor | `npm test` in `gui/` and `backend/`; `python -m pytest` in `rdf_api/` and `nlp_api/API_NLP/` | — | `pytest contracts`; `node --test scripts/*.test.mjs` and `python -m pytest scripts/test` (the CI scripts) |
 
 The RONL Business API's `*.perf.test.ts` files check wall-clock budgets. They are excluded
 from `npm test` and run through `vitest.perf.config.ts` with file parallelism off, as their
@@ -183,21 +185,22 @@ Business API) so that jsdom suites survive a busy machine.
 - **End-to-end runs stop at `acc`.** The `E2E` checks of the Linked Data Explorer and the RONL
   Business API run on pull requests into `acc`, not before a production deploy, and the RONL
   Business API's public-site suite runs by hand. Six of the RONL Business API's link-preview
-  tests are skipped in CI. Playwright runs do not feed the coverage figures.
-- **The Norm Editor and CPRMV's `main` measure no coverage.** The Norm Editor's `main` accepts a
-  merge with a failing pipeline (`only_allow_merge_if_pipeline_succeeds` is off), and
-  Maintainers can push to it directly.
+  tests are skipped in CI. Playwright runs do not feed the coverage figures. CPRMV's `e2e` also runs on
+  pull requests into `main`, where it is not required.
+- **The Norm Editor measures no coverage and has no end-to-end suite.** After its acceptance
+  deploy it requests two paths through the App Gateway and compares one model prediction with
+  a recorded one.
 - **`@ronl/shared` is not measured.** `check-shared` keeps logic out of it instead.
 
 ## Where it lives
 
 | What | Where |
 |---|---|
-| Floors | CPSV Editor `vite.config.mjs`; Linked Data Explorer `packages/backend/jest.config.js`, `packages/{frontend,dso-map-site}/vite.config.ts`; RONL Business API `packages/backend/jest.config.js`, `packages/{frontend,pa-demo,public-site}/vite.config.ts`, `packages/pa-cockpit/vitest.config.ts` |
+| Floors | CPSV Editor `vite.config.mjs`; Linked Data Explorer `packages/backend/jest.config.js`, `packages/{frontend,dso-map-site}/vite.config.ts`; RONL Business API `packages/backend/jest.config.js`, `packages/{frontend,pa-demo,public-site}/vite.config.ts`, `packages/pa-cockpit/vitest.config.ts`; CPRMV `scripts/check-coverage.py` with `serve_api/coverage-ratchet.json` |
 | Conformance check | RONL Business API `packages/backend/scripts/check-conformance-coverage.cjs`, `src/openapi/testing/conformance.ts` |
 | Perf suite | RONL Business API `packages/frontend/vitest.perf.config.ts` |
 | Playwright | CPSV Editor `playwright.config.js`; Linked Data Explorer `packages/e2e`; RONL Business API `packages/{frontend,pa-demo,public-site}/e2e/playwright.config.ts` |
 | End-to-end checks | `.github/workflows/e2e.yml` (Linked Data Explorer, RONL Business API); the shared stack `.github/actions/lde-stack` in the Linked Data Explorer; `scripts/e2e-plan.mjs` in the RONL Business API |
-| CI test steps | `.github/workflows/azure-*.yml` (CPSV Editor: `azure-static-web-apps-*.yml`); `promote-to-production.yml`; CPRMV `.github/workflows/ci.yml`, `sbom.yml`; Norm Editor `.gitlab-ci.yml` |
+| CI test steps | `.github/workflows/azure-*.yml` (CPSV Editor: `azure-static-web-apps-*.yml`); `promote-to-production.yml`; CPRMV `.github/workflows/ci.yml`, `sbom.yml`; Norm Editor `.github/workflows/ci.yml` |
 | Required checks | GitHub rulesets `acc supply-chain gate` and `main promotion gate` in each repository |
 | Per-component test guides | [CPSV Editor](../cpsv-editor/developer/testing.md) · [Linked Data Explorer](../linked-data-explorer/developer/testing.md) · [RONL Business API](../ronl-business-api/developer/testing/overview.md) · [Norm Editor](../norm-editor/developer/testing.md) |

@@ -1,11 +1,11 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "d8d97d4"
-    Linked Data Explorer: "5867e47"
-    RONL Business API: "baa600e"
+    CPSV Editor: "ca2e319"
+    Linked Data Explorer: "8755c94"
+    RONL Business API: "43600653"
 ---
 
 # The Method
@@ -67,7 +67,7 @@ one or more steps:
 | Working method: spec, plan, tests first | 1, 2, 3 | Functional suitability, maintainability |
 | One person approves commit, merge and promotion, and checks ACC | 4, 6, 7 | Functional suitability |
 | A second person reviews before merge | 5, 7 | All; **not in place** |
-| Branch protection on this site and the Norm Editor | 5, 7 | Reliability; **not in place** |
+| Branch protection on this site | 5, 7 | Reliability; **not in place** |
 
 ## What the method covers, per characteristic
 
@@ -77,11 +77,11 @@ The steps lean heavily towards security, maintainability and correctness. The ot
 |---|---|---|
 | Functional suitability | Specs, unit and contract tests, the check on ACC | Requirements from a client; see [the trace below](#from-requirement-to-test) |
 | Performance efficiency | The RONL Business API's frontend has a performance test that runs before each deploy | Any target or test in the other components |
-| Compatibility | The backends of the Linked Data Explorer and the RONL Business API test their answers against their own OpenAPI description; end-to-end journeys run the applications against each other before a merge, among them the CPSV Editor's against a changed Linked Data Explorer | Such a test for CPRMV and the Norm Editor |
+| Compatibility | The backends of the Linked Data Explorer and the RONL Business API test their answers against their own OpenAPI description; end-to-end journeys run the applications against each other before a merge, among them the CPSV Editor's against a changed Linked Data Explorer; CPRMV tests its API output against its own SHACL shapes | Such a test for the Norm Editor |
 | Interaction capability | Accessibility checks with axe in the RONL Business API: its frontend's are part of a required check, its public site's are run by hand; accessibility lint rules in the CPSV Editor | Such checks in the other interfaces, and a check with users |
 | Reliability | Tests before every deploy; health checks that confirm the new version runs | Targets for availability or recovery |
 | Security | Audit, Semgrep, pinning, register, cooldown | An independent review |
-| Maintainability | Coverage floor, lint, types, documentation checked against source | The same floor for CPRMV and the Norm Editor |
+| Maintainability | Coverage floor, lint, types, documentation checked against source | A coverage floor for the Norm Editor |
 | Flexibility | Configuration per organisation in the RONL Business API | A step that tests installing it elsewhere |
 | Safety | — | Not considered |
 
@@ -121,7 +121,8 @@ identical to the original in the Linked Data Explorer.
 request that changes the frontend, the backend or the stack cannot merge into `acc` when it breaks. The unfavourable
 routes, where a project is sent back, are not taken by any test.
 
-The models that declare the documents of row 7 are deployed on the acceptance and production engines.
+The same `E2E` check works nine more phases from start to end on one route each: R2.3 and R3.1 to R6.1
+(`rip-phases-journey.spec.ts`). R2.2 and R2.4 are only shown.
 
 **Would improve it:**
 

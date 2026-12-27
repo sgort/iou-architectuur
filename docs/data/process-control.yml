@@ -23,15 +23,15 @@
 guardrails:
   - id: pr-only
     per_repo: Pull request only
-    name: Changes reach `acc` and `main` only by pull request (the four GitHub repositories)
+    name: Changes reach `acc` and `main` only by pull request (the five component repositories)
     where: GitHub rulesets
   - id: checks-acc
     per_repo: Checks on `acc`
-    name: "Required checks on `acc`: audit, scan, lockfile or requirements review, build and tests, end-to-end journeys"
+    name: "Required checks on `acc`: audit, scan, lockfile or requirements review, build and tests, end-to-end journeys (none in the Norm Editor)"
     where: GitHub rulesets, CI
   - id: checks-main
     per_repo: Checks on `main`
-    name: "Required checks on `main`: audit and scan (CPSV Editor also build and tests; CPRMV also test, build and requirements review)"
+    name: "Required checks on `main`: audit and scan (CPSV Editor also build and tests; CPRMV also test, build and requirements review; the Norm Editor the same six checks as on `acc`)"
     where: GitHub rulesets, CI
   - id: coverage
     per_repo: Coverage floor
@@ -62,7 +62,7 @@ guardrails:
     name: Semgrep Guardian scan of code the assistant writes
     where: Claude Code plugin hook
   - id: permission-prompt
-    name: A command not on an allow-list asks a person first; no deny rules are configured
+    name: A command not on an allow-list asks a person first, unless auto mode approves it; no deny rules are configured
     where: Claude Code permissions
   - id: git-hooks
     name: Lint, format, type check and install check before commit or push
@@ -81,8 +81,8 @@ guardrails:
     name: A second person reviews before merge
     where: Every ruleset requires 0 approvals
   - id: protection-gap
-    name: Branch protection on this documentation site and on the Norm Editor
-    where: No rulesets on `iou-architectuur`; the Norm Editor's `main` takes direct pushes and force-pushes from Maintainers
+    name: Branch protection on this documentation site
+    where: No rulesets or branch protection on `iou-architectuur`
 
 repositories:
   - key: TTL
@@ -224,4 +224,36 @@ measurements:
       RBA:   YYYYYYYN
       CPRMV: YYYYYYYN
       NE:    N-NNNNNN
+      DOCS:  NNN-NNNN
+
+  - date: 2026-12-27
+    # acc for the five components, main for this site
+    heads: {TTL: "ca2e319", LDE: "8755c94", RBA: "4360065", CPRMV: "aa70663", NE: "5a6f509", DOCS: "0d443fe"}
+    note: The Norm Editor moved to GitHub with rulesets on `acc` and `main` (six required checks, pull requests only, no bypass), its dependency register, cooldown and pinning in CI, and no coverage floor; every other kind and cell re-read against source, unchanged.
+    kinds:
+      pr-only: gate
+      checks-acc: gate
+      checks-main: gate
+      coverage: gate
+      register: gate
+      cooldown: gate
+      pinning: gate
+      daily-audit: monitoring
+      weekly-pass: monitoring
+      docs-recheck: monitoring
+      guardian: local
+      permission-prompt: local
+      git-hooks: skippable
+      working-rules: instruction
+      working-method: instruction
+      human-approval: human
+      review: absent
+      protection-gap: absent
+    repositories:
+      #      PR, acc, main, coverage, register, cooldown, pinning, reviewer
+      TTL:   YYYYYYYN
+      LDE:   YYYYYYYN
+      RBA:   YYYYYYYN
+      CPRMV: YYYYYYYN
+      NE:    YYYNYYYN
       DOCS:  NNN-NNNN

@@ -1,16 +1,19 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "d8d97d4"
-    Linked Data Explorer: "5867e47"
-    RONL Business API: "baa600e"
+    CPSV Editor: "ca2e319"
+    Linked Data Explorer: "8755c94"
+    RONL Business API: "43600653"
+    CPRMV: "aa70663"
+    Norm Editor: "5a6f509"
 ---
 
 # The GitLab Mirror
 
-Development, pull requests and CI for the three applications, CPRMV and this documentation site live on GitHub. Each
+Development, pull requests and CI for the three applications, CPRMV, the Norm Editor and this documentation site
+live on GitHub. Each
 also has a copy on `git.open-regels.nl` (GitLab), and nothing pushes that copy automatically: a person pushes it, by
 hand, with a fast-forward from the GitHub branch. This page says which repositories have a mirror, which branches go
 there and when.
@@ -28,7 +31,7 @@ flowchart LR
 ```
 
 1. **A release, or a merged pull request here.** The three applications and CPRMV reconcile their mirror at a release,
-   as the last steps of `/bump-release`. This documentation site has no releases; its mirror is pushed after each
+   as the last steps of `/bump-release`; the Norm Editor in step 6 of the release in its `README.md`. This documentation site has no releases; its mirror is pushed after each
    merged pull request, during housekeeping.
 2. **Compare.** `npm run check-mirror` (`scripts/check-mirror.sh`) fetches `origin` and `gitlab` and reports each of
    `acc` and `main` as `MATCH`, `BEHIND by N`, `MISSING` or `DIVERGED`. For a branch that is behind or missing it prints
@@ -51,13 +54,14 @@ remote, `check-mirror` says so and exits 0.
 | Linked Data Explorer | `hosting/linked-data-explorer` | `acc`, `main` | at a release | `/bump-release` ends with `npm run check-mirror` | none |
 | RONL Business API | `hosting/ronl-business-api` | `acc`, `main` | at a release | `/bump-release` ends with `npm run check-mirror` | none |
 | CPRMV | `standards/cprmv` | `main` only; the GitLab project has no `acc` | every release | step 6 of `/bump-release` pushes `main` (fast-forward checked with `git merge-base --is-ancestor`) | `create-pages`: publishes the ReSpec |
-| Norm Editor | `regels/editor` | — | — | GitLab is its only remote (`origin`); there is no mirror | `.gitlab-ci.yml` (tests, image builds) |
+| Norm Editor | `regels/editor` | `acc`, `main` and the release tag | at a release | step 6 of *Cutting a release* in `README.md`: `scripts/check-mirror.sh <release>`, then `git ls-remote gitlab` | none (no `.gitlab-ci.yml`) |
 | This site (`iou-architectuur`) | `showcases/iou-architectuur` | `acc`, `main` | after each merged pull request | housekeeping: fast-forward push of `acc` and `main`, then `git ls-remote gitlab` | none |
 
-Between releases the application mirrors lag GitHub; that is expected. At the verified heads every mirrored branch
-matched GitHub.
+Between releases the component mirrors lag GitHub; that is expected. At the verified heads every mirrored `main`
+matched GitHub, and the `acc` mirrors of the CPSV Editor, the Linked Data Explorer and the Norm Editor were behind it.
 
-`scripts/check-mirror.sh` is the same file in all three applications.
+`scripts/check-mirror.sh` is the same file in all three applications. The Norm Editor's is a port of it that also
+compares a release tag, run directly as `scripts/check-mirror.sh <release>`.
 
 ### CPRMV: the mirror that publishes
 
@@ -76,7 +80,7 @@ publishes, so it is asked for first.
   mirror carries the same commits, not the same guarantees.
 - **No automatic sync.** Nothing pushes the mirror and nothing alerts when it lags; `check-mirror` runs only when a
   person runs it.
-- **The application mirrors are not current between releases.** CPRMV's GitLab project has no `acc` branch.
+- **The component mirrors are not current between releases.** CPRMV's GitLab project has no `acc` branch.
 - **The commit links on this site point at GitHub**, where the deploy runs are, not at the mirror
   ([Build Provenance](build-provenance.md)).
 
@@ -84,8 +88,8 @@ publishes, so it is asked for first.
 
 | What | Where |
 |---|---|
-| The check | `scripts/check-mirror.sh`, run as `npm run check-mirror` (CPSV Editor, Linked Data Explorer, RONL Business API) |
-| When it runs | the GitLab-mirror step near the end of `.claude/commands/bump-release.md` in each of those repositories |
+| The check | `scripts/check-mirror.sh`, run as `npm run check-mirror` (CPSV Editor, Linked Data Explorer, RONL Business API); `scripts/check-mirror.sh <release>` in the Norm Editor |
+| When it runs | the GitLab-mirror step near the end of `.claude/commands/bump-release.md` in each of those repositories; step 6 of *Cutting a release* in the Norm Editor's `README.md` |
 | CPRMV push | step 6, "Push `main` to GitLab", in `cprmv/.claude/commands/bump-release.md` |
 | CPRMV Pages job | `cprmv/.gitlab-ci.yml` |
 | The remote | `git remote -v` in each clone (local configuration, not in the repository) |

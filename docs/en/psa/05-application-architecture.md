@@ -2,13 +2,13 @@
 title: "5. Application architecture"
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "f0aea8a"
-    Linked Data Explorer: "5118c17"
-    RONL Business API: "c96a905"
-    Norm Editor: "950bbb1"
-    CPRMV: "17cfe59"
+    CPSV Editor: "d05e69d"
+    Linked Data Explorer: "34e7ce7"
+    RONL Business API: "cb8e1159"
+    Norm Editor: "39e840a"
+    CPRMV: "d27f726"
 ---
 
 # 5. Application architecture
@@ -80,7 +80,7 @@ flowchart LR
 
 | Component | Role | Consists of | Tier |
 |---|---|---|---|
-| Norm Editor | Legal interpretation in FLINT | Web interface, backend, two services for text and language analysis | Replaceable |
+| Norm Editor | Legal interpretation in FLINT | Web interface, backend, a language-analysis service and a service that converts interpretations to and from RDF | Replaceable |
 | CPSV Editor | Describe and publish services and rules | Web interface; uses the Linked Data Explorer's backend for validation and publication | Core |
 | CPRMV API | Fetch legal text and rules from official sources | One API service, without storage of its own | Core |
 | Linked Data Explorer | Design and deploy decisions and processes; record of processing activities | Web interface, backend with its own database, public sites for the record of processing activities and for a quality map of environmental rules | Core |
@@ -100,8 +100,8 @@ flowchart LR
 | Linked Data Explorer | Process engine | Deploying process bundles; evaluating decisions | Camunda 7 REST API |
 | RONL Business API | Process engine | Starting cases, completing tasks, evaluating decisions; tasks the system performs itself | Camunda 7 REST API |
 | RONL Business API | Knowledge graph | Rule catalogue, process library | SPARQL 1.1, read live |
-| RONL Business API | Linked Data Explorer | Published process bundles | REST; and still directly from the database as well (AB-25, risk R-09) |
-| RONL Business API | CPRMV API | Legal text for the assistant | Deliberately off as long as the deployed version of the CPRMV API does not yet deliver the function it needs |
+| RONL Business API | Linked Data Explorer | Published process bundles | REST; and the assistant still reads directly from the database as well (AB-25, risk R-09) |
+| RONL Business API | CPRMV API | Legal text for the assistant | MCP; switched on in acceptance and production |
 | Portals | RONL Business API | Login and actions | OIDC tokens from the issuer, checked by the backend |
 
 A connection to a component that is still evolving is switched on only when the

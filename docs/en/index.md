@@ -33,7 +33,9 @@ graph TB
         B -->|Validated Token| C[Business API<br/>Node.js]
         C -->|REST| D[Operaton BPMN<br/>Business Rules]
         C -->|MCP| I
-        C -->|SPARQL via MCP| F
+        C -->|"SPARQL (catalogue) and MCP"| F
+        C -->|"REST: process bundles, DMNs"| G
+        C -->|"MCP: process library"| K
 
         E[CPSV Editor<br/>React] -->|OIDC sign-in| B
         E -->|publish, deploy, evaluate, query| G
@@ -47,6 +49,10 @@ graph TB
         G -->|asset storage| K[PostgreSQL<br/>lde_assets]
 
         I[CPRMV API<br/>Python/FastAPI] -->|XML download| J[BWB / CVDR / CELLAR]
+        I -->|reads DMNs| D
+
+        N[Norm Editor<br/>Vue/Quasar] -->|"tasks, via its backend"| F
+        N -->|"language analysis, RDF conversion"| M[nlp-api, rdf-api<br/>Python/Flask]
     end
 ```
 
@@ -64,7 +70,7 @@ The core business API layer that provides secure authentication and process orch
 
 #### 🖍️ Norm Editor
 
-Vue/Quasar application for creating FLINT interpretations of legal sources: load a normative text, annotate fragments, and build Fact, Act, and Claim-duty frames that export to RDF in TriplyDB. Backed by NLP, unwrap, and wrap-up services.
+Vue/Quasar application for creating FLINT interpretations of legal sources: load a normative text, annotate fragments, and build Fact, Act, and Claim-duty frames that export to RDF in TriplyDB. Backed by an NLP service and an RDF conversion service (`rdf-api`).
 
 [View Documentation →](norm-editor/index.md){ .md-button }
 
@@ -110,7 +116,9 @@ The IOU Architecture ecosystem is - apart from TriplyDB and eDOCS - built entire
 | **Reverse Proxy**   | Caddy             | Apache 2.0         |
 | **Knowledge Graph** | TriplyDB          | -                  |
 | **Document Mngmnt** | eDOCS             | -                  |
-| **Rule API**        | Python / FastAPI  | EUPL-1.2           |
+| **Rule API**        | Python / FastAPI  | MIT                |
+
+The IOU components themselves are EUPL-1.2, except the Norm Editor, which is Apache-2.0.
 
 ---
 
@@ -204,9 +212,8 @@ binding each decision is, how far IOU itself meets it, and what you fill in.
 
 Want to run IOU in your own organisation instead of using the hosted environments?
 [Run IOU Yourself](run-iou-yourself/index.md) describes the published container images and
-the compose stack that runs the Linked Data Explorer and the CPSV Editor, with your own or
-our Keycloak, Operaton and PostgreSQL. Adding the RONL Business API is planned in
-[linked-data-explorer#473](https://github.com/open-regels/linked-data-explorer/issues/473).
+the compose stack that runs the Linked Data Explorer and the CPSV Editor, and if you want it
+the RONL Business API, with your own or our Keycloak, Operaton and PostgreSQL.
 
 ---
 

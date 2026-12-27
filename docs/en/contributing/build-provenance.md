@@ -1,11 +1,13 @@
 ---
 scope: cross-cutting
 verified:
-  date: 2026-12-20
+  date: 2026-12-27
   against:
-    CPSV Editor: "d8d97d4"
-    Linked Data Explorer: "5867e47"
-    RONL Business API: "baa600e"
+    CPSV Editor: "ca2e319"
+    Linked Data Explorer: "8755c94"
+    RONL Business API: "43600653"
+    CPRMV: "aa70663"
+    Norm Editor: "5a6f509"
 ---
 
 # Build Provenance
@@ -37,12 +39,16 @@ flowchart LR
 
 1. **Stamp.** The deploy workflows pass `github.sha` and `github.run_number` into the build: as `VITE_BUILD_SHA` and
    `VITE_BUILD_RUN` for a Vite frontend, as a `build-info.json` (`sha`, `run`, `runId`) written into the backend's
-   deployment package, and as Docker build arguments for the CPRMV image.
-2. **Report.** The frontends print a build line, `build <sha7> · #<run>`, in their changelog panel or footer. The
+   deployment package, as Docker build arguments for the CPRMV image, and, in the Norm Editor, as the `build` of the GUI's
+   `changelog.json`, written before the image is built.
+2. **Report.** The frontends print a build line, `build <sha7> · #<run>`, in their changelog panel, footer or (Norm Editor)
+   header. The
    backends and CPRMV return the build in their health response.
 3. **Verify the deploy.** The backend deploy workflows of the Linked Data Explorer and the RONL Business API poll the
    health endpoint until `build.sha` equals the commit they deployed, and fail if it never does. CPRMV's `ci.yml`
    smoke-tests the image's `/health` against the commit before and after pushing, then waits for the VM to report it.
+   The Norm Editor's rollout waits until each app's new revision, running the images tagged with that commit, is
+   healthy and serving, then smoke-tests the site through its gateway.
 4. **Record.** Every container image published to GHCR, CPRMV's and the applications', carries a signed
    build-provenance attestation and a BuildKit SBOM attestation.
    Every release commits a CycloneDX SBOM under `docs/sbom/`.
@@ -61,7 +67,7 @@ one.
 | Linked Data Explorer | frontend changelog (`Changelog.tsx`); the DSO map site's header; the ROPA site has none | `/v1/health` → `build`: `sha`, `shortSha`, `run`, `isTracked`, `label` | yes, backend ACC and PROD (also waits for `shacl.complete`; ACC also until `e2eFixtures` reports the engine in step) | images `lde-backend`, `lde-frontend` in GHCR; the Azure packages none | `docs/sbom/linked-data-explorer-<version>.cdx.json` |
 | RONL Business API | frontend changelog panel; public-site footer; the PA demo has none | `/v1/health` → `data.build`: `sha`, `run`, `runId`, or `null` when not recorded | yes, backend ACC and PROD | images `rba-backend`, `rba-frontend` in GHCR; the Azure packages none | `docs/sbom/ronl-business-api-<version>.cdx.json` |
 | CPRMV | no frontend | `/health` → `version` (vocabulary), `release`, `environment`, `build.sha`, `build.run`, `image.digest` | yes, via `deploy-status.json` and `/health` | build provenance (`actions/attest-build-provenance`) and BuildKit SBOM, both stored with the image in GHCR | `docs/sbom/cprmv-api-<release>.cdx.json` |
-| Norm Editor | not found in source | not found in source | no deploy job | not in place | not in place |
+| Norm Editor | header (`BuildLine.vue`): release, `build <sha7> · #<run>`, from `changelog.json` | `/health` on the backend, `rdf-api` and `nlp-api`: liveness only, no build | the rollout waits for the revisions of that commit to be healthy and serving (`scripts/roll-images.sh`) | none: five images in Azure Container Registry, tagged with the full SHA and labelled `org.opencontainers.image.revision` | `docs/sbom/<component>-<version>.cdx.json` for `gui`, `backend`, `rdf-api`, `nlp-api` |
 
 The live health endpoints:
 
@@ -107,14 +113,18 @@ describes running them.
 
 ### Norm Editor
 
-`.gitlab-ci.yml` tags each of its six images with `CI_COMMIT_SHA` and `latest` in Azure Container Registry, on
-`main`, `develop` and tags. That is the only build identifier it records; no build line, health field, attestation or
-SBOM was found.
+On every push to `acc`, `ci.yml` builds the five images, labels each `org.opencontainers.image.revision` with the
+commit, tags it with the full SHA only, starts and probes it, and pushes it to Azure Container Registry before rolling
+acceptance to it. Production builds nothing: `deploy-production.yml` rolls it to the images of the `acc` commit the
+promotion merged (`scripts/promotion-sha.mjs` refuses anything else), so production's build line names that `acc`
+commit, not the merge commit on `main`. A manual run with an earlier SHA is the rollback. The images carry no
+attestation or BuildKit SBOM; the registry still holds older `latest` images that no workflow pushes or deploys.
 
 ## Release SBOMs
 
 `sbom.yml` (`Release SBOM`) runs on a push to `main`, on demand, and on pull requests that touch the SBOM tooling or
-`docs/sbom/`. There are no git tags or GitHub Releases: the commit on `main` is the release.
+`docs/sbom/`. There are no git tags or GitHub Releases except in the Norm Editor: elsewhere the commit on `main` is
+the release.
 
 | Step | What it checks |
 |---|---|
@@ -128,6 +138,12 @@ generate it with `scripts/write-sbom.mjs` (production dependencies, from the loc
 are in the BuildKit SBOM attestation, not in the committed file. `/bump-release` writes the file: `npm run sbom`, then
 `npm run sbom:check`, in the applications; `python scripts/write-sbom.py` in CPRMV.
 
+The Norm Editor writes one SBOM per released component (`scripts/write-sbom.mjs` for `gui` and `backend`,
+`scripts/write-sbom.py` for `rdf-api` and `nlp-api`) in its release pull request. Its `release-sbom` refuses a change
+to a file already on `main`, requires an exact match for a file a pull request into `acc` changes, and on a pull
+request into `main` and after the merge requires a file for every version, with drift as a warning; it does not run
+on demand and is not a required check.
+
 ## This site's header
 
 `docs/repo-versions.json` may record, per component, a `build` object: `sha`, `run` and `run_url`, the build that was
@@ -138,7 +154,7 @@ health response of the running application. The recorded value is set when the d
 build does not query any endpoint.
 
 Cross-cutting pages such as this one carry a `verified` stamp instead: the commit of each component the page was last
-checked against, linked to the repository where that component's CI runs (GitHub for all but the Norm Editor), where
+checked against, linked to the repository where that component's CI runs (GitHub, for all five), where
 the deploy runs for that commit are listed.
 
 ## What it does not cover
@@ -150,7 +166,11 @@ the deploy runs for that commit are listed.
 - **Not every surface has a build line**: the Linked Data Explorer's ROPA site and the RONL Business API's PA demo do
   not stamp one.
 - **The CPSV Editor's deploy does not verify which build is serving.**
-- **The Norm Editor** records only the image tag.
+- **The Norm Editor's images are not attested**, and its health endpoints report no build: the header's build line
+  is the only reading of what runs.
+- **CPRMV's release tags move.** Every push to `main` tags the image `:<version>` and `:vYYYY.MM.N` again, from
+  `pyproject.toml` and `serve_api/RELEASE`, so after a promotion without a release they name a build with more in it
+  than the release; only `sha-<commit>` names one build.
 - **The application SBOMs cover npm dependencies**, not the runtime or the hosting platform.
 
 ## Where it lives
@@ -162,5 +182,6 @@ the deploy runs for that commit are listed.
 | Stamping and the SHA wait | the `azure-*` deploy workflows: `VITE_BUILD_*` on the build step, "Prepare deployment package" writes `build-info.json` |
 | CPRMV | `.github/workflows/ci.yml`, `serve_api/Dockerfile`, `serve_api/src/serve.py` (`/health`), `scripts/smoke-health.sh`, `deployment/vm/reconciler/reconcile.sh` |
 | Application images | `.github/workflows/images.yml`, `scripts/image-tags.mjs`, the Dockerfiles |
+| Norm Editor | `scripts/generate-changelog.mjs`, `gui/src/components/BuildLine.vue`, `.github/workflows/ci.yml`, `deploy-production.yml`, `scripts/roll-images.sh`, `scripts/promotion-sha.mjs`, `scripts/write-sbom.mjs`, `scripts/write-sbom.py` |
 | SBOMs | `.github/workflows/sbom.yml`, `scripts/write-sbom.mjs` or `scripts/write-sbom.py`, `docs/sbom/` |
 | This site | `docs/repo-versions.json`, `hooks/repo_versions.py`, `overrides/partials/doc-meta.html` |
